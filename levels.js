@@ -260,7 +260,7 @@ const LEVELS = {
     }
   }
 };
-const ORDER = ['ost', 'dus', 'atl', 'lan', 'tha', 'boss'];
+const ORDER = ['ost', 'dus', 'atl', 'tha', 'lan', 'boss'];
 
 // Schwierigkeit: leicht lässt von jeder Gegnerart jeden dritten weg (die ersten beiden bleiben), schwer setzt an freien, ebenen Stellen welche dazu
 const GEGNER = ['wisp', 'knuff', 'spuck', 'hover', 'flitz', 'wirbel', 'wache'];
