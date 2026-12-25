@@ -18,7 +18,7 @@ Menüs: Pfeiltasten und Enter, Esc = zurück. Auf Touch-Geräten erscheinen Tast
 
 - **Allein:** Der Bruder läuft mit und sammelt Sterne.
 - **Gleichzeitig:** Beide spielen zu zweit an einem Gerät.
-- **Abwechselnd:** Einer spielt. Sind die Herzen leer, ist der andere dran. Jeder hat sein eigenes Level und macht genau da weiter, wo er zuletzt war, auch mit den Treffern bei Captain Grummel. Wer zuerst im Ziel ist, schafft das Level für beide. Die Hälfte der Sterne des anderen kommt mit in den Schatz (`wechseln` in `game.js`).
+- **Abwechselnd:** Einer spielt. Sind die Herzen leer, ist der andere dran. Jeder hat sein eigenes Level und macht genau da weiter, wo er zuletzt war, auch mit den Treffern bei Captain Grummel. Wer zuerst im Ziel ist, schafft das Level für beide. Die Hälfte der Sterne des anderen wird mit gutgeschrieben (`wechseln` in `game.js`).
 
 ## Schwierigkeit
 
@@ -45,11 +45,11 @@ Punkte: 10 je Stern, 100 je Schatz und 2 je Sekunde unter fünf Minuten. Der Hig
 - Was in einer Kiste steckt, fliegt heraus und muss eingesammelt werden.
 - Bunker sind grau, bis jemand ihre Spraydose einsammelt. Zwei große Bunker haben innen zwei Etagen (`GROSS` in `levels.js`).
 - Beim Skaten wird jeder zweite Sprung über eine Rampe oder von einer Stange zum Trick, abwechselnd Kickflip und 360. Die Bilderfolgen liegen je Figur und Kostüm in `fig/tricks_*.webp`, ihre Lage steht in `TRICK` in `atlas.js`.
-- Preise der Kostüme: `OUTFITS` in `art.js`. Batman gibt es nur als einen Bildersatz (`fig/matti_batman.webp`) für beide. Piet wird wie immer etwas kleiner gezeichnet.
+- Preise: `OUTFITS` und `SPEZ` in `art.js`. Wie oft Herzen in Kisten stecken: `kiste` in `core.js` (fehlt ein Herz, etwa 30, 25, 20 und 15 % von leicht bis superschwer). Batman gibt es nur als einen Bildersatz (`fig/matti_batman.webp`) für beide. Piet wird wie immer etwas kleiner gezeichnet.
 
 ## Geheime Bonuslevel
 
-In jeder Welt führt ein Weg über Wolken zu einem Tor hoch oben. Dahinter gibt es keine Gegner und keinen Herzverlust. Die gesammelten Sterne kommen direkt in den Schatz und zählen nicht für Medaille oder Highscore. Danach geht es am Tor weiter. Ein gefundenes Bonuslevel lässt sich auch von der Levelauswahl starten.
+In jeder Welt führt ein Weg über Wolken zu einem Tor hoch oben. Dahinter gibt es keine Gegner und keinen Herzverlust. Die gesammelten Sterne werden direkt gutgeschrieben und zählen nicht für Medaille oder Highscore. Danach geht es am Tor weiter. Ein gefundenes Bonuslevel lässt sich auch von der Levelauswahl starten.
 
 | Welt | Bonuslevel | Der Weg beginnt |
 |---|---|---|

@@ -193,11 +193,11 @@ function bonusNeu() {
 function bonusZiel() {
   $('tipp').classList.remove('an');
   const x = G.L.goalX, y = G.L.goalY, d = Save.d, b = d.bonus[G.id], v = kmh(G.spitze), neu = G.stars > b.s && b.s > 0; G.goal = { x, y }; for (let i = 0; i < 3; i++) burst(x + (i - 1) * 90, y - 180, 26, FARBEN, { k: 'star', v: 520, l: 1.6 });
-  d.bank += G.stars; b.s = Math.max(b.s, G.stars); b.v = Math.max(b.v, v); Save.put(); G.ende = [`${G.stars} Sterne für den Schatz!`, `${neu ? 'Neuer Rekord · ' : ''}Höchsttempo ${v} km/h`];
+  d.bank += G.stars; b.s = Math.max(b.s, G.stars); b.v = Math.max(b.v, v); Save.put(); G.ende = [`${G.stars} Sterne dazu!`, `${neu ? 'Neuer Rekord · ' : ''}Höchsttempo ${v} km/h`];
 }
 function bonusRaus() {
   if (!G.haupt) { UI.karte(); return; }
-  blende(G.P[0].x, G.P[0].y - 60, () => { const h = G.haupt, o = {}; for (const k of MERKEN) o[k] = h[k]; umzug({ bonus: null, haupt: null, ende: null, ...o }); G.P.forEach((p, i) => { hinstellen(p, h.tor.x - 50 - i * 50, h.tor.y); Object.assign(p, h.P[i], { inv: 2 }); }); camSnap(); Music.hot = G.zone?.hot ? 1 : 0; Music.play(G.L.D.song); UI.hudInit(); UI.hud(); UI.hint('Zurück im Level! Eure Bonussterne liegen schon im Schatz.'); });
+  blende(G.P[0].x, G.P[0].y - 60, () => { const h = G.haupt, o = {}; for (const k of MERKEN) o[k] = h[k]; umzug({ bonus: null, haupt: null, ende: null, ...o }); G.P.forEach((p, i) => { hinstellen(p, h.tor.x - 50 - i * 50, h.tor.y); Object.assign(p, h.P[i], { inv: 2 }); }); camSnap(); Music.hot = G.zone?.hot ? 1 : 0; Music.play(G.L.D.song); UI.hudInit(); UI.hud(); UI.hint('Zurück im Level! Eure Bonussterne habt ihr schon sicher.'); });
 }
 
 // ---------- Überblendung: bunte Kreise, dann Weiß ----------
