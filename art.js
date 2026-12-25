@@ -53,7 +53,7 @@ function glow(c, x, y, r, col, a = 1) {
 // ---------- Matti & Piet ----------
 const CS = .556;                    // Sprite-Pixel → Welteinheiten
 const OUTFITS = [
-  { id: 'none', n: 'Alltag', cost: 0 }, { id: 'xmas', n: 'Weihnachten', cost: 60 }, { id: 'king', n: 'König', cost: 90 }, { id: 'pirate', n: 'Pirat', cost: 220 },
+  { id: 'none', n: 'Alltag', cost: 0 }, { id: 'xmas', n: 'Weihnachten', cost: 0 }, { id: 'king', n: 'König', cost: 90 }, { id: 'pirate', n: 'Pirat', cost: 220 },
   { id: 'knight', n: 'Ritter', cost: 260 }, { id: 'astro', n: 'Astronaut', cost: 300 }, { id: 'hero', n: 'Superheld', cost: 500 }, { id: 'ninja', n: 'Ninja', cost: 600 }
 ];
 const SPEZ = [   // Extras aus dem Kleiderschrank, zusätzlich zu Turbo-Sprint und Croc-Wurf
