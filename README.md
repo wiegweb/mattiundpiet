@@ -39,6 +39,20 @@ Punkte: 10 je Stern, 100 je Schatz und 2 je Sekunde unter fünf Minuten. Der Hig
 - Beim Skaten wird jeder zweite Sprung über eine Rampe oder von einer Stange zum Trick, abwechselnd Kickflip und 360. Die Bilderfolgen liegen je Figur und Kostüm in `fig/tricks_*.webp`, ihre Lage steht in `TRICK` in `atlas.js`.
 - Preise der Kostüme: `OUTFITS` in `art.js`.
 
+## Geheime Bonuslevel
+
+In jeder Welt führt ein Weg über Wolken zu einem Tor hoch oben. Dahinter gibt es keine Gegner und keinen Herzverlust. Die gesammelten Sterne kommen direkt in den Schatz und zählen nicht für Medaille oder Highscore. Danach geht es am Tor weiter. Ein gefundenes Bonuslevel lässt sich auch von der Levelauswahl starten.
+
+| Welt | Bonuslevel | Der Weg beginnt |
+|---|---|---|
+| Ostfriesland | Inselflug: mit dem Drachen von Borkum bis Wangerooge | auf der Wolke neben der Mühle |
+| Düsseldorf | Skatepark am Rhein: Halfpipes, Loopings, Downhill | auf dem Balkon über der Fontäne |
+| Atlantikküste | Dune du Pilat: Sandboarden | auf der Wolke nach dem großen Bunker |
+| Lanzarote | Lavasurfen den Vulkan hinunter | auf dem Basalt über dem ersten Geysir |
+| Gewitterburg | Regenbogenbahn | auf den Wolken über der Fontäne |
+
+Die Strecken stehen in `bonus.js` unter `BONUS`, die Aufstiege in `levels.js` (`himmel`).
+
 ## Dateien
 
 | Datei | Inhalt |
@@ -49,5 +63,6 @@ Punkte: 10 je Stern, 100 je Schatz und 2 je Sekunde unter fünf Minuten. Der Hig
 | `world.js`, `art.js` | Hintergründe, Boden, Figuren zeichnen |
 | `game.js` | Physik, Kamera, Ablauf |
 | `feinde.js`, `mehr.js`, `strand.js` | Gegner, Endgegner, Hindernisse, Strand |
+| `bonus.js` | Bonuslevel: Strecken, Tor, Loopings, Turbo |
 | `ui.js` | Menüs, Anzeigen, Touch-Tasten |
 | `atlas.js`, `props.js` | Lage der Figuren und Dinge in den Bildern aus `fig/` |

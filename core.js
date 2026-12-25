@@ -26,7 +26,7 @@ const punkte = (sterne, schaetze, zeit, g) => Math.round((sterne * 10 + schaetze
 // ---------- Spielstand (nur auf diesem Gerät) ----------
 const Save = {
   key: 'matti-piet-v1',
-  neu: () => ({ done: {}, best: {}, items: {}, bank: 0, hats: ['none', 'xmas'], hat: { matti: 'none', piet: 'none' }, specials: [], spez: { matti: null, piet: null }, hero: 'matti', two: false, music: true, sfx: true, grad: 1, hs: {}, all: false, intro: false }),
+  neu: () => ({ done: {}, best: {}, items: {}, bank: 0, hats: ['none', 'xmas'], hat: { matti: 'none', piet: 'none' }, specials: [], spez: { matti: null, piet: null }, hero: 'matti', two: false, music: true, sfx: true, grad: 1, hs: {}, bonus: {}, all: false, intro: false }),
   load() { this.d = this.neu(); try { const j = JSON.parse(localStorage.getItem(this.key)); if (j) { const N = { viking: 'knight', capt: 'astro', prop: 'ninja', shades: 'hero', crown: 'king' }, u = h => N[h] || h; this.d = { ...this.d, ...j, hats: [...new Set(['none', 'xmas', ...(j.hats || []).map(u)])], hat: { matti: u(j.hat?.matti || 'none'), piet: u(j.hat?.piet || 'none') } }; const it = this.d.items.ost; if (it?.length > 3) this.d.items.ost = [it[0], it[1], it[3]];
     if (j.grad === undefined) this.d.grad = j.easy === false ? 1 : 0; delete this.d.easy;          // früher nur 5 oder 3 Herzen
     if (!j.hs) { this.d.hs = {}; for (const k in this.d.best) { const b = this.d.best[k], z = b.time < 1e9 ? b.time : 300, n = (this.d.items[k] || []).filter(Boolean).length; this.d.hs[k] = [{ p: punkte(b.stars || 0, n, z, this.d.grad), w: this.d.two ? 'beide' : this.d.hero, z, g: this.d.grad }]; } } } } catch (e) { } },
@@ -161,6 +161,10 @@ const Sound = {
 const seq = s => { let p = 0; const ev = []; for (const tk of s.trim().split(/[\s|]+/)) { const [n, l] = tk.split('.'); if (n !== '-') ev.push([p, midi(n), +l]); p += +l; } const map = {}; for (const e of ev) (map[e[0]] = map[e[0]] || []).push(e); return { len: p, map }; };
 const CH = { C: [48, 0, 4, 7], G: [43, 0, 4, 7], D: [50, 0, 4, 7], A: [45, 0, 4, 7], E: [40, 0, 4, 7], F: [41, 0, 4, 7], B: [47, 0, 4, 7], Bb: [46, 0, 4, 7], Am: [45, 0, 3, 7], Em: [40, 0, 3, 7], Dm: [50, 0, 3, 7] };
 const SONGS = {
+  bonus: {
+    bpm: 156, bar: 16, ch: ['C', 'F', 'G', 'C', 'Am', 'F', 'G', 'G'], lead: 'surf', beat: 'surf',
+    mel: 'e5.2 g5.2 c6.2 g5.2 e6.4 d6.2 c6.2 | f5.2 a5.2 c6.2 a5.2 f6.4 e6.2 d6.2 | g5.2 b5.2 d6.2 b5.2 g6.4 f6.2 d6.2 | e6.4 c6.4 g5.4 c6.4 | a5.2 c6.2 e6.2 c6.2 a6.4 g6.2 e6.2 | f6.2 e6.2 d6.2 c6.2 a5.4 c6.4 | b5.2 d6.2 g6.2 d6.2 b5.2 d6.2 g6.4 | g6.2 f6.2 e6.2 d6.2 c6.8'
+  },
   titel: {
     bpm: 112, bar: 16, ch: ['C', 'G', 'Am', 'F', 'C', 'G', 'F', 'G'], lead: 'bell', beat: 'pop',
     mel: 'e5.3 g5.3 c6.2 b5.2 g5.2 a5.4 | b5.3 a5.3 g5.2 d5.4 g5.4 | c6.3 b5.3 a5.2 e5.2 g5.2 a5.4 | f5.3 g5.3 a5.2 g5.8 | e5.3 g5.3 c6.2 d6.2 c6.2 b5.4 | b5.3 d6.3 b5.2 g5.4 a5.4 | a5.3 c6.3 f6.2 e6.2 d6.2 c6.4 | d6.6 b5.2 g5.8'

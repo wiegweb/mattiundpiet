@@ -6,7 +6,7 @@ const CW = 640; let chunks = new Map();
 // tex: Texturbild, deep: Farbe ganz unten, sh: Schichtschatten
 const MAT = {
   grass: { tex: 'erde', deep: '#2a1409', sh: '34,14,6' }, mud: { tex: 'watt', deep: '#3a2f24', sh: '40,30,20' }, pflaster: { tex: 'kai', deep: '#25211e', sh: '20,18,22' }, promenade: { tex: 'kai', deep: '#25211e', sh: '20,18,22' },
-  sand: { tex: 'sand', deep: '#8a5a2c', sh: '110,62,22' }, asche: { tex: 'asche', deep: '#121315', sh: '6,7,10' }, lava: { tex: 'lava', deep: '#140c0b', sh: '10,6,8' }, steg: { tex: 'sand', deep: '#5a3a1c', sh: '50,28,10' }, cloud: { tex: 'wolke', deep: '#5d489e', sh: '92,72,170' }, sea: { tex: 'sand', deep: '#0b3a58', sh: '0,0,0' }
+  sand: { tex: 'sand', deep: '#8a5a2c', sh: '110,62,22' }, asche: { tex: 'asche', deep: '#121315', sh: '6,7,10' }, lava: { tex: 'lava', deep: '#140c0b', sh: '10,6,8' }, steg: { tex: 'sand', deep: '#5a3a1c', sh: '50,28,10' }, cloud: { tex: 'wolke', deep: '#5d489e', sh: '92,72,170' }, bogen: { tex: 'wolke', deep: '#8f7bd2', sh: '120,96,200' }, sea: { tex: 'sand', deep: '#0b3a58', sh: '0,0,0' }
 };
 const patC = {}; function pattern(c, m) { const n = MAT[m].tex, im = IMG['t_' + n]; if (!im) return MAT[m].deep; const p = patC[n] || (patC[n] = c.createPattern(im, 'repeat')); return p; }
 const loadTex = m => loadImg('t_' + MAT[m].tex, `bg/t_${MAT[m].tex}.webp`);
@@ -51,6 +51,8 @@ function ground(c, m, P, T, a, bot, x0, wid, gy, sm) {
     S('rgba(0,0,0,.4)', 62); S('#3b3d41', 26); each(9, (x, y, h, h2) => { c.fillStyle = ['#26282b', '#4b4e54', '#61646b', '#34363a'][Math.floor(h * 4)]; c.fill(el(x, y + 6 + h2 * 11, 4 + h * 5, 3 + h2 * 3)); }); S('#74777e', 6, 1); S('#a9acb3', 2.4, 1); each(41, (x, y, h, h2) => { if (h > .8) { c.fillStyle = '#a5402a'; c.fill(el(x, y + 12 + h2 * 30, 4, 3)); } });
   } else if (m === 'lava') {
     S('rgba(0,0,0,.45)', 54); each(30, (x, y, h, h2, j) => { c.fillStyle = h > .5 ? '#4a4445' : '#393335'; c.fill(pl(x - 17, y + 2, x - 6, y - 1, x + 12, y + 1, x + 18, y + 12, x + 8, y + 19 + h2 * 6, x - 12, y + 17)); if (j % 2) { ln(c, 'rgba(255,110,30,.5)', 6, x + 17, y + 4, x + 13, y + 16, x + 18, y + 30); ln(c, '#ffb84a', 2.2, x + 17, y + 4, x + 13, y + 16, x + 18, y + 30); } }); S('#6c6467', 5, 1); S('rgba(255,170,90,.55)', 2, 0);
+  } else if (m === 'bogen') { // Regenbogenbahn auf Wolken
+    S('rgba(80,60,150,.3)', 236); const F = ['#ff4a5e', '#ff9a3c', '#ffe14a', '#4fd37a', '#3fb8ff', '#a67bff']; for (let i = 5; i >= 0; i--) S(F[i], 32 + i * 32); S('rgba(255,255,255,.55)', 12, 3); S('#fff', 5, 1); each(44, (x, y, h, h2) => { c.fillStyle = 'rgba(255,255,255,.8)'; c.fill(starPath(3 + h * 4, 1.4 + h * 1.6, 4, x, y + 16 + h2 * 70)); });
   } else if (m === 'steg') { // Holzsteg auf Pfosten, darunter Schatten
     c.fillStyle = 'rgba(48,28,12,.62)'; c.fillRect(x0 - 80, a[1] - 40, wid + 160, 700); each(88, (x, y, h) => { c.fillStyle = 'rgba(20,10,4,.5)'; c.fillRect(x + 6, y + 10, 17, 330); c.fillStyle = lg(c, x - 9, 0, x + 9, 0, '#d8b283', '#b08250', '#73502e'); c.fillRect(x - 9, y + 10, 18, 330); ln(c, 'rgba(60,34,14,.7)', 1.6, x - 3 + h * 5, y + 30, x - 3 + h * 4, y + 300); ln(c, INK, 2.4, x - 9, y + 16, x - 9, y + 340); ln(c, INK, 2.4, x + 9, y + 16, x + 9, y + 340); }); S('#8a6238', 9, 27); S('rgba(30,16,6,.8)', 2.4, 32);
     each(27, (x, y, h) => { const y2 = gy(x + 24) ?? y; c.fillStyle = ['#c79a66', '#b98a57', '#d3a975'][Math.floor(h * 3)]; c.fill(pl(x, y, x + 25, y2, x + 25, y2 + 15, x, y + 15)); c.fillStyle = 'rgba(255,240,205,.5)'; c.fill(pl(x, y, x + 25, y2, x + 25, y2 + 4, x, y + 4)); ln(c, '#6e4a28', 2, x, y, x, y + 15); }); S('rgba(60,30,10,.8)', 3, 17); c.fillStyle = lg(c, 0, a[1] + 17, 0, a[1] + 60, 'rgba(50,28,10,.6)', 'rgba(50,28,10,0)'); c.fillRect(x0 - 60, a[1] + 17, wid + 120, 44);
@@ -99,7 +101,7 @@ function platProp(kind, w) {
 function drawPlat(c, p, t) {
   if (p.kind === 'unsichtbar' || p.gone) return; let a = 1, sx = 0;
   if (p.kind === 'puff') { a = p.sol ? 1 : .22; if (p.warn) sx = Math.sin(t * 50) * 2; } if (p.kind === 'broesel' && p.br > 0) sx = Math.sin(t * 60) * 3;
-  const n = platProp(p.kind, p.w); c.globalAlpha = a; put(c, n, p.x + sx + (SPR[n + '0'] ? p.w / 2 : 0), p.y + (p.fall || 0)); c.globalAlpha = 1;   // gerenderte Bilder sind mittig verankert
+  const n = platProp(p.kind, p.w); c.globalAlpha = a; if (p.kind === 'rail' && p.sl) { c.save(); c.transform(1, p.sl, 0, 1, p.x, p.y); put(c, n, 0, 0); c.restore(); return; } put(c, n, p.x + sx + (SPR[n + '0'] ? p.w / 2 : 0), p.y + (p.fall || 0)); c.globalAlpha = 1;   // gerenderte Bilder sind mittig verankert
   if (p.kind === 'lift') { ln(c, 'rgba(18,20,31,.55)', 3, p.x + 8, p.y, p.x + 8, p.y - 900); ln(c, 'rgba(18,20,31,.55)', 3, p.x + p.w - 8, p.y, p.x + p.w - 8, p.y - 900); }
 }
 
@@ -132,17 +134,19 @@ function vulkan(c, x, y, z, t, a, VW) { // Lavafontäne und Rauch über dem Krat
 }
 
 // ---------- Meer ----------
+const LAVASEE = ['#ffd25e', '#ff8a2c', '#d23a18', '#6a1218'];
 const SEE = ['#7fdcd2', '#2b9fae', '#0f6a86', '#0b3f5e'];
 function drawSea(c, L, cam, VW, VH, t) {
+  const lava = L.lavasee, farben = lava ? LAVASEE : SEE;
   let x0 = Math.max(0, Math.floor(cam.x / 14) * 14 - 14); const x1 = cam.x + VW + 28; const pts = [];
   const flush = () => { if (pts.length < 4) { pts.length = 0; return; } const n = pts.length, B = cam.y + VH + 50; let mn = 1e9; for (let i = 1; i < n; i += 2) mn = Math.min(mn, pts[i]);
     const wave = (o, k) => { const p = new Path2D(); p.moveTo(pts[0], B); for (let i = 0; i < n; i += 2) p.lineTo(pts[i], pts[i + 1] + o + (k ? Math.sin(pts[i] / (70 + k * 22) + t * (1.4 + k * .3) + k * 2) * (6 + k * 3) : 0)); p.lineTo(pts[n - 2], B); p.closePath(); return p; };
-    const p = wave(0, 0); c.fillStyle = lg(c, 0, mn, 0, mn + 430, ...SEE); c.globalAlpha = .97; c.fill(p); c.globalAlpha = 1; c.save(); c.clip(p);
-    for (let k = 1; k < 5; k++) { c.fillStyle = `rgba(8,52,84,${.13 + k * .02})`; const q = wave(k * 38, k); c.fill(q); c.strokeStyle = `rgba(210,250,246,${.38 / k})`; c.lineWidth = 5 - k; c.stroke(q); }
+    const p = wave(0, 0); c.fillStyle = lg(c, 0, mn, 0, mn + 430, ...farben); c.globalAlpha = .97; c.fill(p); c.globalAlpha = 1; c.save(); c.clip(p);
+    for (let k = 1; k < 5; k++) { c.fillStyle = lava ? `rgba(150,20,10,${.15 + k * .03})` : `rgba(8,52,84,${.13 + k * .02})`; const q = wave(k * 38, k); c.fill(q); c.strokeStyle = lava ? `rgba(255,225,130,${.5 / k})` : `rgba(210,250,246,${.38 / k})`; c.lineWidth = 5 - k; c.stroke(q); }
     // Lichtflecken und Gischtstreifen
     for (let j = Math.floor(cam.x / 58); j * 58 < x1; j++) { const X = j * 58 + hash(j) * 40, g = L.ground(X, t); if (g > 1e5) continue; const Y = g + 18 + hash(j + 4) * 120, w = 12 + 20 * Math.abs(Math.sin(t * 1.6 + j)); c.fillStyle = `rgba(255,250,225,${.5 - hash(j + 4) * .34})`; dot(c, X, Y, w, 1.8); }
-    c.restore(); c.lineJoin = 'round'; const L2 = (col, w, dy) => { c.beginPath(); for (let i = 0; i < n; i += 2) i ? c.lineTo(pts[i], pts[i + 1] + dy) : c.moveTo(pts[i], pts[i + 1] + dy); c.strokeStyle = col; c.lineWidth = w; c.stroke(); }; L2('#0a3550', 6, 0); L2('rgba(190,245,240,.8)', 13, 9); L2('#fff', 7, 6);
-    for (let i = 0; i < n; i += 2) { const X = pts[i], a = L.seaAmp(X); if (!a) continue; const s = Math.sin(X / 135 + t * .95), h = hash(X); if (s > .55) { const q = (s - .55) / .45, r = (7 + a * .12) * q * (.55 + .7 * h); c.fillStyle = h > .5 ? '#fff' : '#e2fbf8'; dot(c, X, pts[i + 1] + 6 + hash(X + 3) * 9, r, r * .72); } else if (h > .72 && s > -.2) { c.fillStyle = 'rgba(255,255,255,.75)'; dot(c, X, pts[i + 1] + 14 + h * 20, 9 + h * 10, 2.4); } } pts.length = 0; };
+    c.restore(); c.lineJoin = 'round'; const L2 = (col, w, dy) => { c.beginPath(); for (let i = 0; i < n; i += 2) i ? c.lineTo(pts[i], pts[i + 1] + dy) : c.moveTo(pts[i], pts[i + 1] + dy); c.strokeStyle = col; c.lineWidth = w; c.stroke(); }; L2(lava ? '#6a1218' : '#0a3550', 6, 0); L2(lava ? 'rgba(255,170,70,.85)' : 'rgba(190,245,240,.8)', 13, 9); L2(lava ? '#fff3b0' : '#fff', 7, 6);
+    for (let i = 0; i < n; i += 2) { const X = pts[i], a = L.seaAmp(X); if (!a) continue; const s = Math.sin(X / 135 + t * .95), h = hash(X); if (s > .55) { const q = (s - .55) / .45, r = (7 + a * .12) * q * (.55 + .7 * h); c.fillStyle = lava ? (h > .5 ? '#ffe08a' : '#ff9a3a') : h > .5 ? '#fff' : '#e2fbf8'; dot(c, X, pts[i + 1] + 6 + hash(X + 3) * 9, r, r * .72); } else if (h > .72 && s > -.2) { c.fillStyle = 'rgba(255,255,255,.75)'; dot(c, X, pts[i + 1] + 14 + h * 20, 9 + h * 10, 2.4); } } pts.length = 0; };
   for (let x = x0; x <= x1; x += 14) { if (L.isSea(x)) pts.push(x, L.ground(x, t)); else flush(); } flush();
 }
 function drawGap(c, g, cam, VH, t) { // Wasser, Lava oder Abgrund in Lücken
