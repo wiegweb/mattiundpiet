@@ -46,7 +46,7 @@ class Player {
   constructor(who, i) { Object.assign(this, { who, i, x: 160 - i * 70, y: 560, vx: 0, vy: 0, f: 1, w: 17, h: 96, gr: false, on: null, coy: 0, dj: true, ph: 0, rot: 0, rv: 0, hp: GR(who).herz, inv: 0, hurt: 0, ko: 0, dash: 0, dcd: 0, croc: null, land: 0, sq: 0, slide: 0, duck: 0, bub: null, safe: { x: 160, y: 560 }, tilt: 0, k: 0, mode: 'foot', trail: [], idle: 0, trick: 0, thr: 0, air: 0, grind: 0, kx: 0, ky: 0, tj: false, st: 0, dl: 1, schirm: 0, stark: 0, blase: 1, lade: 0 }); }
   get pad() { return Input.pads[this.i]; }
 }
-const extraVon = p => p.sz || Save.d.spez[p.who], hat = (p, id) => extraVon(p) === id;      // höchstens zwei Kräfte: Sprint oder Croc und ein Extra; ein Fund ersetzt das angelegte bis zum Ende des Levels
+const hat = (p, id) => Save.d.spez[p.who] === id || p.sz === id;      // zur eigenen Kraft (Sprint oder Croc) höchstens ein mitgenommenes gekauftes Extra und ein gefundenes (p.sz, bis zum Ende des Levels)
 const BRETT = ['Rückwärtssalto!', 'Doppelwirbel!', 'Flugkünstler!', 'Wahnsinn!'];
 const TRICKS = ['Radschlag!', 'Salto!', 'Ollie-Wirbel!', 'Superspin!'];
 // So weit darf der Fuß über den Rand hinausragen: Wolken, Schiffe und Äste sind sichtbar breiter als ihre Grundmaße
@@ -236,7 +236,7 @@ function fundNehmen(e, p) {
   if (e.was === 'herz') { Sound.play('heart'); if (p.hp < HPM(p)) { UI.zeig(p, 'herz', 0, p.hp); p.hp++; pop(p.x + 95, p.y - 165, '+1 Herz', '#ff7d92'); } else addStars(p, 3); UI.hud(); return; }
   Sound.play('trick'); Sound.play('check'); shake(4);
   if (e.was === 'stark') { p.stark = p.starkM = GR(p.who).stark[1]; UI.zeig(p, 'stark'); UI.hint(`Superkraft! ${p.stark} Sekunden lang kann dir nichts passieren.`); part({ x: p.x, y: p.y - 55, k: 'ring', r: 30, w: 14, l: .5, c: '#ffe14a' }); return; }
-  if (e.was === 'spez') { const s = SPEZ.find(q => q.id === e.id), alt = SPEZ.find(q => q.id === extraVon(p)); p.sz = e.id; p.tj = false; if (e.id === 'schild') { p.blase = 1; p.lade = 0; } UI.hudNeu(); UI.zeig(p, e.id); part({ x: p.x, y: p.y - 55, k: 'ring', r: 30, w: 14, l: .5, c: '#8ff0ff' }); UI.hint(`${s.n}${alt ? ` statt ${alt.n}` : ''} bis zum Ende des Levels! ${s.t}`); return; }
+  if (e.was === 'spez') { const s = SPEZ.find(q => q.id === e.id), alt = SPEZ.find(q => q.id === p.sz); p.sz = e.id; if (!hat(p, 'drei')) p.tj = false; if (e.id === 'schild') { p.blase = 1; p.lade = 0; } UI.hudNeu(); UI.zeig(p, e.id); part({ x: p.x, y: p.y - 55, k: 'ring', r: 30, w: 14, l: .5, c: '#8ff0ff' }); UI.hint(`${s.n}${alt ? ` statt ${alt.n}` : ''} bis zum Ende des Levels! ${s.t}`); return; }
   const o = OUTFITS.find(q => q.id === e.id); if (!Save.d.hats.includes(e.id)) Save.d.hats.push(e.id); Save.put(); UI.hint(`Neues Kostüm: ${o.n}! Es gehört jetzt euch.`);
   loadFig(p.who, e.id).then(() => { const alt = Save.d.hat[p.who]; Save.d.hat[p.who] = e.id; Save.put(); UI.hudNeu(); UI.zeig(p, 'kost'); if (G.L.zones.some(z => z.mode === 'skate')) loadTrick(p.who).catch(() => { }); if (alt !== 'none' && alt !== e.id) delete IMG[`f_${p.who}_${alt}`]; part({ x: p.x, y: p.y - 55, k: 'ring', r: 30, w: 12, l: .5, c: '#ff8ad0' }); }).catch(() => { });
 }

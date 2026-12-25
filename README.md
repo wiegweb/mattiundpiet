@@ -22,7 +22,7 @@ Menüs: Pfeiltasten und Enter, Esc = zurück. Auf Touch-Geräten erscheinen Tast
 
 ## Kräfte
 
-Jeder hat höchstens zwei Kräfte gleichzeitig: seine eigene (Matti Turbo-Sprint, Piet Croc-Wurf) und ein Extra. Ein Extra aus einer Kiste ersetzt das angelegte bis zum Ende des Levels. Die kurze Unverwundbarkeit zählt nicht dazu.
+Zur eigenen Kraft (Matti Turbo-Sprint, Piet Croc-Wurf) kommen höchstens zwei Extras: ein gekauftes, das man unter „Extras“ zum Mitnehmen auswählt, und eins aus den Kisten, das bis zum Ende des Levels bleibt. Beide Plätze stehen im Spiel neben den Herzen: gelb = mitgenommen, blau = gefunden. Die kurze Unverwundbarkeit zählt nicht dazu.
 
 ## Schwierigkeit
 
