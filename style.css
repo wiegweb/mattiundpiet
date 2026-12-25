@@ -185,3 +185,9 @@ body.hoch.zwei #weg{top:132px}body.hoch.zwei #dinge{top:148px}body.hoch.zwei #bo
 #e-kauf small{display:block;font-size:15px;font-weight:700;margin-top:3px}#erg .knopf{white-space:nowrap}
 @media(max-height:500px) and (orientation:landscape){.stufe button{min-height:34px}.stufe span{padding:4px 0}#helden .schild{font-size:22px}}
 @media(max-width:430px){.stufe button{width:34px}.stufe span{width:98px}}
+
+.fund{position:absolute;display:grid;place-items:center;opacity:0;will-change:transform}.fund>*{grid-area:1/1}.fund canvas,.fund svg{position:relative;width:100%;height:100%;filter:drop-shadow(0 4px 5px rgba(8,12,40,.5))}
+.fund i{width:190%;height:190%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95) 8%,rgba(255,225,74,.6) 34%,transparent 66%),repeating-conic-gradient(rgba(255,225,74,.75) 0 12deg,transparent 12deg 30deg);-webkit-mask:radial-gradient(circle,#000 35%,transparent 68%);mask:radial-gradient(circle,#000 35%,transparent 68%);animation:strahl 3s linear infinite}.fund.herz i{background:radial-gradient(circle,rgba(255,255,255,.95) 8%,rgba(255,110,135,.65) 36%,transparent 68%)}
+@keyframes strahl{to{transform:rotate(1turn)}}
+#hutliste .frisch{animation:frisch .7s cubic-bezier(.3,1.6,.5,1)}@keyframes frisch{0%{transform:scale(.8)}35%{transform:scale(1.1) rotate(-2deg);box-shadow:0 0 0 7px var(--gelb),0 0 40px #fff}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.fund i,#hutliste .frisch{animation:none}}
