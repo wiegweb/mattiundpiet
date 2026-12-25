@@ -82,7 +82,7 @@ function buried(c, m, x, y, h, j) {
 
 // ---------- Plattformen ----------
 function platProp(kind, w) {
-  const k = 'pl_' + kind + w; if (PROP[k]) return k; const H = { schiff: 200, rail: 90, ast: 60, wolke: 80, puff: 80, basalt: 80, broesel: 80, lift: 70, balkon: 66 }[kind] || 50, up = { schiff: 130, wolke: 26, puff: 26, balkon: 46, lift: 20 }[kind] || 14;
+  const k = 'pl_' + kind + w; if (PROP[k]) return k; const H = { schiff: 200, rail: 90, ast: 60, wolke: 80, puff: 80, basalt: 80, broesel: 80, lift: 70, balkon: 66, longtail: 90, fels: 110 }[kind] || 50, up = { schiff: 130, wolke: 26, puff: 26, balkon: 46, lift: 20, longtail: 96 }[kind] || 14;
   def(k, w + 60, H + up, 30, up, c => {
     switch (kind) {
       case 'wolke': case 'puff': { const a = kind === 'puff' ? '#cfe4ff' : '#fff', n = Math.max(4, Math.round(w / 32)), B = []; for (let i = 0; i <= n; i++) B.push([el(i * w / n, 17 + (i % 2) * 5, 19 + (i % 3) * 3), a]); B.push([rr(-6, 8, w + 12, 26, 13), a]); toon(c, B, 3.4); c.fillStyle = kind === 'puff' ? 'rgba(80,120,210,.35)' : 'rgba(130,150,210,.35)'; c.fill(rr(0, 26, w, 9, 5)); c.fillStyle = 'rgba(255,255,255,.9)'; for (let i = 0; i < n; i++) c.fill(el((i + .4) * w / n, 9, 12, 6)); break; }
@@ -92,6 +92,10 @@ function platProp(kind, w) {
       case 'schiff': toon(c, [[rr(w - 92, -78, 66, 74, 5), '#fff'], [rr(w - 98, -86, 78, 12, 4), '#e0303a'], [rr(w - 62, -118, 18, 34, 3), '#27304f'], [pa(`M-18 0 H${w + 14} C${w + 2} 34 ${w - 14} 52 ${w - 34} 62 H22 C4 48 -10 28 -18 0Z`), '#2f5fd0'], [rr(-20, -5, w + 38, 13, 4), '#ffc928']], 4); win(c, w - 84, -66, 22, 24, '#ffe29a'); win(c, w - 56, -66, 22, 24, '#ffe29a'); c.fillStyle = '#fff'; c.fillRect(6, 24, w - 34, 6); break;
       case 'basalt': case 'broesel': { const n = Math.round(w / 26), B = []; for (let i = 0; i < n; i++) B.push([rr(i * w / n, 0, w / n - 1, 24 + (i * 7 % 5) * 8, 4), i % 2 ? '#6b5062' : '#59414f']); toon(c, B, 3.4); ln(c, '#a5829a', 4, 4, 4, w - 6, 4); if (kind === 'broesel') { ln(c, '#ff8a2a', 3, w * .3, 4, w * .36, 18, w * .28, 28); ln(c, '#ff8a2a', 3, w * .66, 4, w * .6, 14, w * .7, 26); } break; }
       case 'ast': toon(c, [[pa(`M0 2 C${w * .3} -4 ${w * .7} 6 ${w} 0 V11 C${w * .7} 18 ${w * .3} 10 0 16Z`), '#a8623a'], [el(w * .82, 14, 30, 12), '#2f7d55'], [el(w * .15, 16, 24, 10), '#2f7d55']], 3.2); c.fillStyle = '#4fa56e'; c.fill(el(w * .8, 11, 18, 5)); c.fill(el(w * .14, 13, 14, 4)); break;
+      case 'schaukel': toon(c, [[rr(0, 0, w, 14, 6), '#d89a56']], 3.2); ln(c, '#f4c98c', 3, 7, 4, w - 7, 4); break;
+      case 'bambus': toon(c, Array.from({ length: 3 }, (_, i) => [rr(-4 + (i % 2) * 6, i * 9, w + 4, 11, 5), i % 2 ? '#c9a548' : '#e0c266']), 3); for (let x = 26; x < w - 8; x += 44) { ln(c, '#8f7030', 2.4, x, 2, x, 9); ln(c, '#8f7030', 2.4, x + 18, 11, x + 18, 18); } for (const x of [16, w - 24]) toon(c, [[rr(x, -3, 9, 34, 3), '#a9743f']], 2.2); break;
+      case 'fels': toon(c, [[pl(0, 2, 12, 0, w * .5, -2, w - 12, 0, w, 3, w - 14, 46, w * .7, 86, w * .32, 92, 14, 52), '#4f566e']], 3.6); c.fillStyle = '#747c98'; c.fill(pl(4, 3, w * .5, 0, w - 4, 4, w * .62, 18, w * .2, 20)); c.fillStyle = '#5fae4a'; c.fill(pa(`M2 5 C${w * .2} -9 ${w * .8} -9 ${w - 2} 5 C${w * .8} 14 ${w * .7} 6 ${w * .5} 11 C${w * .35} 6 ${w * .2} 15 2 5Z`)); break;
+      case 'longtail': toon(c, [[pa(`M-22 -8 H${w * .7} C${w * .86} -10 ${w} -30 ${w + 20} -84 L${w + 27} -80 C${w + 22} -16 ${w} 26 ${w * .8} 38 H20 C0 34 -16 16 -22 -8Z`), '#b5652f'], [pa(`M-20 -1 H${w * .72} C${w * .9} -4 ${w * .98} -20 ${w + 8} -40 L${w + 12} -30 C${w} 0 ${w * .9} 10 ${w * .74} 11 H-16Z`), '#35b6c4']], 3.6); toon(c, [[rr(0, -8, w * .72, 9, 4), '#e8b878']], 2.4); for (const [i, q] of [[0, '#ff4a6e'], [1, '#ffe14a'], [2, '#5fd86a']]) { ln(c, INK, 8, w + 10 + i * 4, -58 + i * -7, w + 24 + i * 2, -36 + i * -5); ln(c, q, 4.6, w + 10 + i * 4, -58 + i * -7, w + 24 + i * 2, -36 + i * -5); } ln(c, INK, 8, -18, -4, -28, 30); break;
       case 'floss': toon(c, Array.from({ length: Math.round(w / 22) }, (_, i) => [rr(i * 22, 0, 21, 20, 7), i % 2 ? '#c98f56' : '#b57a45']), 3.2); ln(c, '#f3e2bd', 4, 6, 10, w - 8, 10); break;
       case 'fluegel': toon(c, [[rr(0, 0, w, 13, 4), '#f6ead2'], [rr(w / 2 - 9, 10, 18, 14, 3), '#8a5a3a']], 3.2); for (let x = 12; x < w - 6; x += 18) ln(c, '#c9a878', 2.4, x, 2, x, 11); break;
       default: toon(c, [[rr(10, 10, 9, 34, 2), '#8a5526'], [rr(w - 19, 10, 9, 34, 2), '#8a5526'], [rr(0, 0, w, 18, 5), '#d89a56']], 3.2); ln(c, '#f4c98c', 3.4, 6, 5, w - 6, 5); for (let x = 36; x < w - 8; x += 38) ln(c, '#8a5526', 2.4, x, 2, x, 16);
@@ -102,13 +106,14 @@ function drawPlat(c, p, t) {
   if (p.kind === 'unsichtbar' || p.gone) return; let a = 1, sx = 0;
   if (p.kind === 'puff') { a = p.sol ? 1 : .22; if (p.warn) sx = Math.sin(t * 50) * 2; } if (p.kind === 'broesel' && p.br > 0) sx = Math.sin(t * 60) * 3;
   const n = platProp(p.kind, p.w); c.globalAlpha = a; if (p.kind === 'rail' && p.sl) { c.save(); c.transform(1, p.sl, 0, 1, p.x, p.y); put(c, n, 0, 0); c.restore(); return; } put(c, n, p.x + sx + (SPR[n + '0'] ? p.w / 2 : 0), p.y + (p.fall || 0)); c.globalAlpha = 1;   // gerenderte Bilder sind mittig verankert
+  if (p.kind === 'schaukel') { const e = p.pend; for (const s of [-1, 1]) for (const [w, q] of [[7, INK], [3.4, '#e8c98a']]) ln(c, q, w, e.x + s * (p.w / 2 - 10), e.y, p.x + p.w / 2 + s * (p.w / 2 - 10), p.y + 2); }
   if (p.kind === 'lift') { ln(c, 'rgba(18,20,31,.55)', 3, p.x + 8, p.y, p.x + 8, p.y - 900); ln(c, 'rgba(18,20,31,.55)', 3, p.x + p.w - 8, p.y, p.x + p.w - 8, p.y - 900); }
 }
 
 // ---------- Hintergründe: Panorama hinten, durchlaufende Kulisse vorn ----------
 const BG = { // near: vordere Kulisse, low: etwas tiefer setzen, grade: Tönung oben, top: Himmelsfarbe ganz oben
   ost1: { near: 1, grade: ['#bfe6ff', .10] }, ost2: { grade: ['#dfeaf2', .10] }, dus1: { near: 1, low: 20, grade: ['#bfd8ff', .10] }, dus2: { near: 1, low: 20, grade: ['#bfd8ff', .10] }, atl1: { near: 1, grade: ['#cfeaff', .10] }, atl2: { grade: ['#fff2dc', .08] },
-  lan1: { near: 1, grade: ['#cfe0f2', .08] }, lan2: { near: 1, grade: ['#5a4a4a', .16] }, lan3: { near: 1, grade: ['#e8e2d6', .08] }, boss1: { grade: ['#4a3a9a', .16] }, boss2: { grade: ['#fff4e4', .10] }
+  lan1: { near: 1, grade: ['#cfe0f2', .08] }, lan2: { near: 1, grade: ['#5a4a4a', .16] }, lan3: { near: 1, grade: ['#e8e2d6', .08] }, tha1: { near: 1, grade: ['#c8f0ff', .06] }, tha2: { near: 1, grade: ['#d8f5d0', .06] }, tha3: { near: 1, grade: ['#ffd0a8', .10] }, boss1: { grade: ['#4a3a9a', .16] }, boss2: { grade: ['#fff4e4', .10] }
 };
 const loadBG = th => Promise.all([loadImg('b_' + th, `bg/${th}_0.webp`), BG[th].near ? loadImg('n_' + th, `bg/${th}_1.webp`) : 0]);
 let raysC;
@@ -136,8 +141,9 @@ function vulkan(c, x, y, z, t, a, VW) { // Lavafontäne und Rauch über dem Krat
 // ---------- Meer ----------
 const LAVASEE = ['#ffd25e', '#ff8a2c', '#d23a18', '#6a1218'];
 const SEE = ['#7fdcd2', '#2b9fae', '#0f6a86', '#0b3f5e'];
+const THASEE = ['#a4f3df', '#35cfc8', '#1290b4', '#0b4f7a'];
 function drawSea(c, L, cam, VW, VH, t) {
-  const lava = L.lavasee, farben = lava ? LAVASEE : SEE;
+  const lava = L.lavasee, farben = lava ? LAVASEE : G.id === 'tha' ? THASEE : SEE;
   let x0 = Math.max(0, Math.floor(cam.x / 14) * 14 - 14); const x1 = cam.x + VW + 28; const pts = [];
   const flush = () => { if (pts.length < 4) { pts.length = 0; return; } const n = pts.length, B = cam.y + VH + 50; let mn = 1e9; for (let i = 1; i < n; i += 2) mn = Math.min(mn, pts[i]);
     const wave = (o, k) => { const p = new Path2D(); p.moveTo(pts[0], B); for (let i = 0; i < n; i += 2) p.lineTo(pts[i], pts[i + 1] + o + (k ? Math.sin(pts[i] / (70 + k * 22) + t * (1.4 + k * .3) + k * 2) * (6 + k * 3) : 0)); p.lineTo(pts[n - 2], B); p.closePath(); return p; };
@@ -152,7 +158,7 @@ function drawSea(c, L, cam, VW, VH, t) {
 function drawGap(c, g, cam, VH, t) { // Wasser, Lava oder Abgrund in Lücken
   const y = g.y + 58, bot = cam.y + VH + 40; if (g.kind === 'void') { c.fillStyle = G.id === 'boss' ? lg(c, 0, g.y + 60, 0, g.y + 460, 'rgba(40,26,96,0)', 'rgba(40,26,96,.75)') : lg(c, 0, g.y + 6, 0, g.y + 170, 'rgba(20,17,24,.62)', 'rgba(16,13,20,.97)'); c.fillRect(g.x0, g.y + 6, g.x1 - g.x0, Math.max(0, bot - g.y)); return; }
   const la = g.kind === 'lava', x0 = g.x0 - 3, x1 = g.x1 + 3, w = (x, k) => Math.sin(x / 38 + t * (la ? 1.6 : 2.6) + k) * (la ? 5 : 4) + Math.sin(x / 17 - t * 2 + k) * 2; if (la) glow(c, (x0 + x1) / 2, y + 10, (x1 - x0) * .8 + 120, '#ff6a1e', .8);
-  const W = (o, k) => { const p = new Path2D(); p.moveTo(x0, bot); for (let x = x0; x < x1; x += 10) p.lineTo(x, y + o + w(x, k)); p.lineTo(x1, y + o + w(x1, k)); p.lineTo(x1, bot); p.closePath(); return p; }, fl = G.id === 'dus' ? ['#7fa9c4', '#3f7396', '#1f4460', '#12293c'] : G.id === 'ost' ? ['#8fc6d6', '#4a93ac', '#255a74', '#16384a'] : SEE;
+  const W = (o, k) => { const p = new Path2D(); p.moveTo(x0, bot); for (let x = x0; x < x1; x += 10) p.lineTo(x, y + o + w(x, k)); p.lineTo(x1, y + o + w(x1, k)); p.lineTo(x1, bot); p.closePath(); return p; }, fl = G.id === 'dus' ? ['#7fa9c4', '#3f7396', '#1f4460', '#12293c'] : G.id === 'ost' ? ['#8fc6d6', '#4a93ac', '#255a74', '#16384a'] : G.id === 'tha' ? THASEE : SEE;
   c.fillStyle = la ? lg(c, 0, y, 0, y + 240, '#ffd25e', '#ff8a2c', '#d23a18', '#6a1218') : lg(c, 0, y, 0, y + 260, ...fl); c.fill(W(0, 0)); c.save(); c.clip(W(0, 0)); for (let k = 1; k < 4; k++) { c.fillStyle = la ? `rgba(150,20,10,${.14 + k * .05})` : 'rgba(8,40,66,.16)'; const q = W(k * 30, k * 1.9); c.fill(q); c.strokeStyle = la ? 'rgba(255,220,120,.4)' : 'rgba(230,250,255,.3)'; c.lineWidth = 2.4; c.stroke(q); }
   if (la) for (let i = 0; i < (x1 - x0) / 70; i++) { const X = x0 + ((hash(i + g.x0) * (x1 - x0) + t * 14) % (x1 - x0)), Y = y + 16 + w(X, 0) + hash(i + 3) * 26; c.fillStyle = '#4a1c14'; c.fill(el(X, Y, 13 + hash(i) * 12, 4.5)); c.fillStyle = '#6e2c1c'; c.fill(el(X - 2, Y - 1.4, 10 + hash(i) * 9, 2.4)); } c.restore();
   c.beginPath(); for (let x = x0; x <= x1; x += 10) { const Y = y + w(x, 0) + 2; x === x0 ? c.moveTo(x, Y) : c.lineTo(x, Y); } c.strokeStyle = la ? '#fff3b0' : 'rgba(255,255,255,.92)'; c.lineWidth = 4.4; c.stroke();

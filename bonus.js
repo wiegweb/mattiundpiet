@@ -103,6 +103,22 @@ const BONUS = {
       b.zone({ mode: 'foot', bg: 'lan3', hot: 1 }); b.goal(330).d('yacht', 640, 0).d('palme', 820, 1).d('casa', 1080, 0).flat(1500);
     }
   },
+  tha: {
+    name: 'Dschungelrutsche', sub: 'Vom Wasserfall bis hinunter ans Meer', tempo: 1.4,
+    build(b) {
+      const bach = (w, drop, amp, n = 8) => { b.spur(w, n, 60); const m = b.mat; b.mat = 'sea'; const y = b.y; b._p(w, t => y + drop * t, t => amp * sat(t * 10) * sat((1 - t) * 10)); b.y = y + drop; b.mat = m; return b; };
+      const wald = w => { for (let x = 120; x < w - 80; x += 330) b.d(['banane', 'kopalme', 'farn', 'brocken'][Math.round(x / 330) % 4], x, Math.round(x / 330) % 2, { dy: 14 }); return b; };
+      b.mat = 'grass'; b.zone({ mode: 'surf', bg: 'tha2', hot: 1, hint: 'Rutscht den Dschungelbach hinunter!' });
+      b.ent('wasserfall', 140, 0, { w: 220, h: 480 }).d('farn', 420, 1).flat(600).slope(500, -160); bach(2500, 460, 36);
+      b.kick(240, 110).tief(140).flug(8, 950); wald(900).slope(900, -220).turbo(80); bach(2300, 700, 45); b.flat(300).wurf(260, 1300, 4).ent('ring', 800, 390).tief(0).flat(700).slope(600, -160);
+      bach(3000, 720, 70, 9); b.kick(260, 130).tief(260).flug(9, 1050).gap(720).ent('wasserfall', -360, -60, { w: 260, h: 420 }); wald(900).slope(900, -260).turbo(100).flat(300);
+      b.zone({ mode: 'surf', bg: 'tha2', hot: 1, hint: 'Der große Wasserfall!' }); bach(3200, 1900, 30, 11); b.flat(160).kick(280, 150).tief(320).flug(11, 1200).gap(700).slope(900, -300).ent('ring', -300, 300);
+      for (let i = 0; i < 3; i++) b.flat(300).wurf(220, 1050, 4).tief(0).flat(700).slope(700, -190);
+      b.ent('ballon', 900, 240); bach(3200, 640, 85, 10); b.kick(240, 120).tief(200).flug(9, 1000); wald(1000).slope(1000, -360).turbo(80); bach(2400, 820, 40);
+      b.mat = 'sand'; b.zone({ mode: 'surf', bg: 'tha3', hot: 1, hint: 'Und raus aufs Meer!' }); b.kick(260, 130).tief(160).flug(9, 1000).slope(900, -200).turbo(100).flat(200); b.ent('ring', 700, 320).ent('ring', 1100, 240).ent('ballon', 1700, 260); bach(3000, 60, 100, 10); b.kick(260, 120).flug(8, 950).d('kopalme', 520, 0).d('huette', 820).flat(1200);
+      b.zone({ mode: 'foot', bg: 'tha3', hot: 1 }); b.goal(330).d('kopalme', 620, 1).d('kajak', 900).d('kopalme', 1160, 2).flat(1500);
+    }
+  },
   boss: {
     name: 'Regenbogenbahn', sub: 'Die Rutsche über den Gewitterwolken', tempo: 1.35,
     build(b) {
@@ -120,7 +136,7 @@ const BONUS = {
   }
 };
 for (const k in BONUS) Object.assign(BONUS[k], { bonus: 1, id: k, gem: LEVELS[k].gem, song: 'bonus', item: LEVELS[k].item, itemName: LEVELS[k].itemName });
-const bonusStoffe = id => ({ ost: ['sand'], dus: ['promenade'], atl: [], lan: ['asche'], boss: ['bogen'] })[id];      // Bodentexturen, die das Hauptlevel nicht hat
+const bonusStoffe = id => ({ ost: ['sand'], dus: ['promenade'], atl: [], lan: ['asche'], tha: [], boss: ['bogen'] })[id];      // Bodentexturen, die das Hauptlevel nicht hat
 
 // ---------- Tor, Schilder, Turbo, Looping, Katapult, Aufwind ----------
 Object.assign(E, {
@@ -165,6 +181,7 @@ Object.assign(E, {
     d(c, e, t) { c.save(); c.lineCap = c.lineJoin = 'round'; for (let i = 0; i < 6; i++) { const u = (t * .7 + i / 6) % 1, y = e.y - 40 - u * 720; c.strokeStyle = `rgba(255,255,255,${.9 * Math.sin(u * Math.PI)})`; c.lineWidth = 9; c.beginPath(); c.moveTo(e.x - 38, y); c.lineTo(e.x, y - 32); c.lineTo(e.x + 38, y); c.stroke(); } c.restore(); }
   }
 });
+E.katapult.d = (alt => function (c, e, t) { if (e.v !== 4) { alt.call(this, c, e, t); return; } shadow(c, e.x - 60, e.y - 2, 90); c.save(); c.translate(e.x - 120, e.y + 4); c.rotate(-(e.sq || 0) * .14); put(c, 'ele', 0, 0, 8); c.restore(); })(E.katapult.d);      // v 4: Elefant wirft
 HINTEN.looping = HINTEN.turbo = HINTEN.thermik = HINTEN.insel = 1;
 
 function loopFahrt(p, dt) { // einmal innen im Kreis herum

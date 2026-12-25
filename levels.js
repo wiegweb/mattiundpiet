@@ -62,7 +62,7 @@ const GROSS = {
 // Speicherfahnen je Level für leicht, mittel und schwer; superschwer wie schwer (feste Stellen: eben, ohne Gegner und Loch daneben)
 const FAHNEN = {
   ost: [[8750, 15380, 20220], [8750, 15380], [15380]], dus: [[12150, 16060, 22350], [12150, 22350], [16060]], atl: [[14730, 22970, 29730], [14730, 29730], [22970]],
-  lan: [[11580, 16840, 22020], [11580, 22020], [16840]], boss: [[4180, 6300, 9740], [4180, 9740], [9740]]
+  lan: [[11580, 16840, 22020], [11580, 22020], [16840]], tha: [[12080, 21850, 30180], [12080, 30180], [21850]], boss: [[4180, 6300, 9740], [4180, 9740], [9740]]
 };
 
 const LEVELS = {
@@ -203,6 +203,43 @@ const LEVELS = {
       b.mat = 'asche'; b.zone({ mode: 'foot', bg: 'lan3', hot: 1, safe: 1 }); b.d('palme', 120, 0).d('yacht', 330, 0).d('lavastein', 470, 2).d('yacht', 600, 1).d('casa', 1010, 1).d('palme', 1220, 1).row(60, 50, 6).goal(760).flat(1300);
     }
   },
+  tha: {
+    name: 'Thailand', sub: 'Palmen, Dschungel und Elefanten', gem: 5, song: 'tha', item: 'mango', itemName: 'Mangos',
+    build(b) {
+      b.mat = 'sand'; b.zone({ mode: 'foot', bg: 'tha1', hint: 'Auf die schiefe Palme kann man klettern!' });
+      b.d('kopalme', 60, 0).d('liege', 290, 0).d('strohhut', 385).row(300, 50, 5).schiefpalme(620).row(700, 130, 5, 52).row(1000, 420, 3).ent('wisp', 1060).crate(1230).d('farn', 1380, 1).flat(1450);
+      b.ent('sack', 150).arc(100, 210, 100, 110, 4).huette(480).row(436, 312, 3).ent('wisp', 700).ent('seeigel', 900).arc(800, 80, 200, 90, 6).d('kopalme', 1080, 1).d('liege', 1180, 1).crate(1010).flat(1300);
+      b.tipp(20, 'Kokosnüsse! Wo es rot leuchtet, fällt gleich eine runter!').d('kopalme', 250, 0).ent('kokos', 296, undefined, { h: 318 }).d('kopalme', 470, 1).ent('kokos', 430, undefined, { h: 290 }).d('kopalme', 700, 2).ent('kokos', 722, undefined, { h: 336 }).hug(150, 50, 13, 50).ent('knuff', 600).flat(960);
+      b.kajakschaukel(260).row(214, 200, 3).arc(120, 300, 280, 50, 6).ent('seeigel', 210).ent('seeigel', 310).crate(560).crate(616, 0, 2).ent('wisp', 780).d('farn', 860, 0).flat(980);
+      b.tipp(10, 'Der kleine Elefant spritzt euch hoch!').ent('elefant', 330, undefined, { up: 1050 }).plat(460, 420, 200, 'bambus').row(480, 470, 4).plat(750, 330, 170, 'bambus').row(770, 380, 3).himmel([720, 600, 150], [500, 790, 150], [740, 970, 150], [510, 1160, 190]).item(620, 620).ent('wisp', 760).d('kopalme', 960, 0).d('brocken', 1080, 0).flat(1180);
+      b.tipp(20, 'Zu niedrig! ▼ halten und drunter durchschlittern!').d('farn', 130, 0).sperre(470).ent('seeigel', 760).tipp(700, 'Spuckwolken! Hohe Kugeln: ducken. Tiefe Kugeln: springen!').spuck(1240).huette(1000).row(956, 312, 3).sperre(1520).flat(1700);
+      // langer Holzsteg über dem Wasser
+      b.mat = 'steg'; b.slope(260, 50).hug(-200, 50, 10).flat(520).gap(240).mov(-190, 34, 150, 'longtail', 0, 26, 3.4).arc(-230, 130, 230, 60, 6).flat(420).ent('wisp', -140).gap(620).mov(-590, 34, 150, 'longtail', 40, 0, 4).mov(-370, 34, 150, 'longtail', 0, 40, 3, .3).mov(-180, 34, 130, 'longtail', 0, 26, 3.6, .6).arc(-600, 130, 580, 70, 11).ent('hover', -300, 330).flat(700).ent('flitz', -380, 200).crate(-560).ent('knuff', -300);
+      b.mat = 'sand'; b.slope(260, -50).d('liege', 80, 0).ent('sack', 260).arc(220, 210, 80, 110, 4).d('kopalme', 420, 2).ent('kokos', 440, undefined, { h: 336 }).ent('wisp', 640).flat(860);
+      // Dschungel mit Wasserfall
+      b.mat = 'grass'; b.zone({ mode: 'foot', bg: 'tha2', hot: 1, hint: 'Ab in den Dschungel! Mit den Schaukeln geht es über den Fluss.' });
+      b.d('banane', 120).d('farn', 260, 0).hug(40, 50, 14).ent('wisp', 480).slope(500, 120).flat(300);
+      b.astschaukel(90, { T: 3.6 }).flat(200).gap(420).arc(-400, 150, 380, -60, 8).flat(260).d('farn', -160, 1).crate(-90);
+      b.ent('knuff', 300).d('banane', 180).d('brocken', 560, 1).ent('felsen', 760).arc(680, 80, 170, 80, 5).step(0).flat(980);
+      b.step(110).flat(330).row(-280, 50, 4).step(110).ent('spuck', 420).d('farn', 120, 1).flat(700).step(-220).flat(460).ent('wisp', -200);
+      b.gap(1240).ent('wasserfall', -620, -44, { w: 300, h: 560 }).plat(-1170, 30, 150, 'fels').plat(-950, 90, 130, 'fels').plat(-740, 150, 240, 'fels').plat(-420, 90, 130, 'fels').plat(-200, 30, 150, 'fels').arc(-1160, 90, 1080, 130, 16).plat(-960, 330, 130, 'bambus').plat(-700, 470, 160, 'bambus').item(-620, 560).plat(-410, 330, 130, 'bambus').row(-940, 380, 2).row(-390, 380, 2).ent('hover', -330, 260).flat(420);
+      b.d('banane', 90).sperre(420).d('farn', 640, 0).ent('knuff', 800).sperre(1090).spuck(1500, undefined, { erst: 1 }).d('brocken', 1240, 1).crate(960).flat(1700);
+      b.astschaukel(40, { T: 3.4 }).flat(150).gap(440).arc(-420, 150, 400, -60, 8).flat(190).astschaukel(-60, { T: 3.4, ph: .5 }).flat(60).gap(440).arc(-420, 150, 400, -60, 8).flat(320).crate(-130).crate(-74, 0, 2);
+      b.ent('wirbel', 640, 170).d('banane', 160).ent('elefant', 420, undefined, { up: 980, ph: .4 }).plat(560, 380, 200, 'bambus').row(580, 430, 4).ent('wisp', 840).d('farn', 960, 1).slope(500, -120).flat(620).d('brocken', -260, 0);
+      // auf dem Elefanten durchs flache Wasser in den Sonnenuntergang
+      b.mat = 'sand'; b.zone({ mode: 'camel', bg: 'tha3', hot: 1, hint: 'Spring auf den Elefanten! Ab durchs flache Wasser!' });
+      const flach = w => { b.sea(w, 13); b.mat = 'sand'; return b; };
+      b.hug(100, 60, 12).d('kopalme', 260, 1).flat(500).slope(400, -50).hug(40, 60, 20, 56); b.ent('felsen', 560, undefined, { sea: 1 }).arc(460, 80, 220, 90, 6).ent('ballon', 1000, 110); flach(1300);
+      b.ent('kokos', 420, undefined, { h: 430, frei: 1 }).ent('felsen', 760, undefined, { sea: 1 }).arc(660, 80, 220, 90, 6).ent('buoy', 1180, undefined, { sea: 1 }).arc(1080, 80, 220, 90, 6); flach(1500);
+      b.kick(170, 60).gap(320).arc(-320, 130, 320, 80, 7).flat(420).d('kopalme', -300, 0).spuck(760, undefined, { sea: 1 }).hug(60, 60, 9, 56).ent('ring', 1080, 170); flach(1400);
+      b.bumps(900, 80, 2).ent('seeigel', 260).arc(160, 80, 220, 90, 6).ent('seeigel', 700).arc(600, 80, 220, 90, 6).ent('kokos', 480, undefined, { h: 430, frei: 1 }).flat(940).kick(170, 60).gap(320).arc(-320, 140, 320, 90, 7).flat(320);
+      b.ent('felsen', 420, undefined, { sea: 1 }).ent('felsen', 1180, undefined, { sea: 1 }).ent('ring', 420, 180).ent('ring', 800, 180).plat(620, 150, 420, 'bambus').row(650, 200, 7, 52).item(830, 330).ent('buoy', 1560, undefined, { sea: 1 }).arc(1460, 80, 220, 90, 6); flach(2000);
+      b.flat(200).gap(240).flat(320).gap(240).flat(320).gap(240).arc(-1360, 90, 240, 90, 5).arc(-800, 90, 240, 90, 5).arc(-240, 90, 240, 90, 5).flat(300);
+      b.hug(40, 60, 24, 56).ent('kokos', 480, undefined, { h: 430, frei: 1 }).ent('kokos', 900, undefined, { h: 430, frei: 1 }).spuck(1500, undefined, { sea: 1, erst: 1 }).ent('ballon', 1220, 110).ent('hover', 1900, 230); flach(2100);
+      b.flat(260).kick(190, 80).gap(420).arc(-420, 160, 420, 110, 9).flat(420);
+      b.zone({ mode: 'foot', bg: 'tha3', hot: 1, safe: 1 }); b.d('kopalme', 130, 1).d('kajak', 420).schaukel(420, 262, 176, { a: .42, T: 2.6, w: 92 }).row(60, 50, 6).goal(860).d('huette', 1180).d('liege', 650, 1).d('kopalme', 1420, 0).flat(1500);
+    }
+  },
   boss: {
     name: 'Gewitterburg', sub: 'Captain Grummel wartet', gem: 4, song: 'boss', item: 'blitz', itemName: 'Blitze',
     build(b) {
@@ -223,7 +260,7 @@ const LEVELS = {
     }
   }
 };
-const ORDER = ['ost', 'dus', 'atl', 'lan', 'boss'];
+const ORDER = ['ost', 'dus', 'atl', 'lan', 'tha', 'boss'];
 
 // Schwierigkeit: leicht lässt von jeder Gegnerart jeden dritten weg (die ersten beiden bleiben), schwer setzt an freien, ebenen Stellen welche dazu
 const GEGNER = ['wisp', 'knuff', 'spuck', 'hover', 'flitz', 'wirbel', 'wache'];

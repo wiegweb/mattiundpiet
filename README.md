@@ -67,6 +67,7 @@ In jeder Welt führt ein Weg über Wolken zu einem Tor hoch oben. Dahinter gibt 
 | Düsseldorf | Skatepark am Rhein: Halfpipes, Loopings, Downhill | auf dem Balkon über der Fontäne |
 | Atlantikküste | Dune du Pilat: Sandboarden | auf der Wolke nach dem großen Bunker |
 | Lanzarote | Lavasurfen den Vulkan hinunter | auf dem Basalt über dem ersten Geysir |
+| Thailand | Dschungelrutsche: vom Wasserfall bis ans Meer | auf dem Bambus über dem ersten Elefanten |
 | Gewitterburg | Regenbogenbahn | auf den Wolken über der Fontäne |
 
 Die Strecken stehen in `bonus.js` unter `BONUS`, die Aufstiege in `levels.js` (`himmel`).
@@ -81,11 +82,12 @@ Nach jeder Änderung die Versionsnummer hinter `?v=` in `index.html` überall gl
 |---|---|
 | `index.html`, `style.css` | Bildschirme und Aussehen |
 | `core.js` | Schwierigkeit, Spielstand (nur auf dem Gerät), Eingabe, Klang |
-| `levels.js` | Aufbau der fünf Level |
+| `levels.js` | Aufbau der sechs Level |
 | `world.js`, `art.js` | Hintergründe, Boden, Figuren zeichnen |
 | `game.js` | Physik, Kamera, Ablauf |
 | `wesen.js` | Die zähen Wolkenwesen Rumpel, Hopsi und Kuller (Ruhezeit, Treffer und Anzahl in `GRADE`) |
 | `feinde.js`, `mehr.js`, `strand.js` | Gegner, Endgegner, Hindernisse, Strand |
+| `thai.js` | Thailand: Elefanten, Palmen, Kokosnüsse, Schaukeln |
 | `bonus.js` | Bonuslevel: Strecken, Tor, Loopings, Turbo |
 | `ui.js` | Menüs, Anzeigen, Touch-Tasten |
 | `atlas.js`, `props.js` | Lage der Figuren und Dinge in den Bildern aus `fig/` |

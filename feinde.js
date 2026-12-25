@@ -1,6 +1,6 @@
 // ============ Grummels Bande und Captain Grummel ============
 // Sprites von den Figurenbögen: GRA[name] = [x, y, w, h, ankerX, ankerY, mitteX, mitteY, Bildpunkte je Zeichenpunkt, Bogen]
-const WART = { ost: 'w', dus: 'w', atl: 'eis', lan: 'feuer', boss: 'blitz', _t: 'w' };          // Wolkenwisp-Variante je Level
+const WART = { ost: 'w', dus: 'w', atl: 'eis', lan: 'feuer', tha: 'w', boss: 'blitz', _t: 'w' };          // Wolkenwisp-Variante je Level
 const WCOL = { w: ['#ffe14a', '#c9d2ea'], eis: ['#8fe6ff', '#ffffff'], feuer: ['#ff8a2a', '#ffd25e'], blitz: ['#d58bff', '#ffffff'] };
 const gspr = (c, n, x, y, k) => { const f = GRA[n], s = k / f[8]; c.drawImage(IMG[f[9]], f[0], f[1], f[2], f[3], x - f[4] * s, y - f[5] * s, f[2] * s, f[3] * s); };   // Anker: Boden unter der Figur
 const gmid = (c, n, x, y, k) => { const f = GRA[n], s = k / f[8]; c.drawImage(IMG[f[9]], f[0], f[1], f[2], f[3], x - f[6] * s, y - f[7] * s, f[2] * s, f[3] * s); };   // Anker: Körpermitte

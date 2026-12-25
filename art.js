@@ -189,14 +189,14 @@ const starPath = (r, r2 = r * .52, n = 5, x = 0, y = 0) => { const p = new Path2
 def('star', 44, 44, 22, 22, c => { toon(c, [[starPath(15, 8.4), '#ffc928']], 3); c.fillStyle = '#fff3a0'; c.fill(starPath(8, 4.4, 5, -1, -1)); });
 def('heart', 60, 56, 30, 28, c => { toon(c, [[pa('M0 18 C-30 -2 -18 -20 0 -8 C18 -20 30 -2 0 18Z'), '#ff4560']], 3.4); c.fillStyle = '#ffb3c0'; c.fill(el(-8, -6, 4.5, 3, -.6)); });
 // Sonnenkristalle: v = Farbindex
-const GEM = [['#7fe83a', '#d8ffa0', '#0a8a36'], ['#ff2f3c', '#ffb4b8', '#98000f'], ['#2cbcff', '#c0f6ff', '#0a5ad8'], ['#ffc928', '#fff0a8', '#d98200'], ['#9a5cff', '#e4d2ff', '#5a1ec8']];
+const GEM = [['#7fe83a', '#d8ffa0', '#0a8a36'], ['#ff2f3c', '#ffb4b8', '#98000f'], ['#2cbcff', '#c0f6ff', '#0a5ad8'], ['#ffc928', '#fff0a8', '#d98200'], ['#9a5cff', '#e4d2ff', '#5a1ec8'], ['#ff6ac8', '#ffd6f0', '#b81a86']];
 def('gem', 90, 110, 45, 55, (c, v) => { const [a, b, d] = GEM[v]; toon(c, [[pl(0, -42, 26, -14, 18, 34, 0, 44, -18, 34, -26, -14), a]], 4); c.fillStyle = b; c.fill(pl(0, -42, -26, -14, -6, -12)); c.fillStyle = d; c.fill(pl(26, -14, 18, 34, 0, 44, 8, -10)); c.fillStyle = 'rgba(255,255,255,.75)'; c.fill(pl(-14, -8, -8, -8, -8, 22, -12, 24)); });
 def('tee', 64, 60, 32, 34, c => { toon(c, [[el(0, 16, 26, 6), '#fff'], [pa('M-18 -8 H18 C18 8 10 14 0 14 C-10 14 -18 8 -18 -8Z'), '#fff'], [pa('M17 -4 C30 -6 28 10 14 8 L15 4 C21 4 21 0 17 1Z'), '#fff']], 3); c.fillStyle = '#b8562a'; c.fill(el(0, -8, 16, 4)); c.fillStyle = '#ffe9c8'; c.fill(el(-4, -8, 5, 2)); c.fillStyle = '#d63b55'; c.fill(el(-3, 3, 4)); c.fillStyle = '#2f9e58'; c.fill(el(3, 5, 4, 2, -.5)); });
 def('senf', 64, 64, 32, 34, c => { toon(c, [[rr(-15, -12, 30, 32, 8), '#f2b61c'], [rr(-17, -20, 34, 10, 4), '#d8342c'], [rr(-11, -3, 22, 14, 3), '#fff3d0', 1]], 3); c.fillStyle = '#d8342c'; c.fill(starPath(6, 3, 5, 0, 4)); });
 def('muschel', 64, 60, 32, 32, c => { toon(c, [[pa('M0 18 L-10 20 L-8 14 C-28 2 -22 -20 0 -22 C22 -20 28 2 8 14 L10 20Z'), '#ffb7a1']], 3); for (const a of [-16, -8, 0, 8, 16]) ln(c, '#e2775f', 2, 0, 14, a, -15 + Math.abs(a) * .5); });
 def('echse', 70, 56, 35, 28, c => { toon(c, [[pa('M-26 12 C-30 -4 -14 -2 -10 -4 C0 -14 10 -12 14 -12 C28 -16 30 -2 18 0 C10 4 4 6 -4 6 C-16 6 -14 12 -26 12Z'), '#3fbf6a'], [el(0, 9, 4, 3), '#3fbf6a'], [el(10, 5, 4, 3), '#3fbf6a']], 3); c.fillStyle = INK; c.fill(el(20, -8, 2.2)); c.fillStyle = '#ffe14a'; for (const [x, y] of [[-6, 0], [2, -5], [9, -6]]) c.fill(el(x, y, 2)); });
 def('blitz', 60, 64, 30, 32, c => { toon(c, [[pl(6, -26, -18, 4, -3, 4, -8, 26, 18, -6, 3, -6), '#ffe14a']], 3.4); c.fillStyle = '#fffbd0'; c.fill(pl(4, -20, -10, 1, -4, 1)); });
-const ITEMS = { ost: 'tee', dus: 'senf', atl: 'muschel', lan: 'echse', boss: 'blitz' };
+const ITEMS = { ost: 'tee', dus: 'senf', atl: 'muschel', lan: 'echse', tha: 'mango', boss: 'blitz' };
 
 // ---------- Gegenstände in der Spielwelt ----------
 def('crate', 72, 72, 36, 66, c => { toon(c, [[rr(-28, -56, 56, 56, 5), '#c98544']], 3.4); c.fillStyle = '#e3a55f'; c.fill(rr(-24, -52, 48, 10, 2)); c.fill(rr(-24, -14, 48, 10, 2)); ln(c, '#8a5526', 5, -18, -38, 18, -18); ln(c, '#8a5526', 2.4, -25, -41, 25, -41); ln(c, '#8a5526', 2.4, -25, -15, 25, -15); c.fillStyle = '#ffd98a'; c.fill(starPath(9, 4.6, 5, 0, -28)); });

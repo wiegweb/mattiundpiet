@@ -188,6 +188,10 @@ const SONGS = {
     bpm: 122, bar: 16, ch: ['Am', 'G', 'F', 'E', 'Am', 'G', 'F', 'E'], lead: 'git', beat: 'clap',
     mel: 'e5.2 a5.2 e5.2 c5.2 d5.2 e5.2 c5.4 | d5.2 g5.2 d5.2 b4.2 c5.2 d5.2 b4.4 | c5.2 f5.2 c5.2 a4.2 b4.2 c5.2 a4.4 | b4.2 e5.2 g#5.2 b5.2 a5.1 g#5.1 f5.2 e5.4 | a5.4 a5.2 b5.2 c6.4 b5.2 a5.2 | g5.4 g5.2 a5.2 b5.4 a5.2 g5.2 | f5.4 f5.2 g5.2 a5.4 g5.2 f5.2 | e5.2 f5.2 g#5.2 b5.2 e6.8'
   },
+  tha: {
+    bpm: 132, bar: 16, ch: ['C', 'Am', 'F', 'G', 'C', 'Em', 'F', 'G'], lead: 'bell', beat: 'clap',
+    mel: 'g5.2 e5.2 g5.2 a5.2 c6.4 a5.2 g5.2 | e5.2 g5.2 a5.2 g5.2 e5.4 d5.2 c5.2 | f5.2 a5.2 c6.2 a5.2 g5.2 a5.2 c6.4 | d6.4 c6.2 a5.2 g5.8 | e6.2 d6.2 c6.2 a5.2 c6.4 g5.4 | g5.2 b5.2 e6.2 d6.2 b5.4 g5.4 | a5.2 c6.2 d6.2 c6.2 a5.2 g5.2 a5.4 | g5.2 a5.2 c6.2 d6.2 c6.8'
+  },
   boss: {
     bpm: 164, bar: 16, ch: ['Dm', 'Dm', 'Bb', 'A', 'Dm', 'F', 'G', 'A'], lead: 'robo', beat: 'rock',
     mel: 'd5.2 a4.2 d5.2 f5.2 e5.2 c5.2 e5.2 g5.2 | f5.4 e5.2 d5.2 a5.8 | bb5.2 a5.2 g5.2 f5.2 g5.2 f5.2 e5.2 d5.2 | c#5.4 e5.4 a5.8 | d5.2 f5.2 a5.2 d6.2 c6.4 a5.4 | c6.2 a5.2 f5.2 a5.2 c6.8 | b5.2 g5.2 b5.2 d6.2 c6.2 b5.2 a5.2 g5.2 | a5.4 c#6.4 e6.8'
