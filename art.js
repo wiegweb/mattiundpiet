@@ -53,8 +53,8 @@ function glow(c, x, y, r, col, a = 1) {
 // ---------- Matti & Piet ----------
 const CS = .556;                    // Sprite-Pixel → Welteinheiten
 const OUTFITS = [
-  { id: 'none', n: 'Alltag', cost: 0 }, { id: 'xmas', n: 'Weihnachten', cost: 0 }, { id: 'king', n: 'König', cost: 90 }, { id: 'pirate', n: 'Pirat', cost: 220 },
-  { id: 'knight', n: 'Ritter', cost: 260 }, { id: 'astro', n: 'Astronaut', cost: 300 }, { id: 'hero', n: 'Superheld', cost: 500 }, { id: 'ninja', n: 'Ninja', cost: 600 }
+  { id: 'none', n: 'Alltag', cost: 0 }, { id: 'pirate', n: 'Pirat', cost: 220 },
+  { id: 'knight', n: 'Ritter', cost: 260 }, { id: 'hero', n: 'Superheld', cost: 500 }, { id: 'ninja', n: 'Ninja', cost: 600 }, { id: 'batman', n: 'Batman', cost: 600 }
 ];
 const SPEZ = [   // Extras aus dem Kleiderschrank, zusätzlich zu Turbo-Sprint und Croc-Wurf
   { id: 'drei', n: 'Dreifachsprung', t: 'Dreimal springen drücken', cost: 100 }, { id: 'magnet', n: 'Sternenmagnet', t: 'Sterne fliegen dir zu', cost: 120 },
@@ -66,7 +66,9 @@ const LEG = {
   matti: { a: '#3a5f98', ad: '#27426c', h: '#5b86c4', b: '#ffb86c', bd: '#d98848', wa: 30, wb: 17, short: 1 }, piet: { a: '#48454f', ad: '#302e38', h: '#6b6878', b: '#48454f', bd: '#302e38', wa: 27, wb: 23, short: 0 }
 };
 const figKey = w => w.includes('_') ? w : w + '_' + ((Save.d.hat[w] && IMG['f_' + w + '_' + Save.d.hat[w]]) ? Save.d.hat[w] : 'none');
-const loadFig = (w, o = Save.d.hat[w] || 'none') => loadImg(`f_${w}_${o}`, `fig/${w}_${o}.webp`);
+const bogen = (w, o) => (o === 'batman' ? 'matti' : w) + '_' + o;      // Batman: beide teilen sich die Bilder, Piet wird ohnehin kleiner gezeichnet
+const brettV = w => w === 'piet' && Save.d.hat[w] !== 'batman' ? 1 : 0; // Brettfarbe
+const loadFig = (w, o = Save.d.hat[w] || 'none') => loadImg(`f_${w}_${o}`, `fig/${bogen(w, o)}.webp`);
 const fr = (who, n) => ATLAS[figKey(who)][n];
 function spr(c, who, n, x = 0, y = 0) { const k = figKey(who), f = ATLAS[k][n]; if (!f) return; const s = f[6]; c.drawImage(IMG['f_' + k], f[0], f[1], f[2], f[3], x - f[4] * s, y - f[5] * s, f[2] * s, f[3] * s); }
 // ---------- Beine, Umhänge und Bänder im Pixelraster der Figuren ----------
@@ -171,9 +173,9 @@ function drawHero(c, who, p) {
 }
 // Kickflip und 360: eigene Bilderfolge je Figur und Kostüm; solange sie noch lädt, bewegen sich Figur und Brett getrennt
 const TRB = { kick: 'Kickflip!', dreh: '360 Grad!' };
-const loadTrick = (w, o = Save.d.hat[w] || 'none') => { const k = `tr_${w}_${o}`; for (const i in IMG) if (i.startsWith(`tr_${w}_`) && i !== k) delete IMG[i]; return loadImg(k, `fig/tricks_${w}_${o}.webp`); };
+const loadTrick = (w, o = Save.d.hat[w] || 'none') => { const k = `tr_${w}_${o}`; for (const i in IMG) if (i.startsWith(`tr_${w}_`) && i !== k) delete IMG[i]; return loadImg(k, `fig/tricks_${bogen(w, o)}.webp`); };
 function trickBild(c, who, tr, t) {
-  const fk = figKey(who), im = IMG['tr_' + fk], v = who === 'piet' ? 1 : 0, u = sat(tr.u);
+  const fk = figKey(who), im = IMG['tr_' + fk], v = brettV(who), u = sat(tr.u);
   if (im && TRICK[fk]) { const T = TRICK[fk][tr.a], s = T[0], n = T.length - 1, q = T[1 + Math.min(n - 1, Math.floor(u * n))]; c.drawImage(im, q[0], q[1], q[2], q[3], -q[4] * s, 3 - q[5] * s, q[2] * s, q[3] * s); return; }
   if (tr.a === 'dreh') { const k = Math.cos(ease(u) * TAU); c.scale(Math.abs(k) < .28 ? .28 * (Math.sign(k) || 1) : k, 1); put(c, 'board', 0, -4, v); drawHero(c, who, { x: 0, y: -17, f: 1, t, an: 'skate', k: .7 }); return; }
   const w = sat((u - .18) / .6), hoch = Math.sin(w * Math.PI) * 16; c.save(); c.translate(0, -12); c.scale(1, Math.cos(w * TAU) || .01); put(c, 'board', 0, 8, v); c.restore(); drawHero(c, who, { x: 0, y: -17 - hoch + (hoch > 5 ? 10 : 0), f: 1, t, an: hoch > 5 ? 'up' : 'skate', k: .8 });
