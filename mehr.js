@@ -2,7 +2,7 @@
 const SPALT = 62, WANDW = 112, KUGEL = { ost: ['#8a5a34', '#c9935a', '#5c3a20'], dus: ['#a04ae0', '#e0a8ff', '#5a1f9a'], atl: ['#5fc8ff', '#e6fbff', '#1f7ac8'], lan: ['#ff7a28', '#ffe08a', '#b83210'], boss: ['#ffd23e', '#fffbe0', '#c87a10'] };
 // steckt der Kopf unter einer Wand? (x, Füße)
 const unterWand = (x, y, w = 17) => G.sper && G.sper.find(q => Math.abs(x - q.x) < WANDW / 2 + w - 5 && y > q.y - SPALT + 4 && y - 100 < q.y - SPALT);
-const wandStopp = (p, nx) => G.sper && G.sper.some(q => Math.abs(nx - q.x) < WANDW / 2 + p.w - 4 && Math.abs(nx - q.x) < Math.abs(p.x - q.x) && p.y > q.y - 430 && p.y - (p.duck ? 56 : 94) < q.y - SPALT);
+const wandStopp = (p, nx) => G.sper && (G.sper.some(q => Math.abs(nx - q.x) < WANDW / 2 + p.w - 4 && Math.abs(nx - q.x) < Math.abs(p.x - q.x) && p.y > q.y - 430 && p.y - (p.duck ? 56 : 94) < q.y - SPALT) || G.act.some(q => q.sperrig && Math.abs(nx - q.x) < q.sperrig + p.w - 4 && Math.abs(nx - q.x) < Math.abs(p.x - q.x) && p.y > q.y - q.hoch2 + 20));
 Object.assign(E, {
   sperre: {
     u(e) { for (const p of G.P) { if (p.bub || p.ko) continue; const dx = Math.abs(p.x - e.x); if (['foot', 'boss'].includes(p.mode)) { if (!e.ok && p.duck && dx < 30) { e.ok = 1; if (Math.abs(p.vx) > 150) { addStars(p, 2); pop(e.x, e.y - 150, 'Durchgeschlittert! +2', '#8ff0ff', 30); Sound.play('trick'); } } }

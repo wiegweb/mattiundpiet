@@ -39,6 +39,7 @@ class Bau {
   turm(dx, o = {}) { const X = this.x + dx, Y = this.y; this.ent('turm', dx, 0, o); this.plats.push({ x: X - 114, w: 228, y: Y - 151, kind: 'unsichtbar' }, { x: X - 78, w: 156, y: Y - 293, kind: 'unsichtbar' }); if (o.wache) this.ent('wache', dx - 88, 151, { tx: X }); return this; }
   badeturm(dx, o = {}) { const q = { x: this.x + dx - 96, w: 192, y: this.y - 119, kind: 'unsichtbar' }; this.plats.push(q); return this.ent('badeturm', dx, undefined, { q, ...o }); }
   tipp(dx, txt) { return this.ent('tipp', dx, 0, { txt }); }
+  camp(dx, v = 0) { this.plats.push({ x: this.x + dx - 102, w: 200, y: this.y - 132, kind: 'unsichtbar' }); return this.ent('camp', dx, undefined, { v, sperrig: 98, hoch2: 132 }); }      // 0 Wohnwagen, 1 Campervan
   sperre(dx) { this.plat(dx - 56, 430, 112, 'unsichtbar'); return this.ent('sperre', dx).row(dx - 46, 28, 3); }      // Wand mit niedrigem Durchschlupf
   spuck(dx, h, o = {}) { return this.ent('spuck', dx, h, o); }
   item(dx, h) { this.items.push({ x: this.x + dx, y: this.y - h, i: this.items.length }); return this; }
@@ -60,7 +61,7 @@ const GROSS = {
 
 // Speicherfahnen je Level für leicht, mittel und schwer; superschwer wie schwer (feste Stellen: eben, ohne Gegner und Loch daneben)
 const FAHNEN = {
-  ost: [[8750, 15380, 20220], [8750, 15380], [15380]], dus: [[9850, 13760, 20050], [9850, 20050], [13760]], atl: [[12830, 19470, 26230], [12830, 26230], [19470]],
+  ost: [[8750, 15380, 20220], [8750, 15380], [15380]], dus: [[9850, 13760, 20050], [9850, 20050], [13760]], atl: [[14730, 22970, 29730], [14730, 29730], [22970]],
   lan: [[11580, 16840, 22020], [11580, 22020], [16840]], boss: [[4180, 6300, 8490], [4180, 8490], [8490]]
 };
 
@@ -143,6 +144,7 @@ const LEVELS = {
       b.flat(1310).step(191).flat(40).step(-191).flat(840);                                       // Mauer in der Mitte: oben drüber
       b.ent('parasol', 130, undefined, { v: 0 }).plat(280, 300, 190, 'holz').row(300, 350, 4).ent('parasol', 560, undefined, { v: 1 }).arc(520, 260, 90, 120, 5).ent('knuff', 400).ent('wisp', 700).flat(860).item(-150, 520).plat(-230, 470, 160, 'wolke').himmel([-10, 650, 160], [-230, 840, 160], [10, 1020, 160], [-220, 1210, 160]);
       b.turm(230).row(130, 200, 2, 200).row(182, 385, 3).crate(228, 293).bunker(560, 'piet', { grau: 1, dose: [230, 30] }).d('ganiv', 470, 0).ent('wisp', 1080).crate(1200).crate(1256, 0, 2).flat(1400);
+      b.tipp(40, 'Campingplatz! Rauf auf die Dächer, Zelte federn. Vorsicht vor den Surfbrettern!').ent('sbrett', 300, undefined, { v: 0 }).arc(210, 80, 180, 80, 5).camp(620, 1).row(550, 182, 4, 46).ent('iglu', 880, undefined, { v: 0 }).arc(840, 240, 80, 110, 4).camp(1140, 0).row(1070, 182, 4, 46).ent('sbrett', 1430, undefined, { v: 1 }).ent('sbrett', 1490, undefined, { v: 2 }).arc(1360, 90, 210, 80, 5).ent('iglu', 1720, undefined, { v: 1 }).d('kiefer', 1860, 1).flat(1900);
       b.gap(190).arc(-210, 100, 220, 70, 6).tipp(60, 'Achtung, Rettungsringe! Drüberspringen oder draufhüpfen!').flat(300);
       b.d('ganiv', 210, 0).d('kiefer', 340, 1).d('bush', 460).hug(20, 50, 14).slope(760, 210).turm(210, { wache: 1 }).row(150, 345, 3).d('kiefer', 440, 2).flat(520);
       b.plat(120, 150, 150, 'ast').plat(350, 270, 150, 'ast').row(365, 320, 3).plat(580, 390, 150, 'ast').item(655, 480).arc(740, 380, 300, 40, 7).d('kiefer', 200, 1, { s: 1.15 }).d('ganiv', 330, 1).d('kiefer', 430, 2, { s: 1.3 }).d('ganiv', 560, 0).d('kiefer', 660, 3, { s: 1.4 }).d('bush', 860).ent('flitz', 500, 200).ent('knuff', 780).flat(1050);
@@ -153,6 +155,7 @@ const LEVELS = {
       b.hug(30, 50, 24, 56).slope(1400, -290).flat(200);
       b.step(-190).bunker(0, 'hang', { grau: 1, dose: [170, 40], gruss: 'Im Haifischbauch!' }).row(130, 242, 4).crate(235).row(470, 52, 8, 42).ent('wisp', 640).crate(870).ent('knuff', 1190).step(190).flat(90).step(-190).flat(1310);          // oben hinein, unten hinaus
       b.gap(190).arc(-210, 100, 220, 70, 6).flat(140).gap(190).arc(-200, 100, 210, 70, 6).d('zelt', 120, 1).ent('wisp', 260).sperre(520).turm(960).spuck(1040, 151).row(890, 345, 3).ent('knuff', 1260).flat(1480);
+      b.d('kiefer', 60, 2).ent('iglu', 220, undefined, { v: 2 }).camp(480, 0).row(410, 182, 4, 46).ent('sbrett', 760, undefined, { v: 2 }).arc(680, 90, 170, 80, 5).ent('knuff', 960).camp(1250, 1).row(1180, 182, 4, 46).ent('sbrett', 1480, undefined, { v: 0 }).flat(1600);
       b.ent('parasol', 150, undefined, { v: 2 }).arc(110, 280, 90, 120, 5).bunker(360, 'salut', { grau: 1, dose: [210, 34] }).d('zelt', 900, 2).d('zelt', 960, 3).d('ganiv', 1050, 1).flat(1200);
       b.zone({ mode: 'surf', bg: 'atl2', hot: 1, hint: 'Surfen! Über den Bunker wie über eine Rampe!' });
       b.mat = 'steg'; b.d('pfost', 120).d('pfost', 350).hug(80, 50, 12).flat(420); b.mat = 'sand'; b.slope(200, -30);

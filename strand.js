@@ -47,5 +47,8 @@ Object.assign(E, {
   badeturm: { // schwimmender Rettungsturm: drunter durch oder oben drüber
     u(e) { const L = G.L, t = G.t; e.y = L.ground(e.x, t); e.k = clamp((L.ground(e.x + 80, t) - L.ground(e.x - 80, t)) / 160, -.14, .14); e.q.y = e.y - 119; for (const p of G.P) { if (p.bub || p.ko || p.on === e.q) continue; const b = L.ground(p.x, t); if (Math.abs(p.x - e.x) < 86 && p.y > b - 100 && p.y - (p.duck ? 52 : p.h) < b - 70) { if (p.dash > 0) { if (!e.durch) { e.durch = 1; Sound.play('crate'); burst(p.x, p.y - 60, 14, ['#ff4a5a', '#fff'], { v: 340 }); } } else hurt(p, -1); } else if (!e.ok && p.duck && Math.abs(p.x - e.x) < 30) { e.ok = 1; addStars(p, 2); pop(e.x, e.y - 170, 'Weggeduckt! +2', '#8ff0ff', 30); Sound.play('trick'); } } },
     d(c, e, t) { put(c, 'badeturm', e.x, e.y - 5, 0, 1, 1, Math.atan(e.k || 0)); glow(c, e.x, e.y - 92, 70, '#ff7a6a', .25 + .25 * Math.sin(t * 6)); } },
+  camp: { u() { }, d(c, e) { shadow(c, e.x, e.y - 2, 112); put(c, 'camp', e.x, e.y + 3, e.v); } },      // Wohnwagen und Campervan: seitlich zu, oben begehbar (Dach kommt aus levels.js)
+  iglu: { u(e, dt) { e.sq = lerp(e.sq || 0, 0, 1 - Math.exp(-7 * dt)); bounceOn(e, 48, 88, 1080); }, d(c, e) { shadow(c, e.x, e.y - 2, 80); c.save(); c.translate(e.x, e.y + 2); c.scale(1 + (e.sq || 0) * .12, 1 - (e.sq || 0) * .3); put(c, 'iglu', 0, 0, e.v); c.restore(); } },
+  sbrett: { u(e) { haz(e, 13, 82); }, d(c, e, t) { put(c, 'sbrett', e.x, e.y + 3, e.v, 1, 1, Math.sin(t * 2 + e.x0) * .025); } },      // Surfbrett im Sand
   tipp: { u(e) { if (G.P[0].x > e.x) { e.dead = 1; UI.hint(e.txt); } }, d() { } }
 });
