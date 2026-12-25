@@ -169,11 +169,12 @@ function drawHero(c, who, p) {
   }
   c.restore();
 }
-// Kickflip und 360: Alltagsfiguren haben eigene Bilderfolgen, Kostüme bewegen Figur und Brett getrennt
-const TRB = { kick: [9, .46, 'Kickflip!'], dreh: [13, .49, '360 Grad!'] };          // Bilder, Weltmaß je Bildpunkt, Name
+// Kickflip und 360: eigene Bilderfolge je Figur und Kostüm; solange sie noch lädt, bewegen sich Figur und Brett getrennt
+const TRB = { kick: 'Kickflip!', dreh: '360 Grad!' };
+const loadTrick = (w, o = Save.d.hat[w] || 'none') => { const k = `tr_${w}_${o}`; for (const i in IMG) if (i.startsWith(`tr_${w}_`) && i !== k) delete IMG[i]; return loadImg(k, `fig/tricks_${w}_${o}.webp`); };
 function trickBild(c, who, tr, t) {
-  const [n, s] = TRB[tr.a], im = IMG['tr_' + who], v = who === 'piet' ? 1 : 0, u = sat(tr.u);
-  if (im && figKey(who).endsWith('_none')) { const q = TRICK[who][tr.a + Math.min(n - 1, Math.floor(u * n))]; c.drawImage(im, q[0], q[1], q[2], q[3], -q[4] * s, 3 - q[5] * s, q[2] * s, q[3] * s); return; }
+  const fk = figKey(who), im = IMG['tr_' + fk], v = who === 'piet' ? 1 : 0, u = sat(tr.u);
+  if (im && TRICK[fk]) { const T = TRICK[fk][tr.a], s = T[0], n = T.length - 1, q = T[1 + Math.min(n - 1, Math.floor(u * n))]; c.drawImage(im, q[0], q[1], q[2], q[3], -q[4] * s, 3 - q[5] * s, q[2] * s, q[3] * s); return; }
   if (tr.a === 'dreh') { const k = Math.cos(ease(u) * TAU); c.scale(Math.abs(k) < .28 ? .28 * (Math.sign(k) || 1) : k, 1); put(c, 'board', 0, -4, v); drawHero(c, who, { x: 0, y: -17, f: 1, t, an: 'skate', k: .7 }); return; }
   const w = sat((u - .18) / .6), hoch = Math.sin(w * Math.PI) * 16; c.save(); c.translate(0, -12); c.scale(1, Math.cos(w * TAU) || .01); put(c, 'board', 0, 8, v); c.restore(); drawHero(c, who, { x: 0, y: -17 - hoch + (hoch > 5 ? 10 : 0), f: 1, t, an: hoch > 5 ? 'up' : 'skate', k: .8 });
 }

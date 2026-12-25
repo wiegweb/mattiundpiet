@@ -36,7 +36,7 @@ Punkte: 10 je Stern, 100 je Schatz und 2 je Sekunde unter fünf Minuten. Der Hig
 
 - Was in einer Kiste steckt, fliegt heraus und muss eingesammelt werden.
 - Bunker sind grau, bis jemand ihre Spraydose einsammelt. Zwei große Bunker haben innen zwei Etagen (`GROSS` in `levels.js`).
-- Beim Skaten wird jeder zweite Sprung über eine Rampe oder von einer Stange zum Trick, abwechselnd Kickflip und 360. Eigene Bilderfolgen gibt es für die Alltagsfiguren (`fig/*_tricks.webp`, Lage in `TRICK` in `atlas.js`). Kostüme setzt `trickBild` in `art.js` aus ihren vorhandenen Bildern zusammen.
+- Beim Skaten wird jeder zweite Sprung über eine Rampe oder von einer Stange zum Trick, abwechselnd Kickflip und 360. Die Bilderfolgen liegen je Figur und Kostüm in `fig/tricks_*.webp`, ihre Lage steht in `TRICK` in `atlas.js`.
 - Preise der Kostüme: `OUTFITS` in `art.js`.
 
 ## Dateien
