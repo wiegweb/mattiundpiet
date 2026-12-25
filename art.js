@@ -54,13 +54,13 @@ function glow(c, x, y, r, col, a = 1) {
 // ---------- Matti & Piet ----------
 const CS = .556;                    // Sprite-Pixel → Welteinheiten
 const OUTFITS = [
-  { id: 'none', n: 'Alltag', cost: 0 }, { id: 'pirate', n: 'Pirat', cost: 220 },
-  { id: 'knight', n: 'Ritter', cost: 260 }, { id: 'hero', n: 'Superheld', cost: 500 }, { id: 'ninja', n: 'Ninja', cost: 600 }, { id: 'batman', n: 'Batman', cost: 600 }
+  { id: 'none', n: 'Alltag', cost: 0 }, { id: 'pirate', n: 'Pirat', cost: 500 },
+  { id: 'knight', n: 'Ritter', cost: 700 }, { id: 'hero', n: 'Superheld', cost: 1000 }, { id: 'ninja', n: 'Ninja', cost: 1500 }, { id: 'batman', n: 'Batman', cost: 1500 }
 ];
 const SPEZ = [   // Extras aus dem Kleiderschrank, zusätzlich zu Turbo-Sprint und Croc-Wurf
-  { id: 'drei', n: 'Dreifachsprung', t: 'Dreimal springen drücken', cost: 100 }, { id: 'magnet', n: 'Sternenmagnet', t: 'Sterne fliegen dir zu', cost: 120 },
-  { id: 'gleit', n: 'Gleitschirm', t: 'Springen halten und sanft gleiten', cost: 150 }, { id: 'stampf', n: 'Donnerstampfer', t: 'In der Luft ▼ drücken: rums!', cost: 180 },
-  { id: 'schild', n: 'Schutzblase', t: 'Fängt einen Treffer ab und lädt sich wieder auf', cost: 250 }
+  { id: 'drei', n: 'Dreifachsprung', t: 'Dreimal springen drücken', cost: 250 }, { id: 'magnet', n: 'Sternenmagnet', t: 'Sterne fliegen dir zu', cost: 300 },
+  { id: 'gleit', n: 'Gleitschirm', t: 'Springen halten und sanft gleiten', cost: 400 }, { id: 'stampf', n: 'Donnerstampfer', t: 'In der Luft ▼ drücken: rums!', cost: 450 },
+  { id: 'schild', n: 'Schutzblase', t: 'Fängt einen Treffer ab und lädt sich wieder auf', cost: 600 }
 ];
 // Beinfarben: a Hose, ad Hose hinten, h Hose Licht, b Bein, bd Bein hinten
 const LEG = {

@@ -41,9 +41,9 @@ function drawParts(c, dt) {
 }
 
 // ---------- Spieler ----------
-const HPM = () => GR().herz;
+const HPM = p => GR(p.who).herz;
 class Player {
-  constructor(who, i) { Object.assign(this, { who, i, x: 160 - i * 70, y: 560, vx: 0, vy: 0, f: 1, w: 17, h: 96, gr: false, on: null, coy: 0, dj: true, ph: 0, rot: 0, rv: 0, hp: HPM(), inv: 0, hurt: 0, ko: 0, dash: 0, dcd: 0, croc: null, land: 0, sq: 0, slide: 0, duck: 0, bub: null, safe: { x: 160, y: 560 }, tilt: 0, k: 0, mode: 'foot', trail: [], idle: 0, trick: 0, thr: 0, air: 0, grind: 0, kx: 0, ky: 0, tj: false, st: 0, dl: 1, schirm: 0, stark: 0, blase: 1, lade: 0 }); }
+  constructor(who, i) { Object.assign(this, { who, i, x: 160 - i * 70, y: 560, vx: 0, vy: 0, f: 1, w: 17, h: 96, gr: false, on: null, coy: 0, dj: true, ph: 0, rot: 0, rv: 0, hp: GR(who).herz, inv: 0, hurt: 0, ko: 0, dash: 0, dcd: 0, croc: null, land: 0, sq: 0, slide: 0, duck: 0, bub: null, safe: { x: 160, y: 560 }, tilt: 0, k: 0, mode: 'foot', trail: [], idle: 0, trick: 0, thr: 0, air: 0, grind: 0, kx: 0, ky: 0, tj: false, st: 0, dl: 1, schirm: 0, stark: 0, blase: 1, lade: 0 }); }
   get pad() { return Input.pads[this.i]; }
 }
 const hat = (p, id) => Save.d.spez[p.who] === id || p.sz === id;                  // gekauftes und angelegtes Special
@@ -71,7 +71,7 @@ function respawn(p) { // Herzen leer: zu zweit holt der Bruder einen zurück, so
   if (G.tausch && !G.bonus) { wechseln(p); return; }
   const other = G.P.find(q => q !== p && !q.ko && !q.bub), k = G.check; if (!other && (!k || k.weg)) { gameOver(); return; }
   p.ko = 0; p.inv = 2.2; p.hurt = 0; p.vx = p.vy = 0;
-  if (other) { p.hp = 2; bubble(p, other.x - 40, other.y - 120); } else { k.weg = G.t; for (const q of G.P) { q.x = k.x - q.i * 60; q.y = k.y - 40; q.vx = q.vy = 0; q.on = null; q.bub = null; q.mode = zoneAt(q.x).mode; q.trail = []; q.hp = HPM(); q.inv = 2; q.ko = 0; q.st = 0; q.schirm = 0; q.safe = { x: k.x, y: k.y }; } G.lava = null; G.zone = null; G.shots = []; G.hail = []; G.buddy && (G.buddy.i = 0); if (G.boss && G.boss.hp > 0) { G.boss.st = 'hover'; G.boss.t = 0; G.boss.z = null; G.boss.y = G.boss.gy - 340; } camSnap(); pop(k.x + 60, k.y - 190, 'Letzte Chance!', '#ffe14a', 40); }
+  if (other) { p.hp = 2; bubble(p, other.x - 40, other.y - 120); } else { k.weg = G.t; for (const q of G.P) { q.x = k.x - q.i * 60; q.y = k.y - 40; q.vx = q.vy = 0; q.on = null; q.bub = null; q.mode = zoneAt(q.x).mode; q.trail = []; q.hp = HPM(q); q.inv = 2; q.ko = 0; q.st = 0; q.schirm = 0; q.safe = { x: k.x, y: k.y }; } G.lava = null; G.zone = null; G.shots = []; G.hail = []; G.buddy && (G.buddy.i = 0); if (G.boss && G.boss.hp > 0) { G.boss.st = 'hover'; G.boss.t = 0; G.boss.z = null; G.boss.y = G.boss.gy - 340; } camSnap(); pop(k.x + 60, k.y - 190, 'Letzte Chance!', '#ffe14a', 40); }
   Sound.play('bubble'); UI.hud();
 }
 function gameOver() { if (G.st !== 'play') return; G.st = 'aus'; Sound.loop(0, 500); const n = G.halb = Math.floor(G.stars / 2); Save.d.bank += n; Save.put(); [[67, 0], [64, .2], [60, .4], [55, .62]].forEach(([m, d]) => { Sound.tone({ f: hz(m), t: .5, v: .16, type: 'square', lp: 1600, d }); Sound.tone({ f: hz(m - 12), t: .5, v: .14, type: 'triangle', d }); }); UI.aus(); }
@@ -221,7 +221,7 @@ function takeStar(s, p) { s.got = 1; G.stars++; Sound.play('star'); for (let i =
 function breakCrate(e, p) { if (e.dead) return; e.dead = 1; Sound.play('crate'); shake(4); for (let i = 0; i < 9; i++) part({ x: e.x + rand(-20, 20), y: e.y - rand(6, 50), vx: rand(-260, 260), vy: rand(-420, -80), g: 1500, k: 'crate', r: rand(6, 10), l: .8, w: rand(-14, 14), a: rand(0, 6), c: pick(['#c98544', '#e3a55f', '#a8682f']) }); kisteLeeren(e, p); }
 // Was steckt drin? Zufall: nichts, Sterne, Herz (nur wenn eins fehlt), Extra für dieses Level oder ein neues Kostüm
 function kistenInhalt(e, p) {
-  const sp = SPEZ.filter(s => !hat(p, s.id)), ko = OUTFITS.filter(o => !Save.d.hats.includes(o.id)), [leer, extra, herz, kost] = GR().kiste, stark = GR().stark[0], L = [['leer', e.gut ? 0 : leer], ['stern', 26], ['herz', p.hp < HPM() ? (e.gut ? 60 : herz) : 0], ['spez', sp.length ? extra : 0], ['kost', ko.length ? kost : 0], ['stark', stark]];
+  const sp = SPEZ.filter(s => !hat(p, s.id)), ko = OUTFITS.filter(o => !Save.d.hats.includes(o.id)), [leer, extra, herz, kost] = GR(p.who).kiste, stark = GR(p.who).stark[0], L = [['leer', e.gut ? 0 : leer], ['stern', 26], ['herz', p.hp < HPM(p) ? (e.gut ? 60 : herz) : 0], ['spez', sp.length ? extra : 0], ['kost', ko.length ? kost : 0], ['stark', stark]];
   let r = Math.random() * L.reduce((a, q) => a + q[1], 0); for (const [was, g] of L) { if ((r -= g) < 0) return { was, id: was === 'spez' ? pick(sp).id : was === 'kost' ? pick(ko).id : 0 }; } return { was: 'stern' };
 }
 function kisteLeeren(e, p, i = kistenInhalt(e, p)) {
@@ -233,9 +233,9 @@ const fundMitte = e => e.y - (e.fahrt ? 0 : 36);                    // am Boden 
 function fundNehmen(e, p) {
   if (e.was === 'stern') { e.dead = 1; takeStar({ x: e.x, yy: fundMitte(e) }, p); return; }
   e.dead = 1; burst(e.x, e.y, 24, e.was === 'herz' ? ['#ff7d92', '#fff'] : ['#ffe14a', '#fff', '#8ff0ff', '#ff8ad0'], { k: 'star', v: 340 });
-  if (e.was === 'herz') { Sound.play('heart'); if (p.hp < HPM()) { p.hp++; pop(p.x, p.y - 150, '+1 Herz', '#ff7d92'); } else addStars(p, 3); UI.hud(); return; }
+  if (e.was === 'herz') { Sound.play('heart'); if (p.hp < HPM(p)) { p.hp++; pop(p.x, p.y - 150, '+1 Herz', '#ff7d92'); } else addStars(p, 3); UI.hud(); return; }
   Sound.play('trick'); Sound.play('check'); shake(4);
-  if (e.was === 'stark') { p.stark = p.starkM = GR().stark[1]; pop(p.x, p.y - 150, 'Unverwundbar!', '#ffe14a', 42); UI.hint(`Superkraft! ${p.stark} Sekunden lang kann dir nichts passieren.`); part({ x: p.x, y: p.y - 55, k: 'ring', r: 30, w: 14, l: .5, c: '#ffe14a' }); return; }
+  if (e.was === 'stark') { p.stark = p.starkM = GR(p.who).stark[1]; pop(p.x, p.y - 150, 'Unverwundbar!', '#ffe14a', 42); UI.hint(`Superkraft! ${p.stark} Sekunden lang kann dir nichts passieren.`); part({ x: p.x, y: p.y - 55, k: 'ring', r: 30, w: 14, l: .5, c: '#ffe14a' }); return; }
   if (e.was === 'spez') { const s = SPEZ.find(q => q.id === e.id); p.sz = e.id; if (e.id === 'schild') { p.blase = 1; p.lade = 0; } UI.hudNeu(); pop(p.x, p.y - 150, s.n + '!', '#8ff0ff', 40); UI.hint(`${s.t} – bis zum Ende des Levels!`); return; }
   const o = OUTFITS.find(q => q.id === e.id); if (!Save.d.hats.includes(e.id)) Save.d.hats.push(e.id); Save.put(); pop(p.x, p.y - 150, `Kostüm: ${o.n}!`, '#ff8ad0', 40); UI.hint('Neues Kostüm! Es gehört jetzt euch.');
   loadFig(p.who, e.id).then(() => { const alt = Save.d.hat[p.who]; Save.d.hat[p.who] = e.id; Save.put(); UI.hudNeu(); if (G.L.zones.some(z => z.mode === 'skate')) loadTrick(p.who).catch(() => { }); if (alt !== 'none' && alt !== e.id) delete IMG[`f_${p.who}_${alt}`]; part({ x: p.x, y: p.y - 55, k: 'ring', r: 30, w: 12, l: .5, c: '#ff8ad0' }); }).catch(() => { });
@@ -289,7 +289,7 @@ function setBG(th) { if (G.bgB === th) return; G.bgA = G.bgB || th; G.bgB = th; 
 function camSnap() { const p = G.P[0]; G.cam.x = p.x - VW * .32; G.cam.gy = p.y; G.cam.y = p.y - VH * GL; }
 function strecken(L) { const R = {}; L.zones.forEach((z, i) => { const e = L.zones[i + 1]?.x ?? L.len, r = R[z.bg]; R[z.bg] = r ? [r[0], e] : [z.x, e]; }); return R; }   // welcher Hintergrund von wo bis wo
 function startLevel(id, wer) { // wer: nur beim Abwechseln, wenn der andere zum ersten Mal drankommt
-  if (!wer) { G.tausch = Save.d.wechsel && !Save.d.two ? {} : null; wer = Save.d.hero; } G.bossRest = 0;
+  if (!wer) { G.tausch = Save.d.wechsel && !Save.d.two ? {} : null; wer = Save.d.hero; } G.wer = wer; G.bossRest = 0;
   const D = LEVELS[id]; G.id = id; G.bonus = G.haupt = G.blende = null; document.body.classList.remove('bonus'); G.L = buildLevel(id); chunks.clear(); G.rng = strecken(G.L); if (id === 'boss') G.rng.boss2 = G.rng.boss1;
   G.P = [new Player(wer, 0)]; const o = wer === 'matti' ? 'piet' : 'matti'; if (Save.d.two) G.P.push(new Player(o, 1)); G.buddy = Save.d.two || G.tausch ? null : { who: o, i: 0 };
   Object.assign(G, { parts: [], pops: [], shots: [], hail: [], stars: 0, items: [0, 0, 0], time: 0, check: null, lava: null, malZeit: 0, boss: null, wallL: 0, wallR: 0, goal: null, winT: 0, zone: null, bgA: null, bgB: null, act: [], zoom: 1, stop: 0, millA: 0, paused: false, fr: 0 });
@@ -303,8 +303,8 @@ function wechseln(p) {
   const T = G.tausch, o = p.who === 'matti' ? 'piet' : 'matti', h = T[p.who] = { p, bossRest: G.boss ? Math.max(1, G.boss.hp) : G.bossRest }; for (const k of MERKEN) h[k] = G[k]; h.weit = wieWeit(p, G.L); p.ko = 9;
   blende(p.x, Math.min(p.y, G.cam.y + VH) - 60, () => {
     const n = T[o]; if (!n) { startLevel(G.id, o); G.st = 'play'; } else {
-      const { p: q, weit, ...rest } = n; umzug({ ...rest, bgA: null, bgB: null, zone: null, lava: null }); G.P = [q]; const m = zoneAt(q.x).mode, fuss = m === 'foot' || m === 'boss', x0 = fuss ? q.safe.x : q.x, x = festland(x0), g = G.L.ground(x, G.t), y = (fuss && x === x0 ? Math.min(q.safe.y, g) : g) - 50;
-      hinstellen(q, x, y); Object.assign(q, { mode: zoneAt(x).mode, hp: HPM(), inv: 2.5, safe: { x, y: y + 50 } }); setBG(zoneAt(x).bg); camSnap(); Music.hot = 0; Music.play(G.L.D.song);
+      const { p: q, weit, ...rest } = n; G.wer = o; umzug({ ...rest, bgA: null, bgB: null, zone: null, lava: null }); G.P = [q]; const m = zoneAt(q.x).mode, fuss = m === 'foot' || m === 'boss', x0 = fuss ? q.safe.x : q.x, x = festland(x0), g = G.L.ground(x, G.t), y = (fuss && x === x0 ? Math.min(q.safe.y, g) : g) - 50;
+      hinstellen(q, x, y); Object.assign(q, { mode: zoneAt(x).mode, hp: HPM(q), inv: 2.5, safe: { x, y: y + 50 } }); setBG(zoneAt(x).bg); camSnap(); Music.hot = 0; Music.play(G.L.D.song);
     }
     G.blende = null; UI.hudInit(); UI.hud(); UI.dran();
   });
@@ -312,7 +312,7 @@ function wechseln(p) {
 function goalWin() {
   if (G.st !== 'play') return; G.st = 'win'; G.winT = 0; Sound.play('win'); Sound.loop(0, 500); shake(8); if (G.bonus) { bonusZiel(); return; } const q = G.goal || { x: G.L.goalX, y: G.L.goalY - 110 }; burst(q.x, q.y, 40, GEM[G.L.D.gem], { k: 'star', v: 560, l: 1.6 }); part({ x: q.x, y: q.y, k: 'ring', r: 20, w: 40, l: .8, c: '#fff' });
   const d = Save.d, id = G.id; d.done[id] = 1; const it = d.items[id] || [0, 0, 0]; d.items[id] = it.map((v, i) => v || G.items[i]); d.bank += G.stars + tauschSterne(); const b = d.best[id] || {}; const it3 = G.items.filter(Boolean).length, q3 = G.stars / G.L.stars.length; G.med = it3 === 3 && q3 > .75 ? 3 : it3 > 0 && q3 > .5 ? 2 : 1; d.best[id] = { med: Math.max(b.med || 0, G.med), stars: Math.max(b.stars || 0, G.stars), time: Math.min(b.time || 1e9, G.time) };
-  const lauf = { p: punkte(G.stars, it3, G.time, d.grad), w: d.two ? 'beide' : G.P[0].who, z: G.time, g: d.grad }, liste = [...(d.hs[id] || []), lauf].sort((x, y) => y.p - x.p).slice(0, 3); d.hs[id] = liste; G.punkte = lauf.p; G.platz = liste.indexOf(lauf) + 1; Save.put();
+  const lauf = { p: punkte(G.stars, it3, G.time, stufe()), w: d.two ? 'beide' : G.P[0].who, z: G.time, g: stufe() }, liste = [...(d.hs[id] || []), lauf].sort((x, y) => y.p - x.p).slice(0, 3); d.hs[id] = liste; G.punkte = lauf.p; G.platz = liste.indexOf(lauf) + 1; Save.put();
 }
 function sim(dt) {
   const L = G.L; G.t += dt; hatT = G.t; G.bgT = Math.min(1, G.bgT + dt / 1.5); const lead = G.P[0];
@@ -326,7 +326,7 @@ function sim(dt) {
   for (const e of G.act) if (!e.dead) E[e.type].u(e, dt); if (G.boss) bossStep(dt);
   for (const s of G.nstars) { s.yy = (s.fl ? L.ground(s.x, G.t) - s.hug : s.y) + Math.sin(G.t * 3 + s.x * .02) * 4; if (s.got) continue; for (const p of G.P) { if (p.bub || p.ko) continue; let d = Math.hypot(s.x - p.x, s.yy - p.y + 52); if (d < MAGNET && hat(p, 'magnet')) { if (!s.mag) { s.mag = .1; s.y = s.yy; s.fl = 0; } s.mag = Math.min(1, s.mag + dt * 2.6); const v = Math.min(d, (260 + 1100 * s.mag) * dt); s.x += (p.x - s.x) / d * v; s.y += (p.y - 52 - s.yy) / d * v; s.yy = s.y; d -= v; if (Math.random() < dt * 12) part({ x: s.x, y: s.y, l: .3, r: 3, c: '#fff6b0', k: 'star' }); } if (d < 60) { takeStar(s, p); break; } if (p.croc && Math.hypot(s.x - p.croc.x, s.yy - p.croc.y) < 54) { takeStar(s, p); break; } if (p.dash > 0 && d < 130) { takeStar(s, p); break; } } }
   L.items.forEach((k, i) => { if (!G.items[i]) for (const p of G.P) if (!p.bub && Math.hypot(k.x - p.x, k.y - p.y + 52) < 72 || (p.croc && Math.hypot(k.x - p.croc.x, k.y - p.croc.y) < 56)) { if (G.items[i]) break; G.items[i] = 1; Sound.play('item'); addStars(p, 5); burst(k.x, k.y, 24, ['#ffe14a', '#fff', '#8ff0ff'], { k: 'star', v: 360 }); pop(k.x, k.y - 50, `${L.D.itemName}: ${G.items.reduce((a, b) => a + b)} von 3`, '#ffe14a', 32); UI.hud(); } });
-  for (const k of L.checks) if (!k.on && G.P.some(p => p.x > k.x && p.x < k.x + 400 && !p.bub && !p.ko)) { k.on = G.t; G.check = k; for (const p of G.P) p.hp = HPM(); Sound.play('check'); burst(k.x, k.y - 100, 20, ['#ffc928', '#fff', '#3fb8ff'], { k: 'star', v: 300 }); pop(k.x, k.y - 160, 'Gespeichert!', '#ffe14a'); UI.hud(); }
+  for (const k of L.checks) if (!k.on && G.P.some(p => p.x > k.x && p.x < k.x + 400 && !p.bub && !p.ko)) { k.on = G.t; G.check = k; for (const p of G.P) p.hp = HPM(p); Sound.play('check'); burst(k.x, k.y - 100, 20, ['#ffc928', '#fff', '#3fb8ff'], { k: 'star', v: 300 }); pop(k.x, k.y - 160, 'Gespeichert!', '#ffe14a'); UI.hud(); }
   if (G.st === 'play' && L.goalX < 1e8 && G.P.some(p => p.x > L.goalX - 40 && !p.bub)) goalWin();
   // Lavawelle
   if (G.lava) { const l = G.lava, px = Math.min(...G.P.map(p => p.x)); if (l.stop && l.x > l.stop - 900) { l.x = lerp(l.x, l.stop - 900, .02); l.fade = (l.fade || 0) + dt; } else { const gap = px - l.x; l.x += clamp((gap - 360) * 1.6 + 480, 300, 1100) * dt; if (gap < 120) { l.x -= 260; for (const p of G.P) if (p.x - l.x < 420) hurt(p, 1); } } if (Math.random() < .7) part({ x: l.x + rand(-60, 60), y: L.ground(Math.max(0, l.x), G.t) - rand(100, 380), vx: rand(60, 340), vy: rand(-340, 0), g: 700, l: .9, r: rand(4, 9), c: pick(['#ff7a28', '#ffd25e']), k: 'glow' }); shake(1.6); }

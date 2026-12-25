@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=20261225b">
+<link rel="stylesheet" href="style.css?v=20261225c">
 </head>
 <body>
 <canvas id="game" aria-label="Spielfeld"></canvas>
@@ -42,7 +42,7 @@
   <h2><span class="schild"><span>Einstellungen</span></span></h2>
   <div class="tafel rollt">
     <h3>Schwierigkeit</h3>
-    <div class="umschalt" id="o-grad" aria-label="Schwierigkeit"><button data-v="0">Leicht</button><button data-v="1">Mittel</button><button data-v="2">Schwer</button></div>
+    <div id="o-grad"><b>Matti</b><div class="stufe" data-wer="matti" role="group" aria-label="Schwierigkeit Matti"><button data-d="-1" aria-label="leichter">◀&#xFE0E;</button><span></span><button data-d="1" aria-label="schwerer">▶&#xFE0E;</button></div><b>Piet</b><div class="stufe" data-wer="piet" role="group" aria-label="Schwierigkeit Piet"><button data-d="-1" aria-label="leichter">◀&#xFE0E;</button><span></span><button data-d="1" aria-label="schwerer">▶&#xFE0E;</button></div></div>
     <p id="o-gradt"></p>
     <div class="schalter"><button id="o-mus">Musik</button><button id="o-sfx">Geräusche</button><button id="o-full">Vollbild an/aus</button><button id="o-weg">Spielstand löschen</button></div>
   </div>
@@ -54,11 +54,12 @@
   <div id="helden">
     <button class="held" id="h-matti"><canvas></canvas><span class="schild"><span class="nr"></span><span>Matti</span></span><p>Turbo-Sprint: rast durch alles durch</p></button>
     <button class="held" id="h-piet"><canvas></canvas><span class="schild"><span class="nr"></span><span>Piet</span></span><p>Croc-Wurf: der Schuh kommt zurück</p></button>
+    <div class="stufe" data-wer="matti" role="group" aria-label="Schwierigkeit Matti"><button data-d="-1" aria-label="leichter">◀&#xFE0E;</button><span></span><button data-d="1" aria-label="schwerer">▶&#xFE0E;</button></div>
+    <div class="stufe" data-wer="piet" role="group" aria-label="Schwierigkeit Piet"><button data-d="-1" aria-label="leichter">◀&#xFE0E;</button><span></span><button data-d="1" aria-label="schwerer">▶&#xFE0E;</button></div>
   </div>
   <div class="reihe">
     <button class="knopf zwei" id="b-schrank"><span>Kleiderschrank</span></button>
     <div class="umschalt" id="u-two"><button data-v="0">Allein</button><button data-v="1">Gleichzeitig</button><button data-v="2">Abwechselnd</button></div>
-    <div class="umschalt" id="u-grad" aria-label="Schwierigkeit"><button data-v="0">Leicht</button><button data-v="1">Mittel</button><button data-v="2">Schwer</button></div>
     <button class="knopf" id="b-los"><span>Los!</span></button>
   </div>
 </section>
@@ -96,22 +97,22 @@
   <div class="schalter"><button id="s-mus">Musik</button><button id="s-sfx">Geräusche</button></div>
   <p id="hilfe"></p>
   <div class="reihe"><button class="knopf zwei" id="p-neu"><span>Neu starten</span></button><button class="knopf zwei" id="p-map"><span>Levelauswahl</span></button></div></div></section>
-<section class="bild decke" id="erg"><div class="tafel"><canvas class="gem" width="180" height="220"></canvas><h2 id="e-t"></h2><div class="zahlen" id="e-z"></div><p id="e-p"></p><p id="e-m"></p><div class="reihe"><button class="knopf" id="e-w"><span>Weiter</span></button><button class="knopf zwei" id="e-n"><span>Nochmal</span></button></div></div></section>
+<section class="bild decke" id="erg"><div class="tafel"><canvas class="gem" width="180" height="220"></canvas><h2 id="e-t"></h2><div class="zahlen" id="e-z"></div><p id="e-p"></p><p id="e-m"></p><div class="reihe"><button class="knopf" id="e-w"><span>Weiter</span></button><button class="knopf zwei" id="e-kauf"><span>Sterne einlösen<small></small></span></button><button class="knopf zwei" id="e-n"><span>Nochmal</span></button></div></div></section>
 <section class="bild decke" id="aus"><div class="tafel"><canvas width="960" height="640"></canvas><div class="text"><h2>Game Over</h2><p>Captain Grummel lacht sich ins Fäustchen. Das lasst ihr euch nicht gefallen, oder?</p><p id="a-z"></p><div class="reihe"><button class="knopf" id="a-n"><span>Nochmal</span></button><button class="knopf zwei" id="a-w"><span>Levelauswahl</span></button></div></div></div></section>
 <section class="bild" id="story"><button class="knopf zwei zurueck" id="st-z" aria-label="Zurück"><span>◀&#xFE0E; Zurück</span></button><button class="knopf zwei" id="st-x"><span>Überspringen</span></button><canvas width="960" height="640"></canvas><p id="st-t"></p><button class="knopf" id="st-w"><span>Weiter</span></button></section>
 <section class="bild" id="lade"><img id="l-i" src="fig/portrait.webp" alt="Captain Grummel" loading="lazy" hidden><h2 id="l-t"></h2><div class="bar"><i id="l-b"></i></div><p id="l-p"></p></section>
 
-<script src="atlas.js?v=20261225b"></script>
-<script src="props.js?v=20261225b"></script>
-<script src="core.js?v=20261225b"></script>
-<script src="art.js?v=20261225b"></script>
-<script src="levels.js?v=20261225b"></script>
-<script src="world.js?v=20261225b"></script>
-<script src="game.js?v=20261225b"></script>
-<script src="feinde.js?v=20261225b"></script>
-<script src="strand.js?v=20261225b"></script>
-<script src="mehr.js?v=20261225b"></script>
-<script src="bonus.js?v=20261225b"></script>
-<script src="ui.js?v=20261225b"></script>
+<script src="atlas.js?v=20261225c"></script>
+<script src="props.js?v=20261225c"></script>
+<script src="core.js?v=20261225c"></script>
+<script src="art.js?v=20261225c"></script>
+<script src="levels.js?v=20261225c"></script>
+<script src="world.js?v=20261225c"></script>
+<script src="game.js?v=20261225c"></script>
+<script src="feinde.js?v=20261225c"></script>
+<script src="strand.js?v=20261225c"></script>
+<script src="mehr.js?v=20261225c"></script>
+<script src="bonus.js?v=20261225c"></script>
+<script src="ui.js?v=20261225c"></script>
 </body>
 </html>

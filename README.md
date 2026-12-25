@@ -24,17 +24,19 @@ Menüs: Pfeiltasten und Enter, Esc = zurück. Auf Touch-Geräten erscheinen Tast
 
 Einstellbar in den Einstellungen und bei der Figurenwahl. Die Werte stehen in `core.js` unter `GRADE`, die Plätze der Fahnen in `levels.js` unter `FAHNEN`.
 
-| | Leicht | Mittel | Schwer |
-|---|---|---|---|
-| Herzen | 5 | 4 | 3 |
-| Speicherfahnen je Level | 3 | 2 | 1 |
-| Extras in den Kisten | viele | normal | wenige |
-| Superkraft „Unverwundbar“ | 9 s, häufiger | 7 s | 5 s, selten |
-| Gegner | weniger | normal | mehr |
-| Captain Grummel: nötige Treffer | 5 | 5 | 6 |
-| Captain Grummel: Wolken | 2 feste | 2 bewegte | 1 bewegte |
-| Captain Grummel: Kisten | 3 | 2 | 1 |
-| Punkte | × 1 | × 1,5 | × 2 |
+| | Leicht | Mittel | Schwer | Superschwer |
+|---|---|---|---|---|
+| Herzen | 5 | 4 | 3 | 2 |
+| Speicherfahnen je Level | 3 | 2 | 1 | 1 |
+| Extras in den Kisten | viele | normal | wenige | kaum |
+| Superkraft „Unverwundbar“ | 9 s, häufiger | 7 s | 5 s, selten | 4 s, sehr selten |
+| Gegner | weniger | normal | mehr | sehr viele |
+| Captain Grummel: nötige Treffer | 5 | 5 | 6 | 7 |
+| Captain Grummel: Wolken | 2 feste | 2 bewegte | 1 bewegte | 1 bewegte |
+| Captain Grummel: Kisten | 3 | 2 | 1 | keine |
+| Punkte | × 1 | × 1,5 | × 2 | × 3 |
+
+Matti und Piet haben je eine eigene Stufe. Spielen beide gleichzeitig, gilt für das gemeinsame Level die leichtere der beiden, Herzen und Kisteninhalt richten sich nach der Person.
 
 Punkte: 10 je Stern, 100 je Schatz und 2 je Sekunde unter fünf Minuten. Der Highscore zeigt je Level die besten drei Läufe auf diesem Gerät.
 

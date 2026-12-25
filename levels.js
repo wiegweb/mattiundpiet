@@ -58,7 +58,7 @@ const GROSS = {
   hang: { w: 1000, platten: [[88, 300, 197], [420, 1006, 197], [-22, 438, 383], [434, 486, 382, 350]], decken: [[95, 285, 190], [435, 1000, 190], [0, 490, 376]], raeume: [[0, 490, 190, 376], [60, 1000, 0, 190]], teile: [[0, 0, 470, 190, 60], [470, 0, 440, 190, 70], [905, 0, 95, 190, 0], [0, 194, 100, 182, 0], [100, 194, 390, 182, 60]] }
 };
 
-// Speicherfahnen je Level für leicht, mittel, schwer (feste Stellen: eben, ohne Gegner und Loch daneben)
+// Speicherfahnen je Level für leicht, mittel und schwer; superschwer wie schwer (feste Stellen: eben, ohne Gegner und Loch daneben)
 const FAHNEN = {
   ost: [[8750, 15380, 20220], [8750, 15380], [15380]], dus: [[9850, 13760, 20050], [9850, 20050], [13760]], atl: [[12830, 19470, 26230], [12830, 26230], [19470]],
   lan: [[11580, 16840, 22020], [11580, 22020], [16840]], boss: [[4180, 6300, 8490], [4180, 8490], [8490]]
@@ -237,7 +237,7 @@ function gegnerAnpassen(L, anteil, fahnen) {
 
 // Rohbau → spielbare Daten
 function buildLevel(id, D = LEVELS[id]) { // mit D aus BONUS: ein Bonuslevel, ohne Gegner und ohne Fahnen
-  const b = new Bau(), F = D.bonus ? [] : FAHNEN[id][Save.d.grad]; D.build(b);
+  const b = new Bau(), F = D.bonus ? [] : FAHNEN[id][Math.min(2, stufe())]; D.build(b);
   const L = { id, D, H: Float32Array.from(b.H), M: b.M, A: Float32Array.from(b.A), len: b.x, gaps: b.gaps, plats: b.plats, zones: b.zones, items: b.items, goalX: b.goalX, bossX: b.bossX, stars: b.stars, ents: b.ents, deco: b.deco };
   L.mn = 1e9; L.mx = -1e9; for (const h of L.H) if (h === h) { L.mn = Math.min(L.mn, h); L.mx = Math.max(L.mx, h); }
   L.raw = x => { const i = clamp(Math.floor(x / ST), 0, L.H.length - 2), a = L.H[i], c = L.H[i + 1]; if (a !== a || c !== c) return Infinity; const d = c - a; if (Math.abs(d) > 24) return (x / ST - i) < .5 ? a : c; return lerp(a, c, x / ST - i); };
