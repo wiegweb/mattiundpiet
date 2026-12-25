@@ -68,6 +68,7 @@ function fellIn(p, g) {
   p.inv = 0; p.dash = 0; p.tr = null; if (!(p.stark > 0) && !G.bonus) p.hp--; UI.hud(); if (p.hp <= 0) { p.ko = .9; p.vy = -200; return; } p.inv = 2.6; const ride = !['foot', 'boss'].includes(zoneAt(p.x).mode); if (ride) { let x = g.x1 + 90; bubble(p, x, G.L.ground(x, G.t) - 60); } else bubble(p, p.safe.x, p.safe.y - 50);
 }
 function respawn(p) { // Herzen leer: zu zweit holt der Bruder einen zurück, sonst rettet jede erreichte Fahne genau einmal
+  if (G.tausch && !G.bonus) { wechseln(p); return; }
   const other = G.P.find(q => q !== p && !q.ko && !q.bub), k = G.check; if (!other && (!k || k.weg)) { gameOver(); return; }
   p.ko = 0; p.inv = 2.2; p.hurt = 0; p.vx = p.vy = 0;
   if (other) { p.hp = 2; bubble(p, other.x - 40, other.y - 120); } else { k.weg = G.t; for (const q of G.P) { q.x = k.x - q.i * 60; q.y = k.y - 40; q.vx = q.vy = 0; q.on = null; q.bub = null; q.mode = zoneAt(q.x).mode; q.trail = []; q.hp = HPM(); q.inv = 2; q.ko = 0; q.st = 0; q.schirm = 0; q.safe = { x: k.x, y: k.y }; } G.lava = null; G.zone = null; G.shots = []; G.hail = []; G.buddy && (G.buddy.i = 0); if (G.boss && G.boss.hp > 0) { G.boss.st = 'hover'; G.boss.t = 0; G.boss.z = null; G.boss.y = G.boss.gy - 340; } camSnap(); pop(k.x + 60, k.y - 190, 'Letzte Chance!', '#ffe14a', 40); }
@@ -287,17 +288,31 @@ function haz(e, rx, ry) { for (const p of G.P) { if (near(p, e, rx, ry) && !p.bu
 function setBG(th) { if (G.bgB === th) return; G.bgA = G.bgB || th; G.bgB = th; G.bgT = G.bgA === th ? 1 : 0; }
 function camSnap() { const p = G.P[0]; G.cam.x = p.x - VW * .32; G.cam.gy = p.y; G.cam.y = p.y - VH * GL; }
 function strecken(L) { const R = {}; L.zones.forEach((z, i) => { const e = L.zones[i + 1]?.x ?? L.len, r = R[z.bg]; R[z.bg] = r ? [r[0], e] : [z.x, e]; }); return R; }   // welcher Hintergrund von wo bis wo
-function startLevel(id) {
+function startLevel(id, wer) { // wer: nur beim Abwechseln, wenn der andere zum ersten Mal drankommt
+  if (!wer) { G.tausch = Save.d.wechsel && !Save.d.two ? {} : null; wer = Save.d.hero; } G.bossRest = 0;
   const D = LEVELS[id]; G.id = id; G.bonus = G.haupt = G.blende = null; document.body.classList.remove('bonus'); G.L = buildLevel(id); chunks.clear(); G.rng = strecken(G.L); if (id === 'boss') G.rng.boss2 = G.rng.boss1;
-  G.P = [new Player(Save.d.hero, 0)]; const o = Save.d.hero === 'matti' ? 'piet' : 'matti'; if (Save.d.two) G.P.push(new Player(o, 1)); G.buddy = Save.d.two ? null : { who: o, i: 0 };
+  G.P = [new Player(wer, 0)]; const o = wer === 'matti' ? 'piet' : 'matti'; if (Save.d.two) G.P.push(new Player(o, 1)); G.buddy = Save.d.two || G.tausch ? null : { who: o, i: 0 };
   Object.assign(G, { parts: [], pops: [], shots: [], hail: [], stars: 0, items: [0, 0, 0], time: 0, check: null, lava: null, malZeit: 0, boss: null, wallL: 0, wallR: 0, goal: null, winT: 0, zone: null, bgA: null, bgB: null, act: [], zoom: 1, stop: 0, millA: 0, paused: false, fr: 0 });
   for (const e of G.L.ents) if (e.type === 'mill') for (let k = 0; k < 4; k++) G.L.plats.push({ kind: 'fluegel', w: 116, x: e.x, y: e.y, x0: e.x, y0: e.y, dx: 0, dy: 0, rot: { x: e.x, y: e.y, r: 232 * e.s * .92, a: k * TAU / 4 } });
   for (const p of G.P) { p.y = G.L.ground(p.x, 0); } setBG(G.L.zones[0].bg); view(); camSnap(); G.solid = []; G.sper = []; G.near = []; G.nstars = []; Input.clear(); Music.hot = 0; Music.play(D.song);
 }
+// ---------- Abwechselnd: jeder hat sein eigenes Level, bei leeren Herzen ist der andere dran ----------
+const tauschSterne = () => G.tausch ? Object.values(G.tausch).reduce((a, h) => a + (h.p === G.P[0] ? 0 : Math.floor(h.stars / 2)), 0) : 0;      // im Ziel: die Hälfte der Sterne des anderen, wie beim Game Over
+const wieWeit = (p, L) => Math.round(sat(p.x / (L.goalX < 1e8 ? L.goalX : L.bossX)) * 100);
+function wechseln(p) {
+  const T = G.tausch, o = p.who === 'matti' ? 'piet' : 'matti', h = T[p.who] = { p, bossRest: G.boss ? Math.max(1, G.boss.hp) : G.bossRest }; for (const k of MERKEN) h[k] = G[k]; h.weit = wieWeit(p, G.L); p.ko = 9;
+  blende(p.x, Math.min(p.y, G.cam.y + VH) - 60, () => {
+    const n = T[o]; if (!n) { startLevel(G.id, o); G.st = 'play'; } else {
+      const { p: q, weit, ...rest } = n; umzug({ ...rest, bgA: null, bgB: null, zone: null, lava: null }); G.P = [q]; const m = zoneAt(q.x).mode, fuss = m === 'foot' || m === 'boss', x0 = fuss ? q.safe.x : q.x, x = festland(x0), g = G.L.ground(x, G.t), y = (fuss && x === x0 ? Math.min(q.safe.y, g) : g) - 50;
+      hinstellen(q, x, y); Object.assign(q, { mode: zoneAt(x).mode, hp: HPM(), inv: 2.5, safe: { x, y: y + 50 } }); setBG(zoneAt(x).bg); camSnap(); Music.hot = 0; Music.play(G.L.D.song);
+    }
+    G.blende = null; UI.hudInit(); UI.hud(); UI.dran();
+  });
+}
 function goalWin() {
   if (G.st !== 'play') return; G.st = 'win'; G.winT = 0; Sound.play('win'); Sound.loop(0, 500); shake(8); if (G.bonus) { bonusZiel(); return; } const q = G.goal || { x: G.L.goalX, y: G.L.goalY - 110 }; burst(q.x, q.y, 40, GEM[G.L.D.gem], { k: 'star', v: 560, l: 1.6 }); part({ x: q.x, y: q.y, k: 'ring', r: 20, w: 40, l: .8, c: '#fff' });
-  const d = Save.d, id = G.id; d.done[id] = 1; const it = d.items[id] || [0, 0, 0]; d.items[id] = it.map((v, i) => v || G.items[i]); d.bank += G.stars; const b = d.best[id] || {}; const it3 = G.items.filter(Boolean).length, q3 = G.stars / G.L.stars.length; G.med = it3 === 3 && q3 > .75 ? 3 : it3 > 0 && q3 > .5 ? 2 : 1; d.best[id] = { med: Math.max(b.med || 0, G.med), stars: Math.max(b.stars || 0, G.stars), time: Math.min(b.time || 1e9, G.time) };
-  const lauf = { p: punkte(G.stars, it3, G.time, d.grad), w: d.two ? 'beide' : d.hero, z: G.time, g: d.grad }, liste = [...(d.hs[id] || []), lauf].sort((x, y) => y.p - x.p).slice(0, 3); d.hs[id] = liste; G.punkte = lauf.p; G.platz = liste.indexOf(lauf) + 1; Save.put();
+  const d = Save.d, id = G.id; d.done[id] = 1; const it = d.items[id] || [0, 0, 0]; d.items[id] = it.map((v, i) => v || G.items[i]); d.bank += G.stars + tauschSterne(); const b = d.best[id] || {}; const it3 = G.items.filter(Boolean).length, q3 = G.stars / G.L.stars.length; G.med = it3 === 3 && q3 > .75 ? 3 : it3 > 0 && q3 > .5 ? 2 : 1; d.best[id] = { med: Math.max(b.med || 0, G.med), stars: Math.max(b.stars || 0, G.stars), time: Math.min(b.time || 1e9, G.time) };
+  const lauf = { p: punkte(G.stars, it3, G.time, d.grad), w: d.two ? 'beide' : G.P[0].who, z: G.time, g: d.grad }, liste = [...(d.hs[id] || []), lauf].sort((x, y) => y.p - x.p).slice(0, 3); d.hs[id] = liste; G.punkte = lauf.p; G.platz = liste.indexOf(lauf) + 1; Save.put();
 }
 function sim(dt) {
   const L = G.L; G.t += dt; hatT = G.t; G.bgT = Math.min(1, G.bgT + dt / 1.5); const lead = G.P[0];

@@ -57,7 +57,7 @@
   </div>
   <div class="reihe">
     <button class="knopf zwei" id="b-schrank"><span>Kleiderschrank</span></button>
-    <div class="umschalt" id="u-two"><button data-v="0">Allein</button><button data-v="1">Zu zweit</button></div>
+    <div class="umschalt" id="u-two"><button data-v="0">Allein</button><button data-v="1">Zu zweit</button><button data-v="2">Abwechselnd</button></div>
     <div class="umschalt" id="u-grad" aria-label="Schwierigkeit"><button data-v="0">Leicht</button><button data-v="1">Mittel</button><button data-v="2">Schwer</button></div>
     <button class="knopf" id="b-los"><span>Los!</span></button>
   </div>
@@ -70,6 +70,11 @@
   <div class="reihe fuss"><button class="knopf" id="b-bonus" hidden><span></span></button><button class="knopf zwei" id="b-wer"><span>Figur</span></button><button class="knopf zwei" id="b-hut"><span>Kleiderschrank &amp; Extras</span></button><button class="knopf zwei" id="b-frei"><span>Alle Level öffnen</span></button></div>
 </section>
 
+<section class="bild" id="dran">
+  <canvas width="520" height="560"></canvas>
+  <h2 id="d-t"></h2><p id="d-p"></p><div id="d-w"></div>
+  <button class="knopf" id="b-dran"><span>Los!</span></button>
+</section>
 <section class="bild" id="hut">
   <button class="knopf zwei zurueck" id="b-hutz" aria-label="Zurück"><span>◀&#xFE0E; Zurück</span></button>
   <h2><span class="schild"><span>Kleiderschrank &amp; Extras</span></span></h2>

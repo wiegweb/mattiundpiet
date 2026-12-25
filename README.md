@@ -14,6 +14,12 @@ Jump-and-Run im Browser, allein oder zu zweit. Ohne Installation und ohne Build-
 
 Menüs: Pfeiltasten und Enter, Esc = zurück. Auf Touch-Geräten erscheinen Tasten auf dem Bildschirm.
 
+## Spielmodi
+
+- **Allein:** Der Bruder läuft mit und sammelt Sterne.
+- **Zu zweit:** Beide spielen gleichzeitig.
+- **Abwechselnd:** Einer spielt. Sind die Herzen leer, ist der andere dran. Jeder hat sein eigenes Level und macht genau da weiter, wo er zuletzt war, auch mit den Treffern bei Captain Grummel. Wer zuerst im Ziel ist, schafft das Level für beide. Die Hälfte der Sterne des anderen kommt mit in den Schatz (`wechseln` in `game.js`).
+
 ## Schwierigkeit
 
 Einstellbar in den Einstellungen und bei der Figurenwahl. Die Werte stehen in `core.js` unter `GRADE`, die Plätze der Fahnen in `levels.js` unter `FAHNEN`.
