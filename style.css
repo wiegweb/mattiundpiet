@@ -1,0 +1,155 @@
+/* ---------- Grundlagen ---------- */
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-style:italic;src:url(fonts/barlow-condensed-latin-800-italic.woff2);font-display:swap}
+@font-face{font-family:"Barlow Condensed";font-weight:900;font-style:italic;src:url(fonts/barlow-condensed-latin-900-italic.woff2);font-display:swap}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-style:normal;src:url(fonts/barlow-condensed-latin-700-normal.woff2);font-display:swap}
+:root{color-scheme:light;--navy:#1d2b4f;--navy2:#111b38;--gelb:#ffc928;--rot:#ff4560;--weiss:#fff;--himmel:#3fb8ff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--navy2);overscroll-behavior:none;position:fixed;inset:0;width:100%}
+body{font:700 18px/1.3 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--weiss);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,.tastatur button:focus{outline:4px solid var(--himmel);outline-offset:3px}
+[hidden]{display:none!important}
+/* Schräge Schilder wie auf den Figurenbögen */
+.schild{display:inline-block;background:var(--navy);transform:skewX(-9deg);border-radius:9px;padding:.28em .8em .32em;box-shadow:0 .16em 0 rgba(8,12,30,.55)}
+.schild>*{display:inline-block;transform:skewX(9deg);font-style:italic;font-weight:800;line-height:1.05}
+.knopf{background:var(--gelb);color:var(--navy2);font-size:30px;min-height:56px;padding:.3em 1.1em;transform:skewX(-9deg);border-radius:12px;box-shadow:0 6px 0 #b97d00,0 12px 24px rgba(6,10,30,.35);transition:transform .12s,box-shadow .12s}
+.knopf>*{display:inline-block;transform:skewX(9deg);font-style:italic;font-weight:900;line-height:1}
+.knopf:active{transform:skewX(-9deg) translateY(5px);box-shadow:0 1px 0 #b97d00}
+.knopf.zwei{background:var(--weiss);box-shadow:0 6px 0 #9fb0d4,0 12px 24px rgba(6,10,30,.3);font-size:22px;min-height:48px}
+.knopf.zwei:active{box-shadow:0 1px 0 #9fb0d4}
+.bild{pointer-events:none;position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;z-index:5;opacity:0;visibility:hidden;transition:opacity .28s,visibility 0s .28s;padding:clamp(10px,2.4vh,26px) 16px}
+.bild.an{pointer-events:auto;opacity:1;visibility:visible;transition:opacity .28s}
+
+/* Zurück-Knopf: in jedem Menü an derselben Stelle, oben links */
+.zurueck{position:absolute!important;z-index:3;left:calc(14px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));white-space:nowrap}
+/* ---------- Titelbild ---------- */
+#logo{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#title .start{position:absolute;transform:translate(-50%,-50%)}
+#b-play{font-size:clamp(34px,min(9.4vw,9vh),58px);animation:puls 1.6s ease-in-out infinite}
+#b-play.wart{opacity:.7}
+@keyframes puls{50%{scale:1.045}}
+@media (prefers-reduced-motion:reduce){#b-play{animation:none}}
+.ecke{position:absolute;top:12px;right:12px;display:flex;gap:8px;z-index:6}
+.rund{width:48px;height:48px;border-radius:14px;background:rgba(17,27,56,.82);display:grid;place-items:center}
+.rund svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.rund.aus{opacity:.5}
+body:not(.hoch) .ecke.steil{flex-direction:column}
+.reihe{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center}
+
+/* ---------- Figurenwahl ---------- */
+#wahl{background:linear-gradient(#f7f9ff,#dfe8fb);color:var(--navy2);justify-content:space-between;gap:8px}
+#wahl h2,#karte h2,#hut h2{margin:0;font-size:clamp(26px,5vh,42px);color:#fff}
+#helden{flex:1;width:min(100%,980px);display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,3vw,40px);min-height:0}
+.held{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;filter:saturate(.35) opacity(.6);transform:scale(.93);transition:transform .25s cubic-bezier(.3,1.6,.5,1),filter .25s}
+.held.an{filter:none;transform:none}
+.held canvas{flex:1 1 0;min-height:0;width:100%;margin-bottom:4px}
+.held .schild{position:relative;font-size:clamp(26px,5.6vh,46px);color:#fff}
+.held p{position:relative;margin:.35em 0 0;font-size:clamp(16px,2.6vh,20px);text-align:center;line-height:1.15;font-weight:700}
+.held .nr{display:none;position:absolute;z-index:1;top:-20px;left:50%;transform:translateX(-50%) skewX(9deg);padding:4px 12px;font-style:normal;border-radius:20px;background:var(--gelb);color:var(--navy2);font-size:18px;white-space:nowrap}
+.held .nr.zwei{background:var(--himmel)}
+#wahl.zuzweit .nr{display:block}
+.umschalt{display:flex;background:#fff;border-radius:14px;padding:4px;box-shadow:0 3px 0 #b9c6e6}
+.umschalt button{padding:0 16px;min-height:46px;border-radius:11px;font-size:19px;color:#44527a}
+.umschalt button.an{background:var(--navy);color:#fff}
+
+/* ---------- Levelauswahl ---------- */
+#karte{background:#2a74b8 radial-gradient(circle at 50% 20%,#5fb4e6,#2a6cae 70%);justify-content:space-between;padding-inline:0;gap:6px}
+#post{flex:1;width:100%;min-height:0;display:flex;align-items:center;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:6px max(16px,calc(50vw - min(39vw,40vh,330px)))}
+#post::-webkit-scrollbar{display:none}
+.pk{flex:none;width:min(78vw,80vh,660px);scroll-snap-align:center;background:#fffdf4;padding:clamp(8px,1.6vh,14px);border-radius:8px;box-shadow:0 14px 34px rgba(6,20,60,.45);transform:rotate(-1.6deg);color:var(--navy2);text-align:left;position:relative;transition:transform .2s}
+.pk:nth-child(even){transform:rotate(1.4deg)}.pk:active{transform:scale(.97)}
+.pk canvas{width:100%;aspect-ratio:3/2;max-height:46vh;display:block;border-radius:4px;background:#9cd4f2;object-fit:cover}
+.pk .unten{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:.45em}
+.pk h3{margin:0;font:italic 900 clamp(26px,5vh,40px)/1 "Barlow Condensed",sans-serif}
+.pk p{margin:.15em 0 0;font-size:clamp(16px,2.4vh,19px);line-height:1.15;color:#44527a}
+.pk .marke{position:absolute;right:20px;top:20px;width:62px;height:76px;background:#fff;border:5px dotted #cfd8ec;display:grid;place-items:center;transform:rotate(5deg)}
+.pk .marke canvas{width:48px;height:60px;background:none;aspect-ratio:auto}
+.pk .wert{flex:none;text-align:right;font-size:18px;line-height:1.25;color:var(--navy)}
+.pk.zu canvas.gross{filter:grayscale(1) brightness(.7)}
+.pk .schloss{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:22px;color:#fff;white-space:nowrap}
+#karte .fuss{padding:0 12px 4px}
+body.hoch #karte{padding-top:78px}body.hoch #karte h2{font-size:min(8vw,36px);white-space:nowrap}
+.pk .med{font-weight:800}.pk .wert>span{display:block}
+body.hoch .pk .unten{flex-wrap:wrap;gap:4px 10px}body.hoch .pk .wert{width:100%;display:flex;flex-wrap:wrap;gap:0 12px;font-size:16px;text-align:left}
+
+/* ---------- Umkleide und Game Over ---------- */
+#hut{background:linear-gradient(#ffd75a,#ffb52e);color:var(--navy2);gap:10px}
+#hutfig{display:flex;gap:10px;justify-content:center}
+#hutfig button{width:clamp(110px,19vh,190px);height:clamp(120px,21vh,212px);border-radius:20px;overflow:hidden;background:#fff6d8;border:5px solid transparent}
+#hutfig button.an{border-color:var(--navy);background:#fff}
+#hutfig canvas{width:100%;height:100%}
+#kopfz{display:flex;gap:6px 18px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:20px}
+#hutliste{flex:1;min-height:0;overflow-y:auto;width:min(100%,860px);display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;grid-auto-rows:max-content;align-content:start;padding:2px 2px 10px}
+#hutliste button{background:#fff;border-radius:14px;padding:8px;min-height:126px;border:4px solid transparent;font-size:17px;line-height:1.1;box-shadow:0 4px 0 #d48b00}
+#hutliste button.an{border-color:var(--navy)}
+#hutliste button.arm{opacity:.62}
+#bank.fehlt{color:#b3122e}
+#hutliste canvas{width:auto;max-width:100%;height:clamp(124px,21vh,176px);display:block;margin:0 auto}
+.st{color:#a86b00}
+#hutliste .spez{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-content:center;align-items:center;text-align:left;min-height:104px;grid-column:span 2}
+#hutliste .spez canvas{grid-row:1/4;height:84px;width:84px}
+#hutliste .spez span{font:italic 800 24px/1 "Barlow Condensed",sans-serif;align-self:end}#hutliste .spez small{font-size:17px;line-height:1.12;color:#44527a}#hutliste .spez em{font-style:normal;color:#a86b00;align-self:start}#hutliste .spez.an em{color:#1d7a3a}
+.leben .spz{width:34px;height:34px;border-radius:0;background:none;margin:0 -4px 0 5px;transition:opacity .3s}.leben .spz.leer{opacity:.3}
+#aus canvas{width:min(100%,58vh);aspect-ratio:3/2;border-radius:12px}
+#aus .text{display:flex;flex-direction:column;gap:14px;align-items:center}
+#aus .text p{margin:0;font-size:20px;line-height:1.25;color:#44527a}
+@media(max-height:500px) and (orientation:landscape){#aus .tafel{display:grid;grid-template-columns:min(44vw,96vh) minmax(0,1fr);max-width:min(94vw,820px);gap:22px;padding:18px 24px 18px 18px}#aus canvas{width:100%}#aus .text{gap:10px}#aus .text p{font-size:19px;line-height:1.2}#hut{display:grid;grid-template:auto 1fr auto/200px 1fr;align-items:center;justify-items:center;padding:12px 20px}#hut h2{visibility:hidden;grid-column:1}#hutfig{grid-row:2;grid-column:1;flex-direction:column}#hutfig button{width:104px;height:min(112px,30vh)}#kopfz{grid-column:2;grid-row:1}#hutliste{grid-column:2;grid-row:2/4;height:100%}
+#wahl{padding-block:6px}#wahl h2{position:absolute;right:18px;top:10px;font-size:22px;z-index:1}#helden{width:min(100%,540px)}.held p{display:none}#wahl .reihe{padding-bottom:4px}}
+
+/* ---------- Anzeigen und Touch-Tasten ---------- */
+#hud{position:absolute;inset:0;pointer-events:none;z-index:3;padding:10px 12px;opacity:0;transition:opacity .3s}
+#hud.an{opacity:1}
+#hud .li{position:absolute;left:12px;top:10px;display:grid;gap:6px}
+.leben{display:flex;align-items:center;background:rgba(17,27,56,.78);border-radius:30px;padding:3px 12px 3px 3px;gap:3px;width:max-content}
+.leben canvas{width:44px;height:44px;border-radius:50%;background:var(--gelb);margin-right:4px}
+.leben svg{width:21px;height:21px}
+#hud .re{position:absolute;right:12px;top:10px;display:flex;gap:8px;align-items:center;pointer-events:auto}
+#zahl{display:flex;align-items:center;gap:7px;background:rgba(17,27,56,.78);border-radius:30px;padding:0 14px 0 9px;height:48px;font:italic 800 28px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+#zahl svg{width:26px;height:26px}
+#dinge{position:absolute;right:12px;top:66px;display:flex;gap:2px}
+#dinge canvas{width:38px;height:38px;filter:brightness(0) opacity(.35);transition:filter .3s}
+#dinge canvas.da{filter:none}
+#weg{position:absolute;left:50%;top:22px;width:min(34vw,420px);height:10px;transform:translateX(-50%);background:rgba(17,27,56,.6);border-radius:9px}
+#weg i{position:absolute;inset:2px auto 2px 2px;border-radius:9px;background:var(--gelb);width:0}
+#bossleiste{position:absolute;left:50%;top:14px;transform:translateX(-50%) skewX(-9deg);background:var(--navy);border-radius:9px;padding:6px 14px;display:flex;gap:6px;align-items:center;font-style:italic;font-weight:800;white-space:nowrap}
+#bossleiste i{width:26px;height:15px;border-radius:4px;background:#48527a}#bossleiste i.v{background:var(--rot)}
+#tipp{position:absolute;left:50%;top:22%;transform:translate(-50%,-14px);opacity:0;transition:.35s cubic-bezier(.3,1.5,.5,1);width:max-content;max-width:min(88vw,640px);text-align:center;font-size:clamp(20px,3.6vh,28px)}
+#tipp.an{opacity:1;transform:translate(-50%,0)}
+body.hoch #weg{top:78px;width:auto;left:14px;right:14px;transform:none}body.hoch #dinge{top:98px}body.hoch #bossleiste{top:76px}
+body.hoch #bossleiste:not([hidden])~#dinge{top:116px}body.hoch.zwei #bossleiste:not([hidden])~#dinge{top:170px}
+body.hoch #tipp{top:57%;font-size:19px;max-width:94vw}body.zwei:not(.hoch) #tipp{top:max(22%,118px)}
+body.hoch.zwei #weg{top:132px}body.hoch.zwei #dinge{top:148px}body.hoch.zwei #bossleiste{top:130px}
+/* Touch-Tasten */
+#tasten{position:absolute;inset:0;z-index:2;touch-action:none;display:none}
+.touch #tasten.an{display:block}
+.tb{position:absolute;border-radius:50%;background:rgba(255,255,255,.2);border:3px solid rgba(255,255,255,.62);display:grid;place-items:center;pointer-events:none;box-shadow:0 3px 14px rgba(8,12,40,.25)}
+.tb svg{width:52%;height:52%;fill:#fff;filter:drop-shadow(0 2px 2px rgba(8,12,40,.45))}
+.tb.z{background:rgba(255,201,40,.72);border-color:#fff;transform:scale(.93)}
+.tb.j{background:rgba(255,201,40,.42)}.tb.s{background:rgba(63,184,255,.42)}
+.tb.p1{border-color:#8fd8ff}
+
+/* ---------- Tafeln, Geschichte, Laden ---------- */
+.decke{background:rgba(12,18,44,.62);justify-content:center}
+.tafel{background:#fffdf4;color:var(--navy2);border-radius:20px;padding:clamp(14px,3vh,28px) clamp(18px,4vw,40px);text-align:center;max-width:min(94vw,560px);max-height:96%;overflow:auto;box-shadow:0 20px 60px rgba(4,8,30,.5);display:flex;flex-direction:column;gap:clamp(8px,1.8vh,16px);align-items:center}
+.tafel h2{margin:0;font:italic 900 clamp(32px,6.4vh,52px)/1 "Barlow Condensed",sans-serif}
+#erg canvas.gem{width:auto;height:clamp(70px,17vh,130px);margin-top:-6px}
+#hilfe,#e-m{margin:0;font-size:18px;line-height:1.3;color:#44527a}#e-m{font-size:20px;color:inherit}
+.zahlen{display:flex;gap:clamp(14px,4vw,34px);justify-content:center;font-size:18px;color:#44527a}
+.zahlen b{display:block;font:italic 900 clamp(28px,5vh,40px)/1 "Barlow Condensed",sans-serif;color:var(--navy2)}
+.schalter{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.schalter button{background:#e6ecf9;border-radius:12px;min-height:48px;font-size:19px}
+.schalter button.an{background:var(--navy);color:#fff}
+#story{background:var(--navy2);justify-content:center;gap:14px}
+#story canvas{width:min(92vw,90vh,820px);aspect-ratio:3/2;border-radius:14px;border:6px solid #fff}
+#story p{margin:0;max-width:26em;text-align:center;font-size:clamp(21px,3.8vh,30px);line-height:1.2;min-height:3.6em}
+#st-x{position:absolute;right:14px;top:14px}
+#lade{background:var(--navy);justify-content:center;gap:18px;z-index:9}
+#lade h2{margin:0;font:italic 900 clamp(44px,11vh,92px)/.9 "Barlow Condensed",sans-serif;text-align:center}
+#lade .bar{width:min(70vw,420px);height:16px;border-radius:9px;background:#34467a;overflow:hidden}#lade .bar i{display:block;height:100%;width:0;background:var(--gelb)}
+#lade img{height:min(44vh,380px);border-radius:16px;border:5px solid #fff}
+#lade p{margin:0;font-size:22px;text-align:center;max-width:24em}
+@media(max-height:500px) and (orientation:landscape){#story{padding-top:70px;display:grid;grid-template:1fr auto/auto minmax(0,1fr);align-content:center;gap:10px 24px}#story canvas{grid-row:1/3;width:min(54vw,calc(150vh - 130px))}#story p{align-self:end;font-size:22px;min-height:0;margin-bottom:8px}#st-w{justify-self:center;align-self:start;margin-bottom:10vh}}
+@media(orientation:portrait){#hut h2,#wahl h2{margin-left:132px;font-size:26px}}
+@media(max-height:500px) and (orientation:landscape){.pk canvas{max-height:39vh}}
+@media(prefers-reduced-motion:reduce){.bild,.held,.pk,#tipp{transition:none}}

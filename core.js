@@ -15,7 +15,7 @@ const $ = id => document.getElementById(id);
 const Save = {
   key: 'matti-piet-v1',
   d: { done: {}, best: {}, items: {}, bank: 0, hats: ['none', 'xmas'], hat: { matti: 'none', piet: 'none' }, specials: [], spez: { matti: null, piet: null }, hero: 'matti', two: false, music: true, sfx: true, easy: true, all: false, intro: false },
-  load() { try { const j = JSON.parse(localStorage.getItem(this.key)); if (j) { const N = { viking: 'knight', capt: 'astro', prop: 'ninja', shades: 'hero', crown: 'king' }, u = h => N[h] || h; this.d = { ...this.d, ...j, hats: [...new Set(['none', 'xmas', ...(j.hats || []).map(u)])], hat: { matti: u(j.hat?.matti || 'none'), piet: u(j.hat?.piet || 'none') } }; } } catch (e) { } },
+  load() { try { const j = JSON.parse(localStorage.getItem(this.key)); if (j) { const N = { viking: 'knight', capt: 'astro', prop: 'ninja', shades: 'hero', crown: 'king' }, u = h => N[h] || h; this.d = { ...this.d, ...j, hats: [...new Set(['none', 'xmas', ...(j.hats || []).map(u)])], hat: { matti: u(j.hat?.matti || 'none'), piet: u(j.hat?.piet || 'none') } }; const it = this.d.items.ost; if (it?.length > 3) this.d.items.ost = [it[0], it[1], it[3]]; } } catch (e) { } },
   put() { try { localStorage.setItem(this.key, JSON.stringify(this.d)); } catch (e) { } }
 };
 Save.load();
@@ -23,7 +23,7 @@ Save.load();
 // ---------- Eingabe: Tastatur, Touch, Gamepad ----------
 const mkPad = () => ({ l: 0, r: 0, d: 0, j: 0, s: 0, jp: 9, sp: 9 });   // jp/sp: Sekunden seit letztem Druck
 const Input = {
-  pads: [mkPad(), mkPad()], keys: {}, touch: [{}, {}], prev: [{}, {}], gp: [{}, {}], any: false,
+  pads: [mkPad(), mkPad()], keys: {}, touch: [{}, {}], tipp: {}, ttipp: [{}, {}], prev: [{}, {}], gm: {},
   maps: {
     one: [{ l: ['ArrowLeft', 'KeyA'], r: ['ArrowRight', 'KeyD'], d: ['ArrowDown', 'KeyS'], j: ['Space', 'ArrowUp', 'KeyW'], s: ['KeyX', 'KeyE', 'ShiftLeft', 'ShiftRight', 'Enter'] }],
     two: [{ l: ['KeyA'], r: ['KeyD'], d: ['KeyS'], j: ['KeyW', 'Space'], s: ['KeyE', 'KeyF', 'ShiftLeft'] },
@@ -34,7 +34,7 @@ const Input = {
     let gps = []; try { gps = [...(navigator.getGamepads?.() || [])].filter(Boolean); } catch (e) { }
     for (let i = 0; i < 2; i++) {
       const p = this.pads[i], t = this.touch[i], g = gps[i], q = this.prev[i], k = m[i];
-      const on = a => (k && k[a].some(c => this.keys[c])) || t[a];
+      const on = a => (k && k[a].some(c => this.keys[c] || this.tipp[c])) || t[a] || this.ttipp[i][a];      // tipp: auch ganz kurze Drücker zwischen zwei Bildern zählen
       const ax = g ? g.axes[0] || 0 : 0, b = n => g && g.buttons[n] && g.buttons[n].pressed;
       p.l = on('l') || ax < -.35 || b(14) ? 1 : 0; p.r = on('r') || ax > .35 || b(15) ? 1 : 0;
       p.d = on('d') || (g && g.axes[1] > .5) || b(13) ? 1 : 0;
@@ -43,16 +43,26 @@ const Input = {
       if (p.j && !q.j) p.jp = 0; if (p.s && !q.s) p.sp = 0;
       q.j = p.j; q.s = p.s;
     }
+    this.tipp = {}; this.ttipp = [{}, {}];
   },
-  clear() { this.keys = {}; this.touch = [{}, {}]; for (const p of this.pads) Object.assign(p, mkPad()); }
+  clear() { this.keys = {}; this.touch = [{}, {}]; this.tipp = {}; this.ttipp = [{}, {}]; this.prev = [{ j: 1, s: 1 }, { j: 1, s: 1 }]; for (const p of this.pads) Object.assign(p, mkPad()); },   // noch gedrückte Tasten zählen erst nach dem Loslassen
+  menu() { // Gamepad: Start = Pause, im Menü Steuerkreuz + A (wählen) und B (zurück)
+    let g = []; try { g = [...(navigator.getGamepads?.() || [])].filter(Boolean); } catch (e) { } if (!g.length) return;
+    const b = n => g.some(p => p.buttons[n]?.pressed), a = (i, v) => g.some(p => (p.axes[i] || 0) * v > .55), jetzt = { l: b(14) || a(0, -1), r: b(15) || a(0, 1), o: b(12) || a(1, -1), u: b(13) || a(1, 1), ok: b(0), zur: b(1), start: b(9) }, neu = k => jetzt[k] && !this.gm[k];
+    const start = neu('start'), l = neu('l'), r = neu('r'), o = neu('o'), u = neu('u'), ok = neu('ok'), zur = neu('zur'); this.gm = jetzt; if (start && (!UI.cur || UI.cur === 'pause')) { UI.togglePause(); return; } if (!UI.cur) return;
+    if (l || r || o || u || ok || zur) document.body.classList.add('tastatur'); if (l || r || o || u) UI.nav(r - l, u - o); else if (ok || start) UI.ok(); else if (zur) UI.back();
+  }
 };
 addEventListener('keydown', e => {
-  if (/^(Arrow|Space)/.test(e.code)) e.preventDefault();
-  if (!e.repeat) { Input.keys[e.code] = 1; if (e.code === 'Escape' || e.code === 'KeyP') window.UI?.togglePause(); }
-  Sound.unlock();
+  Sound.unlock(); const menu = window.UI?.cur, pfeil = /^Arrow/.test(e.code); document.body.classList.add('tastatur');
+  if (pfeil || (e.code === 'Space' && !menu)) e.preventDefault();          // im Menü drückt die Leertaste den gewählten Knopf
+  if (menu && pfeil) UI.nav((e.code === 'ArrowRight') - (e.code === 'ArrowLeft'), (e.code === 'ArrowDown') - (e.code === 'ArrowUp'));
+  if (e.repeat) return; if (!menu) Input.keys[e.code] = Input.tipp[e.code] = 1;
+  if (e.code === 'Escape') UI.back(); else if (e.code === 'KeyP') UI.togglePause();
 });
 addEventListener('keyup', e => { Input.keys[e.code] = 0; });
 addEventListener('blur', () => { Input.clear(); });
+addEventListener('pointerdown', () => document.body.classList.remove('tastatur'));
 
 // ---------- Klang: alles live erzeugt, keine Audiodateien ----------
 const NOTE = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
