@@ -2,6 +2,12 @@
 
 Jump-and-Run im Browser, allein oder zu zweit. Ohne Installation und ohne Build-Schritt: `index.html` über einen Webserver öffnen (z. B. GitHub Pages oder `python3 -m http.server`).
 
+## Als App auf iPad und iPhone, auch offline
+
+In Safari öffnen, Teilen, „Zum Home-Bildschirm“. Danach einmal mit Internet starten und offen lassen, bis in den Einstellungen „Offline spielbar“ steht (etwa 16 MB). Die App hat einen eigenen Spielstand, getrennt von Safari.
+
+`sw.js` legt alle Dateien auf dem Gerät ab, `offline.js` meldet ihn an. **Vor jeder Veröffentlichung `python3 offline.py` ausführen**, das schreibt die Dateiliste mit Prüfsummen in `sw.js`. Ohne diesen Schritt bekommen Geräte mit Offline-Speicher keine neue Fassung.
+
 ## Steuerung
 
 | | Allein | Zu zweit: Spieler 1 | Zu zweit: Spieler 2 | Gamepad |
