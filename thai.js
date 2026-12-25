@@ -57,12 +57,13 @@ def('ele', 380, 260, 168, 238, (c, v) => {
 
 // ---------- Bauteile fürs Level ----------
 Object.assign(Bau.prototype, {
-  schiefpalme(dx) { this.d('schiefp', dx); this.plats.push({ x: this.x + dx + 52, w: 260, y: this.y - 44, sl: -.545, kind: 'unsichtbar' }, { x: this.x + dx + 352, w: 160, y: this.y - 366, kind: 'unsichtbar' }); return this; },
-  huette(dx) { this.d('huette', dx); this.plat(dx - 60, 262, 120, 'unsichtbar'); this.plats.push({ x: this.x + dx - 190, w: 130, y: this.y - 136, sl: -.97, kind: 'unsichtbar' }, { x: this.x + dx + 60, w: 130, y: this.y - 262, sl: .97, kind: 'unsichtbar' }); return this; },
+  schiefpalme(dx) { // Laufflächen: Stamm in drei Stücken, dann die Krone
+    this.d('schiefp', dx); const X = this.x + dx, Y = this.y; for (const [x, w, h, sl] of [[0, 60, 55, -.66], [60, 155, 95, -.42], [215, 65, 160, -1.08], [235, 165, 385, 0]]) this.plats.push({ x: X + x, w, y: Y - h, sl, kind: 'unsichtbar' }); return this; },
+  huette(dx) { this.d('huette', dx); return this.plat(dx - 90, 304, 180, 'unsichtbar').plat(dx - 176, 186, 60, 'unsichtbar').plat(dx + 116, 186, 60, 'unsichtbar'); },
   // Schaukel: Aufhängung bei [dx, h], Seillänge r, Ausschlag a
-  schaukel(dx, h, r, o = {}) { const w = o.w || 110, q = { x: this.x + dx - w / 2, y: this.y - h + r, w, kind: 'schaukel', pend: { x: this.x + dx, y: this.y - h, r, a: .6, T: 3.4, ph: 0, ...o } }; this.plats.push(q); return this; },
-  kajakschaukel(dx) { return this.d('kajak', dx).schaukel(dx, 262, 176, { a: .42, T: 2.6, w: 92 }); },
-  astschaukel(dx, o) { return this.d('astbaum', dx).schaukel(dx + 330, 404, 290, o); }
+  schaukel(dx, h, r, o = {}) { const w = o.w || 110, q = { x: this.x + dx - w / 2, y: this.y - h + r, w, kind: 'schaukel', pend: { x: this.x + dx, y: this.y - h, r, a: .66, T: 3.4, ph: 0, ...o } }; this.plats.push(q); return this; },
+  kajakschaukel(dx) { return this.d('kajak', dx).schaukel(dx, 252, 166, { a: .35, T: 2.6, w: 92 }); },
+  astschaukel(dx, o) { return this.d('astbaum', dx).schaukel(dx + 340, 372, 258, o); }
 });
 
 // ---------- Belebtes ----------

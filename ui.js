@@ -3,7 +3,7 @@ const SVGS = { l: '<svg viewBox="0 0 24 24"><path d="M15.500 4L6 12l9.500 8z"/><
 const HERZ = v => `<svg viewBox="0 0 24 24"><path d="M12 21C1 13 4 3.500 9 3.500c1.800 0 3 1.300 3 1.300s1.200-1.300 3-1.300c5 0 8 9.500-3 17.500z" fill="${v ? '#ff4560' : 'rgba(255,255,255,.22)'}" stroke="#12141f" stroke-width="1.500"/></svg>`;
 // ---------- Bilder laden und wieder freigeben ----------
 let setJob = 0;
-async function useSets(...list) { list.unshift('code'); list.push('neu', 'croc', 'feind', 'tier', 'tha'); const my = ++setJob; await Promise.all(list.filter(s => PROPSETS[s]).map(s => loadImg('p_' + s, `fig/p_${s}.webp`))); if (my !== setJob) return; SPR = {}; for (const s of list) for (const n in PROPSETS[s] || {}) SPR[n] = ['p_' + s, ...PROPSETS[s][n]]; for (const s in PROPSETS) if (!list.includes(s)) delete IMG['p_' + s]; propCache.clear(); }
+async function useSets(...list) { list.unshift('code'); list.push('neu', 'croc', 'feind', 'tier', 'edel'); const my = ++setJob; await Promise.all(list.filter(s => PROPSETS[s]).map(s => loadImg('p_' + s, `fig/p_${s}.webp`))); if (my !== setJob) return; SPR = {}; for (const s of list) for (const n in PROPSETS[s] || {}) SPR[n] = ['p_' + s, ...PROPSETS[s][n]]; for (const s in PROPSETS) if (!list.includes(s)) delete IMG['p_' + s]; propCache.clear(); }
 const freeBG = keep => { for (const k in IMG) if (/^[bn]_/.test(k) && !keep.includes(k.slice(2))) delete IMG[k]; };
 const loadFigs = () => Promise.all(['matti', 'piet'].flatMap(w => [loadFig(w, 'none'), loadFig(w)]));
 const POSTS = { ost: ['ost', 'grass'], dus: ['dus', 'promenade'], atl: ['atl', null], lan: ['lan', 'asche'], tha: ['tha', 'sand'], boss: ['boss', 'cloud'], ende: ['ende', 'cloud'] };
