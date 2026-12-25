@@ -19,7 +19,8 @@ const rg = (c, x, y, r, ...st) => { const g = c.createRadialGradient(x, y, 0, x,
 // ---------- Requisiten: gerenderte Sprites (SPR) oder einmalig gezeichnet und dann nur noch kopiert ----------
 let RS = 1.5;                       // Pixel je Welteinheit
 const IMG = {}; let SPR = {};       // SPR[name] = [bild, x, y, w, h, breite, höhe, ankerX, ankerY]
-const loadImg = (k, src) => IMG[k] ? Promise.resolve() : new Promise((ok, no) => { const i = new Image(); i.onload = () => { IMG[k] = i; ok(); }; i.onerror = () => no(Error('Bild fehlt: ' + src)); i.src = src; });
+const VERSION = new URL(document.currentScript.src).search;      // Versionsnummer aus index.html, damit alte und neue Dateien nie gemischt werden
+const loadImg = (k, src) => IMG[k] ? Promise.resolve() : new Promise((ok, no) => { const i = new Image(); i.onload = () => { IMG[k] = i; ok(); }; i.onerror = () => no(Error('Bild fehlt: ' + src)); i.src = src + VERSION; });
 const loadSet = s => PROPSETS[s] ? loadImg('p_' + s, `fig/p_${s}.webp`).then(() => { for (const n in PROPSETS[s]) SPR[n] = ['p_' + s, ...PROPSETS[s][n]]; }) : Promise.resolve();
 const PROP = {}, propCache = new Map();
 const def = (n, w, h, ox, oy, fn, flat) => PROP[n] = { w, h, ox, oy, fn, flat };   // ox/oy: Ankerpunkt

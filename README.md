@@ -17,7 +17,7 @@ Menüs: Pfeiltasten und Enter, Esc = zurück. Auf Touch-Geräten erscheinen Tast
 ## Spielmodi
 
 - **Allein:** Der Bruder läuft mit und sammelt Sterne.
-- **Zu zweit:** Beide spielen gleichzeitig.
+- **Gleichzeitig:** Beide spielen zu zweit an einem Gerät.
 - **Abwechselnd:** Einer spielt. Sind die Herzen leer, ist der andere dran. Jeder hat sein eigenes Level und macht genau da weiter, wo er zuletzt war, auch mit den Treffern bei Captain Grummel. Wer zuerst im Ziel ist, schafft das Level für beide. Die Hälfte der Sterne des anderen kommt mit in den Schatz (`wechseln` in `game.js`).
 
 ## Schwierigkeit
@@ -58,6 +58,10 @@ In jeder Welt führt ein Weg über Wolken zu einem Tor hoch oben. Dahinter gibt 
 | Gewitterburg | Regenbogenbahn | auf den Wolken über der Fontäne |
 
 Die Strecken stehen in `bonus.js` unter `BONUS`, die Aufstiege in `levels.js` (`himmel`).
+
+## Veröffentlichen
+
+Nach jeder Änderung die Versionsnummer hinter `?v=` in `index.html` überall gleich erhöhen. Sonst mischen Browser bis zu zehn Minuten lang alte und neue Dateien.
 
 ## Dateien
 
