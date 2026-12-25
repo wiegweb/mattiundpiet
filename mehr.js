@@ -27,7 +27,7 @@ Object.assign(E, {
     u(e, dt) {
       e.t += dt; e.x += e.vx * dt; const g = G.L.ground(e.x, G.t); if (!e.frei && g < 1e8) { const z = g - (e.hoch ? 86 : 24); if (Math.abs(g - e.y) > 200) e.frei = 1; e.y = lerp(e.y, z, 1 - Math.exp(-4.5 * dt)); } else e.y += e.vy * dt; if (e.t > 7 || g < e.y + 4) { E.kugel.weg(e); return; } if (Math.random() < .35) part({ x: e.x, y: e.y, l: .4, r: rand(3, 6), c: '#8a86b8', k: 'puff' });
       if (G.solid.some(q => !q.dead && Math.abs(q.x - e.x) < 38 && e.y > q.y - 60 && e.y < q.y) || G.sper.some(q => Math.abs(q.x - e.x) < 58 && e.y < q.y - SPALT + 10)) { E.kugel.weg(e); return; }
-      for (const p of G.P) { if (p.bub || p.ko) continue; const k = p.croc; if (k && Math.hypot(k.x - e.x, k.y - e.y) < 46) { E.kugel.weg(e); addStars(p, 1); return; } if (near(p, { x: e.x, y: e.y + 13 }, 9, 24)) { E.kugel.weg(e); if (p.dash > 0) addStars(p, 1); else hurt(p, Math.sign(e.vx)); return; } }
+      for (const p of G.P) { if (p.bub || p.ko) continue; const k = p.croc; if (k && Math.hypot(k.x - e.x, k.y - e.y) < 46) { E.kugel.weg(e); addStars(p, 1); return; } if (drauf(p, e.x, e.y, 32)) { E.kugel.weg(e); return; } if (near(p, { x: e.x, y: e.y + 13 }, 9, 24)) { E.kugel.weg(e); if (p.dash > 0) addStars(p, 1); else hurt(p, Math.sign(e.vx)); return; } }
     },
     weg(e) { e.dead = 1; Sound.play('pop'); burst(e.x, e.y, 12, ['#8a86b8', '#cfcbee', '#5b5780'], { v: 240 }); },
     d(c, e, t) { glow(c, e.x, e.y, 40, '#3a8cff', .35); put(c, 'wball', e.x, e.y, 0, 1.12 + Math.sin(t * 14) * .06, Math.sign(e.vx) || 1); }

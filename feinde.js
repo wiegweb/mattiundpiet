@@ -23,6 +23,11 @@ function foe(e, rx, ry, o = {}) {
     const dir = Math.sign(p.x - b.x) || -1; if (hurt(p, dir, o)) { const ride = !['foot', 'boss'].includes(p.mode); if (ride) { e.dead = 1; aufloesen(e); return; } if (o.wucht) { p.vx = dir * 470; p.vy = -560; p.hurt = .5; } }
   }
 }
+// Von oben auf ein Geschoss gesprungen? Dann abfedern wie bei Gegnern (Kugeln der Spucker, Grummels Steine)
+function drauf(p, x, y, r) {
+  if (p.gr || p.bub || p.ko || p.vy <= 30 || Math.abs(p.x - x) > r + p.w + 6 || p.y < y - r - 16 || p.y > y + r * .5) return false;
+  const kt = p.mode === 'kite'; p.vy = kt ? -460 : p.pad.j ? -900 : -640; p.st = 0; p.on = null; p.dj = true; p.cut = false; p.sq = -.3; if (!kt) p.y = Math.min(p.y, y - r); addStars(p, 1); Sound.play('stomp'); pop(x, y - 70, 'Zack! +1', '#ffe14a', 28); burst(x, y, 8, ['#ffe14a', '#fff'], { k: 'star', v: 260 }); return true;
+}
 function treffer(e, p, n = 1) { e.hp = (e.hp ?? 1) - n; if (e.hp > 0) { e.frei = .45; e.wut = 1.3; Sound.play('stomp'); shake(5); G.stop = .05; burst(e.x, e.y - 50, 12, ['#ffe14a', '#fff'], { k: 'star', v: 280 }); pop(e.x, e.y - 118, 'Noch einmal!', '#ffe14a', 26); return; } kill(e, p); }
 const aufloesen = e => { for (let i = 0; i < 9; i++) part({ x: e.x + rand(-30, 30), y: e.y - rand(-10, 40), vx: rand(-130, 130), vy: rand(-140, 40), l: .55, r: rand(9, 18), c: pick(['#8b90a8', '#c9d2ea', '#6a6f86']), k: 'puff' }); };
 function kill(e, p) { e.dead = 1; Sound.play('stomp'); shake(5); G.stop = .045; aufloesen(e); burst(e.x, e.y - 20, 12, ['#fff', '#dfe9ff', '#ffe14a'], { v: 300 }); part({ x: e.x, y: e.y - 20, k: 'ring', r: 16, w: 7, l: .3, c: '#fff' }); part({ x: e.x, y: e.y - 30, vy: -95, l: 2.2, k: 'happy' }); const n = e.type === 'knuff' ? 4 : 2; addStars(p, n); pop(e.x, e.y - 74, '+' + n, '#fff'); }
@@ -88,7 +93,7 @@ function bossStep(dt) {
     case 'friend': b.fr = 1; fly(G.L.bossX + 650 + Math.sin(G.t) * 90, b.gy - 60 + Math.sin(G.t * 2) * 22, 2); if (b.t > .8 && G.st === 'play') { G.goal = { x: b.x, y: b.y - 260 }; goalWin(); } break;
   }
   b.sz = lerp(b.sz, sz, 1 - Math.exp(-7 * dt)); b.look = b.x - ox;
-  for (const h of G.hail) { h.vy += 1300 * dt; h.x += h.vx * dt; h.y += h.vy * dt; h.r += dt * 6; if (h.y > b.gy - 18) { h.y = b.gy - 18; h.vy = -430 / (h.n + 1); h.n++; Sound.play('pop'); } for (const q of G.P) { if (near(q, { x: h.x, y: h.y + 18 }, 16, 34)) { hurt(q, Math.sign(q.x - h.x) || 1); h.n = 9; } if (q.croc && Math.hypot(q.croc.x - h.x, q.croc.y - h.y) < 44) h.n = 9; } if (h.n > 2) { burst(h.x, h.y, 6, ['#ffd25e', '#8b8478']); h.x = -1e5; } } G.hail = G.hail.filter(h => h.x > 0);
+  for (const h of G.hail) { h.vy += 1300 * dt; h.x += h.vx * dt; h.y += h.vy * dt; h.r += dt * 6; if (h.y > b.gy - 18) { h.y = b.gy - 18; h.vy = -430 / (h.n + 1); h.n++; Sound.play('pop'); } for (const q of G.P) { if (h.n < 3 && drauf(q, h.x, h.y, 30)) { h.n = 9; break; } if (h.n < 3 && near(q, { x: h.x, y: h.y + 18 }, 16, 34)) { hurt(q, Math.sign(q.x - h.x) || 1); h.n = 9; } if (q.croc && Math.hypot(q.croc.x - h.x, q.croc.y - h.y) < 44) h.n = 9; } if (h.n > 2) { burst(h.x, h.y, 6, ['#ffd25e', '#8b8478']); h.x = -1e5; } } G.hail = G.hail.filter(h => h.x > 0);
 }
 const staub = b => { for (const s of [-1, 1]) for (let i = 0; i < 12; i++) part({ x: b.x + s * rand(40, 120), y: b.gy - 6, vx: s * rand(150, 480), vy: rand(-160, 0), g: 100, l: .7, r: rand(12, 22), c: '#fff', k: 'puff' }); };
 function bossOver() { const b = G.boss; b.st = 'sad'; b.t = 0; b.z = null; G.hail = []; UI.boss(0); pop(b.x, b.y - 290, 'Buhuu! Nie will jemand mit mir spielen …', '#bfe4ff', 32); for (const e of G.L.ents) if (e.type === 'wisp' && e.x > G.L.bossX && !e.dead) { e.dead = 1; part({ x: e.x, y: e.y - 24, vy: -90, l: 2.2, k: 'happy' }); } Music.hot = 0; }
