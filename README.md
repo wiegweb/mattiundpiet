@@ -84,6 +84,7 @@ Nach jeder Änderung die Versionsnummer hinter `?v=` in `index.html` überall gl
 | `levels.js` | Aufbau der fünf Level |
 | `world.js`, `art.js` | Hintergründe, Boden, Figuren zeichnen |
 | `game.js` | Physik, Kamera, Ablauf |
+| `wesen.js` | Die zähen Wolkenwesen Rumpel, Hopsi und Kuller (Ruhezeit, Treffer und Anzahl in `GRADE`) |
 | `feinde.js`, `mehr.js`, `strand.js` | Gegner, Endgegner, Hindernisse, Strand |
 | `bonus.js` | Bonuslevel: Strecken, Tor, Loopings, Turbo |
 | `ui.js` | Menüs, Anzeigen, Touch-Tasten |

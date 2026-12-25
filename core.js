@@ -12,14 +12,14 @@ const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, 
 const $ = id => document.getElementById(id);
 
 // ---------- Schwierigkeit ----------
-// herz: Herzen, fahnen: Speicherfahnen je Level, kiste: Gewicht für leer / Extra / Herz / Kostüm, gegner: Anteil der Gegner,
+// herz: Herzen, fahnen: Speicherfahnen je Level, kiste: Gewicht für leer / Extra / Herz / Kostüm, gegner: Anteil der Gegner, ruhe: Ruhezeit (Sekunden), zaeh: Treffer und wesen: Zahl je Level der großen Wolkenwesen,
 // tempo: Fahrtempo, boss: Zeit zwischen Grummels Angriffen, ring und spuck: Pause der Werfer, kugel: Tempo der Kugeln, mal: Punkte,
 // stark: Gewicht und Dauer (Sekunden) der Superkraft, bossherz: Treffer für Grummel, bosskisten: nach dem wievielten Treffer eine Kiste kommt, wolken: Zahl und Bewegung in seiner Arena
 const GRADE = [
-  { n: 'Leicht', herz: 5, fahnen: 3, kiste: [12, 28, 37, 4], gegner: .7, tempo: .92, boss: 1.2, ring: 3.6, spuck: 3, kugel: 150, mal: 1, stark: [16, 9], bossherz: 5, bosskisten: [1, 2, 4], wolken: [2, 0], t: 'mehr Extras in den Kisten, weniger Gegner' },
-  { n: 'Mittel', herz: 4, fahnen: 2, kiste: [26, 16, 27, 2.5], gegner: 1, tempo: .96, boss: 1.1, ring: 3.1, spuck: 2.7, kugel: 168, mal: 1.5, stark: [11, 7], bossherz: 5, bosskisten: [2, 4], wolken: [2, 1], t: 'normal viele Extras und Gegner' },
-  { n: 'Schwer', herz: 3, fahnen: 1, kiste: [40, 8, 20, 1.2], gegner: 1.4, tempo: 1, boss: 1, ring: 2.7, spuck: 2.4, kugel: 185, mal: 2, stark: [6, 5], bossherz: 6, bosskisten: [3], wolken: [1, 1], t: 'wenige Extras in den Kisten, mehr Gegner' },
-  { n: 'Superschwer', herz: 2, fahnen: 1, kiste: [52, 4, 15, .5], gegner: 1.8, tempo: 1.05, boss: .85, ring: 2.3, spuck: 2, kugel: 205, mal: 3, stark: [3, 4], bossherz: 7, bosskisten: [], wolken: [1, 1], t: 'kaum Extras in den Kisten, sehr viele Gegner' }
+  { n: 'Leicht', herz: 5, fahnen: 3, kiste: [12, 28, 37, 4], gegner: .7, ruhe: 3.5, zaeh: 2, wesen: 2, tempo: .92, boss: 1.2, ring: 3.6, spuck: 3, kugel: 150, mal: 1, stark: [16, 9], bossherz: 5, bosskisten: [1, 2, 4], wolken: [2, 0], t: 'mehr Extras in den Kisten, weniger Gegner' },
+  { n: 'Mittel', herz: 4, fahnen: 2, kiste: [26, 16, 27, 2.5], gegner: 1, ruhe: 3.5, zaeh: 3, wesen: 3, tempo: .96, boss: 1.1, ring: 3.1, spuck: 2.7, kugel: 168, mal: 1.5, stark: [11, 7], bossherz: 5, bosskisten: [2, 4], wolken: [2, 1], t: 'normal viele Extras und Gegner' },
+  { n: 'Schwer', herz: 3, fahnen: 1, kiste: [40, 8, 20, 1.2], gegner: 1.4, ruhe: 2.5, zaeh: 3, wesen: 4, tempo: 1, boss: 1, ring: 2.7, spuck: 2.4, kugel: 185, mal: 2, stark: [6, 5], bossherz: 6, bosskisten: [3], wolken: [1, 1], t: 'wenige Extras in den Kisten, mehr Gegner' },
+  { n: 'Superschwer', herz: 2, fahnen: 1, kiste: [52, 4, 15, .5], gegner: 1.8, ruhe: 1.8, zaeh: 3, wesen: 5, tempo: 1.05, boss: .85, ring: 2.3, spuck: 2, kugel: 205, mal: 3, stark: [3, 4], bossherz: 7, bosskisten: [], wolken: [1, 1], t: 'kaum Extras in den Kisten, sehr viele Gegner' }
 ];
 // Jede Person hat ihre eigene Stufe. Spielen beide gleichzeitig, gilt für das gemeinsame Level die leichtere, Herzen und Kisten richten sich nach der Person
 const stufe = () => Save.d.two ? Math.min(Save.d.grade.matti, Save.d.grade.piet) : Save.d.grade[G.wer || Save.d.hero];

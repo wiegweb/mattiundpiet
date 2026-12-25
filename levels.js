@@ -61,8 +61,8 @@ const GROSS = {
 
 // Speicherfahnen je Level für leicht, mittel und schwer; superschwer wie schwer (feste Stellen: eben, ohne Gegner und Loch daneben)
 const FAHNEN = {
-  ost: [[8750, 15380, 20220], [8750, 15380], [15380]], dus: [[9850, 13760, 20050], [9850, 20050], [13760]], atl: [[14730, 22970, 29730], [14730, 29730], [22970]],
-  lan: [[11580, 16840, 22020], [11580, 22020], [16840]], boss: [[4180, 6300, 8490], [4180, 8490], [8490]]
+  ost: [[8750, 15380, 20220], [8750, 15380], [15380]], dus: [[12150, 16060, 22350], [12150, 22350], [16060]], atl: [[14730, 22970, 29730], [14730, 29730], [22970]],
+  lan: [[11580, 16840, 22020], [11580, 22020], [16840]], boss: [[4180, 6300, 9740], [4180, 9740], [9740]]
 };
 
 const LEVELS = {
@@ -111,10 +111,12 @@ const LEVELS = {
       H(150, 5, 5); b.mov(260, 120, 140, 'lift', 0, 130, 5).plat(460, 330, 200, 'balkon').row(480, 380, 4).ent('wisp', 560, 330.1).plat(740, 250, 160, 'balkon').ent('markise', 960, 110, { v: 1 }).ent('dove', 600).flat(1100);
       b.item(-140, 470).arc(-240, 380, 220, 60, 5);
       b.ent('geyser', 170, undefined, { v: 1, up: 1000 }).plat(300, 400, 190, 'balkon').row(320, 450, 4).himmel([560, 580, 150], [350, 770, 150], [590, 950, 150], [370, 1140, 190]).d('laterne', 60).ent('knuff', 420, undefined, { v: 1 }).ent('wirbel', 640, 150).flat(760);
+      H(140, 5, 6); b.d('laterne', 90).d('baum', 1000, 1).row(420, 60, 6).flat(1150);
       H(120, 4, 2); b.tipp(20, 'Zu niedrig! ▼ halten und drunter durchschlittern!').d('laterne', 60).sperre(430).ent('dove', 640).tipp(640, 'Spuckwolken! Hohe Kugeln: ducken. Tiefe Kugeln: springen!').spuck(1150).crate(900).d('laterne', 1000).ent('markise', 1330, 110, { v: 1 }).plat(1430, 330, 170, 'balkon').row(1450, 380, 3).flat(1650);
       b.gap(170, 'void').arc(-190, 110, 210, 70, 6); H(100, 5, 6); b.ent('wirbel', 340, 150).sperre(620).spuck(1100, undefined, { erst: 1 }).ent('knuff', 860, undefined, { v: 1 }).sperre(1330).d('laterne', 220).flat(1550);
       b.gap(150, 'void').flat(150).gap(150, 'void').arc(-460, 100, 470, 70, 9).flat(260); H(-135, 1, 9);
       b.step(64).flat(130).step(64).flat(130).step(64).row(-330, 180, 8, 60).ent('wisp', 200).d('haus', 60, 10).d('haus', 236, 3).d('laterne', 370).d('baum', 450, 1).flat(520);
+      H(120, 5, 1); b.d('laterne', 60).d('laterne', 900).arc(380, 70, 420, 90, 8).flat(1150);
       // Rheinuferpromenade: aufs Brett!
       b.mat = 'promenade'; b.zone({ mode: 'skate', bg: 'dus1', hot: 1, hint: 'Skateboard! Springen über Hindernisse, Doppelsprung = Trick' });
       b.hug(100, 50, 8).slope(700, -190).flat(400).ent('cone', 220).arc(120, 60, 220, 80, 6).ent('cone', 600);
@@ -211,6 +213,7 @@ const LEVELS = {
       b.ent('wisp', -80).ent('geyser', 150, undefined, { v: 1, up: 1050 }).plat(280, 430, 180, 'wolke').row(300, 480, 3).plat(560, 520, 180, 'wolke').item(650, 610).himmel([800, 700, 150], [590, 890, 150], [830, 1070, 150], [600, 1260, 200]).arc(760, 480, 260, 40, 6).ent('bolt', 460, undefined, { T: 2.2 }).ent('bolt', 640, undefined, { T: 2.2, ph: .33 }).ent('bolt', 820, undefined, { T: 2.2, ph: .66 }).flat(980);
       b.tipp(20, 'Zu niedrig! ▼ halten und drunter durchschlittern!').sperre(420).tipp(620, 'Spuckwolken! Hohe Kugeln: ducken. Tiefe Kugeln: springen!').spuck(1060).ent('bolt', 740, undefined, { T: 2.6 }).flat(1250);
       b.gap(170, 'void').arc(-180, 110, 190, 60, 5).ent('knuff', 260).sperre(560).spuck(980, undefined, { erst: 1 }).flat(1150);
+      b.arc(360, 70, 460, 90, 8).flat(1250);
       b.gap(760, 'void').mov(-720, 30, 140, 'wolke', 70, 0, 4).mov(-460, 90, 140, 'wolke', 0, 80, 4, .25).mov(-220, 40, 140, 'wolke', 60, 0, 4, .5).arc(-700, 150, 660, 90, 12).ent('hover', -330, 300).flat(300);
       b.crate(340).row(-160, 50, 4).ent('hover', 200, 150).ent('wirbel', 470, 160).ent('knuff', 640).item(760, 260).ent('markise', 640, 60, { v: 2, cloud: 1 }).flat(900);
       b.gap(170, 'void').arc(-180, 110, 190, 60, 5).flat(200);
@@ -231,11 +234,25 @@ function gegnerAnpassen(L, anteil, fahnen) {
   for (let x = 1500; x < ende; x += 40) {
     const m = modus(x), fuss = m === 'foot', luft = m === 'kite' || m === 'surf', g = L.raw(x), abst = fuss ? 260 : 340; if (g === Infinity || m === 'boss' || modus(x - 500) !== m || modus(x + 400) !== m || (frei.length && x - frei[frei.length - 1].x < 520)) continue;
     if (!luft && [-160, -120, -80, -40, 40, 80, 120, 160].some(d => Math.abs(L.raw(x + d) - g) > 14)) continue;
-    if (L.gaps.some(q => x > q.x0 - 200 && x < q.x1 + (fuss ? 220 : 400)) || fahnen.some(f => Math.abs(f - x) < 350) || L.ents.some(e => !['tipp', 'dove', 'mill', 'sheep', 'bombs'].includes(e.type) && Math.abs(e.x - x) < Math.max(abst, e.gross ? e.bw / 2 + 200 : breit[e.type] || 0))) continue;
+    if (L.gaps.some(q => x > q.x0 - 200 && x < q.x1 + (fuss ? 220 : 400)) || fahnen.some(f => Math.abs(f - x) < 350) || L.ents.some(e => !['tipp', 'dove', 'mill', 'sheep', 'bombs'].includes(e.type) && Math.abs(e.x - x) < Math.max(WESEN[e.type] ? 480 : abst, e.gross ? e.bw / 2 + 200 : breit[e.type] || 0))) continue;
     if (!luft && L.plats.some(p => p.x < x + 90 && p.x + p.w > x - 90 && p.y > g - 190)) continue;
     const n = frei.length; frei.push(luft ? { type: 'hover', x, y: g - (m === 'surf' ? 225 : 170 + n * 170 % 480) } : { type: fuss && n % 3 === 2 ? 'knuff' : 'wisp', x, y: g, g: 1 });
   }
   const soll = Math.min(frei.length, Math.round(alle.length * (anteil - 1))); for (let i = 0; i < soll; i++) { const e = frei[Math.floor((i + .5) * frei.length / soll)]; e.x0 = e.x; e.y0 = e.y; e.neu = 1; L.ents.push(e); }
+}
+
+// Zähe Wolkenwesen (wesen.js) auf ebene, freie Strecken zu Fuß setzen; stehen dort Wisps oder Knuffs, machen sie Platz
+function wesenSetzen(L, zahl, fahnen) {
+  const modus = x => L.zones.reduce((a, z) => x >= z.x ? z : a).mode, ende = Math.min(L.goalX, L.bossX ?? 1e9) - 700, frei = [], breit = { bunker: 330, turm: 260, badeturm: 320, sperre: 330, camp: 340 }, egal = ['tipp', 'dove', 'mill', 'wisp', 'knuff', 'flitz', 'ring'];
+  for (let x = 2300; x < ende; x += 40) {
+    const g = L.raw(x); if (g === Infinity || modus(x) !== 'foot' || modus(x - 500) !== 'foot' || modus(x + 500) !== 'foot') continue;
+    if ([-240, -200, -160, -120, -80, -40, 40, 80, 120, 160, 200, 240].some(d => Math.abs(L.raw(x + d) - g) > 14) || L.gaps.some(q => x > q.x0 - 300 && x < q.x1 + 330) || fahnen.some(f => Math.abs(f - x) < 520)) continue;
+    if (L.ents.some(e => !egal.includes(e.type) && Math.abs(e.x - x) < Math.max(230, e.gross ? e.bw / 2 + 240 : breit[e.type] || 0)) || L.plats.some(p => p.x < x + 130 && p.x + p.w > x - 130 && p.y > g - 260)) continue;
+    frei.push({ x, y: g });
+  }
+  const da = [], art = ['hopsi', 'rumpel', 'kuller'], n0 = ORDER.indexOf(L.id) + 3; if (!frei.length) return;
+  for (let i = 0; i < zahl; i++) { const soll = lerp(frei[0].x, frei[frei.length - 1].x, zahl > 1 ? (i + .35) / (zahl - .3) : .5), q = frei.filter(f => da.every(e => Math.abs(e.x - f.x) > 1100)).sort((a, b) => Math.abs(a.x - soll) - Math.abs(b.x - soll))[0]; if (!q) break; da.push({ type: art[(da.length + n0) % 3], x: q.x, y: q.y, x0: q.x, y0: q.y, g: 1 }); }
+  L.ents = L.ents.filter(e => !['wisp', 'knuff'].includes(e.type) || da.every(q => Math.abs(q.x - e.x) > 340)); L.ents.push(...da);
 }
 
 // Rohbau → spielbare Daten
@@ -253,6 +270,7 @@ function buildLevel(id, D = LEVELS[id]) { // mit D aus BONUS: ein Bonuslevel, oh
   for (const e of L.ents) { if (e.y === undefined) { e.y = snap(e.x); e.g = 1; } e.x0 = e.x; e.y0 = e.y; }
   for (const d of L.deco) d.y = snap(d.x) + 3 + (d.dy || 0);
   L.raum = L.ents.filter(e => e.type === 'bunker' && e.raum); L.malen = L.ents.filter(e => e.type === 'bunker' && e.grau).length;
+  if (!D.bonus) wesenSetzen(L, GR().wesen, F);
   if (!D.bonus) gegnerAnpassen(L, GR().gegner, F);
   L.checks = F.map(x => ({ x, y: snap(x) }));
   if (L.goalX < 1e8) L.goalY = snap(L.goalX);
