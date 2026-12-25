@@ -20,6 +20,10 @@ Menüs: Pfeiltasten und Enter, Esc = zurück. Auf Touch-Geräten erscheinen Tast
 - **Gleichzeitig:** Beide spielen zu zweit an einem Gerät.
 - **Abwechselnd:** Einer spielt. Sind die Herzen leer, ist der andere dran. Jeder hat sein eigenes Level und macht genau da weiter, wo er zuletzt war, auch mit den Treffern bei Captain Grummel. Wer zuerst im Ziel ist, schafft das Level für beide. Die Hälfte der Sterne des anderen wird mit gutgeschrieben (`wechseln` in `game.js`).
 
+## Kräfte
+
+Jeder hat höchstens zwei Kräfte gleichzeitig: seine eigene (Matti Turbo-Sprint, Piet Croc-Wurf) und ein Extra. Ein Extra aus einer Kiste ersetzt das angelegte bis zum Ende des Levels. Die kurze Unverwundbarkeit zählt nicht dazu.
+
 ## Schwierigkeit
 
 Einstellbar in den Einstellungen und bei der Figurenwahl. Die Werte stehen in `core.js` unter `GRADE`, die Plätze der Fahnen in `levels.js` unter `FAHNEN`.

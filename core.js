@@ -40,7 +40,7 @@ Save.load();
 // ---------- Eingabe: Tastatur, Touch, Gamepad ----------
 const mkPad = () => ({ l: 0, r: 0, d: 0, j: 0, s: 0, jp: 9, sp: 9 });   // jp/sp: Sekunden seit letztem Druck
 const Input = {
-  pads: [mkPad(), mkPad()], keys: {}, touch: [{}, {}], tipp: {}, ttipp: [{}, {}], prev: [{}, {}], gm: {},
+  pads: [mkPad(), mkPad()], keys: {}, touch: [{}, {}], tipp: {}, ttipp: [{}, {}], neu: [{}, {}], prev: [{}, {}], gm: {},
   maps: {
     one: [{ l: ['ArrowLeft', 'KeyA'], r: ['ArrowRight', 'KeyD'], d: ['ArrowDown', 'KeyS'], j: ['Space', 'ArrowUp', 'KeyW'], s: ['KeyX', 'KeyE', 'ShiftLeft', 'ShiftRight', 'Enter'] }],
     two: [{ l: ['KeyA'], r: ['KeyD'], d: ['KeyS'], j: ['KeyW', 'Space'], s: ['KeyE', 'KeyF', 'ShiftLeft'] },
@@ -57,12 +57,12 @@ const Input = {
       p.d = on('d') || (g && g.axes[1] > .5) || b(13) ? 1 : 0;
       p.j = on('j') || b(0) || b(12) ? 1 : 0; p.s = on('s') || b(1) || b(2) || b(5) ? 1 : 0;
       p.jp += dt; p.sp += dt;
-      if (p.j && !q.j) p.jp = 0; if (p.s && !q.s) p.sp = 0;
+      const f = this.neu[i]; if (p.j && (!q.j || f.j)) p.jp = 0; if (p.s && (!q.s || f.s)) p.sp = 0;      // neu: frisch aufgesetzter Finger zählt immer, auch wenn der Knopf noch als gedrückt gilt
       q.j = p.j; q.s = p.s;
     }
-    this.tipp = {}; this.ttipp = [{}, {}];
+    this.tipp = {}; this.ttipp = [{}, {}]; this.neu = [{}, {}];
   },
-  clear() { this.keys = {}; this.touch = [{}, {}]; this.tipp = {}; this.ttipp = [{}, {}]; this.prev = [{ j: 1, s: 1 }, { j: 1, s: 1 }]; for (const p of this.pads) Object.assign(p, mkPad()); },   // noch gedrückte Tasten zählen erst nach dem Loslassen
+  clear() { this.keys = {}; this.touch = [{}, {}]; this.tipp = {}; this.ttipp = [{}, {}]; this.neu = [{}, {}]; this.prev = [{ j: 1, s: 1 }, { j: 1, s: 1 }]; for (const p of this.pads) Object.assign(p, mkPad()); },   // noch gedrückte Tasten zählen erst nach dem Loslassen
   menu() { // Gamepad: Start = Pause, im Menü Steuerkreuz + A (wählen) und B (zurück)
     let g = []; try { g = [...(navigator.getGamepads?.() || [])].filter(Boolean); } catch (e) { } if (!g.length) return;
     const b = n => g.some(p => p.buttons[n]?.pressed), a = (i, v) => g.some(p => (p.axes[i] || 0) * v > .55), jetzt = { l: b(14) || a(0, -1), r: b(15) || a(0, 1), o: b(12) || a(1, -1), u: b(13) || a(1, 1), ok: b(0), zur: b(1), start: b(9) }, neu = k => jetzt[k] && !this.gm[k];
