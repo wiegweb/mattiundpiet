@@ -13,11 +13,12 @@ const $ = id => document.getElementById(id);
 
 // ---------- Schwierigkeit ----------
 // herz: Herzen, fahnen: Speicherfahnen je Level, kiste: Gewicht für leer / Extra / Herz / Kostüm, gegner: Anteil der Gegner,
-// tempo: Fahrtempo, boss: Zeit zwischen Grummels Angriffen, ring und spuck: Pause der Werfer, kugel: Tempo der Kugeln, mal: Punkte
+// tempo: Fahrtempo, boss: Zeit zwischen Grummels Angriffen, ring und spuck: Pause der Werfer, kugel: Tempo der Kugeln, mal: Punkte,
+// stark: Gewicht und Dauer (Sekunden) der Superkraft, bossherz: Treffer für Grummel, bosskisten: nach dem wievielten Treffer eine Kiste kommt, wolken: Zahl und Bewegung in seiner Arena
 const GRADE = [
-  { n: 'Leicht', herz: 5, fahnen: 3, kiste: [12, 28, 45, 10], gegner: .7, tempo: .92, boss: 1.2, ring: 3.6, spuck: 3, kugel: 150, mal: 1, t: 'mehr Extras in den Kisten, weniger Gegner' },
-  { n: 'Mittel', herz: 4, fahnen: 2, kiste: [26, 16, 30, 8], gegner: 1, tempo: .96, boss: 1.1, ring: 3.1, spuck: 2.7, kugel: 168, mal: 1.5, t: 'normal viele Extras und Gegner' },
-  { n: 'Schwer', herz: 3, fahnen: 1, kiste: [40, 8, 20, 5], gegner: 1.4, tempo: 1, boss: 1, ring: 2.7, spuck: 2.4, kugel: 185, mal: 2, t: 'wenige Extras in den Kisten, mehr Gegner' }
+  { n: 'Leicht', herz: 5, fahnen: 3, kiste: [12, 28, 45, 10], gegner: .7, tempo: .92, boss: 1.2, ring: 3.6, spuck: 3, kugel: 150, mal: 1, stark: [16, 9], bossherz: 5, bosskisten: [1, 2, 4], wolken: [2, 0], t: 'mehr Extras in den Kisten, weniger Gegner' },
+  { n: 'Mittel', herz: 4, fahnen: 2, kiste: [26, 16, 30, 8], gegner: 1, tempo: .96, boss: 1.1, ring: 3.1, spuck: 2.7, kugel: 168, mal: 1.5, stark: [11, 7], bossherz: 5, bosskisten: [2, 4], wolken: [2, 1], t: 'normal viele Extras und Gegner' },
+  { n: 'Schwer', herz: 3, fahnen: 1, kiste: [40, 8, 20, 5], gegner: 1.4, tempo: 1, boss: 1, ring: 2.7, spuck: 2.4, kugel: 185, mal: 2, stark: [6, 5], bossherz: 6, bosskisten: [3], wolken: [1, 1], t: 'wenige Extras in den Kisten, mehr Gegner' }
 ];
 const GR = () => GRADE[Save.d.grad] || GRADE[1];
 const punkte = (sterne, schaetze, zeit, g) => Math.round((sterne * 10 + schaetze * 100 + Math.max(0, 300 - Math.floor(zeit)) * 2) * GRADE[g].mal);
@@ -25,8 +26,8 @@ const punkte = (sterne, schaetze, zeit, g) => Math.round((sterne * 10 + schaetze
 // ---------- Spielstand (nur auf diesem Gerät) ----------
 const Save = {
   key: 'matti-piet-v1',
-  neu: () => ({ done: {}, best: {}, items: {}, bank: 0, hats: ['none', 'xmas'], hat: { matti: 'none', piet: 'none' }, specials: [], spez: { matti: null, piet: null }, hero: 'matti', two: false, music: true, sfx: true, grad: 1, hs: {}, all: false, intro: false }),
-  load() { this.d = this.neu(); try { const j = JSON.parse(localStorage.getItem(this.key)); if (j) { const N = { viking: 'knight', capt: 'astro', prop: 'ninja', shades: 'hero', crown: 'king' }, u = h => N[h] || h; this.d = { ...this.d, ...j, hats: [...new Set(['none', 'xmas', ...(j.hats || []).map(u)])], hat: { matti: u(j.hat?.matti || 'none'), piet: u(j.hat?.piet || 'none') } }; const it = this.d.items.ost; if (it?.length > 3) this.d.items.ost = [it[0], it[1], it[3]];
+  neu: () => ({ done: {}, best: {}, items: {}, bank: 0, hats: ['none'], hat: { matti: 'none', piet: 'none' }, specials: [], spez: { matti: null, piet: null }, hero: 'matti', two: false, music: true, sfx: true, grad: 1, hs: {}, all: false, intro: false }),
+  load() { this.d = this.neu(); try { const j = JSON.parse(localStorage.getItem(this.key)); if (j) { const N = { viking: 'knight', capt: 'astro', prop: 'ninja', shades: 'hero', crown: 'king' }, u = h => N[h] || h; this.d = { ...this.d, ...j, hats: [...new Set(['none', ...(j.hats || []).map(u)])], hat: { matti: u(j.hat?.matti || 'none'), piet: u(j.hat?.piet || 'none') } }; const it = this.d.items.ost; if (it?.length > 3) this.d.items.ost = [it[0], it[1], it[3]];
     if (j.grad === undefined) this.d.grad = j.easy === false ? 1 : 0; delete this.d.easy;          // früher nur 5 oder 3 Herzen
     if (!j.hs) { this.d.hs = {}; for (const k in this.d.best) { const b = this.d.best[k], z = b.time < 1e9 ? b.time : 300, n = (this.d.items[k] || []).filter(Boolean).length; this.d.hs[k] = [{ p: punkte(b.stars || 0, n, z, this.d.grad), w: this.d.two ? 'beide' : this.d.hero, z, g: this.d.grad }]; } } } } catch (e) { } },
   put() { try { localStorage.setItem(this.key, JSON.stringify(this.d)); } catch (e) { } }

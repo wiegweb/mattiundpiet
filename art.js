@@ -53,8 +53,8 @@ function glow(c, x, y, r, col, a = 1) {
 // ---------- Matti & Piet ----------
 const CS = .556;                    // Sprite-Pixel → Welteinheiten
 const OUTFITS = [
-  { id: 'none', n: 'Alltag', cost: 0 }, { id: 'xmas', n: 'Weihnachten', cost: 0 }, { id: 'pirate', n: 'Pirat', cost: 80 }, { id: 'astro', n: 'Astronaut', cost: 160 },
-  { id: 'ninja', n: 'Ninja', cost: 240 }, { id: 'hero', n: 'Superheld', cost: 330 }, { id: 'knight', n: 'Ritter', cost: 430 }, { id: 'king', n: 'König', cost: 600 }
+  { id: 'none', n: 'Alltag', cost: 0 }, { id: 'xmas', n: 'Weihnachten', cost: 60 }, { id: 'king', n: 'König', cost: 90 }, { id: 'pirate', n: 'Pirat', cost: 220 },
+  { id: 'knight', n: 'Ritter', cost: 260 }, { id: 'astro', n: 'Astronaut', cost: 300 }, { id: 'hero', n: 'Superheld', cost: 500 }, { id: 'ninja', n: 'Ninja', cost: 600 }
 ];
 const SPEZ = [   // Extras aus dem Kleiderschrank, zusätzlich zu Turbo-Sprint und Croc-Wurf
   { id: 'drei', n: 'Dreifachsprung', t: 'Dreimal springen drücken', cost: 100 }, { id: 'magnet', n: 'Sternenmagnet', t: 'Sterne fliegen dir zu', cost: 120 },
@@ -169,9 +169,18 @@ function drawHero(c, who, p) {
   }
   c.restore();
 }
+// Kickflip und 360: Alltagsfiguren haben eigene Bilderfolgen, Kostüme bewegen Figur und Brett getrennt
+const TRB = { kick: [9, .46, 'Kickflip!'], dreh: [13, .49, '360 Grad!'] };          // Bilder, Weltmaß je Bildpunkt, Name
+function trickBild(c, who, tr, t) {
+  const [n, s] = TRB[tr.a], im = IMG['tr_' + who], v = who === 'piet' ? 1 : 0, u = sat(tr.u);
+  if (im && figKey(who).endsWith('_none')) { const q = TRICK[who][tr.a + Math.min(n - 1, Math.floor(u * n))]; c.drawImage(im, q[0], q[1], q[2], q[3], -q[4] * s, 3 - q[5] * s, q[2] * s, q[3] * s); return; }
+  if (tr.a === 'dreh') { const k = Math.cos(ease(u) * TAU); c.scale(Math.abs(k) < .28 ? .28 * (Math.sign(k) || 1) : k, 1); put(c, 'board', 0, -4, v); drawHero(c, who, { x: 0, y: -17, f: 1, t, an: 'skate', k: .7 }); return; }
+  const w = sat((u - .18) / .6), hoch = Math.sin(w * Math.PI) * 16; c.save(); c.translate(0, -12); c.scale(1, Math.cos(w * TAU) || .01); put(c, 'board', 0, 8, v); c.restore(); drawHero(c, who, { x: 0, y: -17 - hoch + (hoch > 5 ? 10 : 0), f: 1, t, an: hoch > 5 ? 'up' : 'skate', k: .8 });
+}
 let hatT = 0;
 
 // ---------- Sammelsachen ----------
+def('sp_stark', 72, 76, 36, 38, c => { toon(c, [[pa('M0 -32 C10 -25 20 -23 29 -23 C30 2 22 22 0 33 C-22 22 -30 2 -29 -23 C-20 -23 -10 -25 0 -32Z'), '#ffb01f'], [pa('M0 -23 C8 -18 14 -16 21 -16 C21 2 16 16 0 24 C-16 16 -21 2 -21 -16 C-14 -16 -8 -18 0 -23Z'), '#a04ae0']], 3.4); c.fillStyle = '#fff6b0'; c.fill(starPath(15, 7, 5, 0, -1)); });
 const starPath = (r, r2 = r * .52, n = 5, x = 0, y = 0) => { const p = new Path2D(); for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i * Math.PI / n, q = i % 2 ? r2 : r; p[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * q, y + Math.sin(a) * q); } p.closePath(); return p; };
 def('star', 44, 44, 22, 22, c => { toon(c, [[starPath(15, 8.4), '#ffc928']], 3); c.fillStyle = '#fff3a0'; c.fill(starPath(8, 4.4, 5, -1, -1)); });
 def('heart', 60, 56, 30, 28, c => { toon(c, [[pa('M0 18 C-30 -2 -18 -20 0 -8 C18 -20 30 -2 0 18Z'), '#ff4560']], 3.4); c.fillStyle = '#ffb3c0'; c.fill(el(-8, -6, 4.5, 3, -.6)); });

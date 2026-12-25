@@ -1,7 +1,8 @@
 // ============ Atlantikstrand: bemalte Bunker, Spraydosen, Rettungstürme ============
 const LACK = ['#ff4560', '#ffd23e', '#3fb8ff', '#7fe83a', '#ff62b0', '#a67bff', '#ff8a3c'];
-const drin = (p, e) => !p.bub && p.x > e.ox - 30 && p.x < e.ox + e.bw + 26 && p.y > e.oy - e.bh + 34;       // steht im Bunkerraum
+const drin = (p, e) => !p.bub && e.gross ? e.gross.raeume.some(([a, b, , h]) => p.x > e.ox + a - 30 && p.x < e.ox + b + 26 && p.y > e.oy - h + 34) : !p.bub && p.x > e.ox - 30 && p.x < e.ox + e.bw + 26 && p.y > e.oy - e.bh + 34;       // steht im Bunkerraum
 function vorderseite(e, unten) { // Umriss der bemalten Wand
+  if (e.gross) { const q = new Path2D(); for (const [x, y, w, h, ecke] of e.gross.teile) q.addPath(vorderseite({ rot: 0, ox: e.ox + x, oy: e.oy - y, bw: w, bh: h, ecke }, y ? 4 : unten)); return q; }
   const s = Math.sin(e.rot), k = Math.cos(e.rot), P = (u, v) => [e.ox + u * k + v * s, e.oy - u * s + v * k], w = e.bw, h = e.bh, c = e.ecke; return pl(...P(0, unten), ...P(0, -h), ...P(w - c, -h), ...P(w, -h + c * .62), ...P(w, unten));
 }
 function bunkerBild(c, e, t) { // grau, bunt oder gerade mitten im Sprühen
@@ -25,8 +26,7 @@ Object.assign(E, {
   bunker: {
     u(e, dt) {
       if (e.raum) { const in_ = G.P.some(p => drin(p, e)); e.a = lerp(e.a, in_ ? 0 : 1, 1 - Math.exp(-(in_ ? 13 : 6) * dt)); if (in_ && !e.da) { e.da = 1; if (e.gruss) pop(e.ox + e.bw / 2, e.oy - e.bh - 34, e.gruss, '#8ff0ff', 32); }
-        for (const p of G.P) if (drin(p, e) && p.x > e.ox && p.x < e.ox + e.bw - e.ecke && p.vy < 0 && p.y - 100 < e.oy - e.bh + 16 && p.y - 60 > e.oy - e.bh) { p.vy = 90; if (p.st) p.st = 0; p.sq = .16; Sound.play('land'); } }      // Decke
-      if (e.rampe && e.grau && !e.malt) for (const p of G.P) if (p.on && p.on.bunker === e) bemalen(e);
+        for (const p of G.P) for (const [a, b, h] of e.gross ? e.gross.decken : [[0, e.bw - e.ecke, e.bh]]) if (drin(p, e) && p.x > e.ox + a && p.x < e.ox + b && p.vy < 0 && p.y - 100 < e.oy - h + 16 && p.y - 60 > e.oy - h) { p.vy = 90; if (p.st) p.st = 0; p.sq = .16; Sound.play('land'); } }      // Decke
       if (e.malt && e.mal < 1) {
         e.mal = Math.min(1, e.mal + dt / 1.25); const x = kante(e); for (let i = 0; i < 3; i++) part({ x: x + rand(-8, 14), y: e.oy - rand(10, e.bh) - Math.sin(e.rot) * (x - e.ox), vx: rand(-60, 120), vy: rand(-90, 60), g: 160, l: rand(.4, .9), r: rand(3, 8), c: pick(LACK), k: pick(['puff', 'puff', 'dot']) });
         if (e.mal >= 1) { const n = G.L.ents.filter(q => q.type === 'bunker' && q.grau && q.malt && q.mal >= 1).length, N = G.L.malen, p = G.P[0]; addStars(p, 5); Sound.play('trick'); Sound.play('check'); shake(5); for (let i = 0; i < 4; i++) burst(e.ox + e.bw * (.15 + i * .23), e.oy - e.bh * .8, 10, LACK, { k: 'star', v: 360, up: 160 }); pop(e.x, e.oy - e.bh - 175, `Bunker bemalt! ${n} von ${N}`, '#ffe14a', 36); if (n === N) { addStars(p, 15); setTimeout(() => { if (G.st !== 'play') return; Sound.play('win'); pop(G.P[0].x, G.P[0].y - 210, 'Alle Bunker bunt! +15', '#ff8ad0', 42); burst(G.P[0].x, G.P[0].y - 120, 40, LACK, { k: 'star', v: 520 }); }, 1100); } }
@@ -34,6 +34,7 @@ Object.assign(E, {
     },
     d(c, e, t) { bunkerBild(c, e, t); if (e.raum && e.a < .99) { c.globalAlpha = 1 - e.a; put(c, 'i_' + e.n, e.ox, e.oy); c.globalAlpha = 1; } }
   },
+  innen: { u() { }, d(c, e) { const b = e.b; if (b.a < .99) { c.globalAlpha = 1 - b.a; put(c, 'v_' + b.n, b.ox, b.oy); c.globalAlpha = 1; } } },      // Decken, Leiter und Mauern vor dem Boden
   dose: { u(e) { const y = e.y - 34; for (const p of G.P) if (!p.bub && !p.ko && (Math.hypot(e.x - p.x, y - p.y + 54) < 74 || (p.croc && Math.hypot(e.x - p.croc.x, y - p.croc.y) < 52))) { e.dead = 1; burst(e.x, y, 22, LACK, { k: 'star', v: 320 }); pop(e.x, e.y - 90, 'Pssst! Farbe marsch!', '#fff', 30); bemalen(e.b); return; } }, d(c, e, t) { const y = e.y - 6 + Math.sin(t * 3 + e.x0) * 6; glow(c, e.x, y - 32, 100, '#ffd0ec', .9); rays(c, e.x, y - 32, 78, t * 12, .8); put(c, 'dose', e.x, y, 0, .96, 1, Math.sin(t * 4) * .16); } },
   turm: { u() { }, d(c, e, t) { // Rettungsturm mit Flagge
     put(c, 'turm', e.x, e.y + 5); const X = e.x + 73, Y = e.y - 378; for (const [a, b, col] of [[0, 21, '#e8283a'], [21, 42, '#ffd23e']]) { const P = new Path2D(), f = i => Math.sin(t * 6 - i * .8) * i * .9; P.moveTo(X, Y + a); for (let i = 1; i <= 7; i++) P.lineTo(X + i * 9, Y + a + f(i)); for (let i = 7; i >= 0; i--) P.lineTo(X + i * 9, Y + b + f(i)); P.closePath(); toon(c, [[P, col]], 2.6); } } },
