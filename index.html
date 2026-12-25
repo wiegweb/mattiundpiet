@@ -19,13 +19,34 @@
 
 <section class="bild" id="title">
   <h1 id="logo">Matti &amp; Piet gegen Captain Grummel</h1>
-  <div class="start"><button class="knopf" id="b-play"><span>Spielen</span></button></div>
+  <button class="mal" id="b-play" aria-label="Spiel starten"></button>
+  <button class="mal" id="b-hs" aria-label="Highscore"></button>
+  <button class="mal" id="b-einst" aria-label="Einstellungen"></button>
+  <button class="mal" id="b-ton" aria-label="Ton an oder aus"></button>
 </section>
 <div class="ecke" id="ecke">
   <button class="rund" id="b-mus" aria-label="Musik an oder aus"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
   <button class="rund" id="b-sfx" aria-label="Geräusche an oder aus"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9a4 4 0 0 1 0 6M19.5 6.500a8 8 0 0 1 0 11"/></svg></button>
   <button class="rund" id="b-full" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </div>
+
+<section class="bild" id="punkte">
+  <button class="knopf zwei zurueck" id="b-hsz" aria-label="Zurück zum Titelbild"><span>◀&#xFE0E; Zurück</span></button>
+  <h2><span class="schild"><span>Highscore</span></span></h2>
+  <div id="hssumme"></div>
+  <div id="hsliste" class="rollt"></div>
+</section>
+
+<section class="bild" id="einst">
+  <button class="knopf zwei zurueck" id="b-einz" aria-label="Zurück zum Titelbild"><span>◀&#xFE0E; Zurück</span></button>
+  <h2><span class="schild"><span>Einstellungen</span></span></h2>
+  <div class="tafel rollt">
+    <h3>Schwierigkeit</h3>
+    <div class="umschalt" id="o-grad" aria-label="Schwierigkeit"><button data-v="0">Leicht</button><button data-v="1">Mittel</button><button data-v="2">Schwer</button></div>
+    <p id="o-gradt"></p>
+    <div class="schalter"><button id="o-mus">Musik</button><button id="o-sfx">Geräusche</button><button id="o-full">Vollbild an/aus</button><button id="o-weg">Spielstand löschen</button></div>
+  </div>
+</section>
 
 <section class="bild" id="wahl">
   <button class="knopf zwei zurueck" id="b-wahlz" aria-label="Zurück"><span>◀&#xFE0E; Zurück</span></button>
@@ -36,7 +57,7 @@
   </div>
   <div class="reihe">
     <div class="umschalt" id="u-two"><button data-v="0">Allein</button><button data-v="1">Zu zweit</button></div>
-    <div class="umschalt" id="u-easy"><button data-v="1">5 Herzen</button><button data-v="0">3 Herzen</button></div>
+    <div class="umschalt" id="u-grad" aria-label="Schwierigkeit"><button data-v="0">Leicht</button><button data-v="1">Mittel</button><button data-v="2">Schwer</button></div>
     <button class="knopf" id="b-los"><span>Los!</span></button>
   </div>
 </section>
@@ -45,13 +66,13 @@
   <button class="knopf zwei zurueck" id="b-kartz" aria-label="Zurück zum Titelbild"><span>◀&#xFE0E; Zurück</span></button>
   <h2><span class="schild"><span>Wohin geht die Reise?</span></span></h2>
   <div id="post"></div>
-  <div class="reihe fuss"><button class="knopf zwei" id="b-wer"><span>Figur</span></button><button class="knopf zwei" id="b-hut"><span>Umkleide</span></button><button class="knopf zwei" id="b-frei"><span>Alle Level öffnen</span></button></div>
+  <div class="reihe fuss"><button class="knopf zwei" id="b-wer"><span>Figur</span></button><button class="knopf zwei" id="b-hut"><span>Kleiderschrank &amp; Extras</span></button><button class="knopf zwei" id="b-frei"><span>Alle Level öffnen</span></button></div>
 </section>
 
 <section class="bild" id="hut">
   <button class="knopf zwei zurueck" id="b-hutz" aria-label="Zurück zur Levelauswahl"><span>◀&#xFE0E; Zurück</span></button>
-  <h2><span class="schild"><span>Umkleide</span></span></h2>
-  <div id="hutfig"></div><div id="kopfz"><div class="umschalt" id="hutwahl"><button data-v="kleid">Kostüme</button><button data-v="spez">Specials</button></div><div id="bank"></div></div><div id="hutliste"></div>
+  <h2><span class="schild"><span>Kleiderschrank &amp; Extras</span></span></h2>
+  <div id="hutfig"></div><div id="kopfz"><div class="umschalt" id="hutwahl"><button data-v="kleid">Kostüme</button><button data-v="spez">Extras</button></div><div id="bank"></div></div><div id="hutliste"></div>
 </section>
 
 <div id="tasten"></div>
@@ -68,7 +89,7 @@
   <div class="schalter"><button id="s-mus">Musik</button><button id="s-sfx">Geräusche</button></div>
   <p id="hilfe"></p>
   <div class="reihe"><button class="knopf zwei" id="p-neu"><span>Neu starten</span></button><button class="knopf zwei" id="p-map"><span>Levelauswahl</span></button></div></div></section>
-<section class="bild decke" id="erg"><div class="tafel"><canvas class="gem" width="180" height="220"></canvas><h2 id="e-t"></h2><div class="zahlen" id="e-z"></div><p id="e-m"></p><div class="reihe"><button class="knopf" id="e-w"><span>Weiter</span></button><button class="knopf zwei" id="e-n"><span>Nochmal</span></button></div></div></section>
+<section class="bild decke" id="erg"><div class="tafel"><canvas class="gem" width="180" height="220"></canvas><h2 id="e-t"></h2><div class="zahlen" id="e-z"></div><p id="e-p"></p><p id="e-m"></p><div class="reihe"><button class="knopf" id="e-w"><span>Weiter</span></button><button class="knopf zwei" id="e-n"><span>Nochmal</span></button></div></div></section>
 <section class="bild decke" id="aus"><div class="tafel"><canvas width="960" height="640"></canvas><div class="text"><h2>Game Over</h2><p>Captain Grummel lacht sich ins Fäustchen. Das lasst ihr euch nicht gefallen, oder?</p><p id="a-z"></p><div class="reihe"><button class="knopf" id="a-n"><span>Nochmal</span></button><button class="knopf zwei" id="a-w"><span>Levelauswahl</span></button></div></div></div></section>
 <section class="bild" id="story"><button class="knopf zwei zurueck" id="st-z" aria-label="Zurück"><span>◀&#xFE0E; Zurück</span></button><button class="knopf zwei" id="st-x"><span>Überspringen</span></button><canvas width="960" height="640"></canvas><p id="st-t"></p><button class="knopf" id="st-w"><span>Weiter</span></button></section>
 <section class="bild" id="lade"><img id="l-i" src="fig/portrait.webp" alt="Captain Grummel" loading="lazy" hidden><h2 id="l-t"></h2><div class="bar"><i id="l-b"></i></div><p id="l-p"></p></section>

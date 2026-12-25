@@ -41,7 +41,7 @@ function drawParts(c, dt) {
 }
 
 // ---------- Spieler ----------
-const HPM = () => Save.d.easy ? 5 : 3;
+const HPM = () => GR().herz;
 class Player {
   constructor(who, i) { Object.assign(this, { who, i, x: 160 - i * 70, y: 560, vx: 0, vy: 0, f: 1, w: 17, h: 96, gr: false, on: null, coy: 0, dj: true, ph: 0, rot: 0, rv: 0, hp: HPM(), inv: 0, hurt: 0, ko: 0, dash: 0, dcd: 0, croc: null, land: 0, sq: 0, slide: 0, duck: 0, bub: null, safe: { x: 160, y: 560 }, tilt: 0, k: 0, mode: 'foot', trail: [], idle: 0, trick: 0, thr: 0, air: 0, grind: 0, kx: 0, ky: 0, tj: false, st: 0, dl: 1, schirm: 0, blase: 1, lade: 0 }); }
   get pad() { return Input.pads[this.i]; }
@@ -132,7 +132,7 @@ function vertical(p, dt, snap) { // Fallen, Landen, Mitfahren
   if (gy === Infinity) { const g = L.gaps.find(q => p.x >= q.x0 - 2 && p.x <= q.x1 + 2); if (g && p.y > g.y + (g.kind === 'void' ? 330 : 74)) fellIn(p, g); } else if (p.y > gy + 90) p.y = gy;
 }
 function stepRide(p, dt, m) { // Skateboard, Surfbrett, Dromedar
-  const L = G.L, t = G.t, pad = p.pad, lead = G.P[0], base = (m === 'camel' ? 560 : m === 'surf' ? 500 : 520) * (portrait ? .88 : 1) * (Save.d.easy ? .92 : 1); let want = base + pad.r * 110 - pad.l * 130; if (p !== lead) want += clamp((lead.x - 110 - p.x) * 1.4, -220, 260);
+  const L = G.L, t = G.t, pad = p.pad, lead = G.P[0], base = (m === 'camel' ? 560 : m === 'surf' ? 500 : 520) * (portrait ? .88 : 1) * GR().tempo; let want = base + pad.r * 110 - pad.l * 130; if (p !== lead) want += clamp((lead.x - 110 - p.x) * 1.4, -220, 260);
   special(p, dt); if (p.dash > 0) { p.dash -= dt; want = 1000; p.vx = lerp(p.vx, 1000, 1 - Math.exp(-14 * dt)); if (Math.random() < .6) p.ghost = 1; } p.boost = Math.max(0, (p.boost || 0) - dt); if (p.boost > 0) want += 240;
   p.duck = pad.d && p.gr; if (p.gr) { const s = p.slope || 0; want += clamp(s * 260, -90, 200); if (p.duck) want += 60; p.dl = pad.d; p.schirm = 0; } p.vx = lerp(p.vx, want, 1 - Math.exp(-(p.gr ? 2.6 : 1.2) * dt)); p.f = 1; p.coy = p.gr ? .13 : p.coy - dt;
   if (pad.jp < .15) { if (p.coy > 0) { p.vy = Math.min(p.gvy || 0, 0) * .45 - (m === 'camel' ? 880 : 850); jumpFx(p); p.gr = false; p.on = null; p.coy = 0; p.dj = true; pad.jp = 9; } else if (!p.dj && p.tj && !p.gr && !p.st) { p.vy = Math.min(p.vy, 0) * .3 - 740; dritterSprung(p); p.rv = m === 'camel' ? 0 : -TAU / .55; p.trick = 2; pad.jp = 9; } else if (p.dj && !p.gr && !p.st) { p.vy = Math.min(p.vy, 0) * .3 - 720; p.dj = false; p.tj = hat(p, 'drei'); p.rot = 0; p.rv = m === 'camel' ? 0 : TAU / .55; p.trick = 1; pad.jp = 9; Sound.play('salto'); burst(p.x, p.y - 10, 8, ['#fff', '#ffe14a'], { k: 'star', v: 170 }); } }
@@ -208,9 +208,9 @@ function drawBuddy(c) {
 // ---------- Sterne, Kisten, Gegner ----------
 function takeStar(s, p) { s.got = 1; G.stars++; Sound.play('star'); for (let i = 0; i < 4; i++) part({ x: s.x, y: s.yy, vx: rand(-130, 130), vy: rand(-150, 50), g: 300, k: 'star', r: 4, l: .45, c: pick(['#ffe14a', '#fff6b0', '#ffb01f']) }); UI.hud(); }
 function breakCrate(e, p) { if (e.dead) return; e.dead = 1; Sound.play('crate'); shake(4); for (let i = 0; i < 9; i++) part({ x: e.x + rand(-20, 20), y: e.y - rand(6, 50), vx: rand(-260, 260), vy: rand(-420, -80), g: 1500, k: 'crate', r: rand(6, 10), l: .8, w: rand(-14, 14), a: rand(0, 6), c: pick(['#c98544', '#e3a55f', '#a8682f']) }); kisteLeeren(e, p); }
-// Was steckt drin? Zufall: nichts, Sterne, Herz (nur wenn eins fehlt), Special für dieses Level oder ein neues Kostüm
+// Was steckt drin? Zufall: nichts, Sterne, Herz (nur wenn eins fehlt), Extra für dieses Level oder ein neues Kostüm
 function kistenInhalt(e, p) {
-  const sp = SPEZ.filter(s => !hat(p, s.id)), ko = OUTFITS.filter(o => !Save.d.hats.includes(o.id)), L = [['leer', e.gut ? 0 : 26], ['stern', 26], ['herz', p.hp < HPM() ? (e.gut ? 60 : 30) : 0], ['spez', sp.length ? 16 : 0], ['kost', ko.length ? 8 : 0]];
+  const sp = SPEZ.filter(s => !hat(p, s.id)), ko = OUTFITS.filter(o => !Save.d.hats.includes(o.id)), [leer, extra, herz, kost] = GR().kiste, L = [['leer', e.gut ? 0 : leer], ['stern', 26], ['herz', p.hp < HPM() ? (e.gut ? 60 : herz) : 0], ['spez', sp.length ? extra : 0], ['kost', ko.length ? kost : 0]];
   let r = Math.random() * L.reduce((a, q) => a + q[1], 0); for (const [was, g] of L) { if ((r -= g) < 0) return { was, id: was === 'spez' ? pick(sp).id : was === 'kost' ? pick(ko).id : 0 }; } return { was: 'stern' };
 }
 function kisteLeeren(e, p, i = kistenInhalt(e, p)) {
@@ -267,7 +267,8 @@ function startLevel(id) {
 }
 function goalWin() {
   if (G.st !== 'play') return; G.st = 'win'; G.winT = 0; Sound.play('win'); Sound.loop(0, 500); shake(8); const q = G.goal || { x: G.L.goalX, y: G.L.goalY - 110 }; burst(q.x, q.y, 40, GEM[G.L.D.gem], { k: 'star', v: 560, l: 1.6 }); part({ x: q.x, y: q.y, k: 'ring', r: 20, w: 40, l: .8, c: '#fff' });
-  const d = Save.d, id = G.id; d.done[id] = 1; const it = d.items[id] || [0, 0, 0]; d.items[id] = it.map((v, i) => v || G.items[i]); d.bank += G.stars; const b = d.best[id] || {}; G.rec = G.stars > (b.stars || 0); const it3 = G.items.filter(Boolean).length, q3 = G.stars / G.L.stars.length; G.med = it3 === 3 && q3 > .75 ? 3 : it3 > 0 && q3 > .5 ? 2 : 1; d.best[id] = { med: Math.max(b.med || 0, G.med), stars: Math.max(b.stars || 0, G.stars), time: Math.min(b.time || 1e9, G.time) }; Save.put();
+  const d = Save.d, id = G.id; d.done[id] = 1; const it = d.items[id] || [0, 0, 0]; d.items[id] = it.map((v, i) => v || G.items[i]); d.bank += G.stars; const b = d.best[id] || {}; const it3 = G.items.filter(Boolean).length, q3 = G.stars / G.L.stars.length; G.med = it3 === 3 && q3 > .75 ? 3 : it3 > 0 && q3 > .5 ? 2 : 1; d.best[id] = { med: Math.max(b.med || 0, G.med), stars: Math.max(b.stars || 0, G.stars), time: Math.min(b.time || 1e9, G.time) };
+  const lauf = { p: punkte(G.stars, it3, G.time, d.grad), w: d.two ? 'beide' : d.hero, z: G.time, g: d.grad }, liste = [...(d.hs[id] || []), lauf].sort((x, y) => y.p - x.p).slice(0, 3); d.hs[id] = liste; G.punkte = lauf.p; G.platz = liste.indexOf(lauf) + 1; Save.put();
 }
 function sim(dt) {
   const L = G.L; G.t += dt; hatT = G.t; G.bgT = Math.min(1, G.bgT + dt / 1.5); const lead = G.P[0];

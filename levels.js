@@ -43,8 +43,11 @@ class Bau {
 // Bunker: Breite, Höhe, Schräglage in Grad, abgeschrägte Ecke, begehbarer Raum
 const BUNKER = { matti: [540, 186, 0, 70, 1], piet: [400, 166, 5, 56, 0], krake: [236, 176, -9, 0, 0], grummel: [390, 196, 0, 64, 1], hai: [470, 190, 0, 60, 1], salut: [440, 164, 0, 60, 0], yeah: [390, 158, 0, 52, 0], surf: [420, 150, 15, 0, 0] };
 
-// Zwei Fahnen je Level, etwa nach einem und nach zwei Dritteln (feste Stellen: eben, ohne Gegner daneben)
-const FAHNEN = { ost: [8750, 15380], dus: [9850, 20050], atl: [12440, 25150], lan: [11580, 22020], boss: [4180, 8490] };
+// Speicherfahnen je Level für leicht, mittel, schwer (feste Stellen: eben, ohne Gegner und Loch daneben)
+const FAHNEN = {
+  ost: [[8750, 15380, 20220], [8750, 15380], [15380]], dus: [[9850, 13760, 20050], [9850, 20050], [13760]], atl: [[12440, 18390, 25150], [12440, 25150], [18390]],
+  lan: [[11580, 16840, 22020], [11580, 22020], [16840]], boss: [[4180, 6300, 8490], [4180, 8490], [8490]]
+};
 
 const LEVELS = {
   ost: {
@@ -198,6 +201,22 @@ const LEVELS = {
 };
 const ORDER = ['ost', 'dus', 'atl', 'lan', 'boss'];
 
+// Schwierigkeit: leicht lässt von jeder Gegnerart jeden dritten weg (die ersten beiden bleiben), schwer setzt an freien, ebenen Stellen welche dazu
+const GEGNER = ['wisp', 'knuff', 'spuck', 'hover', 'flitz', 'wirbel', 'wache'];
+function gegnerAnpassen(L, anteil, fahnen) {
+  const alle = L.ents.filter(e => GEGNER.includes(e.type)); if (anteil === 1) return;
+  if (anteil < 1) { const n = {}; L.ents = L.ents.filter(e => !GEGNER.includes(e.type) || (n[e.type] = (n[e.type] || 0) + 1) % 3 !== 0); return; }
+  const modus = x => L.zones.reduce((a, z) => x >= z.x ? z : a).mode, ende = Math.min(L.goalX, L.bossX ?? 1e9) - 700, frei = [], breit = { bunker: 330, turm: 200, badeturm: 260, sperre: 250 };
+  for (let x = 1500; x < ende; x += 40) {
+    const m = modus(x), fuss = m === 'foot', luft = m === 'kite' || m === 'surf', g = L.raw(x), abst = fuss ? 260 : 340; if (g === Infinity || m === 'boss' || modus(x - 500) !== m || modus(x + 400) !== m || (frei.length && x - frei[frei.length - 1].x < 520)) continue;
+    if (!luft && [-160, -120, -80, -40, 40, 80, 120, 160].some(d => Math.abs(L.raw(x + d) - g) > 14)) continue;
+    if (L.gaps.some(q => x > q.x0 - 200 && x < q.x1 + (fuss ? 220 : 400)) || fahnen.some(f => Math.abs(f - x) < 350) || L.ents.some(e => !['tipp', 'dove', 'mill', 'sheep', 'bombs'].includes(e.type) && Math.abs(e.x - x) < Math.max(abst, breit[e.type] || 0))) continue;
+    if (!luft && L.plats.some(p => p.x < x + 90 && p.x + p.w > x - 90 && p.y > g - 190)) continue;
+    const n = frei.length; frei.push(luft ? { type: 'hover', x, y: g - (m === 'surf' ? 225 : 170 + n * 170 % 480) } : { type: fuss && n % 3 === 2 ? 'knuff' : 'wisp', x, y: g, g: 1 });
+  }
+  const soll = Math.min(frei.length, Math.round(alle.length * (anteil - 1))); for (let i = 0; i < soll; i++) { const e = frei[Math.floor((i + .5) * frei.length / soll)]; e.x0 = e.x; e.y0 = e.y; e.neu = 1; L.ents.push(e); }
+}
+
 // Rohbau → spielbare Daten
 function buildLevel(id) {
   const D = LEVELS[id], b = new Bau(); D.build(b);
@@ -213,7 +232,8 @@ function buildLevel(id) {
   for (const e of L.ents) { if (e.y === undefined) { e.y = snap(e.x); e.g = 1; } e.x0 = e.x; e.y0 = e.y; }
   for (const d of L.deco) d.y = snap(d.x) + 3 + (d.dy || 0);
   L.raum = L.ents.filter(e => e.type === 'bunker' && e.raum); L.malen = L.ents.filter(e => e.type === 'bunker' && e.grau).length;
-  L.checks = FAHNEN[id].map(x => ({ x, y: snap(x) }));
+  gegnerAnpassen(L, GR().gegner, FAHNEN[id][Save.d.grad]);
+  L.checks = FAHNEN[id][Save.d.grad].map(x => ({ x, y: snap(x) }));
   if (L.goalX < 1e8) L.goalY = snap(L.goalX);
   for (const p of L.plats) { p.x0 = p.x; p.y0 = p.y; p.dx = p.dy = 0; }
   return L;

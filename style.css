@@ -25,17 +25,30 @@ button:focus-visible,.tastatur button:focus{outline:4px solid var(--himmel);outl
 .zurueck{position:absolute!important;z-index:3;left:calc(14px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));white-space:nowrap}
 /* ---------- Titelbild ---------- */
 #logo{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#title .start{position:absolute;transform:translate(-50%,-50%)}
-#b-play{font-size:clamp(34px,min(9.4vw,9vh),58px);animation:puls 1.6s ease-in-out infinite}
-#b-play.wart{opacity:.7}
-@keyframes puls{50%{scale:1.045}}
-@media (prefers-reduced-motion:reduce){#b-play{animation:none}}
+/* Knöpfe sind im Bild gemalt; diese liegen unsichtbar genau darüber und zeigen nur Druck, Zeiger und Auswahl */
+.mal{position:absolute;transition:background .12s}
+@media(hover:hover){.mal:hover{background:rgba(255,255,255,.16)}}
+.mal:active,.mal.wart{background:rgba(10,8,40,.38)}
+#b-ton.stumm::after{content:"";position:absolute;left:12%;right:12%;top:50%;height:7px;margin-top:-4px;border-radius:4px;background:var(--rot);box-shadow:0 0 0 2px var(--navy2);transform:rotate(-45deg)}
 .ecke{position:absolute;top:12px;right:12px;display:flex;gap:8px;z-index:6}
 .rund{width:48px;height:48px;border-radius:14px;background:rgba(17,27,56,.82);display:grid;place-items:center}
 .rund svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .rund.aus{opacity:.5}
-body:not(.hoch) .ecke.steil{flex-direction:column}
 .reihe{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center}
+
+/* ---------- Highscore und Einstellungen ---------- */
+#punkte,#einst{background:#2a74b8 radial-gradient(circle at 50% 20%,#5fb4e6,#2a6cae 70%);gap:clamp(8px,1.8vh,18px)}
+#punkte h2,#einst h2{margin:0;font-size:clamp(26px,5vh,42px)}
+#hssumme{font:italic 800 clamp(22px,3.6vh,30px)/1 "Barlow Condensed",sans-serif}
+#hsliste{flex:1;min-height:0;overflow-y:auto;width:min(100%,900px);display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;align-content:start;padding-bottom:10px;scrollbar-width:thin}
+.hs{background:#fffdf4;color:var(--navy2);border-radius:14px;padding:12px 16px;box-shadow:0 6px 18px rgba(6,20,60,.3)}
+.hs h3{margin:0 0 6px;display:flex;justify-content:space-between;font:italic 900 26px/1 "Barlow Condensed",sans-serif}.hs h3 b{font-size:20px}
+.hs p{margin:0;color:#44527a}.hs ol{margin:0;padding:0;list-style:none}
+.hs li{display:flex;gap:8px;align-items:baseline;font-variant-numeric:tabular-nums}.hs li i{width:1.1em;color:#44527a}.hs li b{font-size:22px;min-width:3em}.hs li span{margin-left:auto;color:#44527a;font-size:17px}
+#einst .tafel{width:min(100%,560px);margin-block:auto}
+#einst h3{margin:0;font:italic 900 28px/1 "Barlow Condensed",sans-serif}#einst .umschalt{background:#e6ecf9;box-shadow:none}
+#o-gradt{margin:0;font-size:19px;line-height:1.25;color:#44527a;max-width:24em;min-height:3.75em}
+#o-weg.rot{background:var(--rot);color:#fff}
 
 /* ---------- Figurenwahl ---------- */
 #wahl{background:linear-gradient(#f7f9ff,#dfe8fb);color:var(--navy2);justify-content:space-between;gap:8px}
@@ -73,7 +86,7 @@ body.hoch #karte{padding-top:78px}body.hoch #karte h2{font-size:min(8vw,36px);wh
 .pk .med{font-weight:800}.pk .wert>span{display:block}
 body.hoch .pk .unten{flex-wrap:wrap;gap:4px 10px}body.hoch .pk .wert{width:100%;display:flex;flex-wrap:wrap;gap:0 12px;font-size:16px;text-align:left}
 
-/* ---------- Umkleide und Game Over ---------- */
+/* ---------- Kleiderschrank und Game Over ---------- */
 #hut{background:linear-gradient(#ffd75a,#ffb52e);color:var(--navy2);gap:10px}
 #hutfig{display:flex;gap:10px;justify-content:center}
 #hutfig button{width:clamp(110px,19vh,190px);height:clamp(120px,21vh,212px);border-radius:20px;overflow:hidden;background:#fff6d8;border:5px solid transparent}
@@ -134,7 +147,7 @@ body.hoch.zwei #weg{top:132px}body.hoch.zwei #dinge{top:148px}body.hoch.zwei #bo
 .tafel{background:#fffdf4;color:var(--navy2);border-radius:20px;padding:clamp(14px,3vh,28px) clamp(18px,4vw,40px);text-align:center;max-width:min(94vw,560px);max-height:96%;overflow:auto;box-shadow:0 20px 60px rgba(4,8,30,.5);display:flex;flex-direction:column;gap:clamp(8px,1.8vh,16px);align-items:center}
 .tafel h2{margin:0;font:italic 900 clamp(32px,6.4vh,52px)/1 "Barlow Condensed",sans-serif}
 #erg canvas.gem{width:auto;height:clamp(70px,17vh,130px);margin-top:-6px}
-#hilfe,#e-m{margin:0;font-size:18px;line-height:1.3;color:#44527a}#e-m{font-size:20px;color:inherit}
+#hilfe,#e-m{margin:0;font-size:18px;line-height:1.3;color:#44527a}#e-m{font-size:20px;color:inherit}#e-p{margin:0;font:italic 900 clamp(26px,4.6vh,36px)/1 "Barlow Condensed",sans-serif}
 .zahlen{display:flex;gap:clamp(14px,4vw,34px);justify-content:center;font-size:18px;color:#44527a}
 .zahlen b{display:block;font:italic 900 clamp(28px,5vh,40px)/1 "Barlow Condensed",sans-serif;color:var(--navy2)}
 .schalter{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
@@ -150,6 +163,6 @@ body.hoch.zwei #weg{top:132px}body.hoch.zwei #dinge{top:148px}body.hoch.zwei #bo
 #lade img{height:min(44vh,380px);border-radius:16px;border:5px solid #fff}
 #lade p{margin:0;font-size:22px;text-align:center;max-width:24em}
 @media(max-height:500px) and (orientation:landscape){#story{padding-top:70px;display:grid;grid-template:1fr auto/auto minmax(0,1fr);align-content:center;gap:10px 24px}#story canvas{grid-row:1/3;width:min(54vw,calc(150vh - 130px))}#story p{align-self:end;font-size:22px;min-height:0;margin-bottom:8px}#st-w{justify-self:center;align-self:start;margin-bottom:10vh}}
-@media(orientation:portrait){#hut h2,#wahl h2{margin-left:132px;font-size:26px}}
+@media(orientation:portrait){#hut h2,#wahl h2,#punkte h2,#einst h2{margin-left:132px;font-size:26px}#hut h2{font-size:min(4.8vw,24px);line-height:2;white-space:nowrap}#u-grad button{padding:0 11px}}
 @media(max-height:500px) and (orientation:landscape){.pk canvas{max-height:39vh}}
 @media(prefers-reduced-motion:reduce){.bild,.held,.pk,#tipp{transition:none}}

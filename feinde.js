@@ -68,7 +68,7 @@ function drawBoss(c, b, t) { // b.pose: Bild aus dem Bogen, b.f: Blickrichtung (
 function mkBoss() { G.wallL = G.L.bossX + 40; G.wallR = G.L.bossX + 1260; if (G.boss) { UI.boss(G.boss.hp); return; } const L = G.L, x = L.bossX + 650, gy = L.ground(x, 0); G.boss = { x, y: gy - 800, gy, st: 'intro', t: 0, hp: 5, n: 0, look: 0, sq: 0, fr: 0, sz: 1, f: 1, pose: 'i0', beute: 0 }; G.hail = []; UI.boss(5); }
 const RUNDE = ['zap', 'aim', 'mag', 'wirbel'];
 function bossStep(dt) {
-  const b = G.boss; if (!b) return; const T = G.P.filter(p => !p.ko && !p.bub), p = T[b.n % Math.max(1, T.length)] || G.P[0], rage = 5 - b.hp, ez = Save.d.easy ? 1.2 : 1; b.t += dt; b.sq = lerp(b.sq, 0, 1 - Math.exp(-8 * dt)); b.ouch = Math.max(0, (b.ouch || 0) - dt); b.flash = Math.max(0, (b.flash || 0) - dt); b.sh = 0; b.tl = lerp(b.tl || 0, 0, .1); const go = s => { b.st = s; b.t = 0; b.c = 0; }, ox = b.x;
+  const b = G.boss; if (!b) return; const T = G.P.filter(p => !p.ko && !p.bub), p = T[b.n % Math.max(1, T.length)] || G.P[0], rage = 5 - b.hp, ez = GR().boss; b.t += dt; b.sq = lerp(b.sq, 0, 1 - Math.exp(-8 * dt)); b.ouch = Math.max(0, (b.ouch || 0) - dt); b.flash = Math.max(0, (b.flash || 0) - dt); b.sh = 0; b.tl = lerp(b.tl || 0, 0, .1); const go = s => { b.st = s; b.t = 0; b.c = 0; }, ox = b.x;
   const fly = (tx, ty, k = 2.2) => { b.x = lerp(b.x, clamp(tx, G.wallL + 110, G.wallR - 110), 1 - Math.exp(-k * dt)); b.y = lerp(b.y, ty, 1 - Math.exp(-k * dt)); }; let sz = 1; const treff = q => Math.abs(q.x - b.x) < 128 && q.vy > 0 && q.y > b.y - 235 && q.y < b.y - 50, seq = (s, v) => s[Math.floor(G.t * v) % s.length];
   if (!['zap', 'mag', 'wirbel'].includes(b.st) && Math.abs(p.x - b.x) > 60) b.f = p.x > b.x ? 1 : -1;
   switch (b.st) {

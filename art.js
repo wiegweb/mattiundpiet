@@ -56,7 +56,7 @@ const OUTFITS = [
   { id: 'none', n: 'Alltag', cost: 0 }, { id: 'xmas', n: 'Weihnachten', cost: 0 }, { id: 'pirate', n: 'Pirat', cost: 80 }, { id: 'astro', n: 'Astronaut', cost: 160 },
   { id: 'ninja', n: 'Ninja', cost: 240 }, { id: 'hero', n: 'Superheld', cost: 330 }, { id: 'knight', n: 'Ritter', cost: 430 }, { id: 'king', n: 'König', cost: 600 }
 ];
-const SPEZ = [   // zweites Special aus der Umkleide, zusätzlich zu Turbo-Sprint und Croc-Wurf
+const SPEZ = [   // Extras aus dem Kleiderschrank, zusätzlich zu Turbo-Sprint und Croc-Wurf
   { id: 'drei', n: 'Dreifachsprung', t: 'Dreimal springen drücken', cost: 100 }, { id: 'magnet', n: 'Sternenmagnet', t: 'Sterne fliegen dir zu', cost: 120 },
   { id: 'gleit', n: 'Gleitschirm', t: 'Springen halten und sanft gleiten', cost: 150 }, { id: 'stampf', n: 'Donnerstampfer', t: 'In der Luft ▼ drücken: rums!', cost: 180 },
   { id: 'schild', n: 'Schutzblase', t: 'Fängt einen Treffer ab und lädt sich wieder auf', cost: 250 }
