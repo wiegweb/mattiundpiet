@@ -101,7 +101,7 @@ const LISTE = {
 "fig/p_tier.webp": "dedd1428a9648cf9",
 "fig/p_v_atl.webp": "c34c125b39ebc204",
 "fig/p_v_boss.webp": "72ac9416c4402bd6",
-"fig/p_v_lan.webp": "66534df274862c71",
+"fig/p_v_lan.webp": "0c95d31881fb5920",
 "fig/p_v_ost.webp": "d532bb2cc06624d1",
 "fig/p_v_tha.webp": "1a6655f874c8ad01",
 "fig/p_w_atl.webp": "7aa9325ca43f8d74",
@@ -134,7 +134,7 @@ const LISTE = {
 "game.js": "35d460518d72c4b0",
 "icon-192.png": "ff9d56ea9d61de47",
 "icon-512.png": "698f0a26726252cd",
-"index.html": "793e003ed912c580",
+"index.html": "0fb5720a49e82ae4",
 "karten/atl_dose.webp": "dfc782de715e491f",
 "karten/atl_ducken.webp": "d52e5a5195f038b2",
 "karten/atl_spuck.webp": "7595928f3002f9a0",
@@ -165,19 +165,19 @@ const LISTE = {
 "karten/tha_reiten.webp": "46b7c308eff607d8",
 "karten/tha_spuck.webp": "0f37773923015207",
 "karten.js": "6d6ae8b1f8a3f57e",
-"levels.js": "9497cc25906d9de1",
+"levels.js": "d61ee1026f8c8e7b",
 "manifest.webmanifest": "0cdbb7313ab57ae9",
 "mehr.js": "af155b342be6f40f",
 "offline.js": "1e6d0b033ffbcc57",
-"props.js": "76e31108c3e3a36f",
+"props.js": "5191d72f78581acf",
 "rekord.js": "7b2fa9deb73f2696",
 "strand.js": "d8a600fbcc775bca",
 "style.css": "6c60b404a922eb8e",
 "thai.js": "a9d70b8149573977",
 "ui.js": "d46626718e6465a8",
-"versteck.js": "1f11d4c53ee1a1b2",
+"versteck.js": "71fc8598080c3a41",
 "wesen.js": "5d39f3d11549eb68",
-"world.js": "7093776fd12c303e"
+"world.js": "f5efeb1f91e0847f"
 };
 const LAGER = 'mattiundpiet', DATEIEN = Object.keys(LISTE), basis = new URL('./', self.location).href, schluessel = d => `${basis}${d}?h=${LISTE[d]}`;
 

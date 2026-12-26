@@ -27,11 +27,12 @@ Object.assign(Bau.prototype, {
   },
   // Vulkan: der Weg führt über den Berg, das Tor liegt unten in der Magmakammer
   vulkan() {
-    const y = this.y, R = y - 300, k = 104 / 160, Q = u => u < 160 ? R + (160 - u) * k : u < 300 ? R : u <= 490 ? R + 84 : u < 630 ? R : R + (u - 630) * k; this._p(300, t => y - 196 * t); const v = this.hohl('vulkan', 790, R + 640, Q, { rand: R }), X = v.x0; v.decken.push([X, X + 300, R + 26], [X + 490, X + 790, R + 26]); this._p(300, t => y - 196 * (1 - t)); this.y = y;
+    const y = this.y, R = y - 300, k = 104 / 160, Q = u => u < 160 ? R + (160 - u) * k : u < 300 ? R : u <= 490 ? R + 84 : u < 630 ? R : R + (u - 630) * k; const an = t => 196 * Math.pow(t, 1.35); this._p(400, t => y - an(t)); const v = this.hohl('vulkan', 790, R + 640, Q, { rand: R }), X = v.x0; v.decken.push([X, X + 300, R + 26], [X + 490, X + 790, R + 26]); this._p(400, t => y - an(1 - t)); this.y = y;
+    for (const [x, n, s, f] of [[-520, 3, 1, 1], [-440, 1, .8, 1], [-366, 0, .62, 1], [1140, 0, .7, -1], [1215, 1, .9, -1], [1310, 2, .8, 1], [1390, 3, 1, -1]]) this.deco.push({ n: 'geroell', x: X + x, v: n, s, f });
     const o = (x, w, y0, sl) => this.plats.push({ x: X + x, y: y0, w, kind: 'unsichtbar', haut: v, sl }); o(-4, 164, R + 164 * k, -k); o(160, 142, R); o(488, 142, R); o(630, 166, R, k);
     for (const [x, h, w] of [[150, 140, 160], [470, 270, 160], [170, 395, 160], [420, 510, 130]]) this.rein(v, x, v.yu - h, w, 'basalt');
-    this.sternweg([X - 290, y - 62], [X - 40, R + 104 + 40 * k - 62], [X + 160, R - 62], [X + 262, R - 70], [X + 340, R - 120], [X + 385, R - 90], [X + 395, R - 40], [X + 395, R + 215]);
-    return this.drinsterne(v, [395, R + 280], [395, R + 346], [395, R + 412], [395, R + 478], [400, R + 544], [470, v.yu - 60], [540, v.yu - 60], [600, v.yu - 60]).tor(v, 660, v.yu, [X + 1130, y]);
+    this.sternweg([X - 400, y - 62], [X - 250, y - an(.375) - 62], [X - 120, y - an(.7) - 62], [X, R + 104 - 62], [X + 160, R - 62], [X + 262, R - 70], [X + 340, R - 120], [X + 385, R - 90], [X + 395, R - 40], [X + 395, R + 215]);
+    return this.drinsterne(v, [395, R + 280], [395, R + 346], [395, R + 412], [395, R + 478], [400, R + 544], [470, v.yu - 60], [540, v.yu - 60], [600, v.yu - 60]).tor(v, 660, v.yu, [X + 1230, y]);
   },
   // Leuchtturm: durch die offene Tür springen, dann innen Absatz für Absatz hinauf ins Lampenzimmer
   leuchtturm(dx) {
@@ -78,7 +79,7 @@ function versteckSchritt(dt) {
 const obenauf = (x, y) => { const v = G.L.verst.find(q => q.top && x > q.x0 && x < q.x1); return v && y < v.top(x) + 30 ? v.top(x) : G.L.ground(x, G.t); };
 
 // ---------- Zeichnen in drei Schichten: hinter dem Boden, auf dem Boden, vor den Figuren ----------
-const verstNah = c => G.L.verst.filter(v => v.x1 > G.cam.x - 420 && v.x0 < G.cam.x + VW + 420);
+const verstNah = c => G.L.verst.filter(v => v.x1 > G.cam.x - 620 && v.x0 < G.cam.x + VW + 620);
 function wasser(c, x, y0, y1, t) { c.save(); c.beginPath(); c.rect(x - 67, y0, 134, y1 - y0); c.clip(); for (let y = y0 - 600 + (t * 560) % 600; y < y1; y += 600) put(c, 'fallwasser', x, y); c.restore(); for (const s of [-1, 1]) ln(c, INK, 4, x + s * 66, y0, x + s * 66, y1); }
 function versteckHinten(c, t) {
   for (const v of verstNah()) {
@@ -97,8 +98,7 @@ function versteckMitte(c, t) {
     }
     if (v.art === 'hoehle' && a > .015) { c.globalAlpha = a; put(c, 'vhoehle', v.x0, v.yo); c.globalAlpha = 1; } if (v.fall) put(c, 'vteich', v.fall - 62, v.yu - 3);
     if (v.art === 'vulkan') {
-      const X = (v.x0 + v.x1) / 2; if (a > .015) { c.globalAlpha = a; put(c, 'vmagma', v.x0, v.rand); put(c, 'krater', X - 88, v.rand, 0); put(c, 'krater', X + 88, v.rand, 1); } c.globalAlpha = v.a; if (v.a > .015) put(c, 'schlund', X, v.rand); c.globalAlpha = 1; glow(c, X, v.rand + 70, 150 + 14 * Math.sin(t * 2), '#ffd76a', v.a * .45);
-      if (a > .015) { c.globalAlpha = a; put(c, 'vmagma', v.x0, v.rand); c.globalAlpha = 1; } put(c, 'krater', X - 88, v.rand, 0); put(c, 'krater', X + 88, v.rand, 1);
+      const X = (v.x0 + v.x1) / 2; put(c, 'flanke', v.x0, v.rand); put(c, 'flanke', v.x1, v.rand, 0, 1, -1); if (a > .015) { c.globalAlpha = a; put(c, 'vmagma', v.x0, v.rand); put(c, 'krater', X - 88, v.rand, 0); put(c, 'krater', X + 88, v.rand, 1); } c.globalAlpha = v.a; if (v.a > .015) put(c, 'schlund', X, v.rand); c.globalAlpha = 1; glow(c, X, v.rand + 70, 150 + 14 * Math.sin(t * 2), '#ffd76a', v.a * .45);
     }
   }
 }
