@@ -103,11 +103,11 @@ const LISTE = {
 "fonts/barlow-condensed-latin-700-normal.woff2": "3787a5a419171630",
 "fonts/barlow-condensed-latin-800-italic.woff2": "59b48100622b2dea",
 "fonts/barlow-condensed-latin-900-italic.woff2": "b58672f4b4057243",
-"game.js": "6e3fc6f79f8859d0",
+"game.js": "526332a3ab548d63",
 "icon-192.png": "ff9d56ea9d61de47",
 "icon-512.png": "698f0a26726252cd",
-"index.html": "2afe9e08f41e4d35",
-"levels.js": "f0ee2caa5cbb05a4",
+"index.html": "5cdbbe28c8b291a1",
+"levels.js": "86dc3d74793f48bd",
 "manifest.webmanifest": "0cdbb7313ab57ae9",
 "mehr.js": "1f76f9bf117d4352",
 "offline.js": "1e6d0b033ffbcc57",
@@ -115,9 +115,9 @@ const LISTE = {
 "strand.js": "08fd3be1b05f0234",
 "style.css": "7195218cfb8ff1b0",
 "thai.js": "21979838b8f03e71",
-"ui.js": "35de57d3057807cf",
-"wesen.js": "a929f7b2b161b7b6",
-"world.js": "fc36dccd6a5f2f3b"
+"ui.js": "e08d41893e49fd59",
+"wesen.js": "35093d94315c1af5",
+"world.js": "7444b63fa4deb8ec"
 };
 const LAGER = 'mattiundpiet', DATEIEN = Object.keys(LISTE), basis = new URL('./', self.location).href, schluessel = d => `${basis}${d}?h=${LISTE[d]}`;
 

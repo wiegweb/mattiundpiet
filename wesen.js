@@ -43,5 +43,5 @@ const WESEN = { rumpel: { b: 'r', rx: 44, ry: 100, stern: 8 }, hopsi: { b: 'h', 
   };
   for (const k in WESEN) E[k] = { u, d };
   // Besiegt: wird zur freundlichen weißen Wolke und schwebt winkend davon
-  E.lieb = { u(e, dt) { e.t = (e.t || 0) + dt; e.y -= 62 * dt * Math.min(1, e.t * 1.6); if (e.t > 2) e.dead = 1; }, d(c, e, t) { c.save(); c.globalAlpha = clamp((2 - (e.t || 0)) * 1.6, 0, 1); c.translate(e.x + Math.sin(t * 3) * 6, e.y); c.rotate(Math.sin(t * 7) * .05); c.scale(e.f || 1, 1); gspr(c, 'wz_' + e.b + 5, 0, 0, 1); c.restore(); } };
+  E.lieb = { u(e, dt) { e.t = (e.t || 0) + dt; const g = G.L.ground(e.x, G.t); if (g < Infinity && e.y < g) e.y = Math.min(g, e.y + 600 * dt); if (e.t > 1.6) e.dead = 1; }, d(c, e) { c.save(); c.globalAlpha = clamp((1.6 - (e.t || 0)) * 1.25, 0, 1); c.translate(e.x, e.y); c.scale(e.f || 1, 1); gspr(c, 'wz_' + e.b + 5, 0, 0, 1); c.restore(); } };
 }

@@ -7,7 +7,7 @@ async function useSets(...list) { list.unshift('code'); if (list.includes('lan')
 const freeBG = keep => { for (const k in IMG) if (/^[bn]_/.test(k) && !keep.includes(k.slice(2))) delete IMG[k]; };
 const loadFigs = () => Promise.all(['matti', 'piet'].flatMap(w => [loadFig(w, 'none'), loadFig(w)]));
 const POSTS = { ost: ['ost', 'grass'], dus: ['dus', 'promenade'], atl: ['atl', null], lan: ['lan', 'asche'], tha: ['tha', 'sand'], boss: ['boss', 'cloud'], ende: ['ende', 'cloud'] };
-const loadMenu = () => Promise.all([useSets('common', 'ost'), loadFigs(), loadImg('grummel', 'fig/grummel.webp'), loadImg('bande', 'fig/bande.webp'), loadImg('wesen', 'fig/wesen.webp')]).then(() => { if (!['load', 'play', 'win'].includes(G.st)) freeBG([]); });
+const loadMenu = () => Promise.all([useSets('common', 'ost', 'tha2'), loadFigs(), loadImg('grummel', 'fig/grummel.webp'), loadImg('bande', 'fig/bande.webp'), loadImg('wesen', 'fig/wesen.webp')]).then(() => { if (!['load', 'play', 'win'].includes(G.st)) freeBG([]); });
 const loadPosts = l => Promise.all(l.flatMap(k => [loadImg('post_' + k, `bg/post_${POSTS[k][0]}.webp`), POSTS[k][1] ? loadTex(POSTS[k][1]) : 0]));
 const MEDAL = [null, ['Bronze', '#b0662e'], ['Silber', '#66779a'], ['Gold', '#b98500']];
 const zeit = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;

@@ -106,7 +106,7 @@ function platProp(kind, w) {
 function drawPlat(c, p, t) {
   if (p.kind === 'unsichtbar' || p.gone) return; let a = 1, sx = 0;
   if (p.kind === 'puff') { a = p.sol ? 1 : .22; if (p.warn) sx = Math.sin(t * 50) * 2; } if (p.kind === 'broesel' && p.br > 0) sx = Math.sin(t * 60) * 3;
-  const n = platProp(p.kind, p.w); c.globalAlpha = a; if (p.kind === 'rail' && p.sl) { c.save(); c.transform(1, p.sl, 0, 1, p.x, p.y); put(c, n, 0, 0); c.restore(); return; } put(c, n, p.x + sx + (SPR[n + '0'] ? p.w / 2 : 0), p.y + (p.fall || 0)); c.globalAlpha = 1;   // gerenderte Bilder sind mittig verankert
+  const n = platProp(p.kind, p.w); c.globalAlpha = a; if (p.kind === 'rail' && p.sl) { c.save(); c.transform(1, p.sl, 0, 1, p.x, p.y); put(c, n, 0, 0); c.restore(); return; } const boot = p.kind === 'longtail'; put(c, n, p.x + sx + (SPR[n + '0'] ? p.w / 2 : 0), p.y + (p.fall || 0), 0, boot && SPR[n + '0'] ? (p.w + 50) / 248 : 1); c.globalAlpha = 1; if (boot) welleVorn(c, p.x + p.w / 2, (p.y0 ?? p.y) + 8, p.w / 2 + 14, t);   // gerenderte Bilder sind mittig verankert
   if (p.kind === 'schaukel') { const e = p.pend; for (const s of [-1, 1]) for (const [w, q] of [[7, INK], [3.4, '#e8c98a']]) ln(c, q, w, e.x + s * (p.w / 2 - 10), e.y, p.x + p.w / 2 + s * (p.w / 2 - 10), p.y + 2); }
   if (p.kind === 'lift') { ln(c, 'rgba(18,20,31,.55)', 3, p.x + 8, p.y, p.x + 8, p.y - 900); ln(c, 'rgba(18,20,31,.55)', 3, p.x + p.w - 8, p.y, p.x + p.w - 8, p.y - 900); }
 }
@@ -140,6 +140,11 @@ function vulkan(c, x, y, z, t, a, VW) { // Lavafontäne und Rauch über dem Krat
   for (let i = 0; i < 30; i++) { const u = (t * .5 + hash(i) * 7) % 1, vx = (hash(i + 50) - .5) * 330, vy = 230 + hash(i + 90) * 230, px = vx * u, py = -vy * u * 1.5 + 560 * u * u, r = (4 + hash(i + 20) * 6) * (1 - u * .5); c.fillStyle = '#7a1c14'; dot(c, px, py, r + 2); c.fillStyle = u < .5 ? '#ffc93c' : '#ff8a2c'; dot(c, px, py, r); } c.restore();
 }
 
+function welleVorn(c, x, y, b, t) { // Wasser vor dem Rumpf, damit Boote darin liegen statt darauf
+  const w = k => y + Math.sin(k / 16 + t * 2.6) * 2.4, P = new Path2D(); P.moveTo(x - b, w(x - b)); for (let k = x - b; k <= x + b; k += 8) P.lineTo(k, w(k)); P.quadraticCurveTo(x, y + 30, x - b, w(x - b)); c.fillStyle = 'rgba(53,207,200,.9)'; c.fill(P);
+  c.beginPath(); for (let k = x - b - 6; k <= x + b + 6; k += 8) k === x - b - 6 ? c.moveTo(k, w(k)) : c.lineTo(k, w(k)); c.strokeStyle = 'rgba(255,255,255,.92)'; c.lineWidth = 3.4; c.stroke();
+}
+
 // ---------- Meer ----------
 const LAVASEE = ['#ffd25e', '#ff8a2c', '#d23a18', '#6a1218'];
 const SEE = ['#7fdcd2', '#2b9fae', '#0f6a86', '#0b3f5e'];
@@ -164,7 +169,7 @@ function grube(c, g, bot) { // Rückwand der Grube: derselbe Boden wie davor, na
   return lg(c, 0, g.y + 6, 0, g.y + 230, `rgba(${M.sh},.5)`, 'rgba(16,14,34,.96)');
 }
 function drawGap(c, g, cam, VH, t) { // Wasser, Lava oder Abgrund in Lücken
-  const y = g.y + 58, bot = cam.y + VH + 40; if (g.kind === 'void') { c.fillStyle = G.id === 'boss' ? lg(c, 0, g.y + 60, 0, g.y + 460, 'rgba(40,26,96,0)', 'rgba(40,26,96,.75)') : grube(c, g, bot); c.fillRect(g.x0, g.y + 6, g.x1 - g.x0, Math.max(0, bot - g.y)); if (G.id !== 'boss') ln(c, INK, 3, g.x0, g.y + 8, g.x1, g.y + 8); return; }
+  const y = g.y + (G.L.plats.some(q => q.kind === 'longtail' && q.x > g.x0 - 40 && q.x < g.x1) ? 20 : 58), bot = cam.y + VH + 40; if (g.kind === 'void') { c.fillStyle = G.id === 'boss' ? lg(c, 0, g.y + 60, 0, g.y + 460, 'rgba(40,26,96,0)', 'rgba(40,26,96,.75)') : grube(c, g, bot); c.fillRect(g.x0, g.y + 6, g.x1 - g.x0, Math.max(0, bot - g.y)); if (G.id !== 'boss') ln(c, INK, 3, g.x0, g.y + 8, g.x1, g.y + 8); return; }
   const la = g.kind === 'lava', x0 = g.x0 - 3, x1 = g.x1 + 3, w = (x, k) => Math.sin(x / 38 + t * (la ? 1.6 : 2.6) + k) * (la ? 5 : 4) + Math.sin(x / 17 - t * 2 + k) * 2; if (la) glow(c, (x0 + x1) / 2, y + 10, (x1 - x0) * .8 + 120, '#ff6a1e', .8);
   const W = (o, k) => { const p = new Path2D(); p.moveTo(x0, bot); for (let x = x0; x < x1; x += 10) p.lineTo(x, y + o + w(x, k)); p.lineTo(x1, y + o + w(x1, k)); p.lineTo(x1, bot); p.closePath(); return p; }, fl = G.id === 'dus' ? ['#7fa9c4', '#3f7396', '#1f4460', '#12293c'] : G.id === 'ost' ? ['#8fc6d6', '#4a93ac', '#255a74', '#16384a'] : G.id === 'tha' ? THASEE : SEE;
   c.fillStyle = la ? lg(c, 0, y, 0, y + 240, '#ffd25e', '#ff8a2c', '#d23a18', '#6a1218') : lg(c, 0, y, 0, y + 260, ...fl); c.fill(W(0, 0)); c.save(); c.clip(W(0, 0)); for (let k = 1; k < 9; k++) { c.fillStyle = la ? `rgba(150,20,10,${.14 + k * .025})` : 'rgba(8,40,66,.16)'; const q = W(k * 30, k * 1.9); c.fill(q); c.strokeStyle = la ? 'rgba(255,220,120,.4)' : 'rgba(230,250,255,.3)'; c.lineWidth = 2.4; c.stroke(q); }
