@@ -1,5 +1,5 @@
 // ============ Grafik: Figuren, Requisiten, Hintergründe ============
-const INK = '#12141f';
+const INK = '#191e3f';                // ein Dunkelblau für alle Konturen
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
 const rr = (x, y, w, h, r = 8) => { const p = new Path2D(); r = Math.min(r, w / 2, h / 2); p.moveTo(x + r, y); p.arcTo(x + w, y, x + w, y + h, r); p.arcTo(x + w, y + h, x, y + h, r); p.arcTo(x, y + h, x, y, r); p.arcTo(x, y, x + w, y, r); p.closePath(); return p; };
 const el = (x, y, rx, ry = rx, a = 0) => { const p = new Path2D(); p.ellipse(x, y, rx, ry, a, 0, TAU); return p; };
@@ -7,7 +7,7 @@ const pl = (...a) => { const p = new Path2D(); p.moveTo(a[0], a[1]); for (let i 
 const pa = s => new Path2D(s);
 // Comic-Look wie bei den Figuren: erst gemeinsame dicke Kontur, dann Flächen
 function toon(c, parts, lw = 3.2) {
-  c.lineJoin = 'round'; c.lineCap = 'round'; c.strokeStyle = INK; c.lineWidth = lw * 2;
+  c.lineJoin = 'round'; c.lineCap = 'round'; c.strokeStyle = INK; c.lineWidth = lw * 1.4;
   for (const p of parts) if (!p[2]) c.stroke(p[0]);
   for (const p of parts) { c.fillStyle = p[1]; c.fill(p[0]); }
 }
