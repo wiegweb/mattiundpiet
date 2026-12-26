@@ -106,7 +106,7 @@ const BONUS = {
     name: 'Dschungelrutsche', sub: 'Vom Wasserfall bis hinunter ans Meer', tempo: 1.75,
     build(b) {
       const bach = (w, drop, amp, n = 8) => { b.spur(w, n, 60); const m = b.mat; b.mat = 'sea'; const y = b.y; b._p(w, t => y + drop * t, t => amp * sat(t * 10) * sat((1 - t) * 10)); b.y = y + drop; b.mat = m; return b; };
-      const wald = w => { for (let x = 120; x < w - 80; x += 330) b.d(['banane', 'kopalme', 'farn', 'brocken'][Math.round(x / 330) % 4], x, Math.round(x / 330) % 2, { dy: 14 }); return b; };
+      const wald = w => { for (let x = 120; x < w - 80; x += 330) b.d(['banane', 'kopalme', 'farn', 'brocken'][Math.round(x / 330) % 4], x, Math.round(x / 330) % 2, { dy: 14 }); return b.affe(190, 290); };
       b.mat = 'grass'; b.zone({ mode: 'surf', bg: 'tha2', hot: 1 });
       b.ent('wasserfall', 140, 0, { w: 220, h: 480 }).d('farn', 420, 1).flat(600).slope(500, -160); bach(2500, 460, 36);
       b.kick(240, 110).tief(140).flug(8, 950); wald(500).slope(500, -120).turbo(80); bach(2300, 700, 45); b.flat(140).wurf(260, 1300, 4).ent('ring', 800, 390).tief(0).flat(300).slope(400, -90);
@@ -164,7 +164,7 @@ Object.assign(E, {
         for (let i = 0; i < 16; i++) { const a = (i + .5) * TAU / 16, X = e.x + Math.cos(a) * (R + 9), Y = y + Math.sin(a) * (R + 9); c.fillStyle = INK; dot(c, X, Y, 4.6); c.fillStyle = '#e8edf8'; dot(c, X, Y, 2.8); } }
     }
   },
-  katapult: { // v: 0 Sprungfeder, 1 Windstoß, 2 Geysir, 3 Wolke
+  katapult: { // v: 0 Sprungfeder, 1 Windstoß, 2 Geysir, 3 Wolke, 4 Sprungblume
     u(e, dt) {
       e.n = e.n || []; e.sq = lerp(e.sq || 0, 0, 1 - Math.exp(-5 * dt));
       for (const p of G.P) if (!e.n[p.i] && !p.bub && Math.abs(p.x - e.x) < 60 && p.y > e.y - 70) { e.n[p.i] = 1; e.sq = 1; p.vy = -e.up; p.gvy = 0; p.gr = false; p.on = null; p.dj = true; p.air = 0; p.boost = 1; p.rot = 0; p.tr = null; if (p.mode !== 'surf') { p.rv = TAU / .8; p.trick = 1; } shake(6); Sound.play('boing'); Sound.play('geyser'); burst(p.x, p.y, 20, e.v === 2 ? ['#fff', '#dfe8f2'] : ['#fff', '#ffe14a', '#8ff0ff'], { v: 380, k: 'star' });  }
@@ -181,7 +181,7 @@ Object.assign(E, {
     d(c, e, t) { for (let i = 0; i < 3; i++) { const u = (t * .45 + i / 3) % 1, a = Math.min(1, Math.sin(u * Math.PI) * 1.6); c.save(); c.globalAlpha *= a; c.translate(e.x + (i - 1) * 46, e.y + 40 - u * 520); c.scale(Math.floor(t * 7 + i) & 1 ? -1 : 1, 1); put(c, 'boee', 0, 0); c.restore(); } }
   }
 });
-E.katapult.d = (alt => function (c, e, t) { if (e.v !== 4) { alt.call(this, c, e, t); return; } shadow(c, e.x - 60, e.y - 2, 90); c.save(); c.translate(e.x - 120, e.y + 4); c.rotate(-(e.sq || 0) * .14); put(c, 'ele', 0, 0, 8); c.restore(); })(E.katapult.d);      // v 4: Elefant wirft
+E.katapult.d = (alt => function (c, e, t) { if (e.v !== 4) { alt.call(this, c, e, t); return; } const q = e.sq || 0; shadow(c, e.x, e.y - 2, 100); c.save(); c.translate(e.x, e.y + 5); c.rotate(Math.sin(t * 2 + e.x) * .012); put(c, 'blume', 0, 0, q > .55 ? 1 : 0, 1, 1 + (q > .55 ? 0 : Math.sin(q * 18) * q * .5)); c.restore(); })(E.katapult.d);      // v 4: Sprungblume
 HINTEN.looping = HINTEN.turbo = HINTEN.thermik = HINTEN.insel = 1;
 
 function loopFahrt(p, dt) { // einmal innen im Kreis herum

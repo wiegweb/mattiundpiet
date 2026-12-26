@@ -139,6 +139,7 @@ const Sound = {
       case 'stomp': T({ f: 520, f2: 90, t: .18, v: .25, type: 'square', lp: 1800 }); H({ f: 1200, f2: 300, t: .16, v: .25 }); break;
       case 'boing': T({ f: 170, f2: 640, t: .32, v: .28, type: 'triangle' }); T({ f: 340, f2: 1280, t: .28, v: .06, type: 'sine', d: .02 }); break;
       case 'maeh': { const a = this.ac, t = a.currentTime, o = a.createOscillator(), l = a.createOscillator(), lg = a.createGain(), f = a.createBiquadFilter(), g = a.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(x || 330, t); o.frequency.linearRampToValueAtTime((x || 330) * .86, t + .5); l.frequency.value = 13; lg.gain.value = 22; l.connect(lg); lg.connect(o.frequency); f.type = 'bandpass'; f.frequency.value = 1150; f.Q.value = 2.2; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.42, t + .05); g.gain.setValueAtTime(.42, t + .35); g.gain.exponentialRampToValueAtTime(.001, t + .55); o.connect(f); f.connect(g); g.connect(this.fx); o.start(t); l.start(t); o.stop(t + .6); l.stop(t + .6); break; }
+      case 'affe': [[620, 980, 0], [700, 1150, .13], [820, 1500, .26]].forEach(([f, f2, d]) => T({ f, f2, t: .1, v: .09, type: 'triangle', d, lp: 3200 })); break;
       case 'crate': H({ f: 700, f2: 180, t: .22, v: .5, type: 'lowpass' }); T({ f: 190, f2: 70, t: .14, v: .25 }); break;
       case 'hurt': T({ f: 420, f2: 110, t: .35, v: .22, type: 'sawtooth', lp: 1600 }); break;
       case 'bubble': for (let i = 0; i < 4; i++) T({ f: 400 + i * 160, f2: 700 + i * 200, t: .12, v: .1, type: 'sine', d: i * .07 }); break;

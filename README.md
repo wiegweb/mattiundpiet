@@ -59,18 +59,18 @@ Punkte: 10 je Stern, 100 je Schatz und 2 je Sekunde unter fünf Minuten. Der Hig
 
 ## Geheime Bonuslevel
 
-In jeder Welt führt ein Weg über Wolken zu einem Tor hoch oben. Dahinter gibt es keine Gegner und keinen Herzverlust. Die gesammelten Sterne werden direkt gutgeschrieben und zählen nicht für Medaille oder Highscore. Danach geht es am Tor weiter. Ein gefundenes Bonuslevel lässt sich auch von der Levelauswahl starten.
+In jeder Welt führt eine Sternspur zu einem Tor, das überall anders versteckt ist (`versteck.js`). Dahinter gibt es keine Gegner und keinen Herzverlust. Die gesammelten Sterne werden direkt gutgeschrieben und zählen nicht für Medaille oder Highscore. Danach geht es am Tor weiter. Ein gefundenes Bonuslevel lässt sich auch von der Levelauswahl starten.
 
-| Welt | Bonuslevel | Der Weg beginnt |
+| Welt | Bonuslevel | Das Tor steht |
 |---|---|---|
-| Ostfriesland | Inselflug: mit dem Drachen von Borkum bis Wangerooge | auf der Wolke neben der Mühle |
-| Düsseldorf | Skatepark am Rhein: Halfpipes, Loopings, Downhill | auf dem Balkon über der Fontäne |
-| Atlantikküste | Dune du Pilat: Sandboarden | auf der Wolke nach dem großen Bunker |
-| Lanzarote | Lavasurfen den Vulkan hinunter | auf dem Basalt über dem ersten Geysir |
-| Thailand | Dschungelrutsche: vom Wasserfall bis ans Meer | auf dem Bambus über dem ersten Elefanten |
-| Gewitterburg | Regenbogenbahn | auf den Wolken über der Fontäne |
+| Ostfriesland | Inselflug: mit dem Drachen von Borkum bis Wangerooge | oben im Leuchtturm |
+| Düsseldorf | Skatepark am Rhein: Halfpipes, Loopings, Downhill | auf den Wolken über den Balkonen |
+| Atlantikküste | Dune du Pilat: Sandboarden | im Keller des Bunkers |
+| Lanzarote | Lavasurfen den Vulkan hinunter | unten im Krater |
+| Thailand | Dschungelrutsche: vom Wasserfall bis ans Meer | in der Höhle hinter dem Wasserfall |
+| Gewitterburg | Regenbogenbahn | in der Riesenwolke |
 
-Die Strecken stehen in `bonus.js` unter `BONUS`, die Aufstiege in `levels.js` (`himmel`).
+Die Strecken stehen in `bonus.js` unter `BONUS`, die Verstecke in `versteck.js`, die Wolken in Düsseldorf in `levels.js` (`himmel`).
 
 ## Veröffentlichen
 
@@ -87,7 +87,7 @@ Nach jeder Änderung die Versionsnummer hinter `?v=` in `index.html` überall gl
 | `game.js` | Physik, Kamera, Ablauf |
 | `wesen.js` | Die zähen Wolkenwesen Rumpel, Hopsi und Kuller (Ruhezeit, Treffer und Anzahl in `GRADE`) |
 | `feinde.js`, `mehr.js`, `strand.js` | Gegner, Endgegner, Hindernisse, Strand |
-| `thai.js` | Thailand: Elefanten, Palmen, Kokosnüsse, Schaukeln |
+| `thai.js` | Thailand: Elefanten mit Bambustreppe, Äffchen, Palmen, Kokosnüsse, Schaukeln |
 | `bonus.js` | Bonuslevel: Strecken, Tor, Loopings, Turbo |
 | `ui.js` | Menüs, Anzeigen, Touch-Tasten |
 | `atlas.js`, `props.js` | Lage der Figuren und Dinge in den Bildern aus `fig/` |

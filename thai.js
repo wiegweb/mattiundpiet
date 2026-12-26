@@ -5,7 +5,11 @@ const takt = T => T * [1.12, 1, .9, .82][stufe()];      // Schaukeln und Gondeln
 function seil(c, d) { // Tragseil von Mast zu Mast, am Rad der Gondel leicht nach unten gezogen
   const y = d.fy - 264, q = d.q, x = q.x + 110, Y = q.y - 126; ln(c, INK, 7, d.a, y, x, Y, d.z, y); ln(c, '#e8c98a', 3.4, d.a, y, x, Y, d.z, y);
 }
+const ELE = 1.12, TREPPE = { w: 468, w1: 152, h1: 111, h2: 190 };      // Größe der spritzenden Elefanten; Treppe: ganze Breite bis zum Strahl, Stufe, Höhen
 Object.assign(Bau.prototype, {
+  // Spritzelefant mit Bambustreppe davor: über die Stufe aufs Podest, am Rand in den Strahl. dx: Strahl
+  elefant(dx, o = {}) { this.d('treppe', dx - 18); return this.plat(dx - TREPPE.w, TREPPE.h1, TREPPE.w1, 'unsichtbar').plat(dx - TREPPE.w + TREPPE.w1, TREPPE.h2, TREPPE.w - TREPPE.w1 - 18, 'unsichtbar').ent('elefant', dx, undefined, { up: 1050, ...o }); },
+  affe(dx, z, h = 300) { return this.ent('affe', dx, undefined, { z, h }); },      // z: so weit rechts steht die Palme
   schiefpalme(dx) { // Laufflächen: Stamm in drei Stücken, dann die Krone
     this.d('schiefp', dx); const X = this.x + dx, Y = this.y; for (const [x, w, h, sl] of [[0, 60, 55, -.66], [60, 155, 95, -.42], [215, 65, 160, -1.08], [235, 165, 385, 0]]) this.plats.push({ x: X + x, w, y: Y - h, sl, kind: 'unsichtbar' }); return this; },
   huette(dx) { this.d('huette', dx); return this.plat(dx - 90, 304, 180, 'unsichtbar').plat(dx - 176, 186, 60, 'unsichtbar').plat(dx + 116, 186, 60, 'unsichtbar'); },
@@ -39,11 +43,35 @@ Object.assign(E, {
     },
     d(c, e, t) { const g = e.g0 ?? e.y; if (e.st === 3) return; if (e.st) { c.globalAlpha = .3 + .35 * Math.abs(Math.sin(t * 14)); c.strokeStyle = '#ff3a2a'; c.lineWidth = 5; c.stroke(el(e.x, g, 36, 9)); c.globalAlpha = 1; } put(c, 'nuss', e.x + (e.st === 1 ? Math.sin(t * 50) * 4 : 0), e.y, 0, 1, 1, e.st === 2 ? t * 9 : Math.sin(t * 2 + e.x0) * .1); }
   },
-  // kleiner Elefant: spritzt aus dem Rüssel eine Fontäne, die hochträgt (wie der Geysir)
-  // Rüsselspitze beim Spritzen: 100 vor und 128 über der Körpermitte; ele6 steht, ele7 holt Luft, ele8 spritzt
-  elefant: { u(e, dt) { e.v = 1; E.geyser.u(e, dt); }, d(c, e, t) { const S = .72, T = 146, X = e.x - 147 * S, nass = e.act || e.hh > T + 8; 
-    shadow(c, X, e.y - 2, 80); c.save(); c.translate(X + (e.warn ? Math.sin(t * 60) * 1.5 : 0), e.y + 3); c.scale(S, S * (1 + (e.warn ? .03 * Math.sin(t * 20) : Math.sin(t * 2) * .008))); put(c, 'ele', 0, 0, nass ? 8 : e.warn ? 7 : 6); c.restore();
-    const h = e.hh - T; if (h > 4) { const hoch = h >= 120, v = h < 55 ? 0 : h < 120 ? 1 : [2, 3][Math.floor(t * 8) & 1], q = hoch ? clamp(h / 155, .85, 1.1) : clamp(h / (v ? 138 : 124), .1, 1); c.save(); c.translate(e.x, e.y - T + 4); c.scale(hoch ? 1 : Math.max(.5, q), q); put(c, 'ejet', 0, 0, v); c.restore(); } } },
+  // Elefant neben der Bambustreppe (Bau.elefant): schaut nach links und spritzt aus dem Rüssel eine Fontäne, die hochträgt (wie der Geysir, aber erst ab der Rüsselspitze)
+  // Rüsselspitze beim Spritzen: 147 vor und 203 über der Körpermitte; ele6 steht, ele7 holt Luft, ele8 spritzt
+  elefant: {
+    u(e, dt) { e.v = 1; e.top = 203 * ELE + 175; e.fuss = 130; E.geyser.u(e, dt); },
+    d(c, e, t) {
+      const T = 203 * ELE, X = e.x + 147 * ELE, nass = e.act || e.hh > T + 8;
+      shadow(c, X, e.y - 2, 110 * ELE); c.save(); c.translate(X + (e.warn ? Math.sin(t * 60) * 1.5 : 0), e.y + 3); c.scale(-ELE, ELE * (1 + (e.warn ? .03 * Math.sin(t * 20) : Math.sin(t * 2) * .008))); put(c, 'ele', 0, 0, nass ? 8 : e.warn ? 7 : 6); c.restore();
+      const h = e.hh - T; if (h > 4) { const hoch = h >= 120, v = h < 55 ? 0 : h < 120 ? 1 : [2, 3][Math.floor(t * 8) & 1], q = hoch ? clamp(h / 155, .85, 1.2) : clamp(h / (v ? 138 : 124), .1, 1); c.save(); c.translate(e.x, e.y - T + 4); c.scale(hoch ? 1.15 : Math.max(.5, q), q); put(c, 'ejet', 0, 0, v); c.restore(); }
+    }
+  },
+  // Äffchen: sitzt und mampft; kommt jemand näher, erschrickt es, rennt weg und verschwindet in der nächsten Palme. z: Weg bis zur Palme, h: Höhe der Krone
+  affe: {
+    u(e, dt) {
+      const L = G.L; e.st = e.st || 0; e.t = (e.t || 0) + dt; const flott = !['foot', 'boss'].includes(G.P[0].mode), S = e.s = 1.14 + ((e.x0 * 7) % 10) / 45;
+      if (!e.hops) e.hops = L.ents.filter(q => ['crate', 'seeigel', 'felsen', 'sack', 'affe'].includes(q.type) && q !== e && q.x0 > e.x0 + 40 && q.x0 < e.x0 + e.z).map(q => q.x0);
+      if (e.st < 3) { const g = L.ground(e.x, G.t); if (g < 1e8) e.y = g; else if (e.st === 2) { e.st = 3; e.t = 0; e.x1 = e.x; } }
+      if (!e.st) { if (G.P.some(p => !p.bub && p.x > e.x - (flott ? 760 : 300 + (e.x0 * 3) % 90) && p.x < e.x + 60 && Math.abs(p.y - e.y) < 420)) { e.st = 1; e.t = 0; Sound.play('affe'); } }
+      else if (e.st === 1) { if (e.t > .3) { e.st = 2; e.t = 0; e.vx = 0; } }
+      else if (e.st === 2) { e.vx = lerp(e.vx, flott ? 620 : 470, 1 - Math.exp(-7 * dt)); e.x += e.vx * dt; e.ph = (e.ph || 0) + e.vx * dt / (118 * S); if (Math.random() < dt * 9) dust(e.x - 20, e.y, 1); if (e.x > e.x0 + e.z - 130) { e.st = 3; e.t = 0; e.x1 = e.x; } }
+      else { const u = Math.min(1, e.t / (.35 + e.h / 1500)); e.x = lerp(e.x1, e.x0 + e.z, u); if (u >= 1) { e.dead = 1; burst(e.x, e.y - e.h, 10, ['#3f9a35', '#6cc644', '#2f7d3a'], { v: 190, g: 420, up: 60, k: 'gras' }); } }
+    },
+    d(c, e, t) {
+      const S = e.s || 1, m = ((t * .55 + e.x0 * .37) % 1 + 1) % 1; let y = e.y + 3; if (e.st < 3) shadow(c, e.x, e.y - 2, 40 * S);
+      if (!e.st) { put(c, 'affe', e.x, y, m > .72 ? 1 : 0, S, G.P[0].x < e.x - 500 ? -1 : 1); return; }
+      if (e.st === 1) { put(c, 'affe', e.x, y - Math.sin(Math.min(1, e.t / .3) * Math.PI) * 34, 2, S); return; }
+      if (e.st === 2) { for (const x of e.hops) { const u = Math.abs(e.x - x) / 120; if (u < 1) y -= 92 * Math.cos(u * Math.PI / 2) ** 2; } put(c, 'affe', e.x, y, 4 + Math.floor(e.ph * 4) % 4, S); return; }
+      const u = Math.min(1, e.t / (.35 + e.h / 1500)); put(c, 'affe', e.x, y - e.h * u - Math.sin(u * Math.PI) * 60, 3, S);
+    }
+  },
   wasserfall: { // h Höhe, w Breite; nur Kulisse. Standbild, darüber die Wasserschleife (26 Bilder, 10 je Sekunde)
     u(e) { if (Math.random() < .25) part({ x: e.x + rand(-e.w / 3, e.w / 3), y: e.y - rand(0, 16), vx: rand(-90, 90), vy: rand(-150, -40), g: 260, l: .8, r: rand(4, 8), c: '#fff', k: 'spray' }); },
     d(c, e, t) { const x = e.x, y = e.y + 12, sy = e.h / 560, f = e.w / 300 / sy; put(c, 'fall', x, y, 0, sy, f); put(c, 'wfall', x, y, Math.floor(t * 12) % 12, sy, f); }
