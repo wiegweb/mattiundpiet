@@ -40,7 +40,7 @@ class Bau {
   badeturm(dx, o = {}) { const q = { x: this.x + dx - 96, w: 192, y: this.y - 119, kind: 'unsichtbar' }; this.plats.push(q); return this.ent('badeturm', dx, undefined, { q, ...o }); }
   tipp(dx, txt) { return this.ent('tipp', dx, 0, { txt }); }
   camp(dx, v = 0) { this.plats.push({ x: this.x + dx - 102, w: 200, y: this.y - 132, kind: 'unsichtbar' }); return this.ent('camp', dx, undefined, { v, sperrig: 98, hoch2: 132 }); }      // 0 Wohnwagen, 1 Campervan
-  sperre(dx) { this.plat(dx - 56, 430, 112, 'unsichtbar'); return this.ent('sperre', dx).row(dx - 46, 28, 3); }      // Wand mit niedrigem Durchschlupf
+  sperre(dx) { const [w, h] = WAND[this.id]; this.plat(dx - w / 2, h, w, 'unsichtbar'); return this.ent('sperre', dx, undefined, { hb: w / 2, hh: h }).row(dx - 46, 28, 3); }      // großes Hindernis mit niedrigem Durchschlupf
   spuck(dx, h, o = {}) { return this.ent('spuck', dx, h, o); }
   item(dx, h) { this.items.push({ x: this.x + dx, y: this.y - h, i: this.items.length }); return this; }
   zone(o) { this.zones.push({ x: this.x, ...o }); return this; }
@@ -209,7 +209,7 @@ const LEVELS = {
       b.mat = 'sand'; b.zone({ mode: 'foot', bg: 'tha1' });
       b.d('kopalme', 60, 0).d('liege', 290, 0).d('strohhut', 385).row(300, 50, 5).schiefpalme(620).row(650, 150, 5, 48).row(890, 440, 3).ent('wisp', 1060).crate(1230).d('farn', 1380, 1).flat(1450);
       b.ent('sack', 150).arc(100, 210, 100, 110, 4).huette(480).row(436, 356, 3).ent('wisp', 700).ent('seeigel', 900).arc(800, 80, 200, 90, 6).d('kopalme', 1080, 1).d('liege', 1180, 1).crate(1010).ent('knuff', 1230).flat(1340);
-      b.tipp(20, 'kokos').d('kopalme', 250, 0).ent('kokos', 224, undefined, { h: 254 }).d('kopalme', 490, 1).ent('kokos', 517, undefined, { h: 226 }).ent('seeigel', 370).d('kopalme', 760, 2).ent('kokos', 793, undefined, { h: 226 }).ent('seeigel', 650).hug(150, 50, 4, 50).arc(320, 90, 100, 60, 3).hug(450, 50, 3, 50).arc(600, 90, 100, 60, 3).hug(740, 50, 4, 50).ent('knuff', 960).flat(1080);
+      b.tipp(20, 'kokos').d('kopalme', 250, 0).ent('kokos', 224, undefined, { h: 254 }).d('kopalme', 490, 1).ent('kokos', 517, undefined, { h: 226 }).ent('seeigel', 370).d('kopalme', 760, 2).ent('kokos', 793, undefined, { h: 226 }).ent('seeigel', 650).hug(150, 50, 4, 50).arc(320, 90, 100, 60, 3).hug(450, 50, 3, 50).arc(600, 90, 100, 60, 3).hug(740, 50, 4, 50).ent('wisp', 960).flat(1080);
       // Riesenschaukel aus Surfbrettern über dem ersten Wasser
       b.flat(200).arc(60, 230, 160, 60, 3).arc(240, 150, 160, 0, 4).arc(420, 230, 160, 60, 3).brettschaukel(640).flat(420).crate(-150).crate(-94, 0, 2).ent('seeigel', 130).ent('seeigel', 230).arc(60, 80, 240, 100, 6).ent('wisp', 520).d('farn', 620, 0).flat(720);
       b.tipp(10, 'geyser').ent('elefant', 330, undefined, { up: 1050 }).plat(460, 420, 200, 'bambus').row(480, 470, 4).plat(750, 330, 170, 'bambus').row(770, 380, 3).himmel([720, 600, 150], [500, 790, 150], [740, 970, 150], [510, 1160, 190]).item(620, 620).ent('wisp', 760).d('kopalme', 960, 0).d('brocken', 1080, 0).flat(1180);
@@ -226,7 +226,7 @@ const LEVELS = {
       b.ent('knuff', 300).d('banane', 180).d('brocken', 560, 1).ent('felsen', 760).arc(680, 80, 170, 80, 5).step(0).ent('flitz', 900, 210).flat(980);
       b.step(110).flat(330).row(-280, 50, 4).step(110).ent('spuck', 420).d('farn', 120, 1).flat(700).step(-220).flat(460).ent('wisp', -200);
       b.gap(1240).ent('wasserfall', -620, -18, { w: 300, h: 560 }).plat(-1170, 30, 150, 'fels').plat(-950, 90, 130, 'fels').plat(-740, 150, 240, 'fels').plat(-420, 90, 130, 'fels').plat(-200, 30, 150, 'fels').arc(-1160, 90, 1080, 130, 16).plat(-960, 330, 130, 'bambus').plat(-700, 470, 160, 'bambus').item(-620, 560).plat(-410, 330, 130, 'bambus').row(-940, 380, 2).row(-390, 380, 2).ent('hover', -330, 260).ent('hover', -860, 270).flat(420);
-      b.d('banane', 90).sperre(420).d('farn', 640, 0).ent('knuff', 800).sperre(1090).spuck(1500, undefined, { erst: 1 }).d('brocken', 1240, 1).crate(960).flat(1700);
+      b.d('banane', 90).sperre(420).d('farn', 640, 0).ent('knuff', 800).sperre(1090).spuck(1500, undefined, { erst: 1 }).d('brocken', 1240, 1).crate(690).flat(1700);
       b.astschaukel(40, { T: takt(3.4) }).flat(150).gap(560).arc(-540, 150, 520, -60, 9).flat(190).astschaukel(-60, { T: takt(3.4), ph: .5 }).flat(60).gap(560).arc(-540, 150, 520, -60, 9).flat(320).crate(-130).crate(-74, 0, 2);
       b.ent('wirbel', 640, 170).d('banane', 160).ent('elefant', 420, undefined, { up: 980, ph: .4 }).plat(560, 380, 200, 'bambus').row(580, 430, 4).ent('wisp', 840).d('farn', 960, 1).flat(1100);
       // vom Schaukelbaum auf die Gondel und über die breite Schlucht
@@ -267,9 +267,16 @@ const LEVELS = {
     }
   }
 };
+// Duck-Hindernisse je Level: Breite des Rumpfs und Höhe, auf der man oben stehen kann
+const WAND = { ost: [130, 400], dus: [163, 486], atl: [186, 396], lan: [190, 424], tha: [186, 410], boss: [180, 392] };
 const ORDER = ['ost', 'dus', 'atl', 'lan', 'tha', 'boss'];
 
 // Schwierigkeit: leicht lässt von jeder Gegnerart jeden dritten weg (die ersten beiden bleiben), schwer setzt an freien, ebenen Stellen welche dazu
+// Ab welchem Level (Reihenfolge ORDER) eine Gegnerart mitspielt; vorher steht dort der leichtere Ersatz
+const AB = { wisp: 0, hover: 0, flitz: 0, hopsi: 1, spuck: 1, knuff: 2, wache: 2, rumpel: 3, wirbel: 3, kuller: 4 }, darf = (id, art) => ORDER.indexOf(id) >= (AB[art] ?? 0);
+function gegnerStaffeln(L) {
+  L.ents = L.ents.filter(e => e.type !== 'tipp' || !(e.txt in AB) || darf(L.id, e.txt)); for (const e of L.ents) if (!darf(L.id, e.type)) { if (e.type === 'wirbel' || e.luft || e.sea) { if (e.type !== 'wirbel') e.y = e.y0 = e.y - 60; e.type = 'hover'; } else e.type = 'wisp'; e.v = undefined; }
+}
 const GEGNER = ['wisp', 'knuff', 'spuck', 'hover', 'flitz', 'wirbel', 'wache'];
 function gegnerAnpassen(L, anteil, fahnen) {
   const alle = L.ents.filter(e => GEGNER.includes(e.type)); if (anteil === 1) return;
@@ -280,7 +287,7 @@ function gegnerAnpassen(L, anteil, fahnen) {
     if (!luft && [-160, -120, -80, -40, 40, 80, 120, 160].some(d => Math.abs(L.raw(x + d) - g) > 14)) continue;
     if (L.gaps.some(q => x > q.x0 - 200 && x < q.x1 + (fuss ? 220 : 400)) || fahnen.some(f => Math.abs(f - x) < 350) || L.ents.some(e => !['tipp', 'dove', 'mill', 'sheep', 'bombs'].includes(e.type) && Math.abs(e.x - x) < Math.max(WESEN[e.type] ? 480 : abst, e.gross ? e.bw / 2 + 200 : breit[e.type] || 0))) continue;
     if (!luft && L.plats.some(p => p.x < x + 90 && p.x + p.w > x - 90 && p.y > g - 190)) continue;
-    const n = frei.length; frei.push(luft ? { type: 'hover', x, y: g - (m === 'surf' ? 225 : 170 + n * 170 % 480) } : { type: fuss && n % 3 === 2 ? 'knuff' : 'wisp', x, y: g, g: 1 });
+    const n = frei.length; frei.push(luft ? { type: 'hover', x, y: g - (m === 'surf' ? 225 : 170 + n * 170 % 480) } : { type: fuss && n % 3 === 2 && darf(L.id, 'knuff') ? 'knuff' : 'wisp', x, y: g, g: 1 });
   }
   const soll = Math.min(frei.length, Math.round(alle.length * (anteil - 1))); for (let i = 0; i < soll; i++) { const e = frei[Math.floor((i + .5) * frei.length / soll)]; e.x0 = e.x; e.y0 = e.y; e.neu = 1; L.ents.push(e); }
 }
@@ -294,14 +301,14 @@ function wesenSetzen(L, zahl, fahnen) {
     if (L.ents.some(e => !egal.includes(e.type) && Math.abs(e.x - x) < Math.max(230, e.gross ? e.bw / 2 + 240 : breit[e.type] || 0)) || L.plats.some(p => p.x < x + 130 && p.x + p.w > x - 130 && p.y > g - 260)) continue;
     frei.push({ x, y: g });
   }
-  const da = [], art = ['hopsi', 'rumpel', 'kuller'], n0 = ORDER.indexOf(L.id) + 3; if (!frei.length) return;
-  for (let i = 0; i < zahl; i++) { const soll = lerp(frei[0].x, frei[frei.length - 1].x, zahl > 1 ? (i + .35) / (zahl - .3) : .5), q = frei.filter(f => da.every(e => Math.abs(e.x - f.x) > 1100)).sort((a, b) => Math.abs(a.x - soll) - Math.abs(b.x - soll))[0]; if (!q) break; da.push({ type: art[(da.length + n0) % 3], x: q.x, y: q.y, x0: q.x, y0: q.y, g: 1 }); }
+  const da = [], art = ['hopsi', 'rumpel', 'kuller'].filter(a => darf(L.id, a)), n0 = ORDER.indexOf(L.id); if (!frei.length || !art.length) return; zahl = Math.ceil(zahl * [0, .5, .7, 1, 1, 1][n0]);
+  for (let i = 0; i < zahl; i++) { const soll = lerp(frei[0].x, frei[frei.length - 1].x, zahl > 1 ? (i + .35) / (zahl - .3) : .5), q = frei.filter(f => da.every(e => Math.abs(e.x - f.x) > 1100)).sort((a, b) => Math.abs(a.x - soll) - Math.abs(b.x - soll))[0]; if (!q) break; da.push({ type: art[(da.length + n0) % art.length], x: q.x, y: q.y, x0: q.x, y0: q.y, g: 1 }); }
   L.ents = L.ents.filter(e => !['wisp', 'knuff'].includes(e.type) || da.every(q => Math.abs(q.x - e.x) > 340)); L.ents.push(...da);
 }
 
 // Rohbau → spielbare Daten
 function buildLevel(id, D = LEVELS[id]) { // mit D aus BONUS: ein Bonuslevel, ohne Gegner und ohne Fahnen
-  const b = new Bau(), F = D.bonus ? [] : FAHNEN[id][Math.min(2, stufe())]; D.build(b);
+  const b = new Bau(); b.id = id; const F = D.bonus ? [] : FAHNEN[id][Math.min(2, stufe())]; D.build(b);
   const L = { id, D, H: Float32Array.from(b.H), M: b.M, A: Float32Array.from(b.A), len: b.x, gaps: b.gaps, plats: b.plats, zones: b.zones, items: b.items, goalX: b.goalX, bossX: b.bossX, stars: b.stars, ents: b.ents, deco: b.deco };
   L.mn = 1e9; L.mx = -1e9; for (const h of L.H) if (h === h) { L.mn = Math.min(L.mn, h); L.mx = Math.max(L.mx, h); }
   L.raw = x => { const i = clamp(Math.floor(x / ST), 0, L.H.length - 2), a = L.H[i], c = L.H[i + 1]; if (a !== a || c !== c) return Infinity; const d = c - a; if (Math.abs(d) > 24) return (x / ST - i) < .5 ? a : c; return lerp(a, c, x / ST - i); };
@@ -316,6 +323,7 @@ function buildLevel(id, D = LEVELS[id]) { // mit D aus BONUS: ein Bonuslevel, oh
   L.raum = L.ents.filter(e => e.type === 'bunker' && e.raum); L.malen = L.ents.filter(e => e.type === 'bunker' && e.grau).length;
   // Löcher: yb = Höhe der tieferen Kante, sp = so tief darunter steht Wasser oder Lava
   for (const g of L.gaps) { const r = L.raw(g.x1 + 12); g.yb = r !== Infinity && r > g.y ? r : g.y; const boot = k => L.plats.some(q => q.kind === k && q.x > g.x0 - 40 && q.x < g.x1); g.sp = g.kind !== 'water' ? 58 : boot('schiff') ? 34 : boot('longtail') ? 20 : 16; }
+  if (!D.bonus) gegnerStaffeln(L);
   if (!D.bonus) wesenSetzen(L, GR().wesen, F);
   if (!D.bonus) gegnerAnpassen(L, GR().gegner, F);
   L.checks = F.map(x => ({ x, y: snap(x) }));

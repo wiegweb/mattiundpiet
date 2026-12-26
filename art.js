@@ -125,14 +125,15 @@ const kiteHand = (who, le) => {
 // Kostüme: jede Haltung ist ein fertig gezeichnetes Bild
 const GEHEN = ['walk1', 'run5', 'walk2', 'run1'];
 function kostuem(c, who, p, h, t) {
-  const S = (n, y = 0) => spr(c, who, n, 0, y), dreh = (x, y, a) => { c.translate(x, y); c.rotate(a); c.translate(-x, -y); }, u = h - Math.floor(h);
+  const T = ATLAS[figKey(who)], S = (n, y = 0) => spr(c, who, n, 0, y), dreh = (x, y, a) => { c.translate(x, y); c.rotate(a); c.translate(-x, -y); }, u = h - Math.floor(h);
   switch (p.an) {
     case 'run': S('run' + Math.floor(u * 8)); break;
-    case 'walk': S(GEHEN[Math.floor(u * 4)]); break;
-    case 'dash': dreh(0, -90, .16); S('run3', -6); break;
+    case 'walk': S(T.walk4 ? 'walk' + (1 + Math.floor(u * 4)) : GEHEN[Math.floor(u * 4)]); break;
+    case 'dash': if (T.turbo) { dreh(0, -90, .08); S(u < .5 ? 'turbo' : 'run3', -4); break; } dreh(0, -90, .16); S('run3', -6); break;
     case 'throw': S('dash'); break;
     case 'up': S('up'); break;
-    case 'top': case 'salto': case 'win': S('salto'); break;
+    case 'top': case 'win': S(T.luft ? 'luft' : 'salto'); break;
+    case 'salto': S('salto'); break;
     case 'down': case 'land': case 'duck': case 'slide': case 'hurt': case 'ko': S(p.an); break;
     case 'ride': S('ride', Math.sin(h * TAU * 2) * 3); break;
     case 'kite': dreh(KITE_P[0], KITE_P[1], (p.lean ?? KITE_LE) - KITE_LE + Math.sin(t * 4.4) * .02); S('kite'); break;
@@ -177,9 +178,14 @@ const loadTrick = (w, o = Save.d.hat[w] || 'none') => { const k = `tr_${w}_${o}`
 // Grinds auf der Stange und der Nosegrab in der Luft: je zwei Bilder, i = Nummer des Bildes in GRIND
 const GRINDS = { g50: 1, nose: 3, smith: 5, grab: 7 };
 function grindBild(c, who, i) { const fk = figKey(who), im = IMG[`tr_${fk}_g`], T = GRIND[fk]; if (!im || !T) return false; const s = T[0], q = T[i]; c.drawImage(im, q[0], q[1], q[2], q[3], -q[4] * s, -q[5] * s, q[2] * s, q[3] * s); return true; }
+// Batman hat eigene Bilder samt Rollbrett: anschieben, rollen, Hocke, Ollie, landen
+function brettBild(c, who, o) {
+  if (!ATLAS[figKey(who)].sk0) return false; if (o.an === 'hurt') { c.save(); c.translate(0, 3); c.scale(CS, CS); spr(c, who, 'brett', 0, 0); c.restore(); drawHero(c, who, { ...o, x: 0, y: -17, tilt: 0, rot: 0 }); return true; } const v = (o.cvy || 0) * 900, n = o.an === 'salto' ? 2 : o.lu ? (v < -260 ? 3 : v < 160 ? 4 : 5) : o.du ? 2 : o.la ? 6 : (o.t % 3.2) < .36 ? 0 : (o.t % 1.6) < .8 ? 1 : 7;
+  c.save(); c.translate(0, 3); if (o.an === 'salto') { c.translate(0, -58); c.rotate(o.rot || 0); c.translate(0, 58); } c.scale(CS, CS * (1 + (o.sq || 0))); if (o.a !== undefined) c.globalAlpha *= o.a; spr(c, who, 'sk' + n, 0, 0); c.restore(); return true;
+}
 function trickBild(c, who, tr, t) {
   const fk = figKey(who), im = IMG['tr_' + fk], v = brettV(who), u = sat(tr.u);
-  if (tr.a === 'grab') { if (u > .08 && u < .93 && grindBild(c, who, GRINDS.grab + (u > .26 && u < .78 ? 1 : 0))) return; put(c, 'board', 0, -4, v); drawHero(c, who, { x: 0, y: -17, f: 1, t, an: 'skate', k: .8 }); return; }
+  if (tr.a === 'grab') { if (u > .08 && u < .93 && grindBild(c, who, GRINDS.grab + (u > .26 && u < .78 ? 1 : 0))) return; if (brettBild(c, who, { an: 'board', du: 1, t })) return; put(c, 'board', 0, -4, v); drawHero(c, who, { x: 0, y: -17, f: 1, t, an: 'skate', k: .8 }); return; }
   if (im && TRICK[fk]) { const T = TRICK[fk][tr.a], s = T[0], n = T.length - 1, q = T[1 + Math.min(n - 1, Math.floor(u * n))]; c.drawImage(im, q[0], q[1], q[2], q[3], -q[4] * s, 3 - q[5] * s, q[2] * s, q[3] * s); return; }
   if (tr.a === 'dreh') { const k = Math.cos(ease(u) * TAU); c.scale(Math.abs(k) < .28 ? .28 * (Math.sign(k) || 1) : k, 1); put(c, 'board', 0, -4, v); drawHero(c, who, { x: 0, y: -17, f: 1, t, an: 'skate', k: .7 }); return; }
   const w = sat((u - .18) / .6), hoch = Math.sin(w * Math.PI) * 16; c.save(); c.translate(0, -12); c.scale(1, Math.cos(w * TAU) || .01); put(c, 'board', 0, 8, v); c.restore(); drawHero(c, who, { x: 0, y: -17 - hoch + (hoch > 5 ? 10 : 0), f: 1, t, an: hoch > 5 ? 'up' : 'skate', k: .8 });

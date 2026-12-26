@@ -3,7 +3,7 @@
 const WESEN = { rumpel: { b: 'r', rx: 44, ry: 100, stern: 8 }, hopsi: { b: 'h', rx: 36, ry: 86, stern: 6 }, kuller: { b: 'u', rx: 42, ry: 90, stern: 6 } };
 {
   const HART = ['crate', 'cone', 'barrier', 'cactus', 'lavastein', 'sbrett', 'camp', 'iglu', 'parasol', 'geyser', 'fire', 'spuck', 'turm', 'badeturm', 'sperre', 'bunker', 'innen'];
-  const breit = q => q.type === 'bunker' ? q.bw / 2 + 70 : q.type === 'camp' ? 165 : q.type === 'sperre' ? 120 : q.type === 'turm' || q.type === 'badeturm' ? 170 : 74;
+  const breit = q => q.type === 'bunker' ? q.bw / 2 + 70 : q.type === 'camp' ? 165 : q.type === 'sperre' ? 160 : q.type === 'turm' || q.type === 'badeturm' ? 170 : 74;
   // Wie weit geht es von e.x aus höchstens in Richtung dir? Hält vor Löchern, Stufen und Hindernissen
   const platz = (e, dir, weit) => { let g0 = e.y; const im = G.L.ents.filter(q => !q.dead && q !== e && HART.includes(q.type) && Math.abs(q.x - e.x) < weit + 700); for (let d = 12; d <= weit; d += 12) { const x = e.x + dir * d, g = G.L.raw(x); if (g === Infinity || G.L.raw(x + dir * 46) === Infinity || Math.abs(g - g0) > 16 || Math.abs(x - e.x0) > 330 || im.some(q => Math.abs(q.x - x) < breit(q) && Math.abs(q.x - x) < Math.abs(q.x - e.x))) return d - 12; g0 = g; } return weit; };
   const wahl = (e, dir, weit) => { const a = platz(e, dir, weit); if (a >= Math.min(weit, 110)) return dir * a; const b = platz(e, -dir, weit); return b > a ? -dir * b : dir * a; };
@@ -26,15 +26,13 @@ const WESEN = { rumpel: { b: 'r', rx: 44, ry: 100, stern: 8 }, hopsi: { b: 'h', 
         const k = clamp(1 - e.zt / e.zT, 0, 1), g = G.L.ground(e.zx, G.t); e.x = lerp(e.ax, e.zx, k);
         if (e.type === 'kuller') { const b = G.L.ground(e.x, G.t); if (b < Infinity) e.y = b; e.dr = (e.dr || 0) + (e.zx - e.ax) / e.zT * dt / 48; if (Math.random() < dt * 20) part({ x: e.x - e.f * 34, y: e.y - 4, vx: -e.f * 60, vy: rand(-70, 0), l: .4, r: rand(5, 9), c: '#dff1ff', k: 'puff' }); }
         else { const s = e.type === 'rumpel' ? (k < .62 ? 1 - (1 - k / .62) ** 2 : 1 - ((k - .62) / .38) ** 2.4) : 4 * k * (1 - k); e.y = lerp(e.ay, g < Infinity ? g : e.ay, k) - e.h * s; }      // Rumpel steigt langsam und kracht schnell herunter
-        if (e.zt <= 0) { const b = G.L.ground(e.x, G.t); if (b < Infinity) e.y = b; e.sq = 1; if (e.type === 'rumpel') { Sound.play('boom'); if (Math.abs(d) < 900) shake(9); staub1(e, 8, 380); e.welle = 0; } else { Sound.play('stomp'); staub1(e, 4, 180); } geh(e, 'land', e.type === 'kuller' ? .6 : .5); } break; }
+        if (e.zt <= 0) { const b = G.L.ground(e.x, G.t); if (b < Infinity) e.y = b; e.sq = 1; if (e.type === 'rumpel') { Sound.play('boom'); if (Math.abs(d) < 900) shake(9); staub1(e, 8, 380); wogen(e.x, e.y, 440, 275); } else { Sound.play('stomp'); staub1(e, 4, 180); } geh(e, 'land', e.type === 'kuller' ? .6 : .5); } break; }
       default: if (e.zt <= 0) { if (e.z === 'au') geh(e, 'aus', .75); else geh(e, 'ruh', gr.ruhe); }
     }
-    if (e.welle !== undefined) { e.welle += 250 * dt; for (const s of [-1, 1]) { const x = e.x + s * (46 + e.welle), g = G.L.ground(x, G.t); if (Math.abs(g - e.y) > 40) continue; for (const q of G.P) if (q.gr && Math.abs(q.x - x) < 20 && Math.abs(q.y - g) < 22) hurt(q, s); } if (e.welle > 210) e.welle = undefined; }
     foe(e, W.rx, W.ry);
   };
-  const welle = (c, e) => { const a = 1 - e.welle / 230; for (const s of [-1, 1]) { const x = e.x + s * (46 + e.welle), g = G.L.ground(x, G.t); if (Math.abs(g - e.y) > 40) continue; c.save(); c.translate(x, g + 2); c.scale(s, .55 + .45 * a); toon(c, [[pa('M-34 0 C-22 -6 -14 -34 8 -38 C20 -40 24 -30 16 -27 C8 -25 10 -10 26 0Z'), '#ffe14a'], [pa('M-24 0 C-14 -6 -8 -22 4 -27 C2 -16 6 -6 14 0Z'), '#fff', 1]], 2.6); c.restore(); } };
   const d = (c, e, t) => {
-    const W = WESEN[e.type], z = e.z || 'ruh', n = 'wz_' + W.b + { ruh: 0, aus: 1, flug: 2, land: 3, au: 4 }[z], g = G.L.ground(e.x, t); if (e.welle !== undefined) welle(c, e); shadow(c, e.x, (g < Infinity ? g : e.y) - 2, z === 'flug' && e.type !== 'kuller' ? 34 : 50);
+    const W = WESEN[e.type], z = e.z || 'ruh', n = 'wz_' + W.b + { ruh: 0, aus: 1, flug: 2, land: 3, au: 4 }[z], g = G.L.ground(e.x, t); shadow(c, e.x, (g < Infinity ? g : e.y) - 2, z === 'flug' && e.type !== 'kuller' ? 34 : 50);
     if (z === 'flug' && e.type === 'rumpel' && g < Infinity) { const a = .4 + .4 * Math.sin(t * 26); c.save(); c.globalAlpha = a; c.strokeStyle = '#ff5a3a'; c.lineWidth = 4; c.stroke(el(e.zx, G.L.ground(e.zx, t), 58, 11)); c.restore(); }
     c.save(); if (z === 'flug' && e.type === 'kuller') { c.translate(e.x, e.y - 50); c.rotate(e.dr || 0); c.scale(e.f, 1); gmid(c, n, 0, 0, 1); }
     else { const a = z === 'ruh' ? Math.sin(t * 2.6 + e.x0) * .022 : 0, j = z === 'aus' ? Math.sin(t * 55) * 2 * (1 - e.zt / e.zT) : 0, q = (e.sq || 0) * .2 + (z === 'aus' ? .1 * (1 - e.zt / e.zT) : 0) - a; c.translate(e.x + j, e.y + 3); c.scale(e.f * (1 + q * .6), 1 - q); if (z === 'aus') glow(c, 0, -52, 96, '#ffe14a', .5); if (e.frei > 0 && Math.sin(t * 40) > .3) c.globalAlpha = .62; gspr(c, n, 0, 0, 1); }
