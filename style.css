@@ -16,6 +16,12 @@ button:focus-visible,.tastatur button:focus{outline:4px solid var(--himmel);outl
 .knopf{background:var(--gelb);color:var(--navy2);font-size:30px;min-height:56px;padding:.3em 1.1em;transform:skewX(-9deg);border-radius:12px;box-shadow:0 6px 0 #b97d00,0 12px 24px rgba(6,10,30,.35);transition:transform .12s,box-shadow .12s}
 .knopf>*{display:inline-block;transform:skewX(9deg);font-style:italic;font-weight:900;line-height:1}
 .knopf:active{transform:skewX(-9deg) translateY(5px);box-shadow:0 1px 0 #b97d00}
+/* Hauptknöpfe: Losspielen und Kaufen grün und groß, Weitermachen gelb und groß */
+.knopf.haupt,.knopf.gross{font-size:clamp(36px,6.4vh,54px);min-height:clamp(64px,11vh,96px);padding:.2em 1em .24em;border-radius:18px;box-shadow:0 0 0 4px #fff,0 9px 0 4px #b97d00,0 18px 30px rgba(6,10,30,.4)}
+.knopf.haupt{background:linear-gradient(#52cf6f,#23a04a);color:#fff;box-shadow:0 0 0 4px #fff,0 9px 0 4px #14702f,0 18px 30px rgba(6,10,30,.4);animation:lock 1.5s ease-in-out infinite}.knopf.haupt>*{text-shadow:0 3px 0 #14702f}
+.knopf.haupt:active,.knopf.gross:active{animation:none;transform:skewX(-9deg) translateY(6px);box-shadow:0 0 0 4px #fff,0 3px 0 4px #14702f}.knopf.gross:active{box-shadow:0 0 0 4px #fff,0 3px 0 4px #b97d00}
+@keyframes lock{0%,100%{transform:skewX(-9deg)}50%{transform:skewX(-9deg) scale(1.07)}}
+@media(prefers-reduced-motion:reduce){.knopf.haupt{animation:none}}
 .knopf.zwei{background:var(--weiss);box-shadow:0 6px 0 #9fb0d4,0 12px 24px rgba(6,10,30,.3);font-size:22px;min-height:48px}
 .knopf.zwei:active{box-shadow:0 1px 0 #9fb0d4}
 .bild{pointer-events:none;position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;z-index:5;opacity:0;visibility:hidden;transition:opacity .28s,visibility 0s .28s;padding:clamp(10px,2.4vh,26px) 16px}
@@ -89,14 +95,21 @@ button:focus-visible,.tastatur button:focus{outline:4px solid var(--himmel);outl
 .pk{flex:none;width:min(78vw,80vh,660px);scroll-snap-align:center;background:#fffdf4;padding:clamp(8px,1.6vh,14px);border-radius:8px;box-shadow:0 14px 34px rgba(6,20,60,.45);transform:rotate(-1.6deg);color:var(--navy2);text-align:left;position:relative;transition:transform .2s}
 .pk:nth-child(even){transform:rotate(1.4deg)}.pk:active{transform:scale(.97)}
 .pk canvas{width:100%;aspect-ratio:3/2;max-height:46vh;display:block;border-radius:4px;background:#9cd4f2;object-fit:cover}
-.pk .unten{display:block;padding:.45em 88px 0 0}
+.pk .unten{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:.5em clamp(70px,12vh,92px) 0 0;min-height:clamp(54px,10vh,84px)}
+.pk .los{font-size:clamp(28px,5vh,42px);min-height:0;padding:.18em .7em .22em;border-radius:14px;box-shadow:0 0 0 3px #fff,0 6px 0 3px #14702f,0 10px 18px rgba(6,10,30,.3);margin-right:8px;flex:none}.pk:not(.mitte) .los{animation:none}
+/* Bonuslevel: direkt unter seiner Karte */
+#post.mitb .pk{margin-bottom:clamp(58px,10.5vh,86px)}
+.pk .bon{position:absolute;left:50%;top:calc(100% + 10px);translate:-50% 0;white-space:nowrap;font-size:clamp(22px,4vh,32px);min-height:clamp(44px,7.6vh,62px)}
 .pk h3{margin:0;font:italic 900 clamp(26px,5vh,40px)/1 "Barlow Condensed",sans-serif}
-.pk p{margin:.15em 0 0;font-size:clamp(16px,2.4vh,19px);line-height:1.15;color:#44527a}
 .pk .marke{position:absolute;right:20px;top:20px;width:62px;height:76px;background:#fff;border:5px dotted #cfd8ec;display:grid;place-items:center;transform:rotate(5deg)}
 .pk .marke canvas{width:48px;height:60px;background:none;aspect-ratio:auto}
 .pk .marke.leer{background:#f3f5fb}.pk .marke.leer canvas{filter:grayscale(1) contrast(.6);opacity:.38}      /* Kristall noch nicht geholt */
 .pk .hin{display:block;width:100%;text-align:left}.pk .medk{position:absolute;right:10px;bottom:6px;width:clamp(56px,10vh,78px);height:clamp(56px,10vh,78px);border-radius:16px;transition:transform .12s}.pk .medk:active{transform:scale(.88)}.pk .medk canvas{width:100%;height:100%;aspect-ratio:auto;max-height:none;background:none;filter:drop-shadow(0 3px 3px rgba(8,12,40,.3))}@media(hover:hover){.pk .medk:hover{transform:scale(1.08) rotate(-4deg)}}
 .pk.zu canvas.gross{filter:grayscale(1) brightness(.7)}
+.pk .schloss svg{width:1.1em;height:1.1em;vertical-align:-.16em;margin-right:.3em;fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round}.pk .schloss rect,#b-frei rect{fill:currentColor}
+/* für Eltern: klein in der Ecke */
+#b-frei{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:5px;min-height:40px;padding:4px 10px;border-radius:12px;font-size:15px;color:#dbe6f6;opacity:.6}#b-frei svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round}
+body.hoch #karte:has(#b-frei:not([hidden])) .fuss{padding-bottom:44px}
 .pk .schloss{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:22px;color:#fff;white-space:nowrap}
 #karte .fuss{padding:0 12px 4px}
 body.hoch #karte{padding-top:78px}body.hoch #karte h2{font-size:min(8vw,36px);white-space:nowrap}
@@ -104,8 +117,8 @@ body.hoch #karte{padding-top:78px}body.hoch #karte h2{font-size:min(8vw,36px);wh
 /* ---------- Elterncode ---------- */
 #code{background:#2a74b8 radial-gradient(circle at 50% 20%,#5fb4e6,#2a6cae 70%);justify-content:center}
 #code .tafel{width:min(94vw,420px);overflow:visible;gap:clamp(12px,2.4vh,22px)}#code .kopf{display:flex;flex-direction:column;align-items:center;gap:10px}
-#code h2{font-size:clamp(30px,5vh,42px)}#c-t{margin:0;font-size:19px;line-height:1.2;color:#44527a;min-height:2.4em;display:grid;place-items:center}
-#c-p{display:flex;gap:16px}#c-p i{width:24px;height:24px;border-radius:50%;border:4px solid var(--navy);background:#fff}#c-p i.voll{background:var(--gelb)}
+#code h2{font-size:clamp(30px,5vh,42px)}#c-t{margin:0;font-size:20px;line-height:1.2;color:#b3122e;min-height:1.2em}
+#c-p{display:flex;align-items:center;gap:12px;font:italic 900 clamp(36px,6vh,48px)/1 "Barlow Condensed",sans-serif;white-space:nowrap}#c-e{display:flex;gap:6px}#c-e i{width:1em;height:1.25em;border-radius:10px;border:3px solid var(--navy);background:#fff;display:grid;place-items:center}
 #c-p.falsch{animation:falsch .4s}@keyframes falsch{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
 #c-z{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(100%,300px)}
 #c-z button{min-height:clamp(48px,8vh,64px);border-radius:14px;background:#fff;box-shadow:0 5px 0 #9fb0d4,0 0 0 2px #dfe6f6;font:italic 900 32px/1 "Barlow Condensed",sans-serif;color:var(--navy2)}
@@ -244,11 +257,23 @@ body.hoch #tk .tafel{width:100%;padding:16px 14px 20px;gap:20px}body.hoch #tk-b{
 #plaetze{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#plaetze>div{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;min-width:0;padding:6px 8px;border-radius:14px;background:rgba(255,255,255,.55);border:3px dashed rgba(27,42,78,.4)}
 #plaetze>.fest{background:var(--navy);border:3px solid var(--navy);color:#fff}#plaetze>.voll{background:#fffbe6;border:3px solid var(--navy)}#plaetze small,#plaetze b{grid-column:2;font-size:14px;line-height:1.05}#plaetze small{align-self:end;opacity:.8}#plaetze b{align-self:start;font-size:17px}
 #plaetze span,#plaetze canvas{grid-row:1/3;grid-column:1;width:44px;height:44px;display:grid;place-items:center;font:italic 900 32px/1 "Barlow Condensed",sans-serif}#plaetze svg{width:34px;height:34px;fill:#fff}
-#kauf{position:absolute;inset:0;z-index:4;display:grid;place-items:center;padding:14px;background:rgba(12,18,44,.62)}#kauf[hidden]{display:none}#kauf .tafel{gap:8px;max-width:min(92vw,400px);max-height:96%;overflow-y:auto}#kauf canvas{height:clamp(96px,24vh,190px);width:auto}
-#kauf h2{visibility:visible!important;margin:0!important;color:var(--navy2)!important;font-size:32px!important;line-height:1!important}#kauf p{margin:0;font-size:18px;line-height:1.15;color:#44527a}#kauf #k-p{font:italic 800 24px/1.1 "Barlow Condensed",sans-serif;color:var(--navy2)}#kauf .reihe{display:flex;gap:14px;justify-content:center;margin-top:6px}
-#kauf button{display:flex;align-items:center;gap:8px;min-height:56px;padding:8px 20px 8px 14px;border-radius:16px;color:#fff;font:italic 800 24px/1 "Barlow Condensed",sans-serif}#k-ja{background:#2f9e55;box-shadow:0 5px 0 #1d7a3a}#k-nein{background:#d8343f;box-shadow:0 5px 0 #a11f2a}#kauf button svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
-@media(max-height:500px) and (orientation:landscape){#kauf .tafel{display:grid;grid-template-columns:auto 1fr;column-gap:22px;align-items:center;max-width:min(92vw,560px)}#kauf canvas{grid-row:1/6;height:min(190px,48vh)}#kauf h2{grid-column:2!important}}
+#kauf{position:absolute;inset:0;z-index:4;display:grid;place-items:center;padding:14px;background:rgba(12,18,44,.62)}#kauf[hidden]{display:none}#kauf .tafel{gap:10px;max-width:min(94vw,470px);max-height:96%;overflow-y:auto;padding-bottom:30px}#kauf canvas{height:clamp(110px,28vh,230px);width:auto}
+#kauf h2{visibility:visible!important;margin:0!important;color:var(--navy2)!important;font-size:clamp(32px,5vh,42px)!important;line-height:1!important}#kauf p{margin:0;font-size:24px;line-height:1.15;color:#44527a}
+#kauf #k-p{display:flex;align-items:center;justify-content:center;gap:.18em;font:italic 900 clamp(42px,7.4vh,64px)/1 "Barlow Condensed",sans-serif;color:#a86b00}#kauf #k-p canvas{width:1.05em;height:1.05em}
+#kauf .reihe{display:flex;gap:22px;flex-wrap:nowrap;justify-content:center;align-items:center;margin-top:8px}#kauf .knopf{white-space:nowrap}
+@media(max-height:500px) and (orientation:landscape){#kauf .tafel{display:grid;grid-template-columns:auto 1fr;column-gap:22px;align-items:center;justify-items:center;max-width:min(94vw,600px)}#kauf #k-b{grid-row:1/6;height:min(200px,50vh)}#kauf h2{grid-column:2!important}}
 @media(orientation:portrait) and (max-width:480px){.leben{gap:2px;padding-right:8px}.leben canvas{width:38px;height:38px}.leben svg{width:18px;height:18px}.leben .spz{width:28px;height:28px;margin-left:2px}.leben .spz.voll{width:34px;height:34px}#plaetze{gap:6px}#plaetze>div{grid-template-columns:1fr;justify-items:center;text-align:center;padding:6px 3px}#plaetze span,#plaetze canvas{grid-row:auto}#plaetze small,#plaetze b{grid-column:1}#plaetze b{font-size:16px}}
 @media(max-width:960px) and (orientation:landscape){#plaetze{gap:6px}#plaetze>div{padding:4px 5px;column-gap:4px}#plaetze>div{grid-template-columns:1fr;justify-items:center;text-align:center}#plaetze span,#plaetze canvas{grid-row:auto;width:32px;height:32px;font-size:26px}#plaetze svg{width:24px;height:24px}#plaetze small,#plaetze b{grid-column:1}#plaetze small{font-size:12px;white-space:nowrap}#plaetze b{font-size:14px;white-space:nowrap}}
 /* Preis mit Stern */
 #hutliste .st{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:4px;font:italic 900 24px/1 "Barlow Condensed",sans-serif;color:#a86b00}#hutliste em.st{justify-content:start;margin-top:2px}#hutliste .st canvas,#hutliste .spez .st canvas{grid-row:auto;width:26px;height:26px;aspect-ratio:1;margin:0}
+/* Knopf auf der Kachel: anziehen, mitnehmen, ablegen */
+#hutliste .tun,#hutliste .spez .tun{display:block;width:max-content;margin:5px auto 0;padding:4px 14px 5px;border-radius:20px;background:#2f9e55;color:#fff;font:italic 800 20px/1.1 "Barlow Condensed",sans-serif;box-shadow:0 3px 0 #1d7a3a}#hutliste .spez .tun{margin:5px 0 0}#hutliste .spez.an .tun{background:#e3e9f6;color:#44527a;box-shadow:0 3px 0 #b9c6e6}
+@media(max-height:500px) and (orientation:landscape){.knopf.haupt,.knopf.gross{font-size:30px;min-height:54px;border-radius:14px;box-shadow:0 0 0 3px #fff,0 6px 0 3px #b97d00}.knopf.haupt{box-shadow:0 0 0 3px #fff,0 6px 0 3px #14702f}#wahl .reihe .knopf.haupt{font-size:30px;min-height:54px;padding:.2em .9em}#post.mitb .pk canvas.gross{max-height:33vh}#post.mitb .pk{margin-bottom:52px}.pk .bon{top:calc(100% + 6px);font-size:20px;min-height:40px}}
+@media(orientation:portrait) and (max-width:600px){#wahl .reihe #b-los{order:3;width:min(100%,300px)}}
+#post .pk:not(:has(.medk)) .unten{padding-right:4px}
+/* schmale Karten: Name und Los-Schild passen sonst nicht nebeneinander */
+@media(max-height:500px) and (orientation:landscape){.pk h3{font-size:22px}.pk .los,.pk .knopf.los{font-size:23px;min-height:0;padding:.18em .6em .22em;margin-right:2px}.pk .unten{gap:6px;padding-right:62px}}
+@media(orientation:portrait) and (max-width:600px){.pk .unten{display:grid;justify-content:stretch;justify-items:center;gap:12px;padding-right:0;padding-bottom:10px}.pk h3{justify-self:start}.pk .los{font-size:38px;padding:.16em 1.1em .2em;margin:0}.pk .medk{bottom:auto;top:calc((min(78vw,80vh) - 16px) * 2 / 3 + 12px);right:10px;width:58px;height:58px}#post.mitb .pk{margin-bottom:84px}
+#kauf .reihe{flex-direction:column-reverse;gap:22px;width:100%}#k-ja{width:min(88%,280px)}#hut #hutwahl button{font-size:24px}}
+#wahl .reihe{padding-bottom:8px}
+.reihe:has(.gross){row-gap:24px}

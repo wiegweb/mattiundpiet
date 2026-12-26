@@ -58,9 +58,9 @@ const OUTFITS = [
   { id: 'knight', n: 'Ritter', cost: 500 }, { id: 'hero', n: 'Superheld', cost: 720 }, { id: 'ninja', n: 'Ninja', cost: 1080 }, { id: 'batman', n: 'Batman', cost: 1080 }
 ];
 const SPEZ = [   // Extras aus dem Kleiderschrank, zusätzlich zu Turbo-Sprint und Croc-Wurf; nach Preis sortiert
-  { id: 'gleit', n: 'Gleitschirm', t: 'Springen halten und sanft gleiten', cost: 180 }, { id: 'drei', n: 'Dreifachsprung', t: 'Dreimal springen drücken: der dritte geht richtig hoch', cost: 220 },
-  { id: 'stampf', n: 'Donnerstampfer', t: 'In der Luft ▼ drücken: rums, und alles ringsum fliegt!', cost: 290 }, { id: 'magnet', n: 'Sternenmagnet', t: 'Sterne fliegen dir zu', cost: 330 },
-  { id: 'schild', n: 'Schutzblase', t: 'Fängt einen Treffer ab und lädt sich wieder auf', cost: 430 }
+  { id: 'gleit', n: 'Gleitschirm', t: 'Springen halten', cost: 180 }, { id: 'drei', n: 'Dreifachsprung', t: 'Dreimal springen', cost: 220 },
+  { id: 'stampf', n: 'Donnerstampfer', t: 'Im Sprung ▼ drücken', cost: 290 }, { id: 'magnet', n: 'Sternenmagnet', t: 'Zieht Sterne an', cost: 330 },
+  { id: 'schild', n: 'Schutzblase', t: 'Hält einen Treffer ab', cost: 430 }
 ];
 // Beinfarben: a Hose, ad Hose hinten, h Hose Licht, b Bein, bd Bein hinten
 const LEG = {

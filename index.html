@@ -14,7 +14,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=20261227t">
+<link rel="stylesheet" href="style.css?v=20261227u">
 </head>
 <body>
 <canvas id="game" aria-label="Spielfeld"></canvas>
@@ -54,15 +54,15 @@
   <button class="knopf zwei zurueck" id="b-wahlz" aria-label="Zurück"><span>◀&#xFE0E; Zurück</span></button>
   <h2><span class="schild"><span>Figur wählen</span></span></h2>
   <div id="helden">
-    <button class="held" id="h-matti"><canvas></canvas><span class="schild"><span class="nr"></span><span>Matti</span></span><p>Turbo-Sprint: rast durch alles durch</p></button>
-    <button class="held" id="h-piet"><canvas></canvas><span class="schild"><span class="nr"></span><span>Piet</span></span><p>Croc-Wurf: der Schuh kommt zurück</p></button>
+    <button class="held" id="h-matti"><canvas></canvas><span class="schild"><span class="nr"></span><span>Matti</span></span><p>Turbo-Sprint</p></button>
+    <button class="held" id="h-piet"><canvas></canvas><span class="schild"><span class="nr"></span><span>Piet</span></span><p>Croc-Wurf</p></button>
     <div class="stufe" data-wer="matti" role="group" aria-label="Schwierigkeit Matti"><button data-d="-1" aria-label="leichter">◀&#xFE0E;</button><span></span><button data-d="1" aria-label="schwerer">▶&#xFE0E;</button></div>
     <div class="stufe" data-wer="piet" role="group" aria-label="Schwierigkeit Piet"><button data-d="-1" aria-label="leichter">◀&#xFE0E;</button><span></span><button data-d="1" aria-label="schwerer">▶&#xFE0E;</button></div>
   </div>
   <div class="reihe">
     <button class="knopf zwei" id="b-schrank"><span>Kleiderschrank</span></button>
     <div class="umschalt" id="u-two"><button data-v="0">Allein</button><button data-v="1">Gleichzeitig</button><button data-v="2">Abwechselnd</button></div>
-    <button class="knopf" id="b-los"><span>Los!</span></button>
+    <button class="knopf haupt" id="b-los"><span>Los!</span></button>
   </div>
 </section>
 
@@ -70,19 +70,20 @@
   <button class="knopf zwei zurueck" id="b-kartz" aria-label="Zurück zum Titelbild"><span>◀&#xFE0E; Zurück</span></button>
   <h2><span class="schild"><span>Wohin geht die Reise?</span></span></h2>
   <div id="post"></div>
-  <div class="reihe fuss"><button class="knopf" id="b-bonus" hidden><span></span></button><button class="knopf zwei" id="b-wer"><span>Figur</span></button><button class="knopf zwei" id="b-hut"><span>Kleiderschrank &amp; Extras</span></button><button class="knopf zwei" id="b-frei"><span>Alle Level öffnen</span></button></div>
+  <div class="reihe fuss"><button class="knopf zwei" id="b-wer"><span>Figur wechseln</span></button><button class="knopf zwei" id="b-hut"><span>Kleiderschrank &amp; Extras</span></button></div>
+  <button id="b-frei"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 11V7.500a4.500 4.500 0 0 1 9 0V11"/><rect x="5" y="11" width="14" height="10" rx="2.500"/></svg>Alle Level öffnen</button>
   <div id="rkf" role="dialog" aria-label="Rekorde" hidden><div class="fen"><div></div><button id="b-rkx" aria-label="Schließen"></button></div></div>
 </section>
 
 <section class="bild" id="code">
   <button class="knopf zwei zurueck" id="b-codez" aria-label="Zurück"><span>◀&#xFE0E; Zurück</span></button>
-  <div class="tafel"><div class="kopf"><h2>Nur für Eltern</h2><p id="c-t" role="status"></p><div id="c-p" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div><div id="c-z"></div></div>
+  <div class="tafel"><div class="kopf"><h2>Nur für Eltern</h2><div id="c-p"><span id="c-a"></span><span id="c-e"></span></div><p id="c-t" role="status"></p></div><div id="c-z"></div></div>
 </section>
 
 <section class="bild" id="dran">
   <canvas width="520" height="560"></canvas>
   <h2 id="d-t"></h2><p id="d-p"></p><div id="d-w"></div>
-  <button class="knopf" id="b-dran"><span>Los!</span></button>
+  <button class="knopf haupt" id="b-dran"><span>Los!</span></button>
 </section>
 <section class="bild decke" id="tk" role="dialog" aria-labelledby="tk-t" aria-describedby="tk-p">
   <div class="tafel"><canvas id="tk-b" width="1440" height="870" aria-hidden="true"></canvas><div class="wort"><h2 id="tk-t"></h2><p id="tk-p"></p></div><div id="tk-l" aria-hidden="true"><i></i></div><button id="tk-go" aria-label="Schließen" disabled></button></div>
@@ -92,7 +93,7 @@
   <h2><span class="schild"><span>Kleiderschrank &amp; Extras</span></span></h2>
   <div id="bank" role="status"></div>
   <div id="hutwahl"><button data-v="kleid"><canvas width="300" height="190"></canvas><span>Kostüme</span></button><button data-v="spez"><canvas width="300" height="190"></canvas><span>Extras</span></button></div><div id="hutfig"></div><div id="hutliste"></div>
-  <div id="kauf" role="dialog" aria-labelledby="k-n" hidden><div class="tafel"><canvas id="k-b" width="280" height="300"></canvas><h2 id="k-n"></h2><p id="k-t"></p><p id="k-p"></p><p id="k-r"></p><div class="reihe"><button id="k-nein" aria-label="Nicht kaufen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Nein</button><button id="k-ja" aria-label="Kaufen"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>Kaufen</button></div></div></div>
+  <div id="kauf" role="dialog" aria-labelledby="k-n" hidden><div class="tafel"><canvas id="k-b" width="280" height="300"></canvas><h2 id="k-n"></h2><p id="k-t"></p><p id="k-p"></p><div class="reihe"><button class="knopf zwei" id="k-nein"><span>◀&#xFE0E; Zurück</span></button><button class="knopf haupt" id="k-ja"><span>Kaufen!</span></button></div></div></div>
 </section>
 
 <div id="tasten"></div>
@@ -106,30 +107,30 @@
   <div id="tipp"><span class="schild"><span id="tippt"></span></span></div>
 </div>
 
-<section class="bild decke" id="pause"><div class="tafel"><h2>Pause</h2><button class="knopf" id="p-go"><span>Weiter</span></button>
+<section class="bild decke" id="pause"><div class="tafel"><h2>Pause</h2><button class="knopf gross" id="p-go"><span>Weiter</span></button>
   <div class="schalter"><button id="s-mus">Musik</button><button id="s-sfx">Geräusche</button></div>
   <div class="reihe"><button class="knopf zwei" id="p-neu"><span>Neu starten</span></button><button class="knopf zwei" id="p-map"><span>Levelauswahl</span></button></div></div></section>
-<section class="bild decke" id="erg"><div class="tafel"><canvas class="gem" width="180" height="220"></canvas><h2 id="e-t"></h2><div class="zahlen" id="e-z"></div><p id="e-p"></p><p id="e-m"></p><div class="reihe"><button class="knopf" id="e-w"><span>Weiter</span></button><button class="knopf zwei" id="e-kauf"><span>Sterne einlösen<small></small></span></button><button class="knopf zwei" id="e-n"><span>Nochmal</span></button></div></div></section>
-<section class="bild decke" id="aus"><div class="tafel"><canvas width="960" height="640"></canvas><div class="text"><h2>Game Over</h2><p id="a-z"></p><div class="reihe"><button class="knopf" id="a-n"><span>Nochmal</span></button><button class="knopf zwei" id="a-w"><span>Levelauswahl</span></button></div></div></div></section>
-<section class="bild" id="story"><button class="knopf zwei zurueck" id="st-z" aria-label="Zurück"><span>◀&#xFE0E; Zurück</span></button><button class="knopf zwei" id="st-x"><span>Überspringen</span></button><canvas width="960" height="640"></canvas><p id="st-t"></p><button class="knopf" id="st-w"><span>Weiter</span></button></section>
+<section class="bild decke" id="erg"><div class="tafel"><canvas class="gem" width="180" height="220"></canvas><h2 id="e-t"></h2><div class="zahlen" id="e-z"></div><p id="e-p"></p><p id="e-m"></p><div class="reihe"><button class="knopf gross" id="e-w"><span>Weiter</span></button><button class="knopf zwei" id="e-kauf"><span>Sterne einlösen<small></small></span></button><button class="knopf zwei" id="e-n"><span>Nochmal</span></button></div></div></section>
+<section class="bild decke" id="aus"><div class="tafel"><canvas width="960" height="640"></canvas><div class="text"><h2>Game Over</h2><p id="a-z"></p><div class="reihe"><button class="knopf gross" id="a-n"><span>Nochmal</span></button><button class="knopf zwei" id="a-w"><span>Levelauswahl</span></button></div></div></div></section>
+<section class="bild" id="story"><button class="knopf zwei zurueck" id="st-z" aria-label="Zurück"><span>◀&#xFE0E; Zurück</span></button><button class="knopf zwei" id="st-x"><span>Überspringen</span></button><canvas width="960" height="640"></canvas><p id="st-t"></p><button class="knopf gross" id="st-w"><span>Weiter</span></button></section>
 <section class="bild" id="lade"><img id="l-i" src="fig/captain.webp" alt="Captain Grummel" loading="lazy" hidden><h2 id="l-t"></h2><div class="bar"><i id="l-b"></i></div><p id="l-p"></p></section>
 
-<script src="atlas.js?v=20261227t"></script>
-<script src="props.js?v=20261227t"></script>
-<script src="core.js?v=20261227t"></script>
-<script src="art.js?v=20261227t"></script>
-<script src="levels.js?v=20261227t"></script>
-<script src="world.js?v=20261227t"></script>
-<script src="game.js?v=20261227t"></script>
-<script src="feinde.js?v=20261227t"></script>
-<script src="wesen.js?v=20261227t"></script>
-<script src="strand.js?v=20261227t"></script>
-<script src="mehr.js?v=20261227t"></script>
-<script src="thai.js?v=20261227t"></script>
-<script src="bonus.js?v=20261227t"></script>
-<script src="ui.js?v=20261227t"></script>
-<script src="karten.js?v=20261227t"></script>
-<script src="rekord.js?v=20261227t"></script>
-<script src="offline.js?v=20261227t"></script>
+<script src="atlas.js?v=20261227u"></script>
+<script src="props.js?v=20261227u"></script>
+<script src="core.js?v=20261227u"></script>
+<script src="art.js?v=20261227u"></script>
+<script src="levels.js?v=20261227u"></script>
+<script src="world.js?v=20261227u"></script>
+<script src="game.js?v=20261227u"></script>
+<script src="feinde.js?v=20261227u"></script>
+<script src="wesen.js?v=20261227u"></script>
+<script src="strand.js?v=20261227u"></script>
+<script src="mehr.js?v=20261227u"></script>
+<script src="thai.js?v=20261227u"></script>
+<script src="bonus.js?v=20261227u"></script>
+<script src="ui.js?v=20261227u"></script>
+<script src="karten.js?v=20261227u"></script>
+<script src="rekord.js?v=20261227u"></script>
+<script src="offline.js?v=20261227u"></script>
 </body>
 </html>

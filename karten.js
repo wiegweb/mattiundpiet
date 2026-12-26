@@ -2,25 +2,25 @@
 const LESEZEIT = 4000;      // so lange (ms) füllt sich der Balken, erst danach geht das X
 // Zu jeder Karte gehört ein gemaltes Bild karten/<level>_<karte>.webp; k = Knöpfe darauf: [x, y, Zeichen, wie oft drücken], gemessen auf 480 × 290
 const KARTEN = {
-  salto: { t: 'Salto!', s: 'Zweimal springen drücken.', k: [[412, 236, 'j', 2]] },
-  ducken: { t: 'Ducken!', s: 'Runter drücken und durchrutschen.', k: [[430, 238, 'd']] },
-  spuck: { t: 'Aufpassen!', s: 'Duck dich oder spring drüber.', k: [[338, 238, 'd'], [430, 238, 'j']] },
-  kokos: { t: 'Vorsicht!', s: 'Roter Kreis? Da fällt eine Nuss!' },
-  drachen: { t: 'Fliegen!', s: 'Hoch und runter steuern.', k: [[338, 238, 'd'], [430, 238, 'j']] },
-  skate: { t: 'Spring!', s: 'Über alles drüberspringen.', k: [[412, 236, 'j', 2]] },
-  surf: { t: 'Surfen!', s: 'Über alles drüberspringen.', k: [[412, 236, 'j', 2]] },
-  reiten: { t: 'Reiten!', s: 'Du kannst auch zweimal springen.', k: [[412, 236, 'j', 2]] },
-  boss: { t: 'Auf die Mütze!', s: 'Ist ihm schwindelig? Spring drauf!', k: [[430, 238, 'j']] },
+  salto: { t: 'Salto!', s: 'Zweimal springen.', k: [[412, 236, 'j', 2]] },
+  ducken: { t: 'Ducken!', s: 'Runter drücken.', k: [[430, 238, 'd']] },
+  spuck: { t: 'Aufpassen!', s: 'Ducken oder springen.', k: [[338, 238, 'd'], [430, 238, 'j']] },
+  kokos: { t: 'Vorsicht!', s: 'Roter Kreis? Schnell weg!' },
+  drachen: { t: 'Fliegen!', s: 'Hoch und runter.', k: [[338, 238, 'd'], [430, 238, 'j']] },
+  skate: { t: 'Skaten!', s: 'Spring drüber!', k: [[412, 236, 'j', 2]] },
+  surf: { t: 'Surfen!', s: 'Spring drüber!', k: [[412, 236, 'j', 2]] },
+  reiten: { t: 'Reiten!', s: 'Zweimal springen.', k: [[412, 236, 'j', 2]] },
+  boss: { t: 'Auf die Mütze!', s: 'Schwindelig? Spring drauf!', k: [[430, 238, 'j']] },
   blitz: { t: 'Weg da!', s: 'Gelber Kreis? Schnell weg!' },
-  geyser: { t: 'Hoch!', s: 'Spring in den Strahl!' },
-  dose: { t: 'Anmalen!', s: 'Hol die Farbe für den Bunker.' },
+  geyser: { t: 'Hoch!', s: 'Rein in den Strahl!' },
+  dose: { t: 'Anmalen!', s: 'Hol die Farbe!' },
   // Funde aus den Kisten: jeder einmal erklärt, wenn man ihn zum ersten Mal hat
-  gleit: { fund: 1, t: 'Gleitschirm', s: 'Springen gedrückt halten.', k: [[430, 238, 'j']] },
-  drei: { fund: 1, t: 'Dreifachsprung', s: 'Dreimal springen drücken.', k: [[412, 236, 'j', 3]] },
-  stampf: { fund: 1, t: 'Donnerstampfer', s: 'In der Luft runter drücken.', k: [[430, 238, 'd']] },
-  magnet: { fund: 1, t: 'Sternenmagnet', s: 'Sterne fliegen zu dir.' },
-  schild: { fund: 1, t: 'Schutzblase', s: 'Fängt einen Treffer ab.' },
-  stark: { fund: 1, t: 'Superkraft', s: 'Jetzt haut dich nichts um!' }
+  gleit: { fund: 1, t: 'Gleitschirm', s: 'Springen halten.', k: [[430, 238, 'j']] },
+  drei: { fund: 1, t: 'Dreifachsprung', s: 'Dreimal springen.', k: [[412, 236, 'j', 3]] },
+  stampf: { fund: 1, t: 'Donnerstampfer', s: 'Im Sprung ▼ drücken.', k: [[430, 238, 'd']] },
+  magnet: { fund: 1, t: 'Sternenmagnet', s: 'Zieht Sterne an.' },
+  schild: { fund: 1, t: 'Schutzblase', s: 'Hält einen Treffer ab.' },
+  stark: { fund: 1, t: 'Superkraft', s: 'Nichts haut dich um!' }
 };
 Object.assign(UI, {
   // Jede Karte kommt in jedem Level nur, bis sie einmal gelesen ist; Funde aus den Kisten gelten für alle Level

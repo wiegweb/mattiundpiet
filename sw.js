@@ -1,7 +1,7 @@
 // Offline-Speicher: legt das ganze Spiel auf dem Gerät ab. Die Liste (Datei → Prüfsumme) schreibt offline.py.
 // Eine neue Fassung wird erst benutzt, wenn alle Dateien vollständig da sind; geladen wird nur, was sich geändert hat.
 const LISTE = {
-"art.js": "226688e5e445c494",
+"art.js": "db4a23b5565f6b95",
 "atlas.js": "2f8cd6a67840a8fb",
 "bg/atl1_0.webp": "ed7215f9185aa9a5",
 "bg/atl1_1.webp": "7844a3354316ac82",
@@ -53,7 +53,7 @@ const LISTE = {
 "bg/titel_q3.webp": "7ce3dae4329665a7",
 "bg/titel_qr.webp": "5cb30bd9b9319f1f",
 "bonus.js": "3e01308497b7097e",
-"core.js": "d7af559b7ec2a0b6",
+"core.js": "bee3f047b0a6b1d4",
 "feinde.js": "f61d5857d3f457c7",
 "fig/bande.webp": "21df15a0546534bc",
 "fig/captain.webp": "c0ea8f6ecb57fed1",
@@ -129,7 +129,7 @@ const LISTE = {
 "game.js": "5ba5a46e2d986c95",
 "icon-192.png": "ff9d56ea9d61de47",
 "icon-512.png": "698f0a26726252cd",
-"index.html": "280351fbcbce2493",
+"index.html": "91a17e34cbf5af63",
 "karten/atl_dose.webp": "dfc782de715e491f",
 "karten/atl_ducken.webp": "d52e5a5195f038b2",
 "karten/atl_spuck.webp": "7595928f3002f9a0",
@@ -159,7 +159,7 @@ const LISTE = {
 "karten/tha_kokos.webp": "57c10a0f50dea00a",
 "karten/tha_reiten.webp": "46b7c308eff607d8",
 "karten/tha_spuck.webp": "0f37773923015207",
-"karten.js": "6824d3decd635712",
+"karten.js": "6d6ae8b1f8a3f57e",
 "levels.js": "e3ca0eec5a44c3b9",
 "manifest.webmanifest": "0cdbb7313ab57ae9",
 "mehr.js": "af155b342be6f40f",
@@ -167,9 +167,9 @@ const LISTE = {
 "props.js": "4505e413bddb78a3",
 "rekord.js": "7b2fa9deb73f2696",
 "strand.js": "d8a600fbcc775bca",
-"style.css": "ed8c907a3d414fcf",
+"style.css": "3bd51bf0364e4381",
 "thai.js": "a9d70b8149573977",
-"ui.js": "a12b1ace1e2447b6",
+"ui.js": "dd21023194e2c02d",
 "wesen.js": "5d39f3d11549eb68",
 "world.js": "6eb3458ec4229ee2"
 };
