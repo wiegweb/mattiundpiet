@@ -103,15 +103,13 @@ function platProp(kind, w) {
     }
   }); return k;
 }
-function felsFuss(c, p, t) {
-  const g = G.L.gaps.find(q => q.kind === 'water' && p.x + p.w / 2 > q.x0 && p.x + p.w / 2 < q.x1); if (!g) return; const y = g.yb + g.sp + 4, x = p.x, w = p.w, o = p.y + 40; if (y < o + 20) return;
-  toon(c, [[pl(x + w * .24, o, x + w * .76, o, x + w * .68, (o + y) / 2, x + w * .8, y, x + w * .2, y, x + w * .32, (o + y) / 2), '#8a5636']], 3.4); c.fillStyle = '#a8714a'; c.fill(pl(x + w * .29, o, x + w * .46, o, x + w * .4, y - 4, x + w * .26, y - 4));
-  c.fillStyle = '#fff'; for (let i = 0; i < 6; i++) dot(c, x + w * (.2 + i * .12), y + Math.sin(t * 4 + i * 1.7 + x) * 2.4, 7 + (i % 2) * 3, 4.5);
+function felsFuss(c, p) { // hohe Inseln ruhen auf einem Felsen im Wasser
+  const x = p.x + p.w / 2, g = G.L.gaps.find(q => q.kind === 'water' && x > q.x0 && x < q.x1), y = g ? g.yb + g.sp + 4 : 0; if (y > p.y + 105) put(c, 'felsen', x, y + 2, 0, clamp((y - p.y - 50) / 59, 1, 1.7));
 }
 function drawPlat(c, p, t) {
   if (p.kind === 'unsichtbar' || p.gone) return; let a = 1, sx = 0;
   if (p.kind === 'puff') { a = p.sol ? 1 : .22; if (p.warn) sx = Math.sin(t * 50) * 2; } if (p.kind === 'broesel' && p.br > 0) sx = Math.sin(t * 60) * 3;
-  if (p.kind === 'fels') felsFuss(c, p, t);
+  if (p.kind === 'fels') felsFuss(c, p);
   const n = platProp(p.kind, p.w); c.globalAlpha = a; if (p.kind === 'rail' && p.sl) { c.save(); c.transform(1, p.sl, 0, 1, p.x, p.y); put(c, n, 0, 0); c.restore(); return; } const boot = p.kind === 'longtail'; if (boot || p.kind === 'schiff') { const mx = p.x + p.w / 2, my = p.y + (p.fall || 0), f = (p.x0 ?? p.x) * .013 + (p.ph || 0) * 6; c.save(); c.translate(mx, my + Math.sin(t * 2.3 + f) * (boot ? 2.4 : 1.6)); c.rotate(Math.sin(t * 1.7 + f) * (boot ? .034 : .014)); c.translate(-mx, -my); } put(c, n, p.x + sx + (SPR[n + '0'] ? p.w / 2 : 0), p.y + (p.fall || 0), boot ? Math.round((p.ph || 0) * 3) % 3 : 0, boot && SPR[n + '0'] ? (p.w + 50) / 248 : 1); c.globalAlpha = 1; if (boot || p.kind === 'schiff') c.restore(); if (boot) welleVorn(c, p.x + p.w / 2, (p.y0 ?? p.y) + 19, p.w / 2 + 14, t);   // gerenderte Bilder sind mittig verankert
   if (p.kind === 'schaukel') { const e = p.pend; for (const s of [-1, 1]) for (const [w, q] of [[7, INK], [3.4, '#e8c98a']]) ln(c, q, w, e.x + s * (p.w / 2 - 10), e.y, p.x + p.w / 2 + s * (p.w / 2 - 10), p.y + 2); }
   if (p.kind === 'lift') { ln(c, 'rgba(18,20,31,.55)', 3, p.x + 8, p.y, p.x + 8, p.y - 900); ln(c, 'rgba(18,20,31,.55)', 3, p.x + p.w - 8, p.y, p.x + p.w - 8, p.y - 900); }

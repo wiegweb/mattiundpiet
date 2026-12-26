@@ -110,13 +110,13 @@ const BONUS = {
       const wald = w => { for (let x = 120; x < w - 80; x += 330) b.d(['banane', 'kopalme', 'farn', 'brocken'][Math.round(x / 330) % 4], x, Math.round(x / 330) % 2, { dy: 14 }); return b; };
       b.mat = 'grass'; b.zone({ mode: 'surf', bg: 'tha2', hot: 1, karte: 'surf' });
       b.ent('wasserfall', 140, 0, { w: 220, h: 480 }).d('farn', 420, 1).flat(600).slope(500, -160); bach(2500, 460, 36);
-      b.kick(240, 110).tief(140).flug(8, 950); wald(900).slope(900, -220).turbo(80); bach(2300, 700, 45); b.flat(300).wurf(260, 1300, 4).ent('ring', 800, 390).tief(0).flat(700).slope(600, -160);
-      bach(3000, 720, 70, 9); b.kick(260, 130).tief(260).flug(9, 1050).gap(720).ent('wasserfall', -360, -60, { w: 260, h: 420 }); wald(900).slope(900, -260).turbo(100).flat(300);
-      b.zone({ mode: 'surf', bg: 'tha2', hot: 1 }); bach(3200, 1900, 30, 11); b.flat(160).kick(280, 150).tief(320).flug(11, 1200).gap(700).slope(900, -300).ent('ring', -300, 300);
-      for (let i = 0; i < 3; i++) b.flat(300).wurf(220, 1050, 4).tief(0).flat(700).slope(700, -190);
-      b.ent('ballon', 900, 240); bach(3200, 640, 85, 10); b.kick(240, 120).tief(200).flug(9, 1000); wald(1000).slope(1000, -360).turbo(80); bach(2400, 820, 40);
+      b.kick(240, 110).tief(140).flug(8, 950); wald(500).slope(500, -120).turbo(80); bach(2300, 700, 45); b.flat(140).wurf(260, 1300, 4).ent('ring', 800, 390).tief(0).flat(300).slope(400, -90);
+      bach(3000, 720, 70, 9); b.kick(260, 130).tief(260).flug(9, 1050).gap(720).ent('wasserfall', -360, -60, { w: 260, h: 420 }); wald(500).slope(500, -140).turbo(100);
+      b.zone({ mode: 'surf', bg: 'tha2', hot: 1 }); bach(3200, 1900, 30, 11); b.flat(120).kick(280, 150).tief(320).flug(11, 1200).gap(700).slope(500, -160).ent('ring', -300, 300);
+      for (let i = 0; i < 3; i++) { b.flat(120).wurf(220, 1050, 4).tief(0).flat(260).slope(360, -70); bach(1150, 260, 30, 5); }
+      b.ent('ballon', 900, 240); bach(3200, 640, 85, 10); b.kick(240, 120).tief(200).flug(9, 1000); wald(500).slope(500, -170).turbo(80); bach(2400, 820, 40);
       b.mat = 'sand'; b.zone({ mode: 'surf', bg: 'tha3', hot: 1 }); b.kick(260, 130).tief(160).flug(9, 1000).slope(900, -200).turbo(100).flat(200); b.ent('ring', 700, 320).ent('ring', 1100, 240).ent('ballon', 1700, 260); bach(3000, 60, 100, 10); b.kick(260, 120).flug(8, 950).d('kopalme', 520, 0).d('huette', 820).flat(1200);
-      b.zone({ mode: 'foot', bg: 'tha3', hot: 1 }); b.goal(330).d('kopalme', 620, 1).d('kajak', 900).d('kopalme', 1160, 2).flat(1500);
+      b.zone({ mode: 'foot', bg: 'tha3', hot: 1 }); b.goal(330).d('kopalme', 620, 1).flat(760).brettschaukel(360, { land: 1 }).d('kopalme', 240, 2).flat(500);
     }
   },
   boss: {

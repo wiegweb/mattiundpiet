@@ -56,13 +56,25 @@ def('ele', 380, 260, 168, 238, (c, v) => {
 });
 
 // ---------- Bauteile fürs Level ----------
+const takt = T => T * [1.12, 1, .9, .82][stufe()];      // Schaukeln und Gondeln werden mit der Schwierigkeit schneller
+function seil(c, d) { // Tragseil von Mast zu Mast, am Rad der Gondel leicht nach unten gezogen
+  const y = d.fy - 264, q = d.q, x = q.x + 110, Y = q.y - 126; ln(c, INK, 7, d.a, y, x, Y, d.z, y); ln(c, '#e8c98a', 3.4, d.a, y, x, Y, d.z, y);
+}
 Object.assign(Bau.prototype, {
   schiefpalme(dx) { // Laufflächen: Stamm in drei Stücken, dann die Krone
     this.d('schiefp', dx); const X = this.x + dx, Y = this.y; for (const [x, w, h, sl] of [[0, 60, 55, -.66], [60, 155, 95, -.42], [215, 65, 160, -1.08], [235, 165, 385, 0]]) this.plats.push({ x: X + x, w, y: Y - h, sl, kind: 'unsichtbar' }); return this; },
   huette(dx) { this.d('huette', dx); return this.plat(dx - 90, 304, 180, 'unsichtbar').plat(dx - 176, 186, 60, 'unsichtbar').plat(dx + 116, 186, 60, 'unsichtbar'); },
   // Schaukel: Aufhängung bei [dx, h], Seillänge r, Ausschlag a
   schaukel(dx, h, r, o = {}) { const w = o.w || 110, q = { x: this.x + dx - w / 2, y: this.y - h + r, w, kind: 'schaukel', pend: { x: this.x + dx, y: this.y - h, r, a: .66, T: 3.4, ph: 0, ...o } }; this.plats.push(q); return this; },
-  kajakschaukel(dx) { return this.d('kajak', dx).schaukel(dx, 252, 166, { a: .35, T: 2.6, w: 92 }); },
+  // Riesenschaukel: Bambusstange zwischen zwei Surfbrettern, genau über der nächsten Strecke der Breite w (Lücke oder mit o.land Boden)
+  brettschaukel(w, o = {}) {
+    const s = w / 2 + 78, n = Math.max(1, Math.round(2 * s / 264)), q = 2 * s / (n * 264), X = this.x + w / 2, fy = this.y + 3;
+    for (let i = 0; i < n; i++) this.d('sbalken', w / 2 - s + i * 264 * q, 0, { s: q, fy: fy - 389 }); this.d('sbl', w / 2 - s, 0, { fy }).d('sbr', w / 2 + s, 0, { fy });
+    this.schaukel(w / 2, 386, 312, { a: .8, T: takt(3.5), w: 150, ...o }); return o.land ? this.flat(w) : this.gap(w); },
+  // Seilbahn: Masten bei a und z, die Gondel (220 breit) fährt mit ihrer Mitte zwischen von und bis hin und her
+  seilbahn(a, z, von, bis, o = {}) {
+    const fy = this.y + 3, q = { x: this.x + (von + bis) / 2 - 110, y: this.y - (o.h || 90), w: 220, kind: 'gondel', ax: (bis - von) / 2, ay: 0, T: takt(5.4), ph: 0, ...o }; this.plats.push(q);
+    this.d('seil', (a + z) / 2, 0, { fy, a: this.x + a, z: this.x + z, q, lang: (z - a) / 2 + 60 }); return this.d('seilmast', a, 0, { fy }).d('seilmast', z, 0, { fy, f: -1 }); },
   astschaukel(dx, o) { return this.d('astbaum', dx).schaukel(dx + 340, 372, 258, o); }
 });
 

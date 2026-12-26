@@ -66,8 +66,8 @@ In jeder Welt führt ein Weg über Wolken zu einem Tor hoch oben. Dahinter gibt 
 | Ostfriesland | Inselflug: mit dem Drachen von Borkum bis Wangerooge | auf der Wolke neben der Mühle |
 | Düsseldorf | Skatepark am Rhein: Halfpipes, Loopings, Downhill | auf dem Balkon über der Fontäne |
 | Atlantikküste | Dune du Pilat: Sandboarden | auf der Wolke nach dem großen Bunker |
-| Thailand | Dschungelrutsche: vom Wasserfall bis ans Meer | auf dem Bambus über dem ersten Elefanten |
 | Lanzarote | Lavasurfen den Vulkan hinunter | auf dem Basalt über dem ersten Geysir |
+| Thailand | Dschungelrutsche: vom Wasserfall bis ans Meer | auf dem Bambus über dem ersten Elefanten |
 | Gewitterburg | Regenbogenbahn | auf den Wolken über der Fontäne |
 
 Die Strecken stehen in `bonus.js` unter `BONUS`, die Aufstiege in `levels.js` (`himmel`).
