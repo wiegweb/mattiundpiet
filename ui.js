@@ -116,7 +116,7 @@ const UI = {
   sternBild(n) { const cv = mk(n, n), c = cv.getContext('2d'); put(c, 'star', n / 2, n / 2, 0, n / 46); return cv; },
   reiterBild() { // Bilder auf den beiden großen Knöpfen: Kostüme und Extras
     const [a, b] = [...$('hutwahl').children].map(q => q.querySelector('canvas')), c = a.getContext('2d'), e = b.getContext('2d'), w = this.hw; c.clearRect(0, 0, 300, 190); e.clearRect(0, 0, 300, 190);
-    for (const [n, x, s] of [['hero', 62, .7], ['pirate', 238, .7], ['batman', 150, .76]]) { const v = VOR[w + '_' + n]; c.drawImage(IMG.vor, v[0], v[1], v[2], v[3], x - v[2] * s / 2, 190 - v[3] * s + (n === 'batman' ? 0 : 8), v[2] * s, v[3] * s); }
+    for (const [n, x, s] of [['hero', 62, .7], ['pirate', 238, .7], ['batman', 150, .9]]) { const v = VOR[w + '_' + n]; c.drawImage(IMG.vor, v[0], v[1], v[2], v[3], x - v[2] * s / 2, 190 - v[3] * s + (n === 'batman' ? 0 : 8), v[2] * s, v[3] * s); }
     for (const [n, x, y, s] of [['gleit', 66, 104, 1.75], ['stampf', 234, 104, 1.75], ['magnet', 150, 94, 2.35]]) put(e, 'sp_' + n, x, y, 0, s);
   },
   hutBau() {

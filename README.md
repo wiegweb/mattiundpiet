@@ -42,6 +42,10 @@ Kostümkräfte (`kraft` in `art.js`):
 | Ninja | 15 % schneller, springt 50 % höher; Gegner und Geschosse sind 15 % langsamer (`ZAEH`, eigene Uhr `G.ft`) |
 | Batman | ein Herz mehr, springt 20 % höher; segelt mit dem Umhang, solange Springen gehalten wird |
 
+Kostümkräfte, Gleitschirm, Dreifachsprung und Donnerstampfer gelten nur zu Fuß. Auf Skateboard, Surfbrett, Kamel, Elefant und Drachen sind sie aus (`zuFuss` in `game.js`); Sprint, Croc, Herzen, Schutzblase und Magnet bleiben.
+
+Allein gespielt läuft der Bruder mit und kann nur, was sein eigenes Kostüm kann. Segelt Batman oder fliegt der Superheld, hält er sich an dessen Füßen fest (Bild `haengt`, `bruderHaelt` in `game.js`).
+
 Tempo, Sprunghöhe und Zeitlupe gelten nicht in den Bonuslevels.
 
 Sprint und Tornado enden immer mit einer Vollbremsung vor Wasser und Abgrund (`bremsen` in `game.js`). Wer weiter in die Richtung drückt, bleibt sicher an der Kante stehen; Springen geht jederzeit.

@@ -63,7 +63,7 @@ function spr(c, who, n, x = 0, y = 0) { const k = figKey(who), f = ATLAS[k][n]; 
 const KITE_LE = -.62, KITE_P = [-14, -92];   // so weit ist das gezeichnete Drachenbild schon geneigt; Drehpunkt
 const kiteHand = (who, le) => { const A = ATLAS[figKey(who)], c = Math.cos(le - KITE_LE), s = Math.sin(le - KITE_LE), x = A.hand[0] - KITE_P[0], y = A.hand[1] - KITE_P[1]; return [(KITE_P[0] + x * c - y * s) * CS, (KITE_P[1] + x * s + y * c) * CS]; };
 // Kostüme: jede Haltung ist ein fertig gezeichnetes Bild
-const PROBE = { brems: 'brems0', wirbel: 'wirbel0', flug: 'flug0', segel: 'segel' }, ERSATZ = { brems: 'land', wirbel: 'run', flug: 'up', segel: 'down' };      // Spezialbilder hat nicht jedes Kostüm: der Bruder läuft die Haltung sonst einfach mit
+const PROBE = { brems: 'brems0', wirbel: 'wirbel0', flug: 'flug0', segel: 'segel', haengt: 'haengt' }, ERSATZ = { brems: 'land', wirbel: 'run', flug: 'up', segel: 'down', haengt: 'up' };      // Spezialbilder hat nicht jedes Kostüm: der Bruder läuft die Haltung sonst einfach mit
 const GEHEN = ['walk1', 'run5', 'walk2', 'run1'];
 function kostuem(c, who, p, h, t) {
   const T = ATLAS[figKey(who)], S = (n, y = 0) => spr(c, who, n, 0, y), dreh = (x, y, a) => { c.translate(x, y); c.rotate(a); c.translate(-x, -y); }, u = h - Math.floor(h);
@@ -76,6 +76,7 @@ function kostuem(c, who, p, h, t) {
     case 'wirbel': S('wirbel' + (Math.floor(t * 26) % 6)); break;
     case 'flug': if (p.fl < .13) { S('start'); break; } dreh(0, -95, -Math.PI / 4 + Math.sin(t * 9) * .03); S('flug' + [0, 1, 0, 2][Math.floor(t * 14) & 3]); break;      // Heldenflug: liegend gemalt, im Spiel schräg nach oben gedreht
     case 'segel': dreh(0, -100, .12 + Math.sin(t * 3) * .05); S('segel'); break;
+    case 'haengt': S('haengt'); break;      // Griff bei 0/0: der Bruder hält sich an den Füßen fest
     case 'throw': S('dash'); break;
     case 'up': S('up'); break;
     case 'top': case 'win': S(T.luft ? 'luft' : 'salto'); break;
