@@ -207,10 +207,6 @@ body.hoch #tk .tafel{width:100%;padding:16px 14px 20px;gap:20px}body.hoch #tk-b{
 @media(min-aspect-ratio:3/2){#tk .tafel{display:grid;grid-template-columns:auto minmax(0,27vw);gap:clamp(10px,2vh,18px) clamp(14px,1.8vw,30px);align-items:center}#tk-b{width:min(63vw,calc((100vh - 60px - 7vh)*1.655))}#tk .wort{gap:clamp(6px,2vh,18px)}#tk h2{font-size:min(calc(58vw/var(--w,8)),17vh)}#tk p{font-size:min(3.3vw,7.6vh)}#tk-l{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){#tk .tafel,#tk.fertig #tk-go{animation:none}}
 .tafel h2{margin:0;font:italic 900 clamp(32px,6.4vh,52px)/1 "Barlow Condensed",sans-serif}
-#erg canvas.gem{width:auto;height:clamp(70px,17vh,130px);margin-top:-6px}
-#e-m{margin:0;font-size:18px;line-height:1.3;color:#44527a}#e-m{font-size:20px;color:inherit}#e-p{margin:0;font:italic 900 clamp(26px,4.6vh,36px)/1 "Barlow Condensed",sans-serif}
-.zahlen{display:flex;gap:clamp(14px,4vw,34px);justify-content:center;font-size:18px;color:#44527a}
-.zahlen b{display:block;font:italic 900 clamp(28px,5vh,40px)/1 "Barlow Condensed",sans-serif;color:var(--navy2)}
 #o-off{margin:10px 0 0;font-size:16px;line-height:1.25;color:#44527a}
 .schalter{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
 .schalter button{background:#e6ecf9;border-radius:12px;min-height:48px;font-size:19px}
@@ -240,7 +236,6 @@ body.hoch #tk .tafel{width:100%;padding:16px 14px 20px;gap:20px}body.hoch #tk-b{
 .stufe button{width:42px;min-height:42px;border-radius:11px;color:var(--navy);font-size:20px}.stufe span{width:104px;padding:7px 0;text-align:center;border-radius:10px;font-size:19px;font-weight:700;background:#2f9e57}
 .stufe[data-g="1"] span{background:#2478c8}.stufe[data-g="2"] span{background:#d9571c}.stufe[data-g="3"] span{background:#a3164a}
 #o-grad{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:8px 16px;font-size:22px}#o-grad .stufe{background:#e6ecf9;box-shadow:none}
-#e-kauf small{display:block;font-size:15px;font-weight:700;margin-top:3px}#erg .knopf{white-space:nowrap}
 @media(max-height:500px) and (orientation:landscape){.stufe button{min-height:34px}.stufe span{padding:4px 0}#helden .schild{font-size:22px}}
 @media(max-width:430px){.stufe button{width:34px}.stufe span{width:98px}}
 
@@ -278,9 +273,27 @@ body.hoch #tk .tafel{width:100%;padding:16px 14px 20px;gap:20px}body.hoch #tk-b{
 .reihe:has(.gross){row-gap:24px}
 /* halbe Herzen; ab sechs Herzen zwei Reihen */
 .leben>span{display:grid;grid-template-columns:repeat(var(--n,5),auto);gap:1px 3px;line-height:0}.leben>span.viele svg{width:20px;height:20px}
-#e-h{display:flex;align-items:center;justify-content:center;gap:6px;margin:0;font:italic 800 26px/1 "Barlow Condensed",sans-serif;color:#d3173a}#e-h[hidden]{display:none}#e-h svg{width:36px;height:36px;margin-right:-16px}
-@media(max-height:500px) and (orientation:landscape){#e-h{font-size:21px}#e-h svg{width:24px;height:24px;margin-right:-10px}#erg .tafel:has(#e-h:not([hidden])) .gem{height:46px}#erg .tafel{gap:6px}}
-@media(max-width:480px){#e-h{font-size:21px}}
 /* Abzeichen am Kostüm */
 #hutliste .kraft{position:absolute;top:6px;right:6px;display:flex;flex-direction:column;align-items:center;gap:3px;font:italic 900 25px/1 "Barlow Condensed",sans-serif;color:#d3173a}#hutliste .kraft canvas{width:44px;height:44px;aspect-ratio:1;margin:0}#hutliste .kraft svg{width:40px;height:40px;margin-top:-4px}
 #hutliste .spez.immer{background:#eaf4ff}#hutliste [hidden]{display:none}
+/* ---------- Siegerbild (sieg.js) ---------- */
+.nurton{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#erg{overflow:hidden;touch-action:manipulation}#e-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+#erg .tafel{position:relative;z-index:1;isolation:isolate;background:none;box-shadow:none;overflow:visible;max-width:min(94vw,760px);max-height:none;width:min(94vw,760px);margin-top:11vh;padding:0 clamp(16px,3vw,34px) clamp(20px,3.4vh,34px);gap:clamp(8px,2.2vh,22px)}
+#erg .tafel::before{content:"";position:absolute;inset:0;z-index:-2;border-radius:30px;background:#fffdf4;box-shadow:0 0 0 6px var(--navy),0 24px 70px rgba(4,8,30,.6);transform:scale(.6);opacity:0;transition:transform .36s cubic-bezier(.3,1.6,.5,1),opacity .15s}#erg.tafelda .tafel::before{transform:none;opacity:1}
+#erg .pop{opacity:0;transform:scale(.1)}#erg .pop.da{opacity:1;transform:none;transition:transform .42s cubic-bezier(.3,1.9,.5,1),opacity .12s}#erg .pop[hidden]{display:none}
+#e-g{position:relative;height:31vh;aspect-ratio:1.2;margin-top:-13vh;display:grid;place-items:center;z-index:2}#e-gb{max-width:100%;max-height:100%;position:relative;filter:drop-shadow(0 8px 10px rgba(8,12,40,.35));animation:schweb 2.6s ease-in-out infinite}@keyframes schweb{0%,100%{transform:translateY(-3%) rotate(-3deg)}50%{transform:translateY(3%) rotate(3deg)}}
+#e-g i{position:absolute;left:50%;top:50%;width:150%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95) 6%,rgba(255,225,74,.65) 34%,transparent 66%),repeating-conic-gradient(rgba(255,225,74,.8) 0 12deg,transparent 12deg 30deg);-webkit-mask:radial-gradient(circle,#000 32%,transparent 68%);mask:radial-gradient(circle,#000 32%,transparent 68%);animation:strahl 9s linear infinite}
+#e-wer canvas{position:absolute;right:0;bottom:0;width:38%;border-radius:50%;background:var(--gelb);border:4px solid var(--navy)}#e-wer{display:contents}
+#e-z{display:flex;align-items:center;justify-content:space-between;width:100%;z-index:3;gap:clamp(8px,2vw,22px)}#erg b{font:italic 900 clamp(38px,7.6vh,66px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+#e-s,#e-u,#e-p{display:flex;align-items:center;gap:.1em}#e-s{min-width:29%}#e-u{min-width:29%;justify-content:end}#e-si canvas,#e-ui canvas,#e-pi canvas{width:clamp(46px,9vh,80px);height:auto;display:block}
+#e-d{display:flex;gap:4px}#e-d canvas{width:clamp(44px,11vh,92px);height:auto;margin-block:-1vh}#e-d canvas:not(.hat){filter:grayscale(1) brightness(1.15)}#erg #e-d canvas.da:not(.hat){opacity:.32}
+#e-l{display:flex;align-items:center;justify-content:center;gap:clamp(18px,5vw,52px);z-index:4}#e-m canvas{height:clamp(92px,20vh,176px);width:auto;display:block;margin-inline:-4vh}#e-p b{font-size:clamp(28px,5.4vh,46px)}
+#erg .reihe{display:flex;flex-wrap:nowrap;gap:clamp(18px,4vw,34px);justify-content:center;align-items:stretch;margin-top:4px;opacity:0;transform:translateY(20px);pointer-events:none}#erg.knoepfe .reihe{opacity:1;transform:none;pointer-events:auto;transition:.3s}
+#erg .knopf{white-space:nowrap;padding-inline:.6em;font-size:clamp(28px,5.6vh,46px)}#e-kauf>span{display:flex;align-items:center;gap:.18em}#e-kauf canvas{width:1.5em;height:1.5em;display:block}#e-kauf em{font-size:.86em;margin-left:.3em}
+#e-h,.herzflug{position:absolute;z-index:7;width:min(66vw,72vh);left:50%;top:50%;translate:-50% -50%;filter:drop-shadow(0 8px 12px rgba(8,12,40,.4));pointer-events:none}#e-h[hidden]{display:none}
+#hud.sieg{opacity:1;z-index:6;transition:none}@media(min-height:600px){#hud.sieg .li{scale:1.5;transform-origin:0 0}}#hud.sieg>:not(.li){visibility:hidden}
+@media(orientation:portrait){#erg .tafel{margin-top:14vh}#e-g{height:auto;width:min(66vw,34vh);margin-top:-12vh}}
+@media(orientation:portrait) and (max-width:600px){#erg .tafel{margin-top:11vh;gap:12px;padding-bottom:22px}#e-g{width:min(52vw,27vh);margin-top:-10vh}#erg b{font-size:38px}#e-si canvas,#e-ui canvas,#e-pi canvas{width:46px}#e-z{flex-wrap:wrap;justify-content:space-evenly;gap:8px 4px}#e-d{order:3;width:100%;justify-content:center;gap:12px}#e-d canvas{width:68px}#e-s,#e-u{min-width:0}#e-l{gap:6px 14px;flex-wrap:wrap}#e-m canvas{height:16vh}#erg .reihe{flex-direction:column;width:88%;gap:22px}#erg .knopf{font-size:32px;min-height:60px}#e-kauf>span{justify-content:center}}
+@media(max-height:500px) and (orientation:landscape){#erg .tafel{display:grid;grid-template-columns:auto 1fr;width:min(94vw,780px);margin-top:0;padding:14px 20px 20px 8px;gap:8px 14px;align-items:center;justify-items:center}#e-g{grid-row:1/3;height:46vh;margin:0 0 0 -8px}#e-m canvas{height:27vh}#erg .reihe{grid-column:1/-1}#erg b{font-size:clamp(28px,10vh,42px)}#e-si canvas,#e-ui canvas,#e-pi canvas{width:12vh}#e-d canvas{width:13vh}#erg .knopf{font-size:clamp(24px,7.6vh,32px);min-height:52px}}
+@media(prefers-reduced-motion:reduce){#e-gb,#e-g i{animation:none}#erg .pop.da,#erg .tafel::before,#erg.knoepfe .reihe{transition:none}}

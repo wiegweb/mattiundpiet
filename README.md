@@ -50,9 +50,11 @@ Einstellbar in den Einstellungen und bei der Figurenwahl. Die Werte stehen in `c
 | Captain Grummel: Kisten | 3 | 2 | 2 | 1 |
 | Punkte | × 1 | × 1,5 | × 2 | × 3 |
 
-Jedes zum ersten Mal geschaffte Level gibt beiden dauerhaft ein halbes Herz dazu (`HPM` in `game.js`). Ein Treffer kostet ein ganzes Herz, ein Sturz in ein Loch ein halbes.
+Jedes zum ersten Mal geschaffte Level gibt beiden dauerhaft ein halbes Herz dazu (`HPM` in `game.js`). Gegner, Bodenwellen, Blitze, die Lavawalze und Captain Grummel kosten ein ganzes Herz. Hindernisse, Kugeln, Lavabrocken, Kokosnüsse und ein Sturz in ein Loch kosten ein halbes.
 
 Matti und Piet haben je eine eigene Stufe. Spielen beide gleichzeitig, gilt für das gemeinsame Level die leichtere der beiden, Herzen und Kisteninhalt richten sich nach der Person.
+
+Nach dem Ziel läuft das Siegerbild (`sieg.js`) fast ohne Text ab: Kristall, Sterne, Schätze, Zeit, Medaille, halbes Herz. Antippen springt ans Ende.
 
 Punkte: 10 je Stern, 100 je Schatz und 2 je Sekunde unter fünf Minuten. Der Highscore zeigt je Level die besten drei Läufe auf diesem Gerät.
 

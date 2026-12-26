@@ -6,7 +6,7 @@ const wandStopp = (p, nx) => G.sper && (G.sper.some(q => Math.abs(nx - q.x) < q.
 Object.assign(E, {
   sperre: {
     u(e) { for (const p of G.P) { if (p.bub || p.ko) continue; const dx = Math.abs(p.x - e.x); if (['foot', 'boss'].includes(p.mode)) { if (!e.ok && p.duck && dx < 30) { e.ok = 1; if (Math.abs(p.vx) > 150) { addStars(p, 2); pop(e.x, e.y - 150, '+2', '#8ff0ff', 30); Sound.play('trick'); } } }
-      else if (dx < e.hb + 4 && p.y > e.y - e.hh + 10 && p.y - (p.duck ? 54 : 94) < e.y - SPALT) { hurt(p, -1); } else if (!e.ok && p.duck && dx < 30) { e.ok = 1; addStars(p, 3); pop(e.x, e.y - 150, '+3', '#8ff0ff', 30); Sound.play('trick'); } } },
+      else if (dx < e.hb + 4 && p.y > e.y - e.hh + 10 && p.y - (p.duck ? 54 : 94) < e.y - SPALT) { hurt(p, -1, KLEIN); } else if (!e.ok && p.duck && dx < 30) { e.ok = 1; addStars(p, 3); pop(e.x, e.y - 150, '+3', '#8ff0ff', 30); Sound.play('trick'); } } },
     d(c, e, t) { put(c, 'wand_' + G.id, e.x, e.y + 6); if (!e.ok) { const y = e.y - SPALT - 62 + Math.sin(t * 5) * 6; toon(c, [[pl(e.x - 9, y - 22, e.x + 9, y - 22, e.x + 9, y - 2, e.x + 21, y - 2, e.x, y + 20, e.x - 21, y - 2, e.x - 9, y - 2), '#fff']], 3.4); } }
   },
   spuck: { // holt sichtbar Luft und spuckt dann eine langsame Kugel, abwechselnd hoch (ducken) und tief (springen)
@@ -27,7 +27,7 @@ Object.assign(E, {
     u(e, dt) {
       e.t += dt; e.x += e.vx * dt; const g = G.L.ground(e.x, G.t); if (!e.frei && g < 1e8) { const z = g - (e.hoch ? 86 : 24); if (Math.abs(g - e.y) > 200) e.frei = 1; e.y = lerp(e.y, z, 1 - Math.exp(-4.5 * dt)); } else e.y += e.vy * dt; if (e.t > 7 || g < e.y + 4) { E.kugel.weg(e); return; } if (Math.random() < .35) part({ x: e.x, y: e.y, l: .4, r: rand(3, 6), c: '#8a86b8', k: 'puff' });
       if (G.solid.some(q => !q.dead && Math.abs(q.x - e.x) < 38 && e.y > q.y - 60 && e.y < q.y) || G.sper.some(q => Math.abs(q.x - e.x) < q.hb + 2 && e.y < q.y - SPALT + 10)) { E.kugel.weg(e); return; }
-      for (const p of G.P) { if (p.bub || p.ko) continue; const k = p.croc; if (k && Math.hypot(k.x - e.x, k.y - e.y) < 46) { E.kugel.weg(e); addStars(p, 1); return; } if (drauf(p, e.x, e.y, 32)) { E.kugel.weg(e); return; } if (near(p, { x: e.x, y: e.y + 13 }, 9, 24)) { E.kugel.weg(e); if (p.dash > 0) addStars(p, 1); else hurt(p, Math.sign(e.vx)); return; } }
+      for (const p of G.P) { if (p.bub || p.ko) continue; const k = p.croc; if (k && Math.hypot(k.x - e.x, k.y - e.y) < 46) { E.kugel.weg(e); addStars(p, 1); return; } if (drauf(p, e.x, e.y, 32)) { E.kugel.weg(e); return; } if (near(p, { x: e.x, y: e.y + 13 }, 9, 24)) { E.kugel.weg(e); if (p.dash > 0) addStars(p, 1); else hurt(p, Math.sign(e.vx), KLEIN); return; } }
     },
     weg(e) { e.dead = 1; Sound.play('pop'); burst(e.x, e.y, 9, ['#8a86b8', '#cfcbee', '#5b5780'], { v: 240, k: 'puff' }); },
     d(c, e, t) { glow(c, e.x, e.y, 40, '#3a8cff', .35); put(c, 'wball', e.x, e.y, 0, 1.12 + Math.sin(t * 14) * .06, Math.sign(e.vx) || 1); }
