@@ -70,7 +70,7 @@ Object.assign(Bau.prototype, {
 Object.assign(E, {
   sack: { u(e, dt) { e.sq = lerp(e.sq || 0, 0, 1 - Math.exp(-7 * dt)); bounceOn(e, 60, 88, 1120); }, d(c, e) { shadow(c, e.x, e.y - 2, 74); c.save(); c.translate(e.x, e.y + 3); c.scale(1 + (e.sq || 0) * .16, 1 - (e.sq || 0) * .36); put(c, 'sack', 0, 0); c.restore(); } },
   seeigel: { u(e) { haz(e, 28, 44); }, d(c, e, t) { glow(c, e.x, e.y - 24, 84, '#ff2f6a', .3 + .22 * Math.sin(t * 5 + e.x0)); const s = 1 + Math.sin(t * 4 + e.x0) * .03; put(c, 'seeigel', e.x, e.y + 1, 0, s); } },
-  felsen: { u(e) { if (e.sea) e.y = G.L.raw(e.x) + 4; haz(e, 34, 48); }, d(c, e) { put(c, 'felsen', e.x, e.y + 5); } },
+  felsen: { u(e) { if (e.sea) e.y = G.L.raw(e.x) + 4; haz(e, 34, 48); }, d(c, e) { if (e.sea) put(c, 'felsen', e.x, e.y + 5); else put(c, 'brocken', e.x, e.y + 5, 1, .66); } },   // an Land ohne Gischt
   // Kokosnuss in der Palme: wackelt, fällt, zerspringt. e.x: Fallstelle, h: Höhe
   kokos: {
     u(e, dt) {
@@ -80,7 +80,7 @@ Object.assign(E, {
       else if (e.st === 2) { e.v += 1500 * dt; e.y += e.v * dt; for (const p of G.P) if (near(p, { x: e.x, y: e.y + 18 }, 18, 38)) { if (p.dash > 0 || p.stark > 0) { e.st = 3; e.t = 0; addStars(p, 1); } else hurt(p, Math.sign(p.x - e.x) || 1); } if (e.y > g - 16) { e.st = 3; e.t = 0; } if (e.st === 3) { Sound.play('crate'); burst(e.x, e.y, 14, ['#7a4a26', '#fff', '#fff6e0'], { k: 'crate', v: 260, g: 1300, up: 160 }); if (G.L.isSea(e.x)) burst(e.x, g, 10, ['#fff', '#bff5ee'], { v: 260, up: 200, g: 900 }); } }
       else if (e.t > 3 && !fahrt) { e.st = 0; e.t = 0; }
     },
-    d(c, e, t) { const g = e.g0 ?? e.y; if (e.st === 3) return; if (e.st) { c.globalAlpha = .3 + .35 * Math.abs(Math.sin(t * 14)); c.strokeStyle = '#ff3a2a'; c.lineWidth = 5; c.stroke(el(e.x, g, 36, 9)); c.globalAlpha = 1; } if (e.frei) { ln(c, INK, 5, e.x, e.y - 12, e.x, g - e.h - 60); ln(c, '#6a8a3a', 2.4, e.x, e.y - 12, e.x, g - e.h - 60); } put(c, 'nuss', e.x + (e.st === 1 ? Math.sin(t * 50) * 4 : 0), e.y, 0, 1, 1, e.st === 2 ? t * 9 : Math.sin(t * 2 + e.x0) * .1); }
+    d(c, e, t) { const g = e.g0 ?? e.y; if (e.st === 3) return; if (e.st) { c.globalAlpha = .3 + .35 * Math.abs(Math.sin(t * 14)); c.strokeStyle = '#ff3a2a'; c.lineWidth = 5; c.stroke(el(e.x, g, 36, 9)); c.globalAlpha = 1; } put(c, 'nuss', e.x + (e.st === 1 ? Math.sin(t * 50) * 4 : 0), e.y, 0, 1, 1, e.st === 2 ? t * 9 : Math.sin(t * 2 + e.x0) * .1); }
   },
   // kleiner Elefant: spritzt aus dem Rüssel eine Fontäne, die hochträgt (wie der Geysir)
   // Rüsselspitze beim Spritzen: 100 vor und 128 über der Körpermitte; ele6 steht, ele7 holt Luft, ele8 spritzt

@@ -81,7 +81,7 @@ const LEVELS = {
       // Mühle: auf den Flügeln nach oben fahren
       b.flat(200).d('ghaus', -90, 1).d('ghaus', 560, 0).d('baum', 880, 2).mill(330).plat(700, 560, 190, 'wolke').row(720, 610, 4, 42).item(792, 690).himmel([960, 740, 150], [760, 930, 150], [1010, 1110, 130], [800, 1300, 190]).arc(900, 480, 330, 40, 7).ent('sheep', 60).d('fence', 620).ent('wisp', 760).flat(1000);
       b.step(70).flat(160).step(70).crate(150).ent('wisp', 260).row(40, 95, 6).flat(420).slope(300, -140);
-      b.gap(420).d('kutter', -210, 1, { dy: 50 }).mov(-390, -4, 130, 'floss', 60, 0, 4).mov(-190, 20, 130, 'floss', 60, 0, 4, .5).arc(-400, 100, 380, 40, 8).flat(300);
+      b.gap(420).d('kutter', -210, 1, { dy: 20 }).mov(-390, -4, 130, 'floss', 60, 0, 4).mov(-190, 20, 130, 'floss', 60, 0, 4, .5).arc(-400, 100, 380, 40, 8).flat(300);
       b.d('ghaus', 90, 2).ent('wisp', 260).plat(420, 240, 210, 'holz').row(440, 290, 4).spuck(560, 240).ent('sheep', 700).sperre(960).ent('knuff', 1220).d('hof', 1180, 1).flat(1450);
       b.gap(150).flat(150).gap(150).arc(-460, 100, 470, 70, 9);
       b.d('baum', 560, 0).ent('sheep', 60).ent('sheep', 330).plat(150, 250, 170, 'holz').row(170, 300, 3).plat(420, 330, 170, 'holz').row(440, 380, 3).ent('flitz', 540, 200).flat(700).row(-172, 445, 3).plat(-190, 395, 130, 'wolke');
@@ -159,7 +159,7 @@ const LEVELS = {
       b.gap(190).arc(-210, 100, 220, 70, 6).flat(140).gap(190).arc(-200, 100, 210, 70, 6).d('zelt', 120, 1).ent('wisp', 260).sperre(520).turm(960).spuck(1040, 151).row(890, 345, 3).ent('knuff', 1260).flat(1480);
       b.d('kiefer', 60, 2).ent('iglu', 220, undefined, { v: 2 }).camp(480, 0).row(410, 182, 4, 46).ent('sbrett', 760, undefined, { v: 2 }).arc(680, 90, 170, 80, 5).ent('knuff', 960).camp(1250, 1).row(1180, 182, 4, 46).ent('sbrett', 1480, undefined, { v: 0 }).flat(1600);
       b.ent('parasol', 150, undefined, { v: 2 }).arc(110, 280, 90, 120, 5).bunker(360, 'salut', { grau: 1, dose: [210, 34] }).d('zelt', 900, 2).d('zelt', 960, 3).d('ganiv', 1050, 1).flat(1200);
-      b.mat = 'steg'; b.d('pfost', 120).d('pfost', 350).hug(80, 50, 12).flat(420); b.mat = 'sand'; b.slope(200, -30);
+      b.hug(80, 50, 12).flat(420).slope(200, -30);
       b.zone({ mode: 'surf', bg: 'atl2', hot: 1, karte: 'surf' });
       b.bunker(330, 'surf', { rampe: 1, tief: 174, grau: 1, dose: [270, 40] }).arc(350, 90, 300, 60, 6).arc(820, 200, 510, 155, 12).sea(900, 26);
       b.tipp(380, 'ducken').badeturm(1020).row(960, 170, 3).ent('buoy', 1420, undefined, { sea: 1 }).sea(1600, 60);
@@ -209,13 +209,13 @@ const LEVELS = {
       b.mat = 'sand'; b.zone({ mode: 'foot', bg: 'tha1' });
       b.d('kopalme', 60, 0).d('liege', 290, 0).d('strohhut', 385).row(300, 50, 5).schiefpalme(620).row(650, 150, 5, 48).row(890, 440, 3).ent('wisp', 1060).crate(1230).d('farn', 1380, 1).flat(1450);
       b.ent('sack', 150).arc(100, 210, 100, 110, 4).huette(480).row(436, 356, 3).ent('wisp', 700).ent('seeigel', 900).arc(800, 80, 200, 90, 6).d('kopalme', 1080, 1).d('liege', 1180, 1).crate(1010).flat(1300);
-      b.tipp(20, 'kokos').d('kopalme', 250, 0).ent('kokos', 224, undefined, { h: 254 }).d('kopalme', 470, 1).ent('kokos', 497, undefined, { h: 226 }).d('kopalme', 700, 2).ent('kokos', 733, undefined, { h: 279 }).hug(150, 50, 13, 50).ent('knuff', 600).flat(960);
+      b.tipp(20, 'kokos').d('kopalme', 250, 0).ent('kokos', 224, undefined, { h: 254 }).d('kopalme', 470, 1).ent('kokos', 497, undefined, { h: 226 }).d('kopalme', 700, 2).ent('kokos', 733, undefined, { h: 226 }).hug(150, 50, 13, 50).ent('knuff', 600).flat(960);
       b.kajakschaukel(260).row(214, 200, 3).arc(120, 300, 280, 50, 6).ent('seeigel', 210).ent('seeigel', 310).crate(560).crate(616, 0, 2).ent('wisp', 780).d('farn', 860, 0).flat(980);
       b.tipp(10, 'geyser').ent('elefant', 330, undefined, { up: 1050 }).plat(460, 420, 200, 'bambus').row(480, 470, 4).plat(750, 330, 170, 'bambus').row(770, 380, 3).himmel([720, 600, 150], [500, 790, 150], [740, 970, 150], [510, 1160, 190]).item(620, 620).ent('wisp', 760).d('kopalme', 960, 0).d('brocken', 1080, 0).flat(1180);
       b.tipp(20, 'ducken').d('farn', 130, 0).sperre(470).ent('seeigel', 760).tipp(700, 'spuck').spuck(1240).huette(1000).row(956, 356, 3).sperre(1520).flat(1700);
       // langer Holzsteg über dem Wasser
       b.mat = 'steg'; b.slope(260, 50).hug(-200, 50, 10).flat(520).gap(240).mov(-185, -12, 130, 'longtail', 0, 4, 3.4).arc(-230, 130, 230, 60, 6).flat(420).ent('wisp', -140).gap(620).mov(-555, -12, 130, 'longtail', 0, 4, 3.4).mov(-375, -12, 130, 'longtail', 0, 4, 3.4, .33).mov(-195, -12, 130, 'longtail', 0, 4, 3.4, .66).arc(-600, 130, 580, 70, 11).ent('hover', -300, 330).flat(700).ent('flitz', -380, 200).crate(-560).ent('knuff', -300);
-      b.mat = 'sand'; b.slope(260, -50).d('liege', 80, 0).ent('sack', 260).arc(220, 210, 80, 110, 4).d('kopalme', 420, 2).ent('kokos', 453, undefined, { h: 279 }).ent('wisp', 640).flat(860);
+      b.mat = 'sand'; b.slope(260, -50).d('liege', 80, 0).ent('sack', 260).arc(220, 210, 80, 110, 4).d('kopalme', 420, 2).ent('kokos', 453, undefined, { h: 226 }).ent('wisp', 640).flat(860);
       // Dschungel mit Wasserfall
       b.mat = 'grass'; b.zone({ mode: 'foot', bg: 'tha2', hot: 1 });
       b.d('banane', 120).d('farn', 260, 0).hug(40, 50, 14).ent('wisp', 480).slope(500, 120).flat(300);
@@ -230,12 +230,12 @@ const LEVELS = {
       b.mat = 'sand'; b.zone({ mode: 'camel', bg: 'tha3', hot: 1, karte: 'reiten' });
       const flach = w => { b.sea(w, 13); b.mat = 'sand'; return b; };
       b.hug(100, 60, 12).d('kopalme', 260, 1).flat(500).slope(400, -50).hug(40, 60, 20, 56); b.ent('felsen', 560, undefined, { sea: 1 }).arc(460, 80, 220, 90, 6).ent('ballon', 1000, 110); flach(1300);
-      b.ent('kokos', 420, undefined, { h: 430, frei: 1 }).ent('felsen', 760, undefined, { sea: 1 }).arc(660, 80, 220, 90, 6).ent('buoy', 1180, undefined, { sea: 1 }).arc(1080, 80, 220, 90, 6); flach(1500);
+      b.ent('buoy', 420, undefined, { sea: 1 }).ent('felsen', 760, undefined, { sea: 1 }).arc(660, 80, 220, 90, 6).ent('buoy', 1180, undefined, { sea: 1 }).arc(1080, 80, 220, 90, 6); flach(1500);
       b.kick(170, 60).gap(320).arc(-320, 130, 320, 80, 7).flat(420).d('kopalme', -300, 0).spuck(760, undefined, { sea: 1 }).hug(60, 60, 9, 56).ent('ring', 1080, 170); flach(1400);
-      b.bumps(900, 80, 2).ent('seeigel', 260).arc(160, 80, 220, 90, 6).ent('seeigel', 700).arc(600, 80, 220, 90, 6).ent('kokos', 480, undefined, { h: 430, frei: 1 }).flat(940).kick(170, 60).gap(320).arc(-320, 140, 320, 90, 7).flat(320);
+      b.bumps(900, 80, 2).ent('seeigel', 260).arc(160, 80, 220, 90, 6).ent('seeigel', 700).arc(600, 80, 220, 90, 6).d('kopalme', 510, 0).ent('kokos', 480, undefined, { h: 292 }).flat(940).kick(170, 60).gap(320).arc(-320, 140, 320, 90, 7).flat(320);
       b.ent('felsen', 420, undefined, { sea: 1 }).ent('felsen', 1180, undefined, { sea: 1 }).ent('ring', 420, 180).ent('ring', 800, 180).plat(620, 150, 420, 'bambus').row(650, 200, 7, 52).item(830, 330).ent('buoy', 1560, undefined, { sea: 1 }).arc(1460, 80, 220, 90, 6); flach(2000);
       b.flat(200).gap(240).flat(320).gap(240).flat(320).gap(240).arc(-1360, 90, 240, 90, 5).arc(-800, 90, 240, 90, 5).arc(-240, 90, 240, 90, 5).flat(300);
-      b.hug(40, 60, 24, 56).ent('kokos', 480, undefined, { h: 430, frei: 1 }).ent('kokos', 900, undefined, { h: 430, frei: 1 }).spuck(1500, undefined, { sea: 1, erst: 1 }).ent('ballon', 1220, 110).ent('hover', 1900, 230); flach(2100);
+      b.hug(40, 60, 24, 56).ent('felsen', 480, undefined, { sea: 1 }).ent('buoy', 900, undefined, { sea: 1 }).spuck(1500, undefined, { sea: 1, erst: 1 }).ent('ballon', 1220, 110).ent('hover', 1900, 230); flach(2100);
       b.flat(260).kick(190, 80).gap(420).arc(-420, 160, 420, 110, 9).flat(420);
       b.zone({ mode: 'foot', bg: 'tha3', hot: 1, safe: 1 }); b.d('kopalme', 130, 1).kajakschaukel(420).row(60, 50, 6).goal(860).d('huette', 1180).d('liege', 650, 1).d('kopalme', 1420, 0).flat(1500);
     }
