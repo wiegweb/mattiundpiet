@@ -402,14 +402,14 @@ function drawGoal(c, t) {
 function drawLava(c, t) { // Lawine aus glühender Lava, die sich hinter den Dromedaren herwälzt
   const l = G.lava, a = 1 - sat((l.fade || 0) / 2.5); if (a <= 0 || l.x < G.cam.x - 460) return; const L = G.L, x = l.x, g = L.raw(clamp(x, 0, L.len - 20)), y = g === Infinity ? G.cam.gy : g, X0 = G.cam.x - 60; c.save(); c.globalAlpha = a; glow(c, x + 60, y - 180, 640, '#ff5a1a', a);
   // Rauch
-  for (let i = 0; i < 9; i++) { const u = (t * .16 + i / 9) % 1, r = 60 + u * 130, S = ball('#7a6a66', '#4a3e3e', '#2a2224'); c.globalAlpha = a * .7 * Math.sin(u * Math.PI); c.drawImage(S, x - 60 - hash(i) * 260 - u * 60 - r, y - 330 - u * 330 - r, r * 2, r * 2); } c.globalAlpha = a;
-  // Welle aus Timms Bildern, streifenweise dem Boden angepasst
-  const sp = SPR['lavaw' + Math.floor(t * 7) % 4]; if (sp) { const [n, sx, sy, sw, sh, w, h, ox] = sp, im = IMG[n], vorn = x + 90, links = vorn - ox; let gy = y; const boden = X => { const q = L.raw(clamp(X, 0, L.len - 20)); if (q !== Infinity) gy = q; return gy; };
-    c.imageSmoothingEnabled = false;
-    for (let X = Math.min(links - Math.ceil(Math.max(0, links - X0) / 22) * 22, links); X < links + w; X += 22) { const u = X - links, sp_ = u < 0, m = sp_ ? Math.min(w - 22, -u - 22) : u, b = Math.min(22, w - Math.max(0, u)), by = boden(X) + 16 + Math.sin(t * 5 + X * .03) * 3; if (b <= 0 || X > G.cam.x + VW + 20) continue;
-      c.fillStyle = '#4a0f0c'; c.fillRect(X, by - 3, b + 1, G.cam.y + VH + 80 - by); const qx = sx + Math.max(0, m) / w * sw, qw = b / w * sw;
-      if (sp_) { c.save(); c.translate(X + b, 0); c.scale(-1, 1); c.drawImage(im, qx, sy, qw, sh, -1, by - h, b + 1, h); c.restore(); } else c.drawImage(im, qx, sy, qw, sh, X, by - h, b + 1, h); }
-    c.imageSmoothingEnabled = true; }
+  for (let i = 0; i < 7; i++) { const u = (t * .16 + i / 7) % 1, r = (34 + u * 62) * Math.sqrt(Math.sin(u * Math.PI)), X = x - 60 - hash(i) * 260 - u * 60, Y = y - 330 - u * 330, P = new Path2D(); for (const [a, b, q] of [[-.9, .2, .72], [0, -.35, 1], [.95, .15, .78], [.1, .4, .8]]) { P.moveTo(X + a * r + q * r, Y + b * r); P.arc(X + a * r, Y + b * r, q * r, 0, 7); } if (r < 4) continue; c.strokeStyle = INK; c.lineWidth = 6; c.stroke(P); c.fillStyle = i % 2 ? '#5d5260' : '#6d606c'; c.fill(P); } c.globalAlpha = a;
+  // gemalte Welle: folgt der geglätteten Bodenhöhe und -neigung; nach links gespiegelt fortgesetzt, darunter glühende Masse
+  const sp = SPR['lavaw' + Math.floor(t * 7) % 4]; if (sp) { const [n, sx, sy, sw, sh, w, h] = sp, im = IMG[n], vorn = x + 100; const boden = X => { let a = 0, m = 0; for (let k = -5; k <= 5; k++) { const q = L.raw(clamp(X + k * 36, 0, L.len - 20)); if (q !== Infinity) { a += q; m++; } } return m ? a / m : null; };
+    const b1 = boden(x) ?? l.g1 ?? y, b0 = boden(x - 420) ?? l.g0 ?? b1, near_ = l.gx !== undefined && Math.abs(l.gx - x) < 200; l.g1 = near_ ? lerp(l.g1, b1, .14) : b1; l.g0 = near_ ? lerp(l.g0, b0, .14) : b0; l.gx = x; const k = clamp((l.g1 - l.g0) / 420, -.45, .45), Y = X => l.g1 + (X - x) * k + 14 + Math.sin(t * 4) * 2, U = G.cam.y + VH + 80, A = Math.min(X0, vorn - w - 20);
+    const M = new Path2D(); M.moveTo(A, Y(A) - 6); M.lineTo(vorn - 230, Y(vorn - 230) - 6); M.lineTo(vorn - 60, Y(vorn - 60) - 6); M.bezierCurveTo(vorn - 120, Y(vorn) + 60, vorn - 130, Y(vorn) + 150, vorn - 210, U); M.lineTo(A, U); M.closePath(); c.fillStyle = lg(c, 0, y - 20, 0, y + 260, '#ef4a10', '#8e1410'); c.fill(M);
+    c.save(); c.clip(M); for (const [d, f, b, q] of [[40, '#ff7a14', 15, .021], [84, '#ffc21c', 8, .016], [132, '#ff7a14', 13, .019], [186, '#ffb01c', 7, .023]]) { const W = new Path2D(); for (let X = A; X <= vorn; X += 24) W.lineTo(X, Y(X) + d + Math.sin(X * q + t * (d % 3 ? 2 : -1.6)) * 12); c.strokeStyle = f; c.lineWidth = b; c.stroke(W); } c.restore();
+    const R = new Path2D(); R.moveTo(vorn - 60, Y(vorn - 60) - 6); R.bezierCurveTo(vorn - 120, Y(vorn) + 60, vorn - 130, Y(vorn) + 150, vorn - 210, U); c.strokeStyle = INK; c.lineWidth = 4; c.stroke(R);
+    c.save(); c.transform(1, k, 0, 1, vorn - w, Y(vorn - w)); c.drawImage(im, sx, sy, sw, sh, 0, -h, w, h); if (vorn - w > X0) { c.scale(-1, 1); c.transform(1, -2 * k, 0, 1, 0, 0); c.drawImage(im, sx, sy, sw, sh, -1, -h, w, h); } c.restore(); }
   for (let i = 0; i < 10; i++) { const u = (t * .9 + hash(i)) % 1; glow(c, x + 60 + hash(i + 2) * 90 + u * 130, y - 300 - Math.sin(u * Math.PI) * 130 + u * 240, 30 * (1 - u) + 6, '#ff9a3a', a * (1 - u)); } c.restore();
 }
 
