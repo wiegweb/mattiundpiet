@@ -89,7 +89,7 @@ Object.assign(E, {
       const g = e.g0 ?? (e.g0 = G.L.ground(e.x, G.t)), fahrt = !['foot', 'boss'].includes(G.P[0].mode); e.st = e.st || 0; e.t = (e.t || 0) + dt;
       if (!e.st) { e.y = g - e.h; if (G.P.some(p => !p.bub && !p.ko && (fahrt ? p.x > e.x - 620 && p.x < e.x : Math.abs(p.x - e.x) < 190))) { e.st = 1; e.t = 0; } }
       else if (e.st === 1) { if (e.t > (fahrt ? .35 : .55)) { e.st = 2; e.v = 0; } }
-      else if (e.st === 2) { e.v += 1500 * dt; e.y += e.v * dt; for (const p of G.P) if (near(p, { x: e.x, y: e.y + 18 }, 18, 38)) { if (p.dash > 0 || p.stark > 0) { e.st = 3; e.t = 0; addStars(p, 1); } else hurt(p, Math.sign(p.x - e.x) || 1); } if (e.y > g - 16) { e.st = 3; e.t = 0; } if (e.st === 3) { Sound.play('crate'); burst(e.x, e.y, 14, ['#7a4a26', '#fff', '#fff6e0'], { k: 'crate', v: 260, g: 1300, up: 160 }); if (G.L.isSea(e.x)) burst(e.x, g, 10, ['#fff', '#bff5ee'], { v: 260, up: 200, g: 900 }); } }
+      else if (e.st === 2) { e.v += 1500 * dt; e.y += e.v * dt; for (const p of G.P) if (near(p, { x: e.x, y: e.y + 18 }, 18, 38)) { if (p.dash > 0 || p.stark > 0) { e.st = 3; e.t = 0; addStars(p, 1); } else hurt(p, Math.sign(p.x - e.x) || 1); } if (e.y > g - 16) { e.st = 3; e.t = 0; } if (e.st === 3) { Sound.play('crate'); burst(e.x, e.y, 14, ['#7a4a26', '#fff', '#fff6e0'], { k: 'crate', v: 260, g: 1300, up: 160 }); if (G.L.isSea(e.x)) { platsch(e.x, g, 'gischt', .8); burst(e.x, g, 6, ['#fff'], { v: 200, up: 200, g: 900, k: 'spray' }); } } }
       else if (e.t > 3 && !fahrt) { e.st = 0; e.t = 0; }
     },
     d(c, e, t) { const g = e.g0 ?? e.y; if (e.st === 3) return; if (e.st) { c.globalAlpha = .3 + .35 * Math.abs(Math.sin(t * 14)); c.strokeStyle = '#ff3a2a'; c.lineWidth = 5; c.stroke(el(e.x, g, 36, 9)); c.globalAlpha = 1; } put(c, 'nuss', e.x + (e.st === 1 ? Math.sin(t * 50) * 4 : 0), e.y, 0, 1, 1, e.st === 2 ? t * 9 : Math.sin(t * 2 + e.x0) * .1); }
@@ -100,7 +100,7 @@ Object.assign(E, {
     shadow(c, X, e.y - 2, 80); c.save(); c.translate(X + (e.warn ? Math.sin(t * 60) * 1.5 : 0), e.y + 3); c.scale(S, S * (1 + (e.warn ? .03 * Math.sin(t * 20) : Math.sin(t * 2) * .008))); put(c, 'ele', 0, 0, nass ? 8 : e.warn ? 7 : 6); c.restore();
     const h = e.hh - T; if (h > 4) { const hoch = h >= 120, v = h < 55 ? 0 : h < 120 ? 1 : [2, 3][Math.floor(t * 8) & 1], q = hoch ? clamp(h / 155, .85, 1.1) : clamp(h / (v ? 138 : 124), .1, 1); c.save(); c.translate(e.x, e.y - T + 4); c.scale(hoch ? 1 : Math.max(.5, q), q); put(c, 'ejet', 0, 0, v); c.restore(); } } },
   wasserfall: { // h Höhe, w Breite; nur Kulisse. Standbild, darüber die Wasserschleife (26 Bilder, 10 je Sekunde)
-    u(e) { if (Math.random() < .25) part({ x: e.x + rand(-e.w / 3, e.w / 3), y: e.y - rand(0, 16), vx: rand(-90, 90), vy: rand(-150, -40), g: 260, l: .8, r: rand(4, 9), c: pick(['#fff', '#d9f8ff']), k: 'puff' }); },
+    u(e) { if (Math.random() < .25) part({ x: e.x + rand(-e.w / 3, e.w / 3), y: e.y - rand(0, 16), vx: rand(-90, 90), vy: rand(-150, -40), g: 260, l: .8, r: rand(4, 8), c: '#fff', k: 'spray' }); },
     d(c, e, t) { const x = e.x, y = e.y + 12, sy = e.h / 560, f = e.w / 300 / sy; put(c, 'fall', x, y, 0, sy, f); put(c, 'wfall', x, y, Math.floor(t * 12) % 12, sy, f); }
   }
 });

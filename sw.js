@@ -80,6 +80,7 @@ const LISTE = {
 "fig/p_neu.webp": "b5888c99ac478e0b",
 "fig/p_neu2.webp": "f866680f9604d4a6",
 "fig/p_ost.webp": "59ff04640192f77e",
+"fig/p_spritz.webp": "47fdca1b0e2e0536",
 "fig/p_strand.webp": "defbc9f91a4adca8",
 "fig/p_tha.webp": "c070267baa7bf859",
 "fig/p_tha2.webp": "6c32d34fa7ef860d",
@@ -105,22 +106,22 @@ const LISTE = {
 "fonts/barlow-condensed-latin-700-normal.woff2": "3787a5a419171630",
 "fonts/barlow-condensed-latin-800-italic.woff2": "59b48100622b2dea",
 "fonts/barlow-condensed-latin-900-italic.woff2": "b58672f4b4057243",
-"game.js": "d3fc4d7dffa4d584",
+"game.js": "f25227db69dc330a",
 "icon-192.png": "ff9d56ea9d61de47",
 "icon-512.png": "698f0a26726252cd",
-"index.html": "19c2a3898e2bafa3",
+"index.html": "e262fff5b65c3d0d",
 "karten.js": "d4c580442a1dff26",
 "levels.js": "4462f86c81f08cd9",
 "manifest.webmanifest": "0cdbb7313ab57ae9",
-"mehr.js": "2da11d5842b89f74",
+"mehr.js": "fb76adf313dd2af4",
 "offline.js": "1e6d0b033ffbcc57",
-"props.js": "711b011197b0ebbd",
+"props.js": "b7facbffabf15985",
 "strand.js": "d8a600fbcc775bca",
 "style.css": "e41cce61ad77aa1c",
-"thai.js": "2d97bd607b8793d5",
-"ui.js": "21b82a166280554e",
+"thai.js": "a9d70b8149573977",
+"ui.js": "efdaa59f3e1bd4f4",
 "wesen.js": "35093d94315c1af5",
-"world.js": "349f918668f66ac2"
+"world.js": "27e9acab307317c6"
 };
 const LAGER = 'mattiundpiet', DATEIEN = Object.keys(LISTE), basis = new URL('./', self.location).href, schluessel = d => `${basis}${d}?h=${LISTE[d]}`;
 

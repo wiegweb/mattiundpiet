@@ -29,7 +29,7 @@ Object.assign(E, {
       if (G.solid.some(q => !q.dead && Math.abs(q.x - e.x) < 38 && e.y > q.y - 60 && e.y < q.y) || G.sper.some(q => Math.abs(q.x - e.x) < 58 && e.y < q.y - SPALT + 10)) { E.kugel.weg(e); return; }
       for (const p of G.P) { if (p.bub || p.ko) continue; const k = p.croc; if (k && Math.hypot(k.x - e.x, k.y - e.y) < 46) { E.kugel.weg(e); addStars(p, 1); return; } if (drauf(p, e.x, e.y, 32)) { E.kugel.weg(e); return; } if (near(p, { x: e.x, y: e.y + 13 }, 9, 24)) { E.kugel.weg(e); if (p.dash > 0) addStars(p, 1); else hurt(p, Math.sign(e.vx)); return; } }
     },
-    weg(e) { e.dead = 1; Sound.play('pop'); burst(e.x, e.y, 12, ['#8a86b8', '#cfcbee', '#5b5780'], { v: 240 }); },
+    weg(e) { e.dead = 1; Sound.play('pop'); burst(e.x, e.y, 9, ['#8a86b8', '#cfcbee', '#5b5780'], { v: 240, k: 'puff' }); },
     d(c, e, t) { glow(c, e.x, e.y, 40, '#3a8cff', .35); put(c, 'wball', e.x, e.y, 0, 1.12 + Math.sin(t * 14) * .06, Math.sign(e.vx) || 1); }
   }
 });

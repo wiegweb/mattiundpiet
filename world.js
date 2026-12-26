@@ -165,7 +165,11 @@ function drawSea(c, L, cam, VW, VH, t) {
     // Lichtflecken und Gischtstreifen
     for (let j = Math.floor(cam.x / 58); j * 58 < x1; j++) { const X = j * 58 + hash(j) * 40, g = L.ground(X, t); if (g > 1e5) continue; const Y = g + 18 + hash(j + 4) * 120, w = 12 + 20 * Math.abs(Math.sin(t * 1.6 + j)); c.fillStyle = `rgba(255,250,225,${.5 - hash(j + 4) * .34})`; dot(c, X, Y, w, 1.8); }
     c.restore(); c.lineJoin = 'round'; const L2 = (col, w, dy) => { c.beginPath(); for (let i = 0; i < n; i += 2) i ? c.lineTo(pts[i], pts[i + 1] + dy) : c.moveTo(pts[i], pts[i + 1] + dy); c.strokeStyle = col; c.lineWidth = w; c.stroke(); }; L2(INK, 5, 0); L2(lava ? 'rgba(255,170,70,.85)' : 'rgba(190,245,240,.8)', 13, 9); L2(lava ? '#fff3b0' : '#fff', 7, 6);
-    for (let i = 0; i < n; i += 2) { const X = pts[i], a = L.seaAmp(X); if (!a) continue; const s = Math.sin(X / 135 + t * .95), h = hash(X); if (s > .55) { const q = (s - .55) / .45, r = (7 + a * .12) * q * (.55 + .7 * h); c.fillStyle = lava ? (h > .5 ? '#ffe08a' : '#ff9a3a') : h > .5 ? '#fff' : '#e2fbf8'; dot(c, X, pts[i + 1] + 6 + hash(X + 3) * 9, r, r * .72); } else if (h > .72 && s > -.2) { c.fillStyle = 'rgba(255,255,255,.75)'; dot(c, X, pts[i + 1] + 14 + h * 20, 9 + h * 10, 2.4); } } pts.length = 0; };
+    for (let i = 0; i < n; i += 2) { const X = pts[i], h = hash(X); if (L.seaAmp(X) && h > .72 && Math.abs(Math.sin(X / 135 + t * .95)) < .55) { c.fillStyle = 'rgba(255,255,255,.75)'; dot(c, X, pts[i + 1] + 14 + h * 20, 9 + h * 10, 2.4); } }
+    for (let k = Math.ceil((pts[0] / 135 + t * .95) / TAU - .5); ; k++) { // gemalte Schaumkrone auf jedem Wellenberg
+      const X = 135 * (Math.PI / 2 + k * TAU - t * .95); if (X > pts[n - 2] + 60) break; const a = L.seaAmp(X), q = clamp(.34 + a / 110, .4, 1), b = 118 * q; if (a < 10 || !L.isSea(X - b) || !L.isSea(X + b)) continue;
+      const s = Math.atan((L.ground(X + 30, t) - L.ground(X - 30, t)) / 60); if (isFinite(s)) put(c, lava ? 'lschaum' : 'schaum', X, L.ground(X, t) + 14 * q, ((k % 2) + 2) % 2, q * (1 + Math.sin(t * 2.2 + k) * .04), 1, s);
+    } pts.length = 0; };
   const rand = (x, d) => { let q = x; while (Math.abs(q - x) < 16 && L.isSea(q + d)) q += d; pts.push(q + d * 3, L.ground(x, t)); };      // bis genau an die Uferkante
   for (let x = x0; x <= x1; x += 14) { if (L.isSea(x)) { if (!pts.length) rand(x, -1); pts.push(x, L.ground(x, t)); } else { if (pts.length) rand(x - 14, 1); flush(); } } flush();
 }
