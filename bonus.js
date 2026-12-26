@@ -22,7 +22,7 @@ const BONUS = {
       let nr = 0; const ringe = (x, ...h) => { h.forEach((q, i) => b.ent('ring', x + i * 430, q)); return b; };
       const watt = w => { b.mat = 'mud'; return b.flat(w); }, see = w => b.sea(w, 16);
       const insel = (name, w, h, fn) => { nr++; b.mat = 'sand'; b.slope(320, h * .55); b.mat = 'grass'; b.slope(260, h * .45); b.ent('insel', 90, undefined, { name, nr }); fn(w); b.flat(w); b.slope(260, -h * .45); b.mat = 'sand'; b.slope(340, -h * .55); };
-      b.mat = 'grass'; b.zone({ mode: 'kite', bg: 'ost2', hot: 1, karte: 'drachen' });
+      b.mat = 'grass'; b.zone({ mode: 'kite', bg: 'ost2', hot: 1 });
       b.d('pilsum', 330, 0, { s: 1.1 }).d('fence', 560).d('sf', 120, 0).d('sf', 620, 1).flat(700).slope(400, -130);
       b.y = 730; ringe(500, 330, 420, 510); b.wave(300, 1500, 380, 80, 1, 12).d('kutter', 700, 1).d('seal', 1300).d('seal', 1370); watt(1900);
       b.ent('ballon', 900, 520); see(1100);
@@ -45,7 +45,7 @@ const BONUS = {
   dus: {
     name: 'Skatepark am Rhein', sub: 'Halfpipes, Loopings und Downhill', tempo: 1.3,
     build(b) {
-      b.mat = 'promenade'; b.zone({ mode: 'skate', bg: 'dus1', hot: 1, karte: 'skate' });
+      b.mat = 'promenade'; b.zone({ mode: 'skate', bg: 'dus1', hot: 1 });
       b.d('laterne', 120).d('baum', 330, 0).turbo(420).flat(640).spur(520, 6).slope(520, -330).turbo(120).flat(420);
       for (let i = 0; i < 3; i++) b.spur(900, 6).mulde(900, 170).flat(130);                                   // Halfpipes
       b.d('laterne', 100).kick(200, 90).flug(7).flat(900).gelaender(60, 620, 0).row(90, 112, 9, 62).d('baum', 500, 1).flat(1100);
@@ -72,7 +72,7 @@ const BONUS = {
   atl: {
     name: 'Dune du Pilat', sub: 'Mit dem Sandboard die Riesendüne hinunter', tempo: 1.35,
     build(b) {
-      b.mat = 'sand'; b.zone({ mode: 'sand', bg: 'atl1', hot: 1, karte: 'sandboard' });
+      b.mat = 'sand'; b.zone({ mode: 'sand', bg: 'atl1', hot: 1 });
       b.d('ganiv', 130, 0).d('sign', 470).d('ganiv', 330, 1).flat(560).spur(1500, 7).slope(1500, -520).turbo(120).spur(2400, 8).roll(2400, 620, 90, 3);
       b.kick(240, 110).tief(170).flug(8, 950).slope(1700, -560).flat(160).turbo(60).slope(520, 170).kick(200, 90).tief(280).flug(9, 950).gap(760, 'void').slope(1500, -480);
       // durch den Kiefernwald
@@ -91,7 +91,7 @@ const BONUS = {
     name: 'Lavasurfen', sub: 'Auf dem Lavastrom den Vulkan hinunter', tempo: 1.45, lava: 1,
     build(b) {
       const strom = (w, drop, amp, n = 8) => { b.spur(w, n, 60); b.mat = 'sea'; const y = b.y; b._p(w, t => y + drop * t, t => amp * sat(t * 10) * sat((1 - t) * 10)); b.y = y + drop; b.mat = 'asche'; return b; };
-      b.mat = 'asche'; b.zone({ mode: 'surf', bg: 'lan2', hot: 1, karte: 'surf' });
+      b.mat = 'asche'; b.zone({ mode: 'surf', bg: 'lan2', hot: 1 });
       b.d('lavastein', 220, 0).d('sign', 420).flat(560).slope(500, -160); strom(2600, 420, 40);
       b.kick(240, 110).tief(120).flug(8, 950).slope(700, -160).turbo(80); strom(2300, 640, 50); b.flat(120).wurf(80, 1300, 2).ent('ring', 620, 390).tief(60).flat(500).slope(600, -140);
       strom(3000, 700, 80, 9); b.kick(260, 130).tief(260).flug(9, 1050).gap(720, 'lava').slope(900, -240).turbo(100).flat(300);
@@ -108,7 +108,7 @@ const BONUS = {
     build(b) {
       const bach = (w, drop, amp, n = 8) => { b.spur(w, n, 60); const m = b.mat; b.mat = 'sea'; const y = b.y; b._p(w, t => y + drop * t, t => amp * sat(t * 10) * sat((1 - t) * 10)); b.y = y + drop; b.mat = m; return b; };
       const wald = w => { for (let x = 120; x < w - 80; x += 330) b.d(['banane', 'kopalme', 'farn', 'brocken'][Math.round(x / 330) % 4], x, Math.round(x / 330) % 2, { dy: 14 }); return b; };
-      b.mat = 'grass'; b.zone({ mode: 'surf', bg: 'tha2', hot: 1, karte: 'surf' });
+      b.mat = 'grass'; b.zone({ mode: 'surf', bg: 'tha2', hot: 1 });
       b.ent('wasserfall', 140, 0, { w: 220, h: 480 }).d('farn', 420, 1).flat(600).slope(500, -160); bach(2500, 460, 36);
       b.kick(240, 110).tief(140).flug(8, 950); wald(500).slope(500, -120).turbo(80); bach(2300, 700, 45); b.flat(140).wurf(260, 1300, 4).ent('ring', 800, 390).tief(0).flat(300).slope(400, -90);
       bach(3000, 720, 70, 9); b.kick(260, 130).tief(260).flug(9, 1050).gap(720).ent('wasserfall', -360, -60, { w: 260, h: 420 }); wald(500).slope(500, -140).turbo(100);
@@ -122,13 +122,13 @@ const BONUS = {
   boss: {
     name: 'Regenbogenbahn', sub: 'Die Rutsche über den Gewitterwolken', tempo: 1.35,
     build(b) {
-      b.mat = 'bogen'; b.zone({ mode: 'sand', bg: 'boss2', hot: 1, karte: 'sandboard' });
+      b.mat = 'bogen'; b.zone({ mode: 'sand', bg: 'boss2', hot: 1 });
       b.flat(500).spur(1500, 7).slope(1500, -480).turbo(100).spur(2400, 8).roll(2400, 560, 110, 3).turbo(160).looping(640, 180).flat(1150);
       b.kick(240, 120).tief(200).flug(9, 1000).gap(800, 'void').roll(1500, 380); for (let i = 0; i < 3; i++) b.spur(900, 5).mulde(900, 190).flat(120);
       b.mat = 'cloud'; b.flat(200).wurf(100, 1300, 3).ent('ring', 560, 420).ent('ring', 960, 330).flat(700).wurf(700, 1300, 3).flat(1300).slope(900, -260);
       b.mat = 'bogen'; b.turbo(100).looping(560).looping(1120, 190).looping(1720, 220).flat(2300).spur(3000, 9).roll(3000, 900, 120, 4).kick(260, 130).tief(300).flug(10, 1050).gap(650, 'void').slope(1400, -400).flat(200);
       // Sternenflug
-      b.mat = 'cloud'; b.zone({ mode: 'kite', bg: 'boss2', hot: 1, karte: 'drachen' }); for (const [x, h] of [[400, 260], [830, 400], [1260, 540], [1690, 400], [2120, 260], [2900, 200], [3330, 420], [3760, 640], [4190, 420], [4620, 200]]) b.ent('ring', x, h);
+      b.mat = 'cloud'; b.zone({ mode: 'kite', bg: 'boss2', hot: 1 }); for (const [x, h] of [[400, 260], [830, 400], [1260, 540], [1690, 400], [2120, 260], [2900, 200], [3330, 420], [3760, 640], [4190, 420], [4620, 200]]) b.ent('ring', x, h);
       b.wave(500, 1600, 330, 150, 1, 16).ent('thermik', 2560).row(2520, 420, 1).row(2520, 540, 1).row(2520, 660, 1).wave(2900, 1800, 400, 230, 1, 18).bumps(5000, 60, 5).flat(200);
       b.mat = 'bogen'; b.zone({ mode: 'sand', bg: 'boss2', hot: 1 }); b.turbo(300).flat(500).spur(3000, 11).slope(3000, -1800).turbo(100).flat(500).looping(200, 200).flat(300).kick(280, 150).tief(260).flug(11, 1200).gap(900, 'void').roll(1800, 420, 80, 2).kick(260, 130).flug(9, 1000).flat(900);
       b.mat = 'cloud'; b.zone({ mode: 'foot', bg: 'boss2', hot: 1 }); b.goal(330).flat(1500);

@@ -276,8 +276,8 @@ function fundNehmen(e, p) {
   e.dead = 1; burst(e.x, e.y, 24, e.was === 'herz' ? ['#ff7d92', '#fff'] : ['#ffe14a', '#fff', '#8ff0ff', '#ff8ad0'], { k: 'star', v: 340 });
   if (e.was === 'herz') { Sound.play('heart'); if (p.hp < HPM(p)) { UI.zeig(p, 'herz', 0, p.hp); p.hp++; } else addStars(p, 3); UI.hud(); return; }
   Sound.play('trick'); Sound.play('check'); shake(4);
-  if (e.was === 'stark') { p.stark = p.starkM = GR(p.who).stark[1]; UI.zeig(p, 'stark'); if (!UI.karteZeigen('stark', p.who, .9)) UI.hint('Superkraft!'); part({ x: p.x, y: p.y - 55, k: 'ring', r: 30, w: 14, l: .5, c: '#ffe14a' }); return; }
-  if (e.was === 'spez') { const s = SPEZ.find(q => q.id === e.id), alt = SPEZ.find(q => q.id === p.sz); p.sz = e.id; if (!hat(p, 'drei')) p.tj = false; if (e.id === 'schild') { p.blase = 1; p.lade = 0; } UI.hudNeu(); UI.zeig(p, e.id); part({ x: p.x, y: p.y - 55, k: 'ring', r: 30, w: 14, l: .5, c: '#8ff0ff' }); if (!UI.karteZeigen(e.id, p.who, .9)) UI.hint(`${s.n}!`); return; }
+  if (e.was === 'stark') { p.stark = p.starkM = GR(p.who).stark[1]; UI.zeig(p, 'stark'); if (!UI.karteZeigen('stark', .9)) UI.hint('Superkraft!'); part({ x: p.x, y: p.y - 55, k: 'ring', r: 30, w: 14, l: .5, c: '#ffe14a' }); return; }
+  if (e.was === 'spez') { const s = SPEZ.find(q => q.id === e.id), alt = SPEZ.find(q => q.id === p.sz); p.sz = e.id; if (!hat(p, 'drei')) p.tj = false; if (e.id === 'schild') { p.blase = 1; p.lade = 0; } UI.hudNeu(); UI.zeig(p, e.id); part({ x: p.x, y: p.y - 55, k: 'ring', r: 30, w: 14, l: .5, c: '#8ff0ff' }); if (!UI.karteZeigen(e.id, .9)) UI.hint(`${s.n}!`); return; }
   const o = OUTFITS.find(q => q.id === e.id); if (!Save.d.hats.includes(e.id)) Save.d.hats.push(e.id); Save.put(); UI.hint(`${o.n}!`);
   loadFig(p.who, e.id).then(() => { const alt = Save.d.hat[p.who]; Save.d.hat[p.who] = e.id; Save.put(); UI.hudNeu(); UI.zeig(p, 'kost'); if (G.L.zones.some(z => z.mode === 'skate')) loadTrick(p.who).catch(() => { }); if (alt !== 'none' && alt !== e.id) delete IMG[`f_${p.who}_${alt}`]; part({ x: p.x, y: p.y - 55, k: 'ring', r: 30, w: 12, l: .5, c: '#ff8ad0' }); }).catch(() => { });
 }
