@@ -40,9 +40,9 @@ function glow(c, x, y, r, col, a = 1) {
 
 // ---------- Matti & Piet ----------
 const CS = .556;                    // Sprite-Pixel → Welteinheiten
-const OUTFITS = [   // kraft: herz = ein Herz mehr, flink = 15 % schneller und 15 % höhere Sprünge, wirbel = Säbeltornado auf der Krafttaste, segel = mit dem Umhang gleiten (Springen halten)
+const OUTFITS = [   // kraft: herz = ein Herz mehr, flink = 15 % schneller und 15 % höher, sprung = 15 % schneller und 50 % höher, hops = 20 % höher, zeit = Gegner und Geschosse 15 % langsamer, wirbel = Säbeltornado (Krafttaste zweimal schnell), segel = mit dem Umhang gleiten (Springen halten), start = Heldenflug (dreimal springen)
   { id: 'none', n: 'Alltag', cost: 0 }, { id: 'pirate', n: 'Pirat', cost: 360, kraft: ['wirbel'] },
-  { id: 'knight', n: 'Ritter', cost: 500, kraft: ['herz'] }, { id: 'hero', n: 'Superheld', cost: 720, kraft: ['flink'] }, { id: 'ninja', n: 'Ninja', cost: 1080, kraft: ['flink'] }, { id: 'batman', n: 'Batman', cost: 1080, kraft: ['herz', 'segel'] }
+  { id: 'knight', n: 'Ritter', cost: 500, kraft: ['herz'] }, { id: 'hero', n: 'Superheld', cost: 720, kraft: ['flink', 'start'] }, { id: 'ninja', n: 'Ninja', cost: 1080, kraft: ['sprung', 'zeit'] }, { id: 'batman', n: 'Batman', cost: 1080, kraft: ['herz', 'hops', 'segel'] }
 ];
 const SPEZ = [   // Extras aus dem Kleiderschrank, zusätzlich zu Turbo-Sprint und Croc-Wurf; nach Preis sortiert
   { id: 'gleit', n: 'Gleitschirm', t: 'Springen halten', cost: 180 }, { id: 'drei', n: 'Dreifachsprung', t: 'Dreimal springen', cost: 220 },
@@ -63,15 +63,18 @@ function spr(c, who, n, x = 0, y = 0) { const k = figKey(who), f = ATLAS[k][n]; 
 const KITE_LE = -.62, KITE_P = [-14, -92];   // so weit ist das gezeichnete Drachenbild schon geneigt; Drehpunkt
 const kiteHand = (who, le) => { const A = ATLAS[figKey(who)], c = Math.cos(le - KITE_LE), s = Math.sin(le - KITE_LE), x = A.hand[0] - KITE_P[0], y = A.hand[1] - KITE_P[1]; return [(KITE_P[0] + x * c - y * s) * CS, (KITE_P[1] + x * s + y * c) * CS]; };
 // Kostüme: jede Haltung ist ein fertig gezeichnetes Bild
+const PROBE = { brems: 'brems0', wirbel: 'wirbel0', flug: 'flug0', segel: 'segel' }, ERSATZ = { brems: 'land', wirbel: 'run', flug: 'up', segel: 'down' };      // Spezialbilder hat nicht jedes Kostüm: der Bruder läuft die Haltung sonst einfach mit
 const GEHEN = ['walk1', 'run5', 'walk2', 'run1'];
 function kostuem(c, who, p, h, t) {
   const T = ATLAS[figKey(who)], S = (n, y = 0) => spr(c, who, n, 0, y), dreh = (x, y, a) => { c.translate(x, y); c.rotate(a); c.translate(-x, -y); }, u = h - Math.floor(h);
+  if (PROBE[p.an] && !T[PROBE[p.an]]) p = { ...p, an: ERSATZ[p.an] };
   switch (p.an) {
     case 'run': S('run' + Math.floor(u * 8)); break;
     case 'walk': S(T.walk4 ? 'walk' + (1 + Math.floor(u * 4)) : GEHEN[Math.floor(u * 4)]); break;
     case 'dash': if (T.turbo) { dreh(0, -90, .08); S(u < .5 ? 'turbo' : 'run3', -4); break; } dreh(0, -90, .16); S('run3', -6); break;
     case 'brems': S('brems' + (p.br < .16 ? 0 : p.br < .34 ? 1 : Math.floor(t * 6) & 1)); break;      // Vollbremsung auf den Hacken
     case 'wirbel': S('wirbel' + (Math.floor(t * 26) % 6)); break;
+    case 'flug': if (p.fl < .13) { S('start'); break; } dreh(0, -95, -Math.PI / 4 + Math.sin(t * 9) * .03); S('flug' + [0, 1, 0, 2][Math.floor(t * 14) & 3]); break;      // Heldenflug: liegend gemalt, im Spiel schräg nach oben gedreht
     case 'segel': dreh(0, -100, .12 + Math.sin(t * 3) * .05); S('segel'); break;
     case 'throw': S('dash'); break;
     case 'up': S('up'); break;

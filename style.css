@@ -141,7 +141,7 @@ body.hoch #karte{padding-top:78px}body.hoch #karte h2{font-size:min(8vw,36px);wh
 #hutfig button.an{border-color:var(--navy);background:#fff}
 #hutfig canvas{width:100%;height:100%;object-fit:contain}
 
-#hutliste{grid-area:liste;height:100%;min-height:0;overflow-y:auto;width:min(100%,1140px);display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;grid-auto-rows:max-content;align-content:start;padding:2px 2px 10px}
+#hutliste{grid-area:liste;height:100%;min-height:0;overflow-y:auto;width:min(100%,1140px);display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;grid-auto-rows:max-content;align-content:start;padding:2px 13px 10px}
 #hutliste button{background:#fff;border-radius:14px;padding:8px;min-height:126px;border:4px solid transparent;font-size:17px;line-height:1.1;box-shadow:0 4px 0 #d48b00}
 #hutliste button.an{border-color:var(--navy)}
 #hutliste button.arm{opacity:.62}
@@ -245,7 +245,7 @@ body.hoch #tk .tafel{width:100%;padding:16px 14px 20px;gap:20px}body.hoch #tk-b{
 #hutliste .frisch{animation:frisch .7s cubic-bezier(.3,1.6,.5,1)}@keyframes frisch{0%{transform:scale(.8)}35%{transform:scale(1.1) rotate(-2deg);box-shadow:0 0 0 7px var(--gelb),0 0 40px #fff}100%{transform:none}}
 @media(prefers-reduced-motion:reduce){.fund i,#hutliste .frisch{animation:none}}
 
-#hutliste button{position:relative}#hutliste button.mein{border-color:#2f9e55}#hutliste button.an{background:#fffbe6}
+#k-t{white-space:pre-line}#hutliste button{position:relative}#hutliste button.mein{border-color:#2f9e55}#hutliste button.an{background:#fffbe6}
 #hutliste .marke{display:flex;align-items:center;justify-content:center;gap:3px;width:max-content;margin:4px auto 0;padding:2px 9px 3px 5px;border-radius:20px;background:#2f9e55;color:#fff;font:700 15px/1.1 "Barlow Condensed",sans-serif}#hutliste .an .marke{background:var(--navy)}.marke svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 #hutliste .spez .marke{position:absolute;top:-4px;right:-4px;margin:0;border-radius:0 13px 0 13px}#hutliste .spez.mein,#hutliste .spez.an{padding-top:22px}
 #plaetze{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#plaetze>div{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;min-width:0;padding:6px 8px;border-radius:14px;background:rgba(255,255,255,.55);border:3px dashed rgba(27,42,78,.4)}
@@ -274,7 +274,7 @@ body.hoch #tk .tafel{width:100%;padding:16px 14px 20px;gap:20px}body.hoch #tk-b{
 /* halbe Herzen; ab sechs Herzen zwei Reihen */
 .leben>span{display:grid;grid-template-columns:repeat(var(--n,5),auto);gap:1px 3px;line-height:0}.leben>span.viele svg{width:20px;height:20px}
 /* Abzeichen am Kostüm */
-#hutliste .kraft{position:absolute;top:6px;right:6px;display:flex;flex-direction:column;align-items:center;gap:3px;font:italic 900 25px/1 "Barlow Condensed",sans-serif;color:#d3173a}#hutliste .kraft canvas{width:44px;height:44px;aspect-ratio:1;margin:0}#hutliste .kraft div{display:flex;flex-direction:column;align-items:center}#hutliste .kraft svg{width:40px;height:40px;margin-top:-4px}
+#hutliste .kraft{position:absolute;top:5px;right:-9px;display:flex;flex-direction:column;align-items:center;gap:3px;font:italic 900 21px/1 "Barlow Condensed",sans-serif;color:#d3173a}#hutliste .kraft canvas{width:36px;height:36px;aspect-ratio:1;margin:0}#hutliste .kraft div{display:flex;flex-direction:column;align-items:center}#hutliste .kraft svg{width:33px;height:33px;margin-top:-4px}
 #hutliste .spez.immer{background:#eaf4ff}#hutliste [hidden]{display:none}
 /* ---------- Siegerbild (sieg.js) ---------- */
 .nurton{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

@@ -32,7 +32,17 @@ Zur eigenen Kraft (Matti Turbo-Sprint, Piet Croc-Wurf) kommen höchstens zwei Ex
 
 Außerdem gibt es je Person ein Extra für immer, das keinen Platz braucht: „Langer Sprint“ für Matti und „Weitwurf“ für Piet (`WEIT` in `art.js`).
 
-Kostüme mit Kraft (`kraft` in `OUTFITS`): Ritter und Batman haben ein Herz mehr. Superheld und Ninja sind 15 % schneller und springen 15 % höher, außer in den Bonuslevels. Der Pirat wirbelt mit der Krafttaste als Säbeltornado nach vorn (Piet wirft dabei auch den Croc), doppelter Schaden bei zähen Gegnern. Batman breitet beim Fallen den Umhang aus und segelt, solange Springen gehalten wird.
+Kostümkräfte (`kraft` in `art.js`):
+
+| Kostüm | Kraft |
+|---|---|
+| Pirat | Säbeltornado: Spezialkraft zweimal schnell hintereinander (`saebel`), doppelter Schaden bei zähen Gegnern |
+| Ritter | ein Herz mehr |
+| Superheld | 15 % schneller, springt 15 % höher; Heldenflug: dreimal springen, fliegt im 45-Grad-Winkel bis zur Oberkante des Bildschirms (`heldenflug`) |
+| Ninja | 15 % schneller, springt 50 % höher; Gegner und Geschosse sind 15 % langsamer (`ZAEH`, eigene Uhr `G.ft`) |
+| Batman | ein Herz mehr, springt 20 % höher; segelt mit dem Umhang, solange Springen gehalten wird |
+
+Tempo, Sprunghöhe und Zeitlupe gelten nicht in den Bonuslevels.
 
 Sprint und Tornado enden immer mit einer Vollbremsung vor Wasser und Abgrund (`bremsen` in `game.js`). Wer weiter in die Richtung drückt, bleibt sicher an der Kante stehen; Springen geht jederzeit.
 
