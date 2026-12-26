@@ -13,6 +13,9 @@ Object.assign(Bau.prototype, {
   wurf(dx, up = 1250, v = 0) { this.ent('katapult', dx, undefined, { up, v }); for (let i = 1; i < 9; i++) { const t = i * .12; this.star(dx + 950 * (this.flott || 1) * t, 60 + up * t - 1050 * t * t); } return this; },
   spritzer(up, vx) { // hinter einer Schanze: tiefer steht ein Elefant und spritzt; der Strahl trägt einen hoch über ihn hinweg
     this.tief(150).ent('katapult', 190, undefined, { up, v: 5 }); for (let i = 1; i < 10; i++) { const t = i * .12; this.star(190 + vx * t, 470 + up * t - 1150 * t * t); } return this; },
+  uprail(dx, w, sl, h = 34) { return this.plat(dx, h, w, 'rail', { sl: -sl }); },               // Stange, die in Fahrtrichtung ansteigt und oben einfach aufhört
+  treppe(n, b, h) { // Stufenset mit Handlauf: n Stufen, b breit, h hoch
+const v = x => 74 - (x / b - 1) * h; this.plat(b - 60, v(b - 60), (n - 1) * b + 50, 'rail', { sl: h / b }); for (let x = b - 20; x < n * b - 40; x += 62) this.star(x, v(x) + 38); for (let i = 0; i < n; i++) this.flat(b).tief(h); return this; },
   gelaender(dx, w, sl, h = 74) { return this.plat(dx, h - sl * dx, w, 'rail', { sl }); }      // sl = Gefälle des Bodens darunter, h = Höhe über dem Boden
 });
 
@@ -51,9 +54,11 @@ const BONUS = {
       for (let i = 0; i < 3; i++) b.spur(900, 6).mulde(900, 170).flat(130);                                   // Halfpipes
       b.d('laterne', 100).kick(200, 90).flug(7).flat(900).gelaender(60, 1700, 0).row(90, 112, 25, 66).d('baum', 500, 1).d('laterne', 1100).flat(2100);
       b.turbo(140).looping(620).d('laterne', 1000).flat(1250);
+      b.turbo(60).uprail(330, 1000, .27).row(370, 84, 16, 58, .27).arc(1400, 330, 520, 60, 7).d('laterne', 200).d('baum', 1500, 0).flat(2150);      // Uprail: bergauf grinden, oben fliegt man ab
       b.slope(260, 110).flat(260).slope(260, -110).flat(200).spur(800, 6).mulde(1000, 210).flat(140).kick(220, 110).flug(8).gap(420, 'void').flat(500);
       b.turbo(80).looping(520).looping(1080).flat(1400);                                                    // Doppel-Looping
       b.plat(0, 74, 1500, 'rail').plat(1580, 150, 1500, 'rail').plat(3160, 226, 1700, 'rail').row(30, 112, 22, 66).row(1610, 188, 22, 66).row(3190, 264, 25, 66).ent('ballon', 5200, 180).flat(5400);
+      b.turbo(100).spur(460, 5).flat(460).treppe(18, 118, 48).turbo(120).flat(900);                          // riesiges Stufenset mit Handlauf
       for (let i = 0; i < 2; i++) b.mulde(800, 190).flat(90);
       b.kick(220, 110).flug(8).flat(700);
       // Downhill durch die Altstadt

@@ -13,7 +13,7 @@ class Bau {
   sea(w, amp) { this.mat = 'sea'; const y = this.y; return this._p(w, () => y, t => amp * sat(t * 8) * sat((1 - t) * 8)); }
   // --- Dinge: dx ab Cursor, h über aktuellem Boden; ohne h → auf den Boden gesetzt
   star(dx, h) { this.stars.push({ x: this.x + dx, y: this.y - h }); return this; }
-  row(dx, h, n, g = 46) { for (let i = 0; i < n; i++) this.star(dx + i * g, h); return this; }
+  row(dx, h, n, g = 46, sl = 0) { for (let i = 0; i < n; i++) this.star(dx + i * g, h + i * g * sl); return this; }
   arc(dx, h, w, rise, n) { for (let i = 0; i < n; i++) { const t = n > 1 ? i / (n - 1) : .5; this.star(dx + w * t, h + rise * 4 * t * (1 - t)); } return this; }
   hug(dx, h, n, g = 52) { for (let i = 0; i < n; i++) this.stars.push({ x: this.x + dx + i * g, hug: h }); return this; }   // folgt dem Boden
   wave(dx, w, h, amp, cyc, n) { for (let i = 0; i < n; i++) { const t = i / (n - 1); this.star(dx + w * t, h + amp * Math.sin(t * TAU * cyc)); } return this; }

@@ -157,6 +157,7 @@ const Sound = {
       case 'boom': H({ f: 500, f2: 60, t: .6, v: .7, type: 'lowpass' }); T({ f: 120, f2: 35, t: .5, v: .4, type: 'sine' }); break;
       case 'bosshit': T({ f: 300, f2: 60, t: .5, v: .35, type: 'sawtooth', lp: 1200 }); H({ f: 1800, f2: 200, t: .4, v: .5 });[60, 64, 67, 72].forEach((m, i) => T({ f: hz(m + 12), t: .2, v: .1, d: .1 + i * .06 })); break;
       case 'ui': T({ f: 620, f2: 860, t: .08, v: .12, type: 'triangle' }); break;
+      case 'brems': H({ f: 2600, f2: 900, t: .34, v: .2, q: 5 }); T({ f: 1300, f2: 620, t: .3, v: .05, type: 'sawtooth' }); break;
       case 'grind': H({ f: 5200, t: .09, v: .09, q: 3 }); break;
       case 'win': [[67, 0], [72, .13], [76, .26], [79, .39], [84, .6], [83, .75], [84, .9]].forEach(([m, d], i, a) => { const l = i === a.length - 1 ? 1.4 : .3; T({ f: hz(m), t: l, v: .16, type: 'square', lp: 2600, d, rev: true }); T({ f: hz(m - 12), t: l, v: .13, type: 'triangle', d }); T({ f: hz(m + 4), t: l * .8, v: .05, type: 'triangle', d }); }); break;
     }

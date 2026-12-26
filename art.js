@@ -40,9 +40,9 @@ function glow(c, x, y, r, col, a = 1) {
 
 // ---------- Matti & Piet ----------
 const CS = .556;                    // Sprite-Pixel → Welteinheiten
-const OUTFITS = [   // kraft: herz = ein Herz mehr, flink = 15 % schneller und 15 % höhere Sprünge
-  { id: 'none', n: 'Alltag', cost: 0 }, { id: 'pirate', n: 'Pirat', cost: 360 },
-  { id: 'knight', n: 'Ritter', cost: 500, kraft: 'herz' }, { id: 'hero', n: 'Superheld', cost: 720, kraft: 'flink' }, { id: 'ninja', n: 'Ninja', cost: 1080, kraft: 'flink' }, { id: 'batman', n: 'Batman', cost: 1080, kraft: 'herz' }
+const OUTFITS = [   // kraft: herz = ein Herz mehr, flink = 15 % schneller und 15 % höhere Sprünge, wirbel = Säbeltornado auf der Krafttaste, segel = mit dem Umhang gleiten (Springen halten)
+  { id: 'none', n: 'Alltag', cost: 0 }, { id: 'pirate', n: 'Pirat', cost: 360, kraft: ['wirbel'] },
+  { id: 'knight', n: 'Ritter', cost: 500, kraft: ['herz'] }, { id: 'hero', n: 'Superheld', cost: 720, kraft: ['flink'] }, { id: 'ninja', n: 'Ninja', cost: 1080, kraft: ['flink'] }, { id: 'batman', n: 'Batman', cost: 1080, kraft: ['herz', 'segel'] }
 ];
 const SPEZ = [   // Extras aus dem Kleiderschrank, zusätzlich zu Turbo-Sprint und Croc-Wurf; nach Preis sortiert
   { id: 'gleit', n: 'Gleitschirm', t: 'Springen halten', cost: 180 }, { id: 'drei', n: 'Dreifachsprung', t: 'Dreimal springen', cost: 220 },
@@ -52,7 +52,7 @@ const SPEZ = [   // Extras aus dem Kleiderschrank, zusätzlich zu Turbo-Sprint u
 const WEIT = {   // einmal gekauft, für immer dabei; braucht keinen Platz
   matti: { id: 'weitm', n: 'Langer Sprint', t: 'Sprintet viel weiter', cost: 300 }, piet: { id: 'weitp', n: 'Weitwurf', t: 'Croc fliegt viel weiter', cost: 300 }
 };
-const kraft = w => OUTFITS.find(o => o.id === Save.d.hat[w])?.kraft, weit = w => Save.d.weit.includes(WEIT[w].id);
+const kraft = (w, k) => !!OUTFITS.find(o => o.id === Save.d.hat[w])?.kraft?.includes(k), weit = w => Save.d.weit.includes(WEIT[w].id);
 const figKey = w => w.includes('_') ? w : w + '_' + ((Save.d.hat[w] && IMG['f_' + w + '_' + Save.d.hat[w]]) ? Save.d.hat[w] : 'none');
 const bogen = (w, o) => (o === 'batman' ? 'matti' : w) + '_' + o;      // Batman: beide teilen sich die Bilder, Piet wird ohnehin kleiner gezeichnet
 const brettV = w => w === 'piet' && Save.d.hat[w] !== 'batman' ? 1 : 0; // Brettfarbe
@@ -70,6 +70,9 @@ function kostuem(c, who, p, h, t) {
     case 'run': S('run' + Math.floor(u * 8)); break;
     case 'walk': S(T.walk4 ? 'walk' + (1 + Math.floor(u * 4)) : GEHEN[Math.floor(u * 4)]); break;
     case 'dash': if (T.turbo) { dreh(0, -90, .08); S(u < .5 ? 'turbo' : 'run3', -4); break; } dreh(0, -90, .16); S('run3', -6); break;
+    case 'brems': S('brems' + (p.br < .16 ? 0 : p.br < .34 ? 1 : Math.floor(t * 6) & 1)); break;      // Vollbremsung auf den Hacken
+    case 'wirbel': S('wirbel' + (Math.floor(t * 26) % 6)); break;
+    case 'segel': dreh(0, -100, .12 + Math.sin(t * 3) * .05); S('segel'); break;
     case 'throw': S('dash'); break;
     case 'up': S('up'); break;
     case 'top': case 'win': S(T.luft ? 'luft' : 'salto'); break;
