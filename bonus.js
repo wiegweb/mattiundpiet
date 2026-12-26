@@ -1,4 +1,4 @@
-// ============ Geheime Bonuslevel: ein Tor hoch über den Wolken, dann ohne Gegner und ohne Herzverlust ============
+// ============ Geheime Bonuslevel: ein verstecktes Tor (versteck.js), dann ohne Gegner und ohne Herzverlust ============
 const FARBEN = ['#ff4a5e', '#ff9a3c', '#ffe14a', '#4fd37a', '#3fb8ff', '#a67bff'];
 def('gleiter', 120, 34, 60, 26, (c, v) => { toon(c, [[pa('M-50 -13 C-42 -7 -34 -6 -26 -6 H28 C38 -6 46 -10 54 -20 L57 -16 C50 -2 40 1 28 1 H-28 C-38 1 -46 -2 -53 -9Z'), v ? '#2f9be0' : '#ff5a5f']], 3.2); ln(c, '#fff', 2.6, -30, -3, 30, -3); });
 
@@ -141,7 +141,7 @@ const bonusStoffe = id => ({ ost: ['sand'], dus: ['promenade'], atl: [], lan: ['
 // ---------- Tor, Schilder, Turbo, Looping, Katapult, Aufwind ----------
 Object.assign(E, {
   portal: {
-    u(e) { if (e.zu || G.blende || G.st !== 'play') return; for (const p of G.P) if (!p.bub && !p.ko && Math.abs(p.x - e.x) < 46 && p.y > e.y - 90 && p.y < e.y + 14) { e.zu = 1; blende(e.x, e.y - 74, () => bonusRein(e)); return; } if (Math.random() < .3) part({ x: e.x + rand(-60, 60), y: e.y - rand(10, 150), vy: rand(-70, -20), l: .8, r: rand(3, 6), c: pick(FARBEN), k: 'star' }); },
+    u(e) { if (e.zu || G.blende || G.st !== 'play') return; if (e.nur && e.nur.a > .5) return; for (const p of G.P) if (!p.bub && !p.ko && Math.abs(p.x - e.x) < 46 && p.y > e.y - 90 && p.y < e.y + 14) { e.zu = 1; blende(e.x, e.y - 74, () => bonusRein(e)); return; } if (Math.random() < .3) part({ x: e.x + rand(-60, 60), y: e.y - rand(10, 150), vy: rand(-70, -20), l: .8, r: rand(3, 6), c: pick(FARBEN), k: 'star' }); },
     d(c, e, t) {
       const y = e.y - 76; if (e.zu) { c.globalAlpha = .75; froh(c, e.x, e.y - 40 + Math.sin(t * 2) * 4, .8); c.globalAlpha = 1; return; }
       glow(c, e.x, y, 210, '#fff2b0', .8); rays(c, e.x, y, 170, t * 14, .9); toon(c, [[el(e.x, y, 62, 74), '#fff']], 5);
@@ -197,7 +197,7 @@ function umzug(o) { // Bühne leeren und neu besetzen
   Object.assign(G, { st: 'play', parts: [], pops: [], shots: [], hail: [], act: [], solid: [], sper: [], near: [], nstars: [], boss: null, wallL: 0, wallR: 0, goal: null, winT: 0, shown: 0, stop: 0, ...o }); chunks.clear(); if (G.buddy) Object.assign(G.buddy, { i: 0, o: null });
   document.body.classList.toggle('bonus', !!G.bonus); Input.clear();
 }
-const hinstellen = (p, x, y) => Object.assign(p, { x, y, vx: 0, vy: 0, f: 1, gr: false, on: null, croc: null, dash: 0, loop: null, tr: null, trick: 0, rot: 0, rv: 0, tilt: 0, st: 0, schirm: 0, duck: 0, bub: null, ko: 0, hurt: 0, boost: 0, spr: 0, gvy: 0, slope: 0, air: 0, mode: 'foot', trail: [], ghosts: [], hp: Math.max(1, p.hp) });
+const hinstellen = (p, x, y) => Object.assign(p, { x, y, vx: 0, vy: 0, f: 1, gr: false, on: null, croc: null, dash: 0, loop: null, tr: null, trick: 0, rot: 0, rv: 0, tilt: 0, st: 0, schirm: 0, duck: 0, bub: null, ko: 0, hurt: 0, boost: 0, spr: 0, gvy: 0, slope: 0, air: 0, mode: 'foot', trail: [], ghosts: [], innen: null, hp: Math.max(1, p.hp) });
 function bonusRein(tor) { // tor: das Tor im Hauptlevel, oder null beim Start von der Levelauswahl
   if (tor) { G.haupt = { tor, P: G.P.map(p => ({ safe: p.safe, stark: p.stark })) }; for (const k of MERKEN) G.haupt[k] = G[k]; }
   const f = Save.d.bonus[G.id]; if (!f) { Save.d.bonus[G.id] = { s: 0, v: 0 }; Save.put(); } bonusNeu();
@@ -215,7 +215,7 @@ function bonusZiel() {
 }
 function bonusRaus() {
   if (!G.haupt) { UI.karte(); return; }
-  blende(G.P[0].x, G.P[0].y - 60, () => { const h = G.haupt, o = {}; for (const k of MERKEN) o[k] = h[k]; umzug({ bonus: null, haupt: null, ende: null, ...o }); G.P.forEach((p, i) => { hinstellen(p, h.tor.x - 50 - i * 50, h.tor.y); Object.assign(p, h.P[i], { inv: 2 }); }); camSnap(); Music.hot = G.zone?.hot ? 1 : 0; Music.play(G.L.D.song); UI.hudInit(); UI.hud(); UI.hint('Zurück!'); });
+  blende(G.P[0].x, G.P[0].y - 60, () => { const h = G.haupt, o = {}; for (const k of MERKEN) o[k] = h[k]; umzug({ bonus: null, haupt: null, ende: null, ...o }); const [rx, ry] = h.tor.raus || [h.tor.x - 50, h.tor.y]; G.P.forEach((p, i) => { hinstellen(p, rx - i * 50, ry); Object.assign(p, h.P[i], { inv: 2 }); if (h.tor.raus) p.safe = { x: rx, y: ry }; }); camSnap(); Music.hot = G.zone?.hot ? 1 : 0; Music.play(G.L.D.song); UI.hudInit(); UI.hud(); UI.hint('Zurück!'); });
 }
 
 // ---------- Überblendung: bunte Kreise, dann Weiß ----------

@@ -15,18 +15,18 @@ function chunk(L, k) {
   let q = chunks.get(k); if (q) return q;
   const x0 = k * CW, i0 = Math.floor((x0 - 70) / ST), i1 = Math.ceil((x0 + CW + 70) / ST); const runs = []; let run = null, mn = 1e9, mx = -1e9;
   for (let i = i0; i <= i1; i++) {
-    const y = i < 0 ? L.H[0] : L.H[i], m = i < 0 ? L.M[1] : L.M[Math.min(i, L.M.length - 1)];
+    const y = i < 0 ? L.S[0] : L.S[i], m = i < 0 ? L.M[1] : L.M[Math.min(i, L.M.length - 1)];
     if (i >= L.H.length || y !== y || m === 'sea') { run = null; continue; }
     if (!run || run.m !== m) { const prev = run; run = { m, p: [] }; runs.push(run); if (prev) run.p.push(prev.p[prev.p.length - 2], prev.p[prev.p.length - 1]); }
     const n = run.p.length; if (n && Math.abs(run.p[n - 1] - y) > 24) run.p.push(i * ST - 5, run.p[n - 1], i * ST - 5, y); run.p.push(i * ST, y); mn = Math.min(mn, y); mx = Math.max(mx, y);
   }
   if (!runs.length) { q = { cv: null, runs: [] }; chunks.set(k, q); return q; }
   // geglättete Höhe: Bezug für die dunkler werdenden Erdschichten
-  const sm = []; for (let x = x0 - 80; x <= x0 + CW + 80; x += 40) { let s = 0, n = 0; for (let d = -260; d <= 260; d += 40) { const h = L.H[clamp(Math.round((x + d) / ST), 0, L.H.length - 1)]; if (h === h) { s += h; n++; } } sm.push(x, n ? s / n : (sm[sm.length - 1] ?? mx)); mx = Math.max(mx, sm[sm.length - 1] - 60); }
+  const sm = []; for (let x = x0 - 80; x <= x0 + CW + 80; x += 40) { let s = 0, n = 0; for (let d = -260; d <= 260; d += 40) { const h = L.S[clamp(Math.round((x + d) / ST), 0, L.H.length - 1)]; if (h === h) { s += h; n++; } } sm.push(x, n ? s / n : (sm[sm.length - 1] ?? mx)); mx = Math.max(mx, sm[sm.length - 1] - 60); }
   const top = mn - 80, bot = Math.max(mx + 60, ...sm.filter((_, i) => i & 1)) + 470, cv = mk((CW + 2) * RS, (bot - top) * RS), c = cv.getContext('2d'); c.scale(RS, RS); c.translate(-(x0 - 1), -top);
   for (const r of runs) {
     if (r.p.length < 4) continue; const P = new Path2D(), T = new Path2D(), a = r.p, n = a.length; P.moveTo(a[0], bot + 40); T.moveTo(a[0], a[1]); for (let i = 0; i < n; i += 2) { P.lineTo(a[i], a[i + 1]); T.lineTo(a[i], a[i + 1]); } P.lineTo(a[n - 2], bot + 40); P.closePath();
-    ground(c, r.m, P, T, a, bot, x0, CW, x => { const g = L.raw(x); return g === Infinity ? null : g; }, sm);
+    ground(c, r.m, P, T, a, bot, x0, CW, x => { const g = L.sicht(x); return g === Infinity ? null : g; }, sm);
   }
   q = { cv, top, h: bot - top, bot }; chunks.set(k, q); if (chunks.size > 7) chunks.delete(chunks.keys().next().value); return q;
 }
@@ -106,7 +106,7 @@ function felsFuss(c, p) { // hohe Inseln ruhen auf einem Felsen im Wasser
   const x = p.x + p.w / 2, g = G.L.gaps.find(q => q.kind === 'water' && x > q.x0 && x < q.x1), y = g ? g.yb + g.sp + 4 : 0; if (y > p.y + 105) put(c, 'felsen', x, y + 2, 0, clamp((y - p.y - 50) / 59, 1, 1.7));
 }
 function drawPlat(c, p, t) {
-  if (p.kind === 'unsichtbar' || p.gone) return; let a = 1, sx = 0;
+  if (p.kind === 'unsichtbar' || p.gone) return; let a = p.nur ? 1 - p.nur.a : 1, sx = 0; if (a < .02) return;
   if (p.kind === 'puff') { a = p.sol ? 1 : .22; if (p.warn) sx = Math.sin(t * 50) * 2; } if (p.kind === 'broesel' && p.br > 0) sx = Math.sin(t * 60) * 3;
   if (p.kind === 'fels') felsFuss(c, p);
   c.globalAlpha = a; if (p.kind === 'rail') { drawRail(c, p); return; } const n = platProp(p.kind, p.w), boot = p.kind === 'longtail'; if (boot || p.kind === 'schiff') { const mx = p.x + p.w / 2, my = p.y + (p.fall || 0), f = (p.x0 ?? p.x) * .013 + (p.ph || 0) * 6; c.save(); c.translate(mx, my + Math.sin(t * 2.3 + f) * (boot ? 2.4 : 1.6)); c.rotate(Math.sin(t * 1.7 + f) * (boot ? .034 : .014)); c.translate(-mx, -my); } put(c, n, p.x + sx + (SPR[n + '0'] ? p.w / 2 : 0), p.y + (p.fall || 0), boot ? Math.round((p.ph || 0) * 3) % 3 : 0, boot && SPR[n + '0'] ? (p.w + 50) / 248 : 1); c.globalAlpha = 1; if (boot || p.kind === 'schiff') c.restore(); if (boot) welleVorn(c, p.x + p.w / 2, (p.y0 ?? p.y) + 19, p.w / 2 + 14, t);   // gerenderte Bilder sind mittig verankert
