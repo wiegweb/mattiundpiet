@@ -19,15 +19,17 @@ addEventListener('resize', resize); addEventListener('orientationchange', () => 
 // ---------- Partikel ----------
 function part(o) { if (G.parts.length > 420) G.parts.shift(); G.parts.push({ vx: 0, vy: 0, g: 0, t: 0, l: .6, r: 5, c: '#fff', k: 'dot', a: 0, w: 0, ...o }); }
 const burst = (x, y, n, cols, o = {}) => { for (let i = 0; i < n; i++) { const a = rand(0, TAU), v = rand(.3, 1) * (o.v || 260); part({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (o.up || 0), g: o.g ?? 500, l: rand(.4, .9) * (o.l || 1), r: rand(3, 7) * (o.s || 1), c: pick(cols), k: o.k || 'dot', w: rand(-9, 9), a: rand(0, 6) }); } };
-const dust = (x, y, n = 4, d = 0) => { const m = G.L.M[clamp(Math.round(x / ST), 0, G.L.M.length - 1)], col = { grass: '#c9e8a0', mud: '#d9cbb2', sand: '#ffeec2', asche: '#8d9098', steg: '#e0c49a', lava: '#8a8284', bogen: '#ffe9ff', cloud: '#ffffff', sea: '#ffffff' }[m] || '#dcd9d6'; for (let i = 0; i < n; i++) part({ x: x + rand(-10, 10), y: y - rand(0, 6), vx: rand(-50, 50) - d * 90, vy: rand(-70, -10), g: -40, l: rand(.3, .6), r: rand(5, 11), c: col, k: 'puff' }); };
+const dust = (x, y, n = 4, d = 0) => { const m = G.L.M[clamp(Math.round(x / ST), 0, G.L.M.length - 1)], col = { grass: '#c9e8a0', mud: '#d9cbb2', sand: '#ffeec2', asche: '#8d9098', steg: '#e0c49a', lava: '#8a8284', bogen: '#ffe9ff', cloud: '#ffffff', sea: '#ffffff' }[m] || '#dcd9d6'; for (let i = 0; i < n; i++) part({ x: x + rand(-10, 10), y: y - rand(0, 6), vx: rand(-50, 50) - d * 90, vy: rand(-70, -10), g: -40, l: rand(.3, .6), r: rand(5, 11), c: col, k: 'puff', land: m !== 'sea' }); };
 const pop = (x, y, s, c = '#ffd23e', z = 30) => G.pops.push({ x, y, s, c, z, t: 0 });
 const shake = v => { G.cam.sh = Math.max(G.cam.sh, v); };
 const puffR = p => { const u = p.t / p.l; return p.k === 'spray' ? p.r * (1 - u * .6) : p.r * (.7 + u * 1.2) * Math.min(1, (1 - u) * 2.2); };
 const heiss = q => q.length === 7 && parseInt(q.slice(1, 3), 16) > 190 && parseInt(q.slice(5), 16) < 150;   // Lavatropfen: rote statt blaue Kontur
+// Gras, Erde und Sand gibt es nur über festem Boden
+const ueberWasser = p => G.L.isSea(p.x) || (p.k === 'gras' && G.L.raw(p.x) === Infinity);
 function drawParts(c, dt) {
-  for (const p of G.parts) if (p.k === 'puff' || p.k === 'spray') { const r = puffR(p); c.fillStyle = heiss(p.c) ? '#7a1c14' : '#66729f'; if (r > 1) dot(c, p.x, p.y, r + 1.5, (p.k === 'spray' ? r * 1.3 : r) + 1.5); }      // gemeinsame Kontur aller Wölkchen und Tropfen
+  for (const p of G.parts) if ((p.k === 'puff' || p.k === 'spray') && !(p.land && ueberWasser(p))) { const r = puffR(p); c.fillStyle = heiss(p.c) ? '#7a1c14' : '#66729f'; if (r > 1) dot(c, p.x, p.y, r + 1.5, (p.k === 'spray' ? r * 1.3 : r) + 1.5); }      // gemeinsame Kontur aller Wölkchen und Tropfen
   for (let i = G.parts.length - 1; i >= 0; i--) {
-    const p = G.parts[i]; p.t += dt; if (p.t > p.l) { G.parts.splice(i, 1); continue; } p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.w * dt; const u = p.t / p.l; if (p.x < G.cam.x - 60 || p.x > G.cam.x + VW + 60) continue;
+    const p = G.parts[i]; p.t += dt; if (p.t > p.l || (p.land && ueberWasser(p))) { G.parts.splice(i, 1); continue; } p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.w * dt; const u = p.t / p.l; if (p.x < G.cam.x - 60 || p.x > G.cam.x + VW + 60) continue;
     switch (p.k) {
       case 'puff': c.fillStyle = p.c; dot(c, p.x, p.y, puffR(p)); break;
       case 'glow': glow(c, p.x, p.y, p.r * 4 * (1 - u * .5), p.c, 1 - u); c.globalAlpha = 1 - u; c.fillStyle = '#fff'; dot(c, p.x, p.y, p.r * .5 * (1 - u)); break;
@@ -154,13 +156,13 @@ function stepRide(p, dt, m) { // Skateboard, Surfbrett, Dromedar, Sandboard; im 
 }
 // Das Brett reißt auf der Wiese Grasbüschel, Halme und Erdklümpchen hoch
 function grasFliegt(p, dt, n = dt * 34) {
-  for (n = Math.floor(n + Math.random()); n > 0; n--) { const v = pick([0, 1, 2, 3, 3, 4, 4, 5]); part({ x: p.x - rand(38, 62), y: p.y - 4, vx: p.vx * rand(.18, .5), vy: rand(-430, -170) + Math.min(0, (p.gvy || 0) * .5), g: 1050, l: rand(.5, .85), r: rand(.85, 1.45) * (v === 5 ? .8 : 1), v, k: 'gras', a: rand(-.6, .6), w: rand(-9, 9) }); }
+  for (n = Math.floor(n + Math.random()); n > 0; n--) { const v = pick([0, 1, 2, 3, 3, 4, 4, 5]); let x = p.x - rand(38, 62); if (ueberWasser({ x, k: 'gras' })) x = p.x - rand(0, 14); part({ x, y: p.y - 4, vx: p.vx * rand(.04, .3), vy: rand(-430, -170) + Math.min(0, (p.gvy || 0) * .5), g: 1050, l: rand(.5, .85), r: rand(.85, 1.45) * (v === 5 ? .8 : 1), v, k: 'gras', land: 1, a: rand(-.6, .6), w: rand(-9, 9) }); }
 }
 // Auf dem Wasser wird gesurft, an Land auf dem Sandboard gerutscht. Der Elefant läuft nicht auf dem Wasser, sondern watet darin.
 const WATEN = 46;
 function untergrund(p, dt, m) {
   const L = G.L, nass = L.isSea(p.x) ? 1 : L.raw(p.x) === Infinity ? p.nass || 0 : 0;
-  if (p.nass !== undefined && nass !== p.nass && (m === 'surf' || m === 'sand')) burst(p.x, p.y - 8, 12, nass ? ['#fff', '#aef3ee'] : ['#fff', '#ffeec2'], { v: 190, up: 90, k: 'puff', g: 500 });
+  if (p.nass !== undefined && nass !== p.nass && p.gr && !p.on && (m === 'surf' || m === 'sand')) nass ? burst(p.x, p.y - 8, 12, ['#fff', '#aef3ee'], { v: 190, up: 90, k: 'puff', g: 500 }) : dust(p.x + 12, p.y, 6);
   if (p.nass && !nass && p.gr && m !== 'camel' && SPR.grasf0 && L.M[clamp(Math.round(p.x / ST), 0, L.M.length - 1)] === 'grass') grasFliegt(p, dt, 14);
   p.nass = nass; p.wade = lerp(p.wade || 0, m === 'camel' && G.id === 'tha' && nass ? WATEN : 0, 1 - Math.exp(-7 * dt));
   if (p.wade > 20 && p.gr && Math.random() < .5) part({ x: p.x + rand(34, 62), y: p.y + 2, vx: rand(-10, 160), vy: rand(-220, -60), g: 800, l: .45, r: rand(4, 9), c: '#fff', k: 'puff' });
@@ -402,7 +404,7 @@ function render(dt) {
   for (const s of G.nstars) if (!s.got && s.x > x0 && s.x < x1) { put(c, 'star', s.x, s.yy ?? s.y, Math.floor(t * 11 + s.x * .023) % 12); }
   for (const e of back) if (!e.dead && !HINTEN[e.type]) E[e.type].d(c, e, t);
   if (G.boss) { const b = G.boss; if (b.z && b.z.w) { c.globalAlpha = .2 + b.z.w * .45; c.fillStyle = '#ffe14a'; c.fillRect(b.z.x - 38, cam.y, 76, b.gy - cam.y); c.globalAlpha = 1; } if (b.z && b.z.f) { glow(c, b.z.x, b.gy - 40, 200, '#fff2a0', 1); const hx = b.x + b.f * HAND[0], hy = b.y + HAND[1]; bolt(c, b.z.x, hy + 30, b.gy, 12, Math.floor(t * 30)); for (const [col, w] of [['rgba(80,190,255,.5)', 22], ['#5fd0ff', 11], ['#fff', 5]]) ln(c, col, w, hx, hy, (hx + b.z.x) / 2 + Math.sin(t * 60) * 12, hy - 18, b.z.x, hy + 30); } if (b.st === 'aim' || b.st === 'slam') { c.globalAlpha = .4; c.fillStyle = '#ff3a4a'; c.fill(el(b.x, b.gy + 2, 120, 15)); c.globalAlpha = 1; } else { c.fillStyle = 'rgba(18,16,48,.25)'; c.fill(el(b.x, b.gy + 4, 100 * (b.sz || 1), 12)); } drawBoss(c, b, t); for (const h of G.hail) { glow(c, h.x, h.y, 44, '#ffb01f', .7); c.save(); c.translate(h.x, h.y); c.rotate(h.r); gmid(c, 'stein', 0, 0, 1.3); c.restore(); } }
-  for (const p of G.parts) if (p.k === 'gras' && p.x > x0 && p.x < x1) { c.globalAlpha = Math.min(1, (1 - p.t / p.l) * 4); put(c, 'grasf', p.x, p.y, p.v, p.r, 1, p.a); } c.globalAlpha = 1;
+  for (const p of G.parts) if (p.k === 'gras' && p.x > x0 && p.x < x1 && !ueberWasser(p)) { c.globalAlpha = Math.min(1, (1 - p.t / p.l) * 4); put(c, 'grasf', p.x, p.y, p.v, p.r, 1, p.a); } c.globalAlpha = 1;
   drawBuddy(c);
   if (G.lava) drawLava(c, t);
   for (let i = G.P.length - 1; i >= 0; i--) { const p = G.P[i]; if (p.ghosts) { for (const g of p.ghosts) { g.t -= dt; if (g.t > 0) drawActor(c, g.o, g.t * 1.6); } p.ghosts = p.ghosts.filter(g => g.t > 0); } if (p.mode !== 'kite' && !p.loop) shadow(c, p.x, p.y, p.mode === 'camel' ? 70 : 34); const bl = p.inv > 0 && !p.bub && !p.ko && Math.floor(t * 14) % 2; if (!bl) { const o = poseOf(p); if (p.boost > 0 || p.dash > 0) glow(c, p.x, p.y - 56, 110, '#8fe0ff', .6); if (p.stark > 0 && !p.ko && !p.bub) starkSchein(c, p, t); drawActor(c, o); } if (p.blase && hat(p, 'schild') && !p.ko && !p.bub && G.st === 'play') { const Y = p.y - (p.mode === 'camel' ? 120 - (p.wade || 0) : 56), r = (p.mode === 'camel' ? 96 : 66) + Math.sin(t * 3) * 2; c.fillStyle = 'rgba(150,220,255,.13)'; c.fill(el(p.x, Y, r)); c.strokeStyle = 'rgba(25,30,63,.7)'; c.lineWidth = 5.6; c.stroke(el(p.x, Y, r)); c.strokeStyle = '#bfeaff'; c.lineWidth = 2.6; c.stroke(el(p.x, Y, r)); c.lineCap = 'round'; c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 6; c.beginPath(); c.arc(p.x, Y, r - 9, 3.55, 4.35); c.stroke(); c.fillStyle = '#fff'; c.fill(el(p.x + r * .52, Y + r * .46, 4.5, 4.5)); } if (p.croc) { const k = p.croc; glow(c, k.x, k.y, 50, '#8fd8ff', .5); put(c, 'croc', k.x, k.y, 0, .25 + .25 * sat(k.t * 9), k.f, k.f * k.t * 12); }; if (G.P.length > 1 && !p.ko) { c.fillStyle = i ? '#3fb8ff' : '#ffc928'; const Y = p.y - (p.mode === 'camel' ? 270 - (p.wade || 0) : 158) + Math.sin(t * 5) * 3; toon(c, [[pl(p.x - 11, Y, p.x + 11, Y, p.x, Y + 14), i ? '#3fb8ff' : '#ffc928']], 2.6); } }
