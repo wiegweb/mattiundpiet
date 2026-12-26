@@ -87,6 +87,18 @@ body.hoch #karte{padding-top:78px}body.hoch #karte h2{font-size:min(8vw,36px);wh
 .pk .med{font-weight:800}.pk .wert>span{display:block}
 body.hoch .pk .unten{flex-wrap:wrap;gap:4px 10px}body.hoch .pk .wert{width:100%;display:flex;flex-wrap:wrap;gap:0 12px;font-size:16px;text-align:left}
 
+/* ---------- Elterncode ---------- */
+#code{background:#2a74b8 radial-gradient(circle at 50% 20%,#5fb4e6,#2a6cae 70%);justify-content:center}
+#code .tafel{width:min(94vw,420px);overflow:visible;gap:clamp(12px,2.4vh,22px)}#code .kopf{display:flex;flex-direction:column;align-items:center;gap:10px}
+#code h2{font-size:clamp(30px,5vh,42px)}#c-t{margin:0;font-size:19px;line-height:1.2;color:#44527a;min-height:2.4em;display:grid;place-items:center}
+#c-p{display:flex;gap:16px}#c-p i{width:24px;height:24px;border-radius:50%;border:4px solid var(--navy);background:#fff}#c-p i.voll{background:var(--gelb)}
+#c-p.falsch{animation:falsch .4s}@keyframes falsch{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+#c-z{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(100%,300px)}
+#c-z button{min-height:clamp(48px,8vh,64px);border-radius:14px;background:#fff;box-shadow:0 5px 0 #9fb0d4,0 0 0 2px #dfe6f6;font:italic 900 32px/1 "Barlow Condensed",sans-serif;color:var(--navy2)}
+#c-z button:active{transform:translateY(4px);box-shadow:0 1px 0 #9fb0d4,0 0 0 2px #dfe6f6}
+@media(max-height:500px) and (orientation:landscape){#code .tafel{flex-direction:row;width:min(80vw,600px);gap:28px;padding:16px 24px}#code .kopf{flex:1}#c-z{flex:none;width:250px;gap:8px}#c-z button{min-height:46px;font-size:28px}}
+@media(prefers-reduced-motion:reduce){#c-p.falsch{animation:none}}
+
 /* ---------- Kleiderschrank und Game Over ---------- */
 #hut{background:linear-gradient(#ffd75a,#ffb52e);color:var(--navy2);gap:10px}
 #hutfig{display:flex;gap:10px;justify-content:center}
