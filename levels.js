@@ -59,7 +59,7 @@ const GROSS = {
   hang: { w: 1000, platten: [[88, 300, 197], [420, 1006, 197], [-22, 438, 383], [434, 486, 382, 350]], decken: [[95, 285, 190], [435, 1000, 190], [0, 490, 376]], raeume: [[0, 490, 190, 376], [60, 1000, 0, 190]], teile: [[0, 0, 470, 190, 60], [470, 0, 440, 190, 70], [905, 0, 95, 190, 0], [0, 194, 100, 182, 0], [100, 194, 390, 182, 60]] }
 };
 
-// Speicherfahnen je Level für leicht, mittel und schwer; superschwer wie schwer (feste Stellen: eben, ohne Gegner und Loch daneben)
+// Speicherfahnen je Level: viele (leicht), mittlere (mittel und schwer), wenige (superschwer) (feste Stellen: eben, ohne Gegner und Loch daneben)
 const FAHNEN = {
   ost: [[9510, 16140, 20980], [9510, 16140], [16140]], dus: [[12150, 16060, 22350], [12150, 22350], [16060]], atl: [[14940, 23180, 29940], [14940, 29940], [23180]],
   lan: [[13350, 18610, 23790], [13350, 23790], [18610]], tha: [[12830, 23605, 31540, 40430], [12830, 23605, 31540], [23605, 40430]], boss: [[4180, 6300, 9740], [4180, 9740], [9740]]
@@ -284,7 +284,7 @@ function gegnerStaffeln(L) {
 const GEGNER = ['wisp', 'knuff', 'spuck', 'hover', 'flitz', 'wirbel', 'wache'];
 function gegnerAnpassen(L, anteil, fahnen) {
   const alle = L.ents.filter(e => GEGNER.includes(e.type)); if (anteil === 1) return;
-  if (anteil < 1) { const n = {}; L.ents = L.ents.filter(e => !GEGNER.includes(e.type) || (n[e.type] = (n[e.type] || 0) + 1) % 3 !== 0); return; }
+  if (anteil < 1) { const n = {}; L.ents = L.ents.filter(e => !GEGNER.includes(e.type) || (n[e.type] = (n[e.type] || 0) + 1, Math.floor(n[e.type] * anteil + .5) > Math.floor((n[e.type] - 1) * anteil + .5))); return; }
   const modus = x => L.zones.reduce((a, z) => x >= z.x ? z : a).mode, ende = Math.min(L.goalX, L.bossX ?? 1e9) - 700, frei = [], breit = { bunker: 330, turm: 200, badeturm: 260, sperre: 250 };
   for (let x = 1500; x < ende; x += 40) {
     if (L.verst.some(v => x > v.x0 - 260 && x < v.x1 + 260)) continue;
@@ -314,7 +314,7 @@ function wesenSetzen(L, zahl, fahnen) {
 
 // Rohbau → spielbare Daten
 function buildLevel(id, D = LEVELS[id]) { // mit D aus BONUS: ein Bonuslevel, ohne Gegner und ohne Fahnen
-  const b = new Bau(); b.id = id; const F = D.bonus ? [] : FAHNEN[id][Math.min(2, stufe())]; D.build(b);
+  const b = new Bau(); b.id = id; const F = D.bonus ? [] : FAHNEN[id][[0, 1, 1, 2][stufe()]]; D.build(b);
   const L = { id, D, H: Float32Array.from(b.H), M: b.M, A: Float32Array.from(b.A), len: b.x, gaps: b.gaps, plats: b.plats, zones: b.zones, items: b.items, goalX: b.goalX, bossX: b.bossX, stars: b.stars, ents: b.ents, deco: b.deco, verst: b.verst }; L.S = L.H; if (b.verst.length) { L.S = L.H.slice(); for (const i in b.S) L.S[i] = b.S[i]; }
   L.mn = 1e9; L.mx = -1e9; for (const h of L.H) if (h === h) { L.mn = Math.min(L.mn, h); L.mx = Math.max(L.mx, h); }
   const hoehe = H => x => { const i = clamp(Math.floor(x / ST), 0, H.length - 2), a = H[i], c = H[i + 1]; if (a !== a || c !== c) return Infinity; const d = c - a; if (Math.abs(d) > 24) return (x / ST - i) < .5 ? a : c; return lerp(a, c, x / ST - i); }; L.raw = hoehe(L.H); L.sicht = hoehe(L.S);      // Boden für die Füße und Boden fürs Auge (versteck.js)

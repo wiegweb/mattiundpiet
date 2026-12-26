@@ -40,15 +40,19 @@ function glow(c, x, y, r, col, a = 1) {
 
 // ---------- Matti & Piet ----------
 const CS = .556;                    // Sprite-Pixel → Welteinheiten
-const OUTFITS = [
+const OUTFITS = [   // kraft: herz = ein Herz mehr, flink = 15 % schneller und 15 % höhere Sprünge
   { id: 'none', n: 'Alltag', cost: 0 }, { id: 'pirate', n: 'Pirat', cost: 360 },
-  { id: 'knight', n: 'Ritter', cost: 500 }, { id: 'hero', n: 'Superheld', cost: 720 }, { id: 'ninja', n: 'Ninja', cost: 1080 }, { id: 'batman', n: 'Batman', cost: 1080 }
+  { id: 'knight', n: 'Ritter', cost: 500, kraft: 'herz' }, { id: 'hero', n: 'Superheld', cost: 720, kraft: 'flink' }, { id: 'ninja', n: 'Ninja', cost: 1080, kraft: 'flink' }, { id: 'batman', n: 'Batman', cost: 1080, kraft: 'herz' }
 ];
 const SPEZ = [   // Extras aus dem Kleiderschrank, zusätzlich zu Turbo-Sprint und Croc-Wurf; nach Preis sortiert
   { id: 'gleit', n: 'Gleitschirm', t: 'Springen halten', cost: 180 }, { id: 'drei', n: 'Dreifachsprung', t: 'Dreimal springen', cost: 220 },
   { id: 'stampf', n: 'Donnerstampfer', t: 'Im Sprung ▼ drücken', cost: 290 }, { id: 'magnet', n: 'Sternenmagnet', t: 'Zieht Sterne an', cost: 330 },
   { id: 'schild', n: 'Schutzblase', t: 'Hält einen Treffer ab', cost: 430 }
 ];
+const WEIT = {   // einmal gekauft, für immer dabei; braucht keinen Platz
+  matti: { id: 'weitm', n: 'Langer Sprint', t: 'Sprintet viel weiter', cost: 300 }, piet: { id: 'weitp', n: 'Weitwurf', t: 'Croc fliegt viel weiter', cost: 300 }
+};
+const kraft = w => OUTFITS.find(o => o.id === Save.d.hat[w])?.kraft, weit = w => Save.d.weit.includes(WEIT[w].id);
 const figKey = w => w.includes('_') ? w : w + '_' + ((Save.d.hat[w] && IMG['f_' + w + '_' + Save.d.hat[w]]) ? Save.d.hat[w] : 'none');
 const bogen = (w, o) => (o === 'batman' ? 'matti' : w) + '_' + o;      // Batman: beide teilen sich die Bilder, Piet wird ohnehin kleiner gezeichnet
 const brettV = w => w === 'piet' && Save.d.hat[w] !== 'batman' ? 1 : 0; // Brettfarbe

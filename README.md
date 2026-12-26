@@ -30,6 +30,10 @@ Menüs: Pfeiltasten und Enter, Esc = zurück. Auf Touch-Geräten erscheinen Tast
 
 Zur eigenen Kraft (Matti Turbo-Sprint, Piet Croc-Wurf) kommen höchstens zwei Extras: ein gekauftes, das man unter „Extras“ zum Mitnehmen auswählt, und eins aus den Kisten, das bis zum Ende des Levels bleibt. Beide Plätze stehen im Spiel neben den Herzen: gelb = mitgenommen, blau = gefunden. Die kurze Unverwundbarkeit zählt nicht dazu.
 
+Außerdem gibt es je Person ein Extra für immer, das keinen Platz braucht: „Langer Sprint“ für Matti und „Weitwurf“ für Piet (`WEIT` in `art.js`).
+
+Kostüme mit Kraft (`kraft` in `OUTFITS`): Ritter und Batman haben ein Herz mehr. Superheld und Ninja sind 15 % schneller und springen 15 % höher, außer in den Bonuslevels.
+
 ## Schwierigkeit
 
 Einstellbar in den Einstellungen und bei der Figurenwahl. Die Werte stehen in `core.js` unter `GRADE`, die Plätze der Fahnen in `levels.js` unter `FAHNEN`.
@@ -37,14 +41,16 @@ Einstellbar in den Einstellungen und bei der Figurenwahl. Die Werte stehen in `c
 | | Leicht | Mittel | Schwer | Superschwer |
 |---|---|---|---|---|
 | Herzen | 5 | 4 | 3 | 2 |
-| Speicherfahnen je Level | 3 | 2 | 1 | 1 |
+| Speicherfahnen je Level | 3 | 2 | 2 | 1 |
 | Extras in den Kisten | viele | normal | wenige | kaum |
-| Superkraft „Unverwundbar“ | 9 s, häufiger | 7 s | 5 s, selten | 4 s, sehr selten |
-| Gegner | weniger | normal | mehr | sehr viele |
-| Captain Grummel: nötige Treffer | 5 | 5 | 6 | 7 |
+| Superkraft „Unverwundbar“ | 10 s, häufiger | 8 s | 6 s, selten | 5 s, sehr selten |
+| Gegner | etwa halb so viele | etwas weniger | etwas mehr | viele |
+| Captain Grummel: nötige Treffer | 5 | 5 | 5 | 6 |
 | Captain Grummel: Wolken | 2 feste | 2 bewegte | 1 bewegte | 1 bewegte |
-| Captain Grummel: Kisten | 3 | 2 | 1 | keine |
+| Captain Grummel: Kisten | 3 | 2 | 2 | 1 |
 | Punkte | × 1 | × 1,5 | × 2 | × 3 |
+
+Jedes zum ersten Mal geschaffte Level gibt beiden dauerhaft ein halbes Herz dazu (`HPM` in `game.js`). Ein Treffer kostet ein ganzes Herz, ein Sturz in ein Loch ein halbes.
 
 Matti und Piet haben je eine eigene Stufe. Spielen beide gleichzeitig, gilt für das gemeinsame Level die leichtere der beiden, Herzen und Kisteninhalt richten sich nach der Person.
 

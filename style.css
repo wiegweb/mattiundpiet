@@ -276,3 +276,11 @@ body.hoch #tk .tafel{width:100%;padding:16px 14px 20px;gap:20px}body.hoch #tk-b{
 #kauf .reihe{flex-direction:column-reverse;gap:22px;width:100%}#k-ja{width:min(88%,280px)}#hut #hutwahl button{font-size:24px}}
 #wahl .reihe{padding-bottom:8px}
 .reihe:has(.gross){row-gap:24px}
+/* halbe Herzen; ab sechs Herzen zwei Reihen */
+.leben>span{display:grid;grid-template-columns:repeat(var(--n,5),auto);gap:1px 3px;line-height:0}.leben>span.viele svg{width:20px;height:20px}
+#e-h{display:flex;align-items:center;justify-content:center;gap:6px;margin:0;font:italic 800 26px/1 "Barlow Condensed",sans-serif;color:#d3173a}#e-h[hidden]{display:none}#e-h svg{width:36px;height:36px;margin-right:-16px}
+@media(max-height:500px) and (orientation:landscape){#e-h{font-size:21px}#e-h svg{width:24px;height:24px;margin-right:-10px}#erg .tafel:has(#e-h:not([hidden])) .gem{height:46px}#erg .tafel{gap:6px}}
+@media(max-width:480px){#e-h{font-size:21px}}
+/* Abzeichen am Kostüm */
+#hutliste .kraft{position:absolute;top:6px;right:6px;display:flex;flex-direction:column;align-items:center;gap:3px;font:italic 900 25px/1 "Barlow Condensed",sans-serif;color:#d3173a}#hutliste .kraft canvas{width:44px;height:44px;aspect-ratio:1;margin:0}#hutliste .kraft svg{width:40px;height:40px;margin-top:-4px}
+#hutliste .spez.immer{background:#eaf4ff}#hutliste [hidden]{display:none}
