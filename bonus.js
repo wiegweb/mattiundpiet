@@ -169,17 +169,17 @@ Object.assign(E, {
     u(e, dt) {
       e.n = e.n || []; e.sq = lerp(e.sq || 0, 0, 1 - Math.exp(-5 * dt));
       for (const p of G.P) if (!e.n[p.i] && !p.bub && Math.abs(p.x - e.x) < 60 && p.y > e.y - 70) { e.n[p.i] = 1; e.sq = 1; p.vy = -e.up; p.gvy = 0; p.gr = false; p.on = null; p.dj = true; p.air = 0; p.boost = 1; p.rot = 0; p.tr = null; if (p.mode !== 'surf') { p.rv = TAU / .8; p.trick = 1; } shake(6); Sound.play('boing'); Sound.play('geyser'); burst(p.x, p.y, 20, e.v === 2 ? ['#ffd25e', '#ff7a28', '#fff'] : ['#fff', '#ffe14a', '#8ff0ff'], { v: 380, k: 'star' }); pop(p.x + 60, p.y - 170, 'Abflug!', '#ffe14a', 44); }
-      if (e.v === 2) for (let i = 0; i < 2; i++) part({ x: e.x + rand(-16, 16), y: e.y - 6, vx: rand(-110, 110), vy: rand(-1000, -420), g: 1300, l: .9, r: rand(8, 16), c: pick(['#ffe08a', '#ff8a3a', '#ff5a1a', '#d23a18']), k: 'spray' }); else if (e.v === 1) part({ x: e.x + rand(-60, 40), y: e.y - rand(0, 30), vx: rand(60, 220), vy: rand(-620, -260), l: .7, r: rand(6, 13), c: pick(['#ffeec2', '#fff']), k: 'puff' });
+      if (e.v === 2 && Math.random() < .25) part({ x: e.x + rand(-16, 16), y: e.y - 90, vx: rand(-200, 200), vy: rand(-800, -420), g: 1300, l: .9, r: rand(4, 8), c: pick(['#ffe08a', '#ff8a3a', '#ff5a1a', '#d23a18']), k: 'spray' }); else if (e.v === 1) part({ x: e.x + rand(-60, 40), y: e.y - rand(0, 30), vx: rand(60, 220), vy: rand(-620, -260), l: .7, r: rand(6, 13), c: pick(['#ffeec2', '#fff']), k: 'puff' });
     },
     d(c, e, t) {
-      const q = e.sq || 0; if (e.v === 3) { froh(c, e.x, e.y - 24 + q * 14, 1.25 - q * .1); return; } if (e.v === 2) { glow(c, e.x, e.y - 60, 190, '#ff7a28', .9); put(c, 'geyserhole', e.x, e.y + 4, 0, 1.2); return; }
-      if (e.v === 1) { c.lineCap = 'round'; for (let i = 0; i < 3; i++) { const r = 26 + i * 20, a = t * 9 + i * 2; c.strokeStyle = `rgba(255,255,255,${.8 - i * .2})`; c.lineWidth = 7 - i; c.beginPath(); c.ellipse(e.x, e.y - 14 - i * 34, r, 9 + i * 3, 0, a, a + 4.2); c.stroke(); } return; }
-      const h = 16 + q * 26; for (let i = 0; i < 3; i++) ln(c, INK, 7, e.x - 30, e.y - i * h / 3, e.x + 30, e.y - (i + .5) * h / 3); toon(c, [[rr(e.x - 56, e.y - h - 12, 112, 14, 6), '#ff5a5f'], [rr(e.x - 50, e.y - 4, 100, 9, 3), '#27304f']], 3.6);
+      const q = e.sq || 0; if (e.v === 3) { froh(c, e.x, e.y - 24 + q * 14, 1.25 - q * .1); return; } if (e.v === 2) { glow(c, e.x, e.y - 60, 190, '#ff7a28', .9); saeule(c, e.x, e.y, 200 + q * 110 + Math.sin(t * 7) * 12, 0, t, 'ljet'); put(c, 'geyserhole', e.x, e.y + 4, 0, 1.2); return; }
+      if (e.v === 1) { c.save(); c.translate(e.x, e.y + 6); c.scale(Math.floor(t * 7) & 1 ? -1 : 1, 1 + Math.sin(t * 9) * .05 + q * .25); put(c, 'boee', 0, 0); c.restore(); return; }
+      c.save(); c.translate(e.x, e.y + 5); c.scale(1 - q * .08, 1 + q * .55); put(c, 'feder', 0, 0); c.restore();
     }
   },
   thermik: {
     u(e, dt) { for (const p of G.P) if (!p.bub && p.mode === 'kite' && Math.abs(p.x - e.x) < 120) { p.vy = lerp(p.vy, -820, 1 - Math.exp(-9 * dt)); if (!e.an) { e.an = 1; Sound.play('geyser'); pop(p.x, p.y - 160, 'Aufwind!', '#8ff0ff', 36); } } if (Math.random() < .5) part({ x: e.x + rand(-110, 110), y: e.y - rand(0, 620), vy: rand(-460, -260), l: .8, r: rand(4, 9), c: '#fff', k: 'puff' }); },
-    d(c, e, t) { c.save(); c.lineCap = c.lineJoin = 'round'; for (let i = 0; i < 6; i++) { const u = (t * .7 + i / 6) % 1, y = e.y - 40 - u * 720; c.strokeStyle = `rgba(255,255,255,${.9 * Math.sin(u * Math.PI)})`; c.lineWidth = 9; c.beginPath(); c.moveTo(e.x - 38, y); c.lineTo(e.x, y - 32); c.lineTo(e.x + 38, y); c.stroke(); } c.restore(); }
+    d(c, e, t) { for (let i = 0; i < 3; i++) { const u = (t * .45 + i / 3) % 1, a = Math.min(1, Math.sin(u * Math.PI) * 1.6); c.save(); c.globalAlpha *= a; c.translate(e.x + (i - 1) * 46, e.y + 40 - u * 520); c.scale(Math.floor(t * 7 + i) & 1 ? -1 : 1, 1); put(c, 'boee', 0, 0); c.restore(); } }
   }
 });
 E.katapult.d = (alt => function (c, e, t) { if (e.v !== 4) { alt.call(this, c, e, t); return; } shadow(c, e.x - 60, e.y - 2, 90); c.save(); c.translate(e.x - 120, e.y + 4); c.rotate(-(e.sq || 0) * .14); put(c, 'ele', 0, 0, 8); c.restore(); })(E.katapult.d);      // v 4: Elefant wirft
