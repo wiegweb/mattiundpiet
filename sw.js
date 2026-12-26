@@ -108,7 +108,7 @@ const LISTE = {
 "game.js": "71584ae884fde6ae",
 "icon-192.png": "ff9d56ea9d61de47",
 "icon-512.png": "698f0a26726252cd",
-"index.html": "4be72a076bf7fdf9",
+"index.html": "9fc0286701687652",
 "levels.js": "86dc3d74793f48bd",
 "manifest.webmanifest": "0cdbb7313ab57ae9",
 "mehr.js": "1f76f9bf117d4352",
