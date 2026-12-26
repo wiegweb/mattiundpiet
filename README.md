@@ -4,7 +4,7 @@ Jump-and-Run im Browser, allein oder zu zweit. Ohne Installation und ohne Build-
 
 ## Als App auf iPad und iPhone, auch offline
 
-In Safari öffnen, Teilen, „Zum Home-Bildschirm“. Danach einmal mit Internet starten und offen lassen, bis in den Einstellungen „Offline spielbar“ steht (etwa 16 MB). Die App hat einen eigenen Spielstand, getrennt von Safari.
+In Safari öffnen, Teilen, „Zum Home-Bildschirm“. Danach einmal mit Internet starten und offen lassen, bis in den Einstellungen „Offline spielbar“ steht (etwa 31 MB). Die App hat einen eigenen Spielstand, getrennt von Safari.
 
 `sw.js` legt alle Dateien auf dem Gerät ab, `offline.js` meldet ihn an. **Vor jeder Veröffentlichung `python3 offline.py` ausführen**, das schreibt die Dateiliste mit Prüfsummen in `sw.js`. Ohne diesen Schritt bekommen Geräte mit Offline-Speicher keine neue Fassung.
 
@@ -91,3 +91,5 @@ Nach jeder Änderung die Versionsnummer hinter `?v=` in `index.html` überall gl
 | `bonus.js` | Bonuslevel: Strecken, Tor, Loopings, Turbo |
 | `ui.js` | Menüs, Anzeigen, Touch-Tasten |
 | `atlas.js`, `props.js` | Lage der Figuren und Dinge in den Bildern aus `fig/` |
+
+Die Bögen `fig/p_*.webp` sind nach Ort sortiert, damit immer nur das Nötige im Speicher liegt: `a` immer, `m` nur Menüs, `s` alle Level, dazu je Level ein eigener (`ost`, `ost_2` …). `useSets` in `ui.js` lädt sie. Neue Bilder gehören in den Bogen des Levels, in dem sie vorkommen.

@@ -1,5 +1,5 @@
 // ============ Durchschlupf-Wände und Spuckwolken ============
-const SPALT = 62, KUGEL = { ost: ['#8a5a34', '#c9935a', '#5c3a20'], dus: ['#a04ae0', '#e0a8ff', '#5a1f9a'], atl: ['#5fc8ff', '#e6fbff', '#1f7ac8'], lan: ['#ff7a28', '#ffe08a', '#b83210'], tha: ['#7a4a26', '#b57a44', '#4a2a14'], boss: ['#ffd23e', '#fffbe0', '#c87a10'] };
+const SPALT = 62;
 // steckt der Kopf unter einer Wand? (x, Füße)
 const unterWand = (x, y, w = 17) => G.sper && G.sper.find(q => Math.abs(x - q.x) < q.hb + w - 5 && y > q.y - SPALT + 4 && y - 100 < q.y - SPALT);
 const wandStopp = (p, nx) => G.sper && (G.sper.some(q => Math.abs(nx - q.x) < q.hb + p.w - 4 && Math.abs(nx - q.x) < Math.abs(p.x - q.x) && p.y > q.y - q.hh && p.y - (p.duck ? 56 : 94) < q.y - SPALT) || G.act.some(q => q.sperrig && Math.abs(nx - q.x) < q.sperrig + p.w - 4 && Math.abs(nx - q.x) < Math.abs(p.x - q.x) && p.y > q.y - q.hoch2 + 20));

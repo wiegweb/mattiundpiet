@@ -51,7 +51,7 @@ class Bau {
 }
 
 // Bunker: Breite, Höhe, Schräglage in Grad, abgeschrägte Ecke, begehbarer Raum
-const BUNKER = { matti: [540, 186, 0, 70, 1], piet: [400, 166, 5, 56, 0], krake: [236, 176, -9, 0, 0], grummel: [390, 196, 0, 64, 1], hai: [470, 190, 0, 60, 1], salut: [440, 164, 0, 60, 0], yeah: [390, 158, 0, 52, 0], surf: [420, 150, 15, 0, 0] };
+const BUNKER = { matti: [540, 186, 0, 70, 1], piet: [400, 166, 5, 56, 0], krake: [236, 176, -9, 0, 0], grummel: [390, 196, 0, 64, 1], salut: [440, 164, 0, 60, 0], yeah: [390, 158, 0, 52, 0], surf: [420, 150, 15, 0, 0] };
 
 // Große Bunker: platten [von, bis, Höhe, Höhe am Ende], decken [von, bis, Höhe], raeume [von, bis, unten, oben], teile der Fassade [x, Höhe, Breite, Höhe, Ecke]
 const GROSS = {

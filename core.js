@@ -6,9 +6,7 @@ const ease = t => t * t * (3 - 2 * t);
 const sat = t => clamp(t, 0, 1);
 const pick = (a, r = Math.random) => a[Math.floor(r() * a.length)];
 const rand = (a, b) => a + Math.random() * (b - a);
-function RNG(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const hex = h => { if (h.length === 4) h = '#' + h[1] + h[1] + h[2] + h[2] + h[3] + h[3]; return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); };
-const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(lerp(v, B[i], t)).toString(16).padStart(2, '0')).join(''); };
 const $ = id => document.getElementById(id);
 
 // ---------- Schwierigkeit ----------
@@ -29,9 +27,10 @@ const punkte = (sterne, schaetze, zeit, g) => Math.round((sterne * 10 + schaetze
 // ---------- Spielstand (nur auf diesem Gerät) ----------
 const Save = {
   key: 'matti-piet-v1',
-  neu: () => ({ done: {}, best: {}, items: {}, bank: 0, hats: ['none'], hat: { matti: 'none', piet: 'none' }, specials: [], spez: { matti: null, piet: null }, hero: 'matti', two: false, wechsel: false, music: true, sfx: true, grade: { matti: 1, piet: 1 }, hs: {}, bonus: {}, all: false, eltern: false, bossfrei: false, intro: false, karten: {} }),
+  neu: () => ({ done: {}, best: {}, items: {}, bank: 0, hats: ['none'], hat: { matti: 'none', piet: 'none' }, specials: [], spez: { matti: null, piet: null }, hero: 'matti', two: false, wechsel: false, music: true, sfx: true, grade: { matti: 1, piet: 1 }, hs: {}, bonus: {}, all: false, eltern: false, bossfrei: false, intro: false, karten: {}, kartenV: 2 }),
   load() { this.d = this.neu(); try { const j = JSON.parse(localStorage.getItem(this.key)); if (j) { const N = { viking: 'knight', capt: 'astro', prop: 'ninja', shades: 'hero', crown: 'king' }, WEG = { xmas: 0, king: 90, astro: 300 }, alle = [...new Set((j.hats || []).map(h => N[h] || h))], u = h => { h = N[h] || h; return h in WEG ? 'none' : h; }; this.d = { ...this.d, ...j, hats: [...new Set(['none', ...alle.map(u)])], bank: (j.bank || 0) + alle.reduce((a, h) => a + (WEG[h] || 0), 0) /* abgeschaffte Kostüme: Sterne zurück */, hat: { matti: u(j.hat?.matti || 'none'), piet: u(j.hat?.piet || 'none') } }; const it = this.d.items.ost; if (it?.length > 3) this.d.items.ost = [it[0], it[1], it[3]];
-    const alt = j.grad ?? (j.easy === false ? 1 : 0); if (!j.grade) this.d.grade = { matti: alt, piet: alt }; delete this.d.easy; delete this.d.grad;          // früher nur 5 oder 3 Herzen
+    const alt = j.grad ?? (j.easy === false ? 1 : 0); if (!j.grade) this.d.grade = { matti: alt, piet: alt }; this.d.kartenV = 2; delete this.d.easy; delete this.d.grad;          // früher nur 5 oder 3 Herzen
+    if (j.kartenV !== 2) this.d.karten = {};          // neue Karten: einmal alle wieder zeigen
     if (!j.eltern) this.d.all = false;          // „Alle Level öffnen“ gibt es nur mit der Rechenaufgabe für Eltern
     if (j.bossfrei === undefined) this.d.bossfrei = !!this.d.done.lan;          // früher stand Lanzarote direkt vor der Wolkenburg: wer sie schon offen hatte, behält sie
     if (!j.hs) { this.d.hs = {}; for (const k in this.d.best) { const b = this.d.best[k], z = b.time < 1e9 ? b.time : 300, n = (this.d.items[k] || []).filter(Boolean).length; this.d.hs[k] = [{ p: punkte(b.stars || 0, n, z, alt), w: this.d.two ? 'beide' : this.d.hero, z, g: alt }]; } } } } catch (e) { } },

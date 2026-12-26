@@ -1,6 +1,5 @@
 // ============ Geheime Bonuslevel: ein verstecktes Tor (versteck.js), dann ohne Gegner und ohne Herzverlust ============
 const FARBEN = ['#ff4a5e', '#ff9a3c', '#ffe14a', '#4fd37a', '#3fb8ff', '#a67bff'];
-def('gleiter', 120, 34, 60, 26, (c, v) => { toon(c, [[pa('M-50 -13 C-42 -7 -34 -6 -26 -6 H28 C38 -6 46 -10 54 -20 L57 -16 C50 -2 40 1 28 1 H-28 C-38 1 -46 -2 -53 -9Z'), v ? '#2f9be0' : '#ff5a5f']], 3.2); ln(c, '#fff', 2.6, -30, -3, 30, -3); });
 
 Object.assign(Bau.prototype, {
   // gleichmäßig bergab, mit n Buckeln der Höhe amp

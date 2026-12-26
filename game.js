@@ -8,7 +8,7 @@ let W = 1, HH = 1, VW = 1280, VH = 720, S = 1, GL = .8, portrait = false, cap = 
 function resize() {
   const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, 3); portrait = h > w * 1.05; document.body.classList.toggle('hoch', portrait);
   const k = Math.min(dpr, cap / Math.min(w, h), Math.sqrt(2.2e6 / (w * h))); W = cvs.width = Math.round(w * k); HH = cvs.height = Math.round(h * k); view();
-  const want = clamp(W / VW, .8, 1.6); if (want / RS > 1.12 || want / RS < .5) { RS = want; propCache.clear(); chunks.clear(); }
+  const want = clamp(W / VW, .8, 1.6); if (want / RS > 1.12 || want / RS < .5) { RS = want; chunks.clear(); }
   if (G.zone && ['play', 'win', 'aus'].includes(G.st)) render(0);          // das Verstellen der Größe leert das Bild, auch in der Pause
 }
 function view() { // Ausschnitt der Welt; beim Fahren etwas weiter weg
@@ -196,7 +196,7 @@ const WATEN = 46;
 function untergrund(p, dt, m) {
   const L = G.L, nass = L.isSea(p.x) ? 1 : L.raw(p.x) === Infinity ? p.nass || 0 : 0;
   if (p.nass !== undefined && nass !== p.nass && p.gr && !p.on && (m === 'surf' || m === 'sand')) nass && platsch(p.x + 14, p.y, fahneArt(p.x + 14), .7);
-  if (p.nass && !nass && p.gr && m !== 'camel' && SPR.grasf0 && L.M[clamp(Math.round(p.x / ST), 0, L.M.length - 1)] === 'grass') grasFliegt(p, dt, 5);
+  if (p.nass && !nass && p.gr && m !== 'camel' && L.M[clamp(Math.round(p.x / ST), 0, L.M.length - 1)] === 'grass') grasFliegt(p, dt, 5);
   p.nass = nass; p.wade = lerp(p.wade || 0, m === 'camel' && G.id === 'tha' && nass ? WATEN : 0, 1 - Math.exp(-7 * dt));
   if (p.wade > 20 && p.gr && Math.random() < .5) part({ x: p.x + rand(34, 62), y: p.y + 2, vx: rand(-10, 160), vy: rand(-260, -90), g: 800, l: .5, r: rand(4, 8), c: '#fff', k: 'spray' });
 }
@@ -238,7 +238,7 @@ function addStars(p, n) { G.stars += n; UI.hud(); }
 
 // ---------- Darstellung der Spieler ----------
 function poseOf(p) {
-  const o = { who: p.who, x: p.x, y: p.y, f: p.f, ph: p.ph, rot: p.rot, tilt: p.tilt, k: p.k, sx: 1 + p.sq * .6, sy: 1 - p.sq, t: G.t + p.i, cv: ['foot', 'boss'].includes(p.mode) ? Math.abs(p.vx) / 380 : .95, cvy: p.gr ? 0 : p.vy / 900, m: p.mode === 'surf' || p.mode === 'sand' ? (p.nass ? 'surf' : 'sand') : p.mode, wade: p.mode === 'camel' ? p.wade || 0 : 0, sch: p.schirm, noShoe: !!p.croc, gr: p.gr && !p.on, tr: p.tr && p.tr.t < p.tr.d ? { a: p.tr.a, u: p.tr.t / p.tr.d } : null, gz: p.mode === 'skate' && p.on?.kind === 'rail' ? p.gz : '', kx: p.kx - p.x, ky: p.ky - p.y, an: 'idle', lu: !p.gr && !p.on, du: !!p.duck, la: p.land > 0 };
+  const o = { who: p.who, x: p.x, y: p.y, f: p.f, ph: p.ph, rot: p.rot, tilt: p.tilt, k: p.k, sx: 1 + p.sq * .6, sy: 1 - p.sq, t: G.t + p.i, cv: ['foot', 'boss'].includes(p.mode) ? Math.abs(p.vx) / 380 : .95, cvy: p.gr ? 0 : p.vy / 900, m: p.mode === 'surf' || p.mode === 'sand' ? (p.nass ? 'surf' : 'sand') : p.mode, wade: p.mode === 'camel' ? p.wade || 0 : 0, sch: p.schirm, gr: p.gr && !p.on, tr: p.tr && p.tr.t < p.tr.d ? { a: p.tr.a, u: p.tr.t / p.tr.d } : null, gz: p.mode === 'skate' && p.on?.kind === 'rail' ? p.gz : '', kx: p.kx - p.x, ky: p.ky - p.y, an: 'idle', lu: !p.gr && !p.on, du: !!p.duck, la: p.land > 0 };
   if (G.st === 'aus') o.an = 'ko'; else if (p.ko > 0) o.an = p.gr ? 'ko' : 'hurt'; else if (p.bub) { o.an = 'land'; o.bub = 1; o.m = 'foot'; o.tilt = Math.sin(G.t * 3) * .1; } else if (p.mode === 'kite') o.an = 'kite'; else if (p.mode === 'skate' || p.mode === 'surf' || p.mode === 'sand') { o.an = p.rv ? 'salto' : p.hurt > 0 ? 'hurt' : 'board'; if (!p.gr && !p.on) o.k = .75; } else if (p.mode === 'camel') { o.an = 'ride'; o.ele = G.id === 'tha'; }
   else if (G.st === 'win') o.an = p.gr ? 'idle' : 'win'; else if (p.hurt > 0) o.an = 'hurt'; else if (p.dash > 0) o.an = 'dash'; else if (p.st) o.an = 'duck'; else if (p.schirm > .3) o.an = 'down'; else if (!p.gr) o.an = p.rv ? 'salto' : p.vy < -180 ? 'up' : p.vy < 180 ? 'top' : 'down'; else if (p.duck) o.an = p.slide > 0 && Math.abs(p.vx) > 60 ? 'slide' : 'duck'; else if (p.thr > 0) o.an = 'throw'; else if (Math.abs(p.vx) > 170) o.an = 'run'; else if (Math.abs(p.vx) > 24) o.an = 'walk'; else if (p.land > 0) o.an = 'land';
   return o;
@@ -270,7 +270,7 @@ function buddyStep(dt) {
   const o = T[Math.min(Math.floor(b.i), T.length - 1)]; b.o = o; for (const s of G.nstars) if (!s.got && Math.hypot(s.x - o.x, s.yy - o.y + 56) < 46) takeStar(s, p);
 }
 function drawBuddy(c) {
-  const b = G.buddy; if (!b || !b.o || G.P[0].bub || G.P[0].ko) return; const s = b.o, o = { ...s, who: b.who, noShoe: false, t: G.t + 1.7, x: s.x, y: s.y }; if (s.bub || s.an === 'hurt' || s.an === 'ko') { o.an = 'up'; o.bub = 0; } if (o.an === 'dash') o.an = 'run';
+  const b = G.buddy; if (!b || !b.o || G.P[0].bub || G.P[0].ko) return; const s = b.o, o = { ...s, who: b.who, t: G.t + 1.7, x: s.x, y: s.y }; if (s.bub || s.an === 'hurt' || s.an === 'ko') { o.an = 'up'; o.bub = 0; } if (o.an === 'dash') o.an = 'run';
   const g = G.L.ground(o.x, G.t); if (s.gr && (g < 1e8)) o.y = g; if (b.idle > .08 && o.m === 'foot') { o.an = G.st === 'win' ? (Math.sin(G.t * 7) > 0 ? 'win' : 'idle') : 'idle'; o.f = Math.sign(G.P[0].x - o.x) || o.f; if (G.st === 'win') o.y -= Math.max(0, Math.sin(G.t * 7)) * 40; } o.ph = s.ph; shadow(c, o.x, o.y, 28); drawActor(c, o);
 }
 

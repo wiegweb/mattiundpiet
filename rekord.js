@@ -1,6 +1,6 @@
 // ============ Rekorde: ein Bild vom Rekordhalter und Zeichen statt Text. Dieselbe Tafel im Highscore-Menü und hinter der Medaille in der Levelauswahl ============
 Object.assign(UI, {
-  sym(n, v = 0, px = 64) { const q = SPR[n + v] || SPR[n], cv = mk(px * 2, px * 2), c = cv.getContext('2d'), s = px * 1.94 / Math.max(q[5], q[6]); c.translate(px, px); put(c, n, (q[7] - q[5] / 2) * s, (q[8] - q[6] / 2) * s, v, s); return cv; },
+  sym(n, v = 0, px = 64) { const q = prop(n, v).p, cv = mk(px * 2, px * 2), c = cv.getContext('2d'), s = px * 1.94 / Math.max(q.w, q.h, 1); c.translate(px, px); put(c, n, (q.ox - q.w / 2) * s, (q.oy - q.h / 2) * s, v, s); return cv; },
   // Porträt im Goldrahmen; wer: matti, piet, beide oder nichts (noch kein Rekord: grauer Rahmen, nur ein Umriss)
   portraet(wer) {
     const cv = mk(556, 606), c = cv.getContext('2d'), L = wer === 'beide' ? ['piet', 'matti'] : [wer || 'matti'], zwei = L.length > 1; c.scale(2.1, 2.1); c.translate(132, 147); c.save(); c.clip(el(0, 0, 86)); c.fillStyle = !wer ? '#dfe5f2' : wer === 'piet' ? '#ffd54d' : wer === 'matti' ? '#5cc4ff' : lg(c, -86, 0, 86, 0, '#5cc4ff', '#5cc4ff', '#ffd54d', '#ffd54d'); c.fillRect(-90, -90, 180, 180);
