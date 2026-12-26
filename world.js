@@ -106,7 +106,7 @@ function platProp(kind, w) {
 function drawPlat(c, p, t) {
   if (p.kind === 'unsichtbar' || p.gone) return; let a = 1, sx = 0;
   if (p.kind === 'puff') { a = p.sol ? 1 : .22; if (p.warn) sx = Math.sin(t * 50) * 2; } if (p.kind === 'broesel' && p.br > 0) sx = Math.sin(t * 60) * 3;
-  const n = platProp(p.kind, p.w); c.globalAlpha = a; if (p.kind === 'rail' && p.sl) { c.save(); c.transform(1, p.sl, 0, 1, p.x, p.y); put(c, n, 0, 0); c.restore(); return; } const boot = p.kind === 'longtail'; put(c, n, p.x + sx + (SPR[n + '0'] ? p.w / 2 : 0), p.y + (p.fall || 0), 0, boot && SPR[n + '0'] ? (p.w + 50) / 248 : 1); c.globalAlpha = 1; if (boot) welleVorn(c, p.x + p.w / 2, (p.y0 ?? p.y) + 8, p.w / 2 + 14, t);   // gerenderte Bilder sind mittig verankert
+  const n = platProp(p.kind, p.w); c.globalAlpha = a; if (p.kind === 'rail' && p.sl) { c.save(); c.transform(1, p.sl, 0, 1, p.x, p.y); put(c, n, 0, 0); c.restore(); return; } const boot = p.kind === 'longtail'; put(c, n, p.x + sx + (SPR[n + '0'] ? p.w / 2 : 0), p.y + (p.fall || 0), boot ? Math.round((p.ph || 0) * 3) % 3 : 0, boot && SPR[n + '0'] ? (p.w + 50) / 248 : 1); c.globalAlpha = 1; if (boot) welleVorn(c, p.x + p.w / 2, (p.y0 ?? p.y) + 19, p.w / 2 + 14, t);   // gerenderte Bilder sind mittig verankert
   if (p.kind === 'schaukel') { const e = p.pend; for (const s of [-1, 1]) for (const [w, q] of [[7, INK], [3.4, '#e8c98a']]) ln(c, q, w, e.x + s * (p.w / 2 - 10), e.y, p.x + p.w / 2 + s * (p.w / 2 - 10), p.y + 2); }
   if (p.kind === 'lift') { ln(c, 'rgba(18,20,31,.55)', 3, p.x + 8, p.y, p.x + 8, p.y - 900); ln(c, 'rgba(18,20,31,.55)', 3, p.x + p.w - 8, p.y, p.x + p.w - 8, p.y - 900); }
 }
@@ -170,6 +170,7 @@ function grube(c, g, bot) { // Rückwand der Grube: derselbe Boden wie davor, na
 }
 function drawGap(c, g, cam, VH, t) { // Wasser, Lava oder Abgrund in Lücken
   const y = g.y + (G.L.plats.some(q => q.kind === 'longtail' && q.x > g.x0 - 40 && q.x < g.x1) ? 20 : 58), bot = cam.y + VH + 40; if (g.kind === 'void') { c.fillStyle = G.id === 'boss' ? lg(c, 0, g.y + 60, 0, g.y + 460, 'rgba(40,26,96,0)', 'rgba(40,26,96,.75)') : grube(c, g, bot); c.fillRect(g.x0, g.y + 6, g.x1 - g.x0, Math.max(0, bot - g.y)); if (G.id !== 'boss') ln(c, INK, 3, g.x0, g.y + 8, g.x1, g.y + 8); return; }
+  if (g.kind === 'lava' && IMG.lavasee) { const im = IMG.lavasee, W = 480, H = W * im.height / im.width, o = (t * 26) % W, Y = y - 24 + Math.sin(t * 1.8 + g.x0) * 2; glow(c, (g.x0 + g.x1) / 2, y + 10, (g.x1 - g.x0) * .8 + 120, '#ff6a1e', .7); c.save(); c.beginPath(); c.rect(g.x0 - 2, Y - 10, g.x1 - g.x0 + 4, bot - Y + 10); c.clip(); c.fillStyle = '#b00812'; c.fillRect(g.x0 - 2, Y + H - 4, g.x1 - g.x0 + 4, Math.max(0, bot - Y - H + 4)); for (let X = Math.floor((g.x0 - o) / W) * W + o; X < g.x1; X += W) c.drawImage(im, X, Y, W + 1, H); c.restore(); return; }
   const la = g.kind === 'lava', x0 = g.x0 - 3, x1 = g.x1 + 3, w = (x, k) => Math.sin(x / 38 + t * (la ? 1.6 : 2.6) + k) * (la ? 5 : 4) + Math.sin(x / 17 - t * 2 + k) * 2; if (la) glow(c, (x0 + x1) / 2, y + 10, (x1 - x0) * .8 + 120, '#ff6a1e', .8);
   const W = (o, k) => { const p = new Path2D(); p.moveTo(x0, bot); for (let x = x0; x < x1; x += 10) p.lineTo(x, y + o + w(x, k)); p.lineTo(x1, y + o + w(x1, k)); p.lineTo(x1, bot); p.closePath(); return p; }, fl = G.id === 'dus' ? ['#7fa9c4', '#3f7396', '#1f4460', '#12293c'] : G.id === 'ost' ? ['#8fc6d6', '#4a93ac', '#255a74', '#16384a'] : G.id === 'tha' ? THASEE : SEE;
   c.fillStyle = la ? lg(c, 0, y, 0, y + 240, '#ffd25e', '#ff8a2c', '#d23a18', '#6a1218') : lg(c, 0, y, 0, y + 260, ...fl); c.fill(W(0, 0)); c.save(); c.clip(W(0, 0)); for (let k = 1; k < 9; k++) { c.fillStyle = la ? `rgba(150,20,10,${.14 + k * .025})` : 'rgba(8,40,66,.16)'; const q = W(k * 30, k * 1.9); c.fill(q); c.strokeStyle = la ? 'rgba(255,220,120,.4)' : 'rgba(230,250,255,.3)'; c.lineWidth = 2.4; c.stroke(q); }
@@ -179,12 +180,9 @@ function drawGap(c, g, cam, VH, t) { // Wasser, Lava oder Abgrund in Lücken
 }
 
 // ---------- Kreaturen & Fahrzeuge (beweglich gezeichnet) ----------
-const SBEIN = [[25.8, -12.6], [11.1, -11.1], [-11.2, -9.6], [-25.7, -12.4]];
 function drawSheep(c, e, t) {
   const q = t * 8 + e.x0, sq = e.sq || 0, hop = e.walk ? Math.abs(Math.sin(q)) * 2.4 : 0; c.save(); c.translate(e.x, e.y); c.scale((e.f || 1) * (1 + sq * .25), 1 - sq * .4);
-  SBEIN.forEach(([x, y], i) => { const s = Math.sin(q + (i === 0 || i === 2 ? 0 : Math.PI)); put(c, 'sbein', x + (e.walk ? s * 5 : 0), y - (e.walk ? Math.max(0, Math.cos(q + (i === 0 || i === 2 ? 0 : Math.PI))) * 4 : 0), i); });
-  c.translate(0, -hop); c.rotate(Math.sin(t * 2.4 + e.x0) * .014); c.scale(1, 1 + Math.sin(t * 3 + e.x0) * .01); put(c, 'schaf', 0, 0);
-  if ((t + e.x0) % 3 < .13) { c.fillStyle = '#453b47'; c.fillRect(33, -65, 12, 14); c.fillStyle = '#000'; c.fillRect(33.500, -57, 10, 2); }
+  c.translate(0, -hop * .6); put(c, 'schafl', 0, 0, e.walk ? Math.floor(q / TAU * 6) % 6 : 1);
   c.restore();
 }
 function drawCamel(c, ph, air) { // Timms Laufzyklus, 8 Bilder; im Sprung gestreckter Galopp

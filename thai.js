@@ -84,9 +84,9 @@ Object.assign(E, {
   },
   // kleiner Elefant: spritzt aus dem Rüssel eine Fontäne, die hochträgt (wie der Geysir)
   // Rüsselspitze beim Spritzen: 100 vor und 128 über der Körpermitte; ele6 steht, ele7 holt Luft, ele8 spritzt
-  elefant: { u(e, dt) { e.v = 1; E.geyser.u(e, dt); }, d(c, e, t) { const S = .72, T = 146, X = e.x - 161 * S, nass = e.act || e.hh > T + 8; 
+  elefant: { u(e, dt) { e.v = 1; E.geyser.u(e, dt); }, d(c, e, t) { const S = .72, T = 146, X = e.x - 147 * S, nass = e.act || e.hh > T + 8; 
     shadow(c, X, e.y - 2, 80); c.save(); c.translate(X + (e.warn ? Math.sin(t * 60) * 1.5 : 0), e.y + 3); c.scale(S, S * (1 + (e.warn ? .03 * Math.sin(t * 20) : Math.sin(t * 2) * .008))); put(c, 'ele', 0, 0, nass ? 8 : e.warn ? 7 : 6); c.restore();
-    const h = e.hh - T; if (h > 4) { const v = h < 40 ? 0 : h < 80 ? 1 : h < 115 ? 2 : h < 140 ? 3 : 4 + (Math.floor(t * 7) & 1), H = [35, 95, 128, 170][v] || 170; c.save(); c.translate(e.x, e.y - T + 3); c.scale(1, clamp(h / H, .85, 1.15)); put(c, 'ejet', 0, 0, v); c.restore(); } } },
+    const h = e.hh - T; if (h > 4) { const hoch = h >= 120, v = h < 55 ? 0 : h < 120 ? 1 : [2, 3][Math.floor(t * 8) & 1], q = hoch ? clamp(h / 155, .85, 1.1) : clamp(h / (v ? 138 : 124), .1, 1); c.save(); c.translate(e.x, e.y - T + 4); c.scale(hoch ? 1 : Math.max(.5, q), q); put(c, 'ejet', 0, 0, v); c.restore(); } } },
   wasserfall: { // h Höhe, w Breite; nur Kulisse. Standbild, darüber die Wasserschleife (26 Bilder, 10 je Sekunde)
     u(e) { if (Math.random() < .25) part({ x: e.x + rand(-e.w / 3, e.w / 3), y: e.y - rand(0, 16), vx: rand(-90, 90), vy: rand(-150, -40), g: 260, l: .8, r: rand(4, 9), c: pick(['#fff', '#d9f8ff']), k: 'puff' }); },
     d(c, e, t) { const x = e.x, y = e.y + 12, sy = e.h / 560, f = e.w / 300 / sy; put(c, 'fall', x, y, 0, sy, f); put(c, 'wfall', x, y, Math.floor(t * 10) % 26, sy, f); }
