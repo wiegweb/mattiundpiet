@@ -23,7 +23,7 @@ function chunk(L, k) {
   if (!runs.length) { q = { cv: null, runs: [] }; chunks.set(k, q); return q; }
   // geglättete Höhe: Bezug für die dunkler werdenden Erdschichten
   const sm = []; for (let x = x0 - 80; x <= x0 + CW + 80; x += 40) { let s = 0, n = 0; for (let d = -260; d <= 260; d += 40) { const h = L.H[clamp(Math.round((x + d) / ST), 0, L.H.length - 1)]; if (h === h) { s += h; n++; } } sm.push(x, n ? s / n : (sm[sm.length - 1] ?? mx)); mx = Math.max(mx, sm[sm.length - 1] - 60); }
-  const top = mn - 80, bot = mx + 350, cv = mk((CW + 2) * RS, (bot - top) * RS), c = cv.getContext('2d'); c.scale(RS, RS); c.translate(-(x0 - 1), -top);
+  const top = mn - 80, bot = Math.max(mx + 60, ...sm.filter((_, i) => i & 1)) + 470, cv = mk((CW + 2) * RS, (bot - top) * RS), c = cv.getContext('2d'); c.scale(RS, RS); c.translate(-(x0 - 1), -top);
   for (const r of runs) {
     if (r.p.length < 4) continue; const P = new Path2D(), T = new Path2D(), a = r.p, n = a.length; P.moveTo(a[0], bot + 40); T.moveTo(a[0], a[1]); for (let i = 0; i < n; i += 2) { P.lineTo(a[i], a[i + 1]); T.lineTo(a[i], a[i + 1]); } P.lineTo(a[n - 2], bot + 40); P.closePath();
     ground(c, r.m, P, T, a, bot, x0, CW, x => { const g = L.raw(x); return g === Infinity ? null : g; }, sm);
@@ -37,7 +37,7 @@ function ground(c, m, P, T, a, bot, x0, wid, gy, sm) {
   if (m === 'cloud') { c.save(); c.translate(0, 34); c.fillStyle = pattern(c, m); c.fill(P); c.restore(); wolken(c, a, x0, wid, gy, each); return; }
   c.strokeStyle = INK; c.lineWidth = 5; c.lineJoin = 'round'; c.stroke(P); c.fillStyle = M.deep; c.fill(P); c.fillStyle = pattern(c, m); c.fill(P); c.save(); c.clip(P);
   for (const [d, al] of [[64, .20], [128, .22], [196, .26], [264, .36]]) { c.beginPath(); c.moveTo(x0 - 90, bot + 50); for (let i = 0; i < sm.length; i += 2) c.lineTo(sm[i], sm[i + 1] + d + Math.sin(sm[i] * .013 + d) * 11 + Math.sin(sm[i] * .031 + d * 2) * 6); c.lineTo(x0 + wid + 90, bot + 50); c.closePath(); c.fillStyle = `rgba(${M.sh},${al})`; c.fill(); }
-  c.fillStyle = lg(c, 0, bot - 90, 0, bot - 4, `rgba(${hex(M.deep)},0)`, M.deep); c.fillRect(x0 - 80, bot - 90, wid + 160, 130);
+  for (const [d, al] of [[300, .3], [340, .45], [380, .6], [420, 1]]) { c.beginPath(); c.moveTo(x0 - 90, bot + 50); for (let i = 0; i < sm.length; i += 2) c.lineTo(sm[i], sm[i + 1] + d + Math.sin(sm[i] * .011 + d) * 9); c.lineTo(x0 + wid + 90, bot + 50); c.closePath(); c.fillStyle = al < 1 ? `rgba(${hex(M.deep)},${al})` : M.deep; c.fill(); }
   if (m === 'grass') {
     S('rgba(20,8,4,.34)', 78); S('rgba(20,8,4,.3)', 56); const B = GRAS.map(() => new Path2D()); each(5, (x, y, h, h2, j) => halm(B[j & 1], x, y + 6, -(18 + h * 20), 4.5, (h2 - .5) * 12)); S(GRAS[1], 30); c.fillStyle = GRAS[0]; c.fill(B[0]); c.fillStyle = GRAS[1]; c.fill(B[1]);
     each(4, (x, y, h, h2, j) => halm(B[2 + (j & 1)], x + 1, y + 2, -(9 + h * 13), 3.4, (h2 - .5) * 9)); S(GRAS[2], 15); c.fillStyle = GRAS[2]; c.fill(B[2]); c.fillStyle = GRAS[3]; c.fill(B[3]); S(GRAS[4], 8); S(GRAS[5], 3, 1.5);
@@ -103,9 +103,15 @@ function platProp(kind, w) {
     }
   }); return k;
 }
+function felsFuss(c, p, t) {
+  const g = G.L.gaps.find(q => q.kind === 'water' && p.x + p.w / 2 > q.x0 && p.x + p.w / 2 < q.x1); if (!g) return; const y = g.yb + g.sp + 4, x = p.x, w = p.w, o = p.y + 40; if (y < o + 20) return;
+  toon(c, [[pl(x + w * .24, o, x + w * .76, o, x + w * .68, (o + y) / 2, x + w * .8, y, x + w * .2, y, x + w * .32, (o + y) / 2), '#8a5636']], 3.4); c.fillStyle = '#a8714a'; c.fill(pl(x + w * .29, o, x + w * .46, o, x + w * .4, y - 4, x + w * .26, y - 4));
+  c.fillStyle = '#fff'; for (let i = 0; i < 6; i++) dot(c, x + w * (.2 + i * .12), y + Math.sin(t * 4 + i * 1.7 + x) * 2.4, 7 + (i % 2) * 3, 4.5);
+}
 function drawPlat(c, p, t) {
   if (p.kind === 'unsichtbar' || p.gone) return; let a = 1, sx = 0;
   if (p.kind === 'puff') { a = p.sol ? 1 : .22; if (p.warn) sx = Math.sin(t * 50) * 2; } if (p.kind === 'broesel' && p.br > 0) sx = Math.sin(t * 60) * 3;
+  if (p.kind === 'fels') felsFuss(c, p, t);
   const n = platProp(p.kind, p.w); c.globalAlpha = a; if (p.kind === 'rail' && p.sl) { c.save(); c.transform(1, p.sl, 0, 1, p.x, p.y); put(c, n, 0, 0); c.restore(); return; } const boot = p.kind === 'longtail'; if (boot || p.kind === 'schiff') { const mx = p.x + p.w / 2, my = p.y + (p.fall || 0), f = (p.x0 ?? p.x) * .013 + (p.ph || 0) * 6; c.save(); c.translate(mx, my + Math.sin(t * 2.3 + f) * (boot ? 2.4 : 1.6)); c.rotate(Math.sin(t * 1.7 + f) * (boot ? .034 : .014)); c.translate(-mx, -my); } put(c, n, p.x + sx + (SPR[n + '0'] ? p.w / 2 : 0), p.y + (p.fall || 0), boot ? Math.round((p.ph || 0) * 3) % 3 : 0, boot && SPR[n + '0'] ? (p.w + 50) / 248 : 1); c.globalAlpha = 1; if (boot || p.kind === 'schiff') c.restore(); if (boot) welleVorn(c, p.x + p.w / 2, (p.y0 ?? p.y) + 19, p.w / 2 + 14, t);   // gerenderte Bilder sind mittig verankert
   if (p.kind === 'schaukel') { const e = p.pend; for (const s of [-1, 1]) for (const [w, q] of [[7, INK], [3.4, '#e8c98a']]) ln(c, q, w, e.x + s * (p.w / 2 - 10), e.y, p.x + p.w / 2 + s * (p.w / 2 - 10), p.y + 2); }
   if (p.kind === 'lift') { ln(c, 'rgba(18,20,31,.55)', 3, p.x + 8, p.y, p.x + 8, p.y - 900); ln(c, 'rgba(18,20,31,.55)', 3, p.x + p.w - 8, p.y, p.x + p.w - 8, p.y - 900); }
@@ -116,6 +122,8 @@ const BG = { // near: vordere Kulisse, low: etwas tiefer setzen, grade: Tönung 
   ost1: { near: 1, grade: ['#bfe6ff', .10] }, ost2: { grade: ['#dfeaf2', .10] }, dus1: { near: 1, low: 20, grade: ['#bfd8ff', .10] }, dus2: { near: 1, low: 20, grade: ['#bfd8ff', .10] }, atl1: { near: 1, grade: ['#cfeaff', .10] }, atl2: { grade: ['#fff2dc', .08] },
   lan1: { near: 1, grade: ['#cfe0f2', .08] }, lan2: { near: 1, grade: ['#5a4a4a', .16] }, lan3: { near: 1, grade: ['#e8e2d6', .08] }, tha1: { near: 1, grade: ['#c8f0ff', .06] }, tha2: { near: 1, grade: ['#d8f5d0', .06] }, tha3: { near: 1, grade: ['#ffd0a8', .10] }, boss1: { grade: ['#4a3a9a', .16] }, boss2: { grade: ['#fff4e4', .10] }
 };
+// Dunstschleier über der Kulisse: Sterne, Gegner und Figuren heben sich klar vom Hintergrund ab
+const DUNST = { ost1: 'rgba(214,234,255,.26)', ost2: 'rgba(230,238,255,.10)', dus1: 'rgba(214,230,255,.22)', dus2: 'rgba(214,230,255,.18)', atl1: 'rgba(225,240,255,.18)', atl2: 'rgba(255,240,225,.08)', lan1: 'rgba(222,232,245,.18)', lan2: 'rgba(36,18,36,.20)', lan3: 'rgba(240,236,228,.14)', tha1: 'rgba(214,242,255,.24)', tha2: 'rgba(208,240,236,.30)', tha3: 'rgba(255,224,204,.16)', boss1: 'rgba(34,24,80,.14)' };
 const loadBG = th => Promise.all([loadImg('b_' + th, `bg/${th}_0.webp`), BG[th].near ? loadImg('n_' + th, `bg/${th}_1.webp`) : 0]);
 let raysC;
 function rays(c, x, y, R, t, a) { // langsam drehender Strahlenkranz für Schätze
@@ -131,7 +139,7 @@ function drawBG(c, th, VW, VH, GY, cx, u, dy, t, a) { // u: Fortschritt 0..1 im 
   if (th === 'lan2') vulkan(c, KRATER.x * z - ox, y - KRATER.y * z, z, t, a, VW);
   if (th === 'boss2') { const X = VW * .5, Y = GY - 120, R = Math.max(VW, 900) * .5; c.save(); c.beginPath(); c.rect(0, 0, VW, Math.max(0, y - 150 * z)); c.clip(); ['#ff5a5f', '#ff9a3c', '#ffe14a', '#4fd37a', '#3fb8ff', '#9a7bff'].forEach((q, i) => { c.globalAlpha = a * .42; c.strokeStyle = q; c.lineWidth = 15; c.beginPath(); c.arc(X, Y, R - i * 15, Math.PI, TAU); c.stroke(); }); c.restore(); }
   if (th === 'boss1') { const f = Math.floor(t / 2.7), v = t / 2.7 - f; if (hash(f) > .3 && v < .16) { const X = VW * hash(f + 3); c.globalAlpha = a * (1 - v * 6); bolt(c, X, -20, y - 190 * z, 4, f + Math.floor(v * 20)); c.globalAlpha = a * (.4 - v * 2.4); c.fillStyle = '#cfc4ff'; c.fillRect(0, 0, VW, VH); } }
-  c.globalAlpha = a; const N = IMG['n_' + th]; if (N) { const k = .34, y1 = GY - dy * .3 + (B.low || 0), x0 = -((cx * k) % 2000 + 2000) % 2000, sc = N.width / 2000; for (let x = x0; x < VW; x += 2000) { const l = Math.max(0, -x), w = Math.min(2000 - l, VW - x - l); if (w <= 0) continue; const e = y1 + 219; c.drawImage(N, l * sc, 0, w * sc, N.height, x + l, y1 - 420, w + .6, 640); if (e < VH) c.drawImage(N, l * sc, N.height - 3, w * sc, 1, x + l, e - 1, w + .6, VH - e + 2); } } c.globalAlpha = 1;
+  c.globalAlpha = a; const N = IMG['n_' + th]; if (N) { const k = .34, y1 = GY - dy * .3 + (B.low || 0), x0 = -((cx * k) % 2000 + 2000) % 2000, sc = N.width / 2000; for (let x = x0; x < VW; x += 2000) { const l = Math.max(0, -x), w = Math.min(2000 - l, VW - x - l); if (w <= 0) continue; const e = y1 + 219; c.drawImage(N, l * sc, 0, w * sc, N.height, x + l, y1 - 420, w + .6, 640); if (e < VH) c.drawImage(N, l * sc, N.height - 3, w * sc, 1, x + l, e - 1, w + .6, VH - e + 2); } } if (DUNST[th]) { c.fillStyle = DUNST[th]; c.fillRect(0, 0, VW, VH); } c.globalAlpha = 1;
 }
 function vulkan(c, x, y, z, t, a, VW) { // Lavafontäne und Rauch über dem Krater
   if (x < -500 || x > VW + 500) return; c.save(); c.translate(x, y); c.scale(z, z); glow(c, 0, -10, 300 + Math.sin(t * 5) * 20, '#ff6a2a', a * .9);
@@ -169,7 +177,7 @@ function grube(c, g, bot) { // Rückwand der Grube: derselbe Boden wie davor, na
   return lg(c, 0, g.y + 6, 0, g.y + 230, `rgba(${M.sh},.5)`, 'rgba(16,14,34,.96)');
 }
 function drawGap(c, g, cam, VH, t) { // Wasser, Lava oder Abgrund in Lücken
-  const y = g.y + (G.L.plats.some(q => q.kind === 'longtail' && q.x > g.x0 - 40 && q.x < g.x1) ? 20 : 58), bot = cam.y + VH + 40; if (g.kind === 'void') { c.fillStyle = G.id === 'boss' ? lg(c, 0, g.y + 60, 0, g.y + 460, 'rgba(40,26,96,0)', 'rgba(40,26,96,.75)') : grube(c, g, bot); c.fillRect(g.x0, g.y + 6, g.x1 - g.x0, Math.max(0, bot - g.y)); if (G.id !== 'boss') ln(c, INK, 3, g.x0, g.y + 8, g.x1, g.y + 8); return; }
+  const y = g.yb + g.sp, bot = cam.y + VH + 40; if (g.kind === 'void') { const l = G.L.raw(g.x0 - 12); if (g.yb - g.y > 60 || (l !== Infinity && Math.abs(l - g.y) > 60)) return; c.fillStyle = G.id === 'boss' ? lg(c, 0, g.y + 60, 0, g.y + 460, 'rgba(40,26,96,0)', 'rgba(40,26,96,.75)') : grube(c, g, bot); c.fillRect(g.x0, g.y + 6, g.x1 - g.x0, Math.max(0, bot - g.y)); if (G.id !== 'boss') ln(c, INK, 3, g.x0, g.y + 8, g.x1, g.y + 8); return; }
   if (g.kind === 'lava' && IMG.lavasee) { const im = IMG.lavasee, W = 480, H = W * im.height / im.width, o = (t * 26) % W, Y = y - 24 + Math.sin(t * 1.8 + g.x0) * 2; glow(c, (g.x0 + g.x1) / 2, y + 10, (g.x1 - g.x0) * .8 + 120, '#ff6a1e', .7); c.save(); c.beginPath(); c.rect(g.x0 - 2, Y - 10, g.x1 - g.x0 + 4, bot - Y + 10); c.clip(); c.fillStyle = '#b00812'; c.fillRect(g.x0 - 2, Y + H - 4, g.x1 - g.x0 + 4, Math.max(0, bot - Y - H + 4)); for (let X = Math.floor((g.x0 - o) / W) * W + o; X < g.x1; X += W) c.drawImage(im, X, Y, W + 1, H); c.restore(); return; }
   const la = g.kind === 'lava', x0 = g.x0 - 3, x1 = g.x1 + 3, w = (x, k) => Math.sin(x / 38 + t * (la ? 1.6 : 2.6) + k) * (la ? 5 : 4) + Math.sin(x / 17 - t * 2 + k) * 2; if (la) glow(c, (x0 + x1) / 2, y + 10, (x1 - x0) * .8 + 120, '#ff6a1e', .8);
   const W = (o, k) => { const p = new Path2D(); p.moveTo(x0, bot); for (let x = x0; x < x1; x += 10) p.lineTo(x, y + o + w(x, k)); p.lineTo(x1, y + o + w(x1, k)); p.lineTo(x1, bot); p.closePath(); return p; }, fl = G.id === 'dus' ? ['#7fa9c4', '#3f7396', '#1f4460', '#12293c'] : G.id === 'ost' ? ['#8fc6d6', '#4a93ac', '#255a74', '#16384a'] : G.id === 'tha' ? THASEE : SEE;

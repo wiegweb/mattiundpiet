@@ -173,7 +173,6 @@ function drawHero(c, who, p) {
   c.restore();
 }
 // Kickflip und 360: eigene Bilderfolge je Figur und Kostüm; solange sie noch lädt, bewegen sich Figur und Brett getrennt
-const TRB = { kick: 'Kickflip!', dreh: '360 Grad!' };
 const loadTrick = (w, o = Save.d.hat[w] || 'none') => { const k = `tr_${w}_${o}`; for (const i in IMG) if (i.startsWith(`tr_${w}_`) && i !== k) delete IMG[i]; return loadImg(k, `fig/tricks_${bogen(w, o)}.webp`); };
 function trickBild(c, who, tr, t) {
   const fk = figKey(who), im = IMG['tr_' + fk], v = brettV(who), u = sat(tr.u);

@@ -67,12 +67,14 @@ const Input = {
     let g = []; try { g = [...(navigator.getGamepads?.() || [])].filter(Boolean); } catch (e) { } if (!g.length) return;
     const b = n => g.some(p => p.buttons[n]?.pressed), a = (i, v) => g.some(p => (p.axes[i] || 0) * v > .55), jetzt = { l: b(14) || a(0, -1), r: b(15) || a(0, 1), o: b(12) || a(1, -1), u: b(13) || a(1, 1), ok: b(0), zur: b(1), start: b(9) }, neu = k => jetzt[k] && !this.gm[k];
     const start = neu('start'), l = neu('l'), r = neu('r'), o = neu('o'), u = neu('u'), ok = neu('ok'), zur = neu('zur'); this.gm = jetzt; if (start && (!UI.cur || UI.cur === 'pause')) { UI.togglePause(); return; } if (!UI.cur) return;
+    if (UI.cur === 'tk') { if (ok || start || zur || o) UI.karteZu(); return; }
     if (l || r || o || u || ok || zur) document.body.classList.add('tastatur'); if (l || r || o || u) UI.nav(r - l, u - o); else if (ok || start) UI.ok(); else if (zur) UI.back();
   }
 };
 addEventListener('keydown', e => {
   Sound.unlock(); const menu = window.UI?.cur, pfeil = /^Arrow/.test(e.code); document.body.classList.add('tastatur');
   if (pfeil || (e.code === 'Space' && !menu)) e.preventDefault();          // im Menü drückt die Leertaste den gewählten Knopf
+  if (menu === 'tk') { e.preventDefault(); if (!e.repeat) UI.karteZu(); return; }        // Erklärkarte: jede Taste bestätigt
   if (menu && pfeil) UI.nav((e.code === 'ArrowRight') - (e.code === 'ArrowLeft'), (e.code === 'ArrowDown') - (e.code === 'ArrowUp'));
   if (e.repeat) return; if (!menu) Input.keys[e.code] = Input.tipp[e.code] = 1;
   if (e.code === 'Escape') UI.back(); else if (e.code === 'KeyP') UI.togglePause();

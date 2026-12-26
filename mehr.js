@@ -5,8 +5,8 @@ const unterWand = (x, y, w = 17) => G.sper && G.sper.find(q => Math.abs(x - q.x)
 const wandStopp = (p, nx) => G.sper && (G.sper.some(q => Math.abs(nx - q.x) < WANDW / 2 + p.w - 4 && Math.abs(nx - q.x) < Math.abs(p.x - q.x) && p.y > q.y - 430 && p.y - (p.duck ? 56 : 94) < q.y - SPALT) || G.act.some(q => q.sperrig && Math.abs(nx - q.x) < q.sperrig + p.w - 4 && Math.abs(nx - q.x) < Math.abs(p.x - q.x) && p.y > q.y - q.hoch2 + 20));
 Object.assign(E, {
   sperre: {
-    u(e) { for (const p of G.P) { if (p.bub || p.ko) continue; const dx = Math.abs(p.x - e.x); if (['foot', 'boss'].includes(p.mode)) { if (!e.ok && p.duck && dx < 30) { e.ok = 1; if (Math.abs(p.vx) > 150) { addStars(p, 2); pop(e.x, e.y - 150, 'Durchgeschlittert! +2', '#8ff0ff', 30); Sound.play('trick'); } } }
-      else if (dx < 62 && p.y > e.y - 420 && p.y - (p.duck ? 54 : 94) < e.y - SPALT) { hurt(p, -1); } else if (!e.ok && p.duck && dx < 30) { e.ok = 1; addStars(p, 3); pop(e.x, e.y - 150, 'Durchgeduckt! +3', '#8ff0ff', 30); Sound.play('trick'); } } },
+    u(e) { for (const p of G.P) { if (p.bub || p.ko) continue; const dx = Math.abs(p.x - e.x); if (['foot', 'boss'].includes(p.mode)) { if (!e.ok && p.duck && dx < 30) { e.ok = 1; if (Math.abs(p.vx) > 150) { addStars(p, 2); pop(e.x, e.y - 150, '+2', '#8ff0ff', 30); Sound.play('trick'); } } }
+      else if (dx < 62 && p.y > e.y - 420 && p.y - (p.duck ? 54 : 94) < e.y - SPALT) { hurt(p, -1); } else if (!e.ok && p.duck && dx < 30) { e.ok = 1; addStars(p, 3); pop(e.x, e.y - 150, '+3', '#8ff0ff', 30); Sound.play('trick'); } } },
     d(c, e, t) { put(c, 'wand_' + G.id, e.x, e.y + 6); if (!e.ok) { const y = e.y - SPALT - 62 + Math.sin(t * 5) * 6; toon(c, [[pl(e.x - 9, y - 22, e.x + 9, y - 22, e.x + 9, y - 2, e.x + 21, y - 2, e.x, y + 20, e.x - 21, y - 2, e.x - 9, y - 2), '#fff']], 3.4); } }
   },
   spuck: { // holt sichtbar Luft und spuckt dann eine langsame Kugel, abwechselnd hoch (ducken) und tief (springen)

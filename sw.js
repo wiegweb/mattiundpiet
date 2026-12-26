@@ -1,7 +1,7 @@
 // Offline-Speicher: legt das ganze Spiel auf dem Gerät ab. Die Liste (Datei → Prüfsumme) schreibt offline.py.
 // Eine neue Fassung wird erst benutzt, wenn alle Dateien vollständig da sind; geladen wird nur, was sich geändert hat.
 const LISTE = {
-"art.js": "a431a262124c3a88",
+"art.js": "8e0781c4fd8bd257",
 "atlas.js": "0e17602f03202cdf",
 "bg/atl1_0.webp": "ed7215f9185aa9a5",
 "bg/atl1_1.webp": "7844a3354316ac82",
@@ -52,9 +52,9 @@ const LISTE = {
 "bg/titel_q2.webp": "fdf7c5592d5c1d78",
 "bg/titel_q3.webp": "7ce3dae4329665a7",
 "bg/titel_qr.webp": "5cb30bd9b9319f1f",
-"bonus.js": "a69461d2ab7c4e34",
-"core.js": "afdc1a0dff6acb52",
-"feinde.js": "ad5cb1a7ad80ba08",
+"bonus.js": "62ef03b8dedcbfc0",
+"core.js": "fe025b116357ae67",
+"feinde.js": "2bb6f244f4247e8f",
 "fig/bande.webp": "21df15a0546534bc",
 "fig/captain.webp": "c0ea8f6ecb57fed1",
 "fig/grummel.webp": "dab196886c58928c",
@@ -105,21 +105,22 @@ const LISTE = {
 "fonts/barlow-condensed-latin-700-normal.woff2": "3787a5a419171630",
 "fonts/barlow-condensed-latin-800-italic.woff2": "59b48100622b2dea",
 "fonts/barlow-condensed-latin-900-italic.woff2": "b58672f4b4057243",
-"game.js": "71584ae884fde6ae",
+"game.js": "8d3b1e9ea98f0db5",
 "icon-192.png": "ff9d56ea9d61de47",
 "icon-512.png": "698f0a26726252cd",
-"index.html": "9fc0286701687652",
-"levels.js": "86dc3d74793f48bd",
+"index.html": "18ea03e455238f69",
+"karten.js": "d4c580442a1dff26",
+"levels.js": "23123cdaa0641856",
 "manifest.webmanifest": "0cdbb7313ab57ae9",
-"mehr.js": "1f76f9bf117d4352",
+"mehr.js": "2da11d5842b89f74",
 "offline.js": "1e6d0b033ffbcc57",
 "props.js": "2c373986e12033dc",
-"strand.js": "08fd3be1b05f0234",
-"style.css": "7195218cfb8ff1b0",
+"strand.js": "d8a600fbcc775bca",
+"style.css": "65bfaa0c67a27412",
 "thai.js": "3aa97ded4ec249cc",
-"ui.js": "beb024125b23c768",
+"ui.js": "e0f8d8b4b5d65f80",
 "wesen.js": "35093d94315c1af5",
-"world.js": "2995fd1c7c549e81"
+"world.js": "656761d3a2095d88"
 };
 const LAGER = 'mattiundpiet', DATEIEN = Object.keys(LISTE), basis = new URL('./', self.location).href, schluessel = d => `${basis}${d}?h=${LISTE[d]}`;
 

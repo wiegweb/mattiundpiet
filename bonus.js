@@ -22,7 +22,7 @@ const BONUS = {
       let nr = 0; const ringe = (x, ...h) => { h.forEach((q, i) => b.ent('ring', x + i * 430, q)); return b; };
       const watt = w => { b.mat = 'mud'; return b.flat(w); }, see = w => b.sea(w, 16);
       const insel = (name, w, h, fn) => { nr++; b.mat = 'sand'; b.slope(320, h * .55); b.mat = 'grass'; b.slope(260, h * .45); b.ent('insel', 90, undefined, { name, nr }); fn(w); b.flat(w); b.slope(260, -h * .45); b.mat = 'sand'; b.slope(340, -h * .55); };
-      b.mat = 'grass'; b.zone({ mode: 'kite', bg: 'ost2', hot: 1, hint: 'Springen halten = hoch, ▼ = Sturzflug. Fliegt durch die Ringe!' });
+      b.mat = 'grass'; b.zone({ mode: 'kite', bg: 'ost2', hot: 1, karte: 'drachen' });
       b.d('pilsum', 330, 0, { s: 1.1 }).d('fence', 560).d('sf', 120, 0).d('sf', 620, 1).flat(700).slope(400, -130);
       b.y = 730; ringe(500, 330, 420, 510); b.wave(300, 1500, 380, 80, 1, 12).d('kutter', 700, 1).d('seal', 1300).d('seal', 1370); watt(1900);
       b.ent('ballon', 900, 520); see(1100);
@@ -45,7 +45,7 @@ const BONUS = {
   dus: {
     name: 'Skatepark am Rhein', sub: 'Halfpipes, Loopings und Downhill', tempo: 1.3,
     build(b) {
-      b.mat = 'promenade'; b.zone({ mode: 'skate', bg: 'dus1', hot: 1, hint: 'Vollgas! Jede Kante ist ein Sprung, jeder Sprung ein Trick!' });
+      b.mat = 'promenade'; b.zone({ mode: 'skate', bg: 'dus1', hot: 1, karte: 'skate' });
       b.d('laterne', 120).d('baum', 330, 0).turbo(420).flat(640).spur(520, 6).slope(520, -330).turbo(120).flat(420);
       for (let i = 0; i < 3; i++) b.spur(900, 6).mulde(900, 170).flat(130);                                   // Halfpipes
       b.d('laterne', 100).kick(200, 90).flug(7).flat(900).gelaender(60, 620, 0).row(90, 112, 9, 62).d('baum', 500, 1).flat(1100);
@@ -56,23 +56,23 @@ const BONUS = {
       for (let i = 0; i < 2; i++) b.mulde(800, 190).flat(90);
       b.kick(220, 110).flug(8).flat(700);
       // Downhill durch die Altstadt
-      b.mat = 'pflaster'; b.zone({ mode: 'skate', bg: 'dus1', hot: 1, hint: 'Downhill! ▼ halten = noch schneller!' });
+      b.mat = 'pflaster'; b.zone({ mode: 'skate', bg: 'dus1', hot: 1 });
       const gasse = (w, sl, v) => { for (let x = 100; x < w - 100; x += 178) b.d('haus', x, (v + Math.round(x / 178)) % 11, { dy: 28 + sl * 90 }); };
       b.turbo(100).flat(300); gasse(2600, .3, 0); b.spur(2600, 9).roll(2600, 780, 60, 3);
       b.kick(200, 100).tief(120).flug(8, 980).roll(1500, 420).turbo(100); b.gelaender(120, 700, .28, 78).row(140, 90, 1).roll(1100, 308); gasse(1900, .42, 5); b.spur(1900, 7).roll(1900, 800, 70, 2);
       b.kick(240, 130).tief(260).flug(9, 1050).gap(700, 'void').roll(1400, 420).flat(300).turbo(60).looping(520, 190).flat(1000);
       gasse(3000, .36, 3); b.spur(3000, 9).roll(3000, 1080, 110, 4).kick(240, 120).tief(200).flug(9, 1050).roll(1600, 520).flat(500);
       // Medienhafen
-      b.mat = 'promenade'; b.zone({ mode: 'skate', bg: 'dus2', hot: 1, hint: 'Springt über die Schiffe auf dem Rhein!' });
-      b.d('gehry', 200, 0).d('gehry', 560, 1).turbo(500).flat(700).kick(200, 100).flug(5).gap(1900).plat(-1450, 0, 400, 'schiff', { ax: 0, ay: 10, T: 3 }).plat(-700, 10, 400, 'schiff', { ax: 0, ay: 10, T: 3, ph: .4 }).row(-1400, 56, 4, 80).arc(-980, 90, 260, 70, 5).row(-640, 66, 4, 80).flat(400);
-      b.wurf(300, 1300, 0).ent('ring', 760, 330).flat(1700).mulde(900, 180).flat(120).turbo(200).looping(700).looping(1220, 190).d('gehry', 960, 2).flat(1700).kick(240, 130).flug(9, 1000).flat(900);
-      b.zone({ mode: 'foot', bg: 'dus2', hot: 1 }); b.goal(330).d('gehry', 120, 0).d('rheinturm', 640, 0).d('gehry', 980, 2).flat(1500);
+      b.mat = 'promenade'; b.zone({ mode: 'skate', bg: 'dus2', hot: 1 });
+      b.d('baum', 200, 0).d('laterne', 420).turbo(500).flat(700).kick(200, 100).flug(5).gap(1900).plat(-1450, 0, 400, 'schiff', { ax: 0, ay: 10, T: 3 }).plat(-700, 10, 400, 'schiff', { ax: 0, ay: 10, T: 3, ph: .4 }).row(-1400, 56, 4, 80).arc(-980, 90, 260, 70, 5).row(-640, 66, 4, 80).flat(400);
+      b.wurf(300, 1300, 0).ent('ring', 760, 330).flat(1700).mulde(900, 180).flat(120).turbo(200).looping(700).looping(1220, 190).flat(1700).kick(240, 130).flug(9, 1000).flat(900);
+      b.zone({ mode: 'foot', bg: 'dus2', hot: 1 }); b.goal(330).d('baum', 120, 0).d('laterne', 640).d('baum', 980, 1).flat(1500);
     }
   },
   atl: {
     name: 'Dune du Pilat', sub: 'Mit dem Sandboard die Riesendüne hinunter', tempo: 1.35,
     build(b) {
-      b.mat = 'sand'; b.zone({ mode: 'sand', bg: 'atl1', hot: 1, hint: 'Sandboarden! ▼ halten = noch schneller!' });
+      b.mat = 'sand'; b.zone({ mode: 'sand', bg: 'atl1', hot: 1, karte: 'sandboard' });
       b.d('ganiv', 130, 0).d('sign', 470).d('ganiv', 330, 1).flat(560).spur(1500, 7).slope(1500, -520).turbo(120).spur(2400, 8).roll(2400, 620, 90, 3);
       b.kick(240, 110).tief(170).flug(8, 950).slope(1700, -560).flat(160).turbo(60).slope(520, 170).kick(200, 90).tief(280).flug(9, 950).gap(760, 'void').slope(1500, -480);
       // durch den Kiefernwald
@@ -80,10 +80,10 @@ const BONUS = {
       for (let i = 0; i < 3; i++) b.spur(900, 5).mulde(900, 180).tief(90).turbo(60).flat(140);
       b.wurf(120, 1350, 1).ent('ring', 640, 420).ent('ring', 1060, 300).tief(0).flat(400).roll(1700, 420).kick(220, 100).tief(140).flug(8, 1000).roll(900, 260);
       // der Steilhang
-      b.zone({ mode: 'sand', bg: 'atl1', hot: 1, hint: 'Der Steilhang! Festhalten!' }); b.d('ganiv', 60, 0).turbo(200).flat(360).spur(3400, 12).turbo(500).turbo(1700).slope(3400, -2300).turbo(100).flat(500).kick(280, 150).tief(300).flug(11, 1250).gap(1000, 'void').roll(1800, 520);
+      b.zone({ mode: 'sand', bg: 'atl1', hot: 1 }); b.d('ganiv', 60, 0).turbo(200).flat(360).spur(3400, 12).turbo(500).turbo(1700).slope(3400, -2300).turbo(100).flat(500).kick(280, 150).tief(300).flug(11, 1250).gap(1000, 'void').roll(1800, 520);
       b.spur(3000, 9).roll(3000, 700, 150, 4).kick(240, 120).tief(200).flug(9, 1000).slope(1500, -520).wurf(150, 1300, 1).ent('ring', 640, 400).flat(900).roll(1700, 330, 60, 2);
       // ausgleiten über das Wasser
-      b.zone({ mode: 'sand', bg: 'atl2', hot: 1, hint: 'Und ab übers Wasser!' }); b.turbo(60).slope(700, -110).spur(2400, 9).ent('whale', 900, undefined, { sea: 1 }).sea(2400, 16); b.mat = 'sand'; b.kick(260, 110).flug(8, 950).d('zelt', 500, 0).d('zelt', 660, 1).ent('parasol', 860, undefined, { v: 0 }).flat(1100);
+      b.zone({ mode: 'sand', bg: 'atl2', hot: 1 }); b.turbo(60).slope(700, -110).spur(2400, 9).ent('whale', 900, undefined, { sea: 1 }).sea(2400, 16); b.mat = 'sand'; b.kick(260, 110).flug(8, 950).d('zelt', 500, 0).d('zelt', 660, 1).ent('parasol', 860, undefined, { v: 0 }).flat(1100);
       b.zone({ mode: 'foot', bg: 'atl2', hot: 1 }); b.goal(330).d('cordouan', 780, 0).d('zelt', 120, 2).d('ganiv', 560, 1).flat(1500);
     }
   },
@@ -91,16 +91,16 @@ const BONUS = {
     name: 'Lavasurfen', sub: 'Auf dem Lavastrom den Vulkan hinunter', tempo: 1.45, lava: 1,
     build(b) {
       const strom = (w, drop, amp, n = 8) => { b.spur(w, n, 60); b.mat = 'sea'; const y = b.y; b._p(w, t => y + drop * t, t => amp * sat(t * 10) * sat((1 - t) * 10)); b.y = y + drop; b.mat = 'asche'; return b; };
-      b.mat = 'asche'; b.zone({ mode: 'surf', bg: 'lan2', hot: 1, hint: 'Lavasurfen! Das Brett ist feuerfest – Vollgas!' });
+      b.mat = 'asche'; b.zone({ mode: 'surf', bg: 'lan2', hot: 1, karte: 'surf' });
       b.d('lavastein', 220, 0).d('sign', 420).flat(560).slope(500, -160); strom(2600, 420, 40);
       b.kick(240, 110).tief(120).flug(8, 950).slope(700, -160).turbo(80); strom(2300, 640, 50); b.flat(120).wurf(80, 1300, 2).ent('ring', 620, 390).tief(60).flat(500).slope(600, -140);
       strom(3000, 700, 80, 9); b.kick(260, 130).tief(260).flug(9, 1050).gap(720, 'lava').slope(900, -240).turbo(100).flat(300);
       strom(2200, 900, 40); for (let i = 0; i < 3; i++) b.flat(100).wurf(60, 1000, 2).tief(120).flat(700).slope(700, -160);
       b.ent('ballon', 900, 240); strom(3400, 760, 95, 10); b.kick(240, 120).tief(200).flug(9, 1000).slope(1100, -420).turbo(80);
-      b.zone({ mode: 'surf', bg: 'lan2', hot: 1, hint: 'Der große Lavafall!' }); strom(3200, 1900, 30, 11); b.flat(160).kick(280, 150).tief(320).flug(11, 1200).gap(700, 'lava').slope(900, -300).ent('ring', -300, 300);
+      b.zone({ mode: 'surf', bg: 'lan2', hot: 1 }); strom(3200, 1900, 30, 11); b.flat(160).kick(280, 150).tief(320).flug(11, 1200).gap(700, 'lava').slope(900, -300).ent('ring', -300, 300);
       strom(3000, 520, 90, 9); b.flat(120).wurf(80, 1350, 2).ent('ring', 560, 420).ent('ring', 980, 340).flat(1300).slope(700, -200); strom(3200, 620, 60, 9);
       b.zone({ mode: 'surf', bg: 'lan3', hot: 1 }); b.kick(260, 130).tief(120).flug(9, 1000).slope(1000, -260).d('palme', 500, 0).d('casa', 900, 1).flat(1100);
-      b.zone({ mode: 'foot', bg: 'lan3', hot: 1 }); b.goal(330).d('yacht', 640, 0).d('palme', 820, 1).d('casa', 1080, 0).flat(1500);
+      b.zone({ mode: 'foot', bg: 'lan3', hot: 1 }); b.goal(330).d('palme', 640, 0).d('palme', 820, 1).d('casa', 1080, 0).flat(1500);
     }
   },
   tha: {
@@ -108,29 +108,29 @@ const BONUS = {
     build(b) {
       const bach = (w, drop, amp, n = 8) => { b.spur(w, n, 60); const m = b.mat; b.mat = 'sea'; const y = b.y; b._p(w, t => y + drop * t, t => amp * sat(t * 10) * sat((1 - t) * 10)); b.y = y + drop; b.mat = m; return b; };
       const wald = w => { for (let x = 120; x < w - 80; x += 330) b.d(['banane', 'kopalme', 'farn', 'brocken'][Math.round(x / 330) % 4], x, Math.round(x / 330) % 2, { dy: 14 }); return b; };
-      b.mat = 'grass'; b.zone({ mode: 'surf', bg: 'tha2', hot: 1, hint: 'Rutscht den Dschungelbach hinunter!' });
+      b.mat = 'grass'; b.zone({ mode: 'surf', bg: 'tha2', hot: 1, karte: 'surf' });
       b.ent('wasserfall', 140, 0, { w: 220, h: 480 }).d('farn', 420, 1).flat(600).slope(500, -160); bach(2500, 460, 36);
       b.kick(240, 110).tief(140).flug(8, 950); wald(900).slope(900, -220).turbo(80); bach(2300, 700, 45); b.flat(300).wurf(260, 1300, 4).ent('ring', 800, 390).tief(0).flat(700).slope(600, -160);
       bach(3000, 720, 70, 9); b.kick(260, 130).tief(260).flug(9, 1050).gap(720).ent('wasserfall', -360, -60, { w: 260, h: 420 }); wald(900).slope(900, -260).turbo(100).flat(300);
-      b.zone({ mode: 'surf', bg: 'tha2', hot: 1, hint: 'Der große Wasserfall!' }); bach(3200, 1900, 30, 11); b.flat(160).kick(280, 150).tief(320).flug(11, 1200).gap(700).slope(900, -300).ent('ring', -300, 300);
+      b.zone({ mode: 'surf', bg: 'tha2', hot: 1 }); bach(3200, 1900, 30, 11); b.flat(160).kick(280, 150).tief(320).flug(11, 1200).gap(700).slope(900, -300).ent('ring', -300, 300);
       for (let i = 0; i < 3; i++) b.flat(300).wurf(220, 1050, 4).tief(0).flat(700).slope(700, -190);
       b.ent('ballon', 900, 240); bach(3200, 640, 85, 10); b.kick(240, 120).tief(200).flug(9, 1000); wald(1000).slope(1000, -360).turbo(80); bach(2400, 820, 40);
-      b.mat = 'sand'; b.zone({ mode: 'surf', bg: 'tha3', hot: 1, hint: 'Und raus aufs Meer!' }); b.kick(260, 130).tief(160).flug(9, 1000).slope(900, -200).turbo(100).flat(200); b.ent('ring', 700, 320).ent('ring', 1100, 240).ent('ballon', 1700, 260); bach(3000, 60, 100, 10); b.kick(260, 120).flug(8, 950).d('kopalme', 520, 0).d('huette', 820).flat(1200);
+      b.mat = 'sand'; b.zone({ mode: 'surf', bg: 'tha3', hot: 1 }); b.kick(260, 130).tief(160).flug(9, 1000).slope(900, -200).turbo(100).flat(200); b.ent('ring', 700, 320).ent('ring', 1100, 240).ent('ballon', 1700, 260); bach(3000, 60, 100, 10); b.kick(260, 120).flug(8, 950).d('kopalme', 520, 0).d('huette', 820).flat(1200);
       b.zone({ mode: 'foot', bg: 'tha3', hot: 1 }); b.goal(330).d('kopalme', 620, 1).d('kajak', 900).d('kopalme', 1160, 2).flat(1500);
     }
   },
   boss: {
     name: 'Regenbogenbahn', sub: 'Die Rutsche über den Gewitterwolken', tempo: 1.35,
     build(b) {
-      b.mat = 'bogen'; b.zone({ mode: 'sand', bg: 'boss2', hot: 1, hint: 'Rutscht über den Regenbogen!' });
+      b.mat = 'bogen'; b.zone({ mode: 'sand', bg: 'boss2', hot: 1, karte: 'sandboard' });
       b.flat(500).spur(1500, 7).slope(1500, -480).turbo(100).spur(2400, 8).roll(2400, 560, 110, 3).turbo(160).looping(640, 180).flat(1150);
       b.kick(240, 120).tief(200).flug(9, 1000).gap(800, 'void').roll(1500, 380); for (let i = 0; i < 3; i++) b.spur(900, 5).mulde(900, 190).flat(120);
       b.mat = 'cloud'; b.flat(200).wurf(100, 1300, 3).ent('ring', 560, 420).ent('ring', 960, 330).flat(700).wurf(700, 1300, 3).flat(1300).slope(900, -260);
       b.mat = 'bogen'; b.turbo(100).looping(560).looping(1120, 190).looping(1720, 220).flat(2300).spur(3000, 9).roll(3000, 900, 120, 4).kick(260, 130).tief(300).flug(10, 1050).gap(650, 'void').slope(1400, -400).flat(200);
       // Sternenflug
-      b.mat = 'cloud'; b.zone({ mode: 'kite', bg: 'boss2', hot: 1, hint: 'Sternenflug! Springen halten = hoch' }); for (const [x, h] of [[400, 260], [830, 400], [1260, 540], [1690, 400], [2120, 260], [2900, 200], [3330, 420], [3760, 640], [4190, 420], [4620, 200]]) b.ent('ring', x, h);
+      b.mat = 'cloud'; b.zone({ mode: 'kite', bg: 'boss2', hot: 1, karte: 'drachen' }); for (const [x, h] of [[400, 260], [830, 400], [1260, 540], [1690, 400], [2120, 260], [2900, 200], [3330, 420], [3760, 640], [4190, 420], [4620, 200]]) b.ent('ring', x, h);
       b.wave(500, 1600, 330, 150, 1, 16).ent('thermik', 2560).row(2520, 420, 1).row(2520, 540, 1).row(2520, 660, 1).wave(2900, 1800, 400, 230, 1, 18).bumps(5000, 60, 5).flat(200);
-      b.mat = 'bogen'; b.zone({ mode: 'sand', bg: 'boss2', hot: 1, hint: 'Endspurt!' }); b.turbo(300).flat(500).spur(3000, 11).slope(3000, -1800).turbo(100).flat(500).looping(200, 200).flat(300).kick(280, 150).tief(260).flug(11, 1200).gap(900, 'void').roll(1800, 420, 80, 2).kick(260, 130).flug(9, 1000).flat(900);
+      b.mat = 'bogen'; b.zone({ mode: 'sand', bg: 'boss2', hot: 1 }); b.turbo(300).flat(500).spur(3000, 11).slope(3000, -1800).turbo(100).flat(500).looping(200, 200).flat(300).kick(280, 150).tief(260).flug(11, 1200).gap(900, 'void').roll(1800, 420, 80, 2).kick(260, 130).flug(9, 1000).flat(900);
       b.mat = 'cloud'; b.zone({ mode: 'foot', bg: 'boss2', hot: 1 }); b.goal(330).flat(1500);
     }
   }
@@ -168,7 +168,7 @@ Object.assign(E, {
   katapult: { // v: 0 Sprungfeder, 1 Windstoß, 2 Lavafontäne, 3 Wolke
     u(e, dt) {
       e.n = e.n || []; e.sq = lerp(e.sq || 0, 0, 1 - Math.exp(-5 * dt));
-      for (const p of G.P) if (!e.n[p.i] && !p.bub && Math.abs(p.x - e.x) < 60 && p.y > e.y - 70) { e.n[p.i] = 1; e.sq = 1; p.vy = -e.up; p.gvy = 0; p.gr = false; p.on = null; p.dj = true; p.air = 0; p.boost = 1; p.rot = 0; p.tr = null; if (p.mode !== 'surf') { p.rv = TAU / .8; p.trick = 1; } shake(6); Sound.play('boing'); Sound.play('geyser'); burst(p.x, p.y, 20, e.v === 2 ? ['#ffd25e', '#ff7a28', '#fff'] : ['#fff', '#ffe14a', '#8ff0ff'], { v: 380, k: 'star' }); pop(p.x + 60, p.y - 170, 'Abflug!', '#ffe14a', 44); }
+      for (const p of G.P) if (!e.n[p.i] && !p.bub && Math.abs(p.x - e.x) < 60 && p.y > e.y - 70) { e.n[p.i] = 1; e.sq = 1; p.vy = -e.up; p.gvy = 0; p.gr = false; p.on = null; p.dj = true; p.air = 0; p.boost = 1; p.rot = 0; p.tr = null; if (p.mode !== 'surf') { p.rv = TAU / .8; p.trick = 1; } shake(6); Sound.play('boing'); Sound.play('geyser'); burst(p.x, p.y, 20, e.v === 2 ? ['#ffd25e', '#ff7a28', '#fff'] : ['#fff', '#ffe14a', '#8ff0ff'], { v: 380, k: 'star' });  }
       if (e.v === 2 && Math.random() < .25) part({ x: e.x + rand(-16, 16), y: e.y - 90, vx: rand(-200, 200), vy: rand(-800, -420), g: 1300, l: .9, r: rand(4, 8), c: pick(['#ffe08a', '#ff8a3a', '#ff5a1a', '#d23a18']), k: 'spray' }); else if (e.v === 1) part({ x: e.x + rand(-60, 40), y: e.y - rand(0, 30), vx: rand(60, 220), vy: rand(-620, -260), l: .7, r: rand(6, 13), c: pick(['#ffeec2', '#fff']), k: 'puff' });
     },
     d(c, e, t) {
@@ -178,7 +178,7 @@ Object.assign(E, {
     }
   },
   thermik: {
-    u(e, dt) { for (const p of G.P) if (!p.bub && p.mode === 'kite' && Math.abs(p.x - e.x) < 120) { p.vy = lerp(p.vy, -820, 1 - Math.exp(-9 * dt)); if (!e.an) { e.an = 1; Sound.play('geyser'); pop(p.x, p.y - 160, 'Aufwind!', '#8ff0ff', 36); } } if (Math.random() < .5) part({ x: e.x + rand(-110, 110), y: e.y - rand(0, 620), vy: rand(-460, -260), l: .8, r: rand(4, 9), c: '#fff', k: 'puff' }); },
+    u(e, dt) { for (const p of G.P) if (!p.bub && p.mode === 'kite' && Math.abs(p.x - e.x) < 120) { p.vy = lerp(p.vy, -820, 1 - Math.exp(-9 * dt)); if (!e.an) { e.an = 1; Sound.play('geyser');  } } if (Math.random() < .5) part({ x: e.x + rand(-110, 110), y: e.y - rand(0, 620), vy: rand(-460, -260), l: .8, r: rand(4, 9), c: '#fff', k: 'puff' }); },
     d(c, e, t) { for (let i = 0; i < 3; i++) { const u = (t * .45 + i / 3) % 1, a = Math.min(1, Math.sin(u * Math.PI) * 1.6); c.save(); c.globalAlpha *= a; c.translate(e.x + (i - 1) * 46, e.y + 40 - u * 520); c.scale(Math.floor(t * 7 + i) & 1 ? -1 : 1, 1); put(c, 'boee', 0, 0); c.restore(); } }
   }
 });
@@ -187,7 +187,7 @@ HINTEN.looping = HINTEN.turbo = HINTEN.thermik = HINTEN.insel = 1;
 
 function loopFahrt(p, dt) { // einmal innen im Kreis herum
   const l = p.loop, v = Math.max(p.vx, 860); l.a += v * dt / l.R; p.ph += dt * v / 230; if (p.pad.jp < 1) p.pad.jp = 9; if (Math.random() < .5) part({ x: p.x, y: p.y, vx: rand(-60, 60), vy: rand(-60, 60), l: .4, r: 4, c: pick(FARBEN), k: 'star' });
-  if (l.a >= TAU) { p.loop = null; p.x = l.x + 2; p.y = G.L.ground(p.x, G.t); p.gr = true; p.gvy = 0; p.tilt = 0; p.vx = Math.max(v, 960); p.boost = 1; addStars(p, 3); pop(p.x + 60, p.y - 170, 'Looping! +3', '#ffe14a', 40); Sound.play('trick'); return; }
+  if (l.a >= TAU) { p.loop = null; p.x = l.x + 2; p.y = G.L.ground(p.x, G.t); p.gr = true; p.gvy = 0; p.tilt = 0; p.vx = Math.max(v, 960); p.boost = 1; addStars(p, 3); pop(p.x + 60, p.y - 170, '+3', '#ffe14a', 40); Sound.play('trick'); return; }
   p.x = l.x + Math.sin(l.a) * l.R; p.y = l.y - l.R + Math.cos(l.a) * l.R; p.tilt = -l.a; p.vy = 0; p.gr = false; p.on = null;
 }
 
@@ -215,7 +215,7 @@ function bonusZiel() {
 }
 function bonusRaus() {
   if (!G.haupt) { UI.karte(); return; }
-  blende(G.P[0].x, G.P[0].y - 60, () => { const h = G.haupt, o = {}; for (const k of MERKEN) o[k] = h[k]; umzug({ bonus: null, haupt: null, ende: null, ...o }); G.P.forEach((p, i) => { hinstellen(p, h.tor.x - 50 - i * 50, h.tor.y); Object.assign(p, h.P[i], { inv: 2 }); }); camSnap(); Music.hot = G.zone?.hot ? 1 : 0; Music.play(G.L.D.song); UI.hudInit(); UI.hud(); UI.hint('Zurück im Level! Eure Bonussterne habt ihr schon sicher.'); });
+  blende(G.P[0].x, G.P[0].y - 60, () => { const h = G.haupt, o = {}; for (const k of MERKEN) o[k] = h[k]; umzug({ bonus: null, haupt: null, ende: null, ...o }); G.P.forEach((p, i) => { hinstellen(p, h.tor.x - 50 - i * 50, h.tor.y); Object.assign(p, h.P[i], { inv: 2 }); }); camSnap(); Music.hot = G.zone?.hot ? 1 : 0; Music.play(G.L.D.song); UI.hudInit(); UI.hud(); UI.hint('Zurück!'); });
 }
 
 // ---------- Überblendung: bunte Kreise, dann Weiß ----------
