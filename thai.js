@@ -83,15 +83,13 @@ Object.assign(E, {
     d(c, e, t) { const g = e.g0 ?? e.y; if (e.st === 3) return; if (e.st) { c.globalAlpha = .3 + .35 * Math.abs(Math.sin(t * 14)); c.strokeStyle = '#ff3a2a'; c.lineWidth = 5; c.stroke(el(e.x, g, 36, 9)); c.globalAlpha = 1; } if (e.frei) { ln(c, INK, 5, e.x, e.y - 12, e.x, g - e.h - 60); ln(c, '#6a8a3a', 2.4, e.x, e.y - 12, e.x, g - e.h - 60); } put(c, 'nuss', e.x + (e.st === 1 ? Math.sin(t * 50) * 4 : 0), e.y, 0, 1, 1, e.st === 2 ? t * 9 : Math.sin(t * 2 + e.x0) * .1); }
   },
   // kleiner Elefant: spritzt aus dem Rüssel eine Fontäne, die hochträgt (wie der Geysir)
-  elefant: { u(e, dt) { e.v = 1; E.geyser.u(e, dt); }, d(c, e, t) { if (e.hh > 8) { const h = e.hh; c.fillStyle = lg(c, 0, e.y - h, 0, e.y, 'rgba(255,255,255,0)', 'rgba(190,244,255,.8)', 'rgba(255,255,255,.95)'); c.beginPath(); c.moveTo(e.x - 9, e.y - 52); for (let y = 52; y <= h; y += 20) c.lineTo(e.x - 13 - y * .07 + Math.sin(y * .06 - t * 22) * 5, e.y - y); for (let y = h; y >= 52; y -= 20) c.lineTo(e.x + 13 + y * .07 + Math.sin(y * .05 - t * 24 + 2) * 5, e.y - y); c.fill(); } shadow(c, e.x - 130, e.y - 2, 84); c.save(); c.translate(e.x - 132 + (e.warn ? Math.sin(t * 60) * 1.500 : 0), e.y + 4); c.scale(.84, .84 * (1 + (e.warn ? .03 * Math.sin(t * 20) : Math.sin(t * 2) * .008))); put(c, 'ele', 0, 0, e.act ? 9 : 8); c.restore(); if (!e.act) { c.fillStyle = '#c9f5ff'; dot(c, e.x, e.y - 58 - (t * 40 + e.x0) % 30, 3, 4); } } },
-  wasserfall: { // h Höhe, w Breite; nur Kulisse
-    u(e) { if (Math.random() < .7) part({ x: e.x + rand(-e.w / 2, e.w / 2), y: e.y - rand(0, 20), vx: rand(-90, 90), vy: rand(-170, -40), g: 260, l: .9, r: rand(5, 13), c: pick(['#fff', '#d9f8ff']), k: 'puff' }); },
-    d(c, e, t) {
-      const w = e.w / 2, h = e.h, x = e.x, y = e.y + 12, r = i => hash(i + e.x0);
-      put(c, 'fall', x, y, 0, e.w / 300, h / 512); c.save(); c.beginPath(); c.rect(x - w + 6, y - h + 14, w * 2 - 12, h - 40); c.clip();
-      for (let i = 0; i < 13; i++) { const X = x - w + 12 + (i + .5) * (w * 2 - 24) / 13, Y = (t * (380 + r(i) * 160) + r(i + 9) * h) % (h + 160) - 160; ln(c, i % 3 ? 'rgba(255,255,255,.55)' : 'rgba(20,110,170,.22)', 3 + r(i + 4) * 4, X, y - h + Y, X, y - h + Y + 80 + r(i + 7) * 70); } c.restore();
-      for (let i = 0; i < 9; i++) { c.fillStyle = 'rgba(255,255,255,.85)'; dot(c, x - w + i * w / 4, y - 6 + Math.sin(t * 5 + i) * 4, 16 + r(i) * 9, 9); }
-    }
+  // Rüsselspitze beim Spritzen: 100 vor und 128 über der Körpermitte; ele6 steht, ele7 holt Luft, ele8 spritzt
+  elefant: { u(e, dt) { e.v = 1; E.geyser.u(e, dt); }, d(c, e, t) { const S = .72, T = 146, X = e.x - 161 * S, nass = e.act || e.hh > T + 8; if (e.hh > T + 8) saeule(c, e.x, e.y - T, e.hh - T, ['#c4edff', '#7cc9ee'], t);
+    shadow(c, X, e.y - 2, 80); c.save(); c.translate(X + (e.warn ? Math.sin(t * 60) * 1.5 : 0), e.y + 3); c.scale(S, S * (1 + (e.warn ? .03 * Math.sin(t * 20) : Math.sin(t * 2) * .008))); put(c, 'ele', 0, 0, nass ? 8 : e.warn ? 7 : 6); c.restore();
+    for (let i = 0; i < 3; i++) { const y = nass ? e.y - T + 14 + (t * 260 + i * 41) % (T - 16) : e.y - 16 - (t * 40 + e.x0 + i * 23) % 70; c.fillStyle = INK; dot(c, e.x + Math.sin(i * 7) * 9, y, 6); c.fillStyle = '#c9f5ff'; dot(c, e.x + Math.sin(i * 7) * 9, y, 3.6); } } },
+  wasserfall: { // h Höhe, w Breite; nur Kulisse. Standbild, darüber die Wasserschleife (26 Bilder, 10 je Sekunde)
+    u(e) { if (Math.random() < .25) part({ x: e.x + rand(-e.w / 3, e.w / 3), y: e.y - rand(0, 16), vx: rand(-90, 90), vy: rand(-150, -40), g: 260, l: .8, r: rand(4, 9), c: pick(['#fff', '#d9f8ff']), k: 'puff' }); },
+    d(c, e, t) { const x = e.x, y = e.y + 12, sy = e.h / 560, f = e.w / 300 / sy; put(c, 'fall', x, y, 0, sy, f); put(c, 'wfall', x, y, Math.floor(t * 10) % 26, sy, f); }
   }
 });
 HINTEN.wasserfall = 1;
