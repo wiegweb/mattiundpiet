@@ -78,6 +78,7 @@ button:focus-visible,.tastatur button:focus{outline:4px solid var(--himmel);outl
 .pk p{margin:.15em 0 0;font-size:clamp(16px,2.4vh,19px);line-height:1.15;color:#44527a}
 .pk .marke{position:absolute;right:20px;top:20px;width:62px;height:76px;background:#fff;border:5px dotted #cfd8ec;display:grid;place-items:center;transform:rotate(5deg)}
 .pk .marke canvas{width:48px;height:60px;background:none;aspect-ratio:auto}
+.pk .marke.leer{background:#f3f5fb}.pk .marke.leer canvas{filter:grayscale(1) contrast(.6);opacity:.38}      /* Kristall noch nicht geholt */
 .pk .wert{flex:none;text-align:right;font-size:18px;line-height:1.25;color:var(--navy)}
 .pk.zu canvas.gross{filter:grayscale(1) brightness(.7)}
 .pk .schloss{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:22px;color:#fff;white-space:nowrap}

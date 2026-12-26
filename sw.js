@@ -108,7 +108,7 @@ const LISTE = {
 "game.js": "d3fc4d7dffa4d584",
 "icon-192.png": "ff9d56ea9d61de47",
 "icon-512.png": "698f0a26726252cd",
-"index.html": "4fedb71f740bfab9",
+"index.html": "613212ca3fea58d8",
 "karten.js": "d4c580442a1dff26",
 "levels.js": "4462f86c81f08cd9",
 "manifest.webmanifest": "0cdbb7313ab57ae9",
@@ -116,9 +116,9 @@ const LISTE = {
 "offline.js": "1e6d0b033ffbcc57",
 "props.js": "711b011197b0ebbd",
 "strand.js": "d8a600fbcc775bca",
-"style.css": "65bfaa0c67a27412",
+"style.css": "7b3aa3a2769f7f12",
 "thai.js": "2d97bd607b8793d5",
-"ui.js": "94d8dfba948616f4",
+"ui.js": "7c7b6ffec64169e7",
 "wesen.js": "35093d94315c1af5",
 "world.js": "349f918668f66ac2"
 };
