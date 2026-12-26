@@ -173,9 +173,13 @@ function drawHero(c, who, p) {
   c.restore();
 }
 // Kickflip und 360: eigene Bilderfolge je Figur und Kostüm; solange sie noch lädt, bewegen sich Figur und Brett getrennt
-const loadTrick = (w, o = Save.d.hat[w] || 'none') => { const k = `tr_${w}_${o}`; for (const i in IMG) if (i.startsWith(`tr_${w}_`) && i !== k) delete IMG[i]; return loadImg(k, `fig/tricks_${bogen(w, o)}.webp`); };
+const loadTrick = (w, o = Save.d.hat[w] || 'none') => { const k = `tr_${w}_${o}`; for (const i in IMG) if (i.startsWith(`tr_${w}_`) && i !== k && i !== k + '_g') delete IMG[i]; return Promise.all([loadImg(k, `fig/tricks_${bogen(w, o)}.webp`), loadImg(k + '_g', `fig/grind_${bogen(w, o)}.webp`)]); };
+// Grinds auf der Stange und der Nosegrab in der Luft: je zwei Bilder, i = Nummer des Bildes in GRIND
+const GRINDS = { g50: 1, nose: 3, smith: 5, grab: 7 };
+function grindBild(c, who, i) { const fk = figKey(who), im = IMG[`tr_${fk}_g`], T = GRIND[fk]; if (!im || !T) return false; const s = T[0], q = T[i]; c.drawImage(im, q[0], q[1], q[2], q[3], -q[4] * s, -q[5] * s, q[2] * s, q[3] * s); return true; }
 function trickBild(c, who, tr, t) {
   const fk = figKey(who), im = IMG['tr_' + fk], v = brettV(who), u = sat(tr.u);
+  if (tr.a === 'grab') { if (u > .08 && u < .93 && grindBild(c, who, GRINDS.grab + (u > .26 && u < .78 ? 1 : 0))) return; put(c, 'board', 0, -4, v); drawHero(c, who, { x: 0, y: -17, f: 1, t, an: 'skate', k: .8 }); return; }
   if (im && TRICK[fk]) { const T = TRICK[fk][tr.a], s = T[0], n = T.length - 1, q = T[1 + Math.min(n - 1, Math.floor(u * n))]; c.drawImage(im, q[0], q[1], q[2], q[3], -q[4] * s, 3 - q[5] * s, q[2] * s, q[3] * s); return; }
   if (tr.a === 'dreh') { const k = Math.cos(ease(u) * TAU); c.scale(Math.abs(k) < .28 ? .28 * (Math.sign(k) || 1) : k, 1); put(c, 'board', 0, -4, v); drawHero(c, who, { x: 0, y: -17, f: 1, t, an: 'skate', k: .7 }); return; }
   const w = sat((u - .18) / .6), hoch = Math.sin(w * Math.PI) * 16; c.save(); c.translate(0, -12); c.scale(1, Math.cos(w * TAU) || .01); put(c, 'board', 0, 8, v); c.restore(); drawHero(c, who, { x: 0, y: -17 - hoch + (hoch > 5 ? 10 : 0), f: 1, t, an: hoch > 5 ? 'up' : 'skate', k: .8 });

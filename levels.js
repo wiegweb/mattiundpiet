@@ -121,12 +121,12 @@ const LEVELS = {
       b.mat = 'promenade'; b.zone({ mode: 'skate', bg: 'dus1', hot: 1, karte: 'skate' });
       b.hug(100, 50, 8).slope(700, -190).flat(400).ent('cone', 220).arc(120, 60, 220, 80, 6).ent('cone', 600);
       b.flat(900).kick().flat(340).arc(-330, 130, 330, 90, 7);
-      b.plat(120, 74, 560, 'rail').row(150, 110, 10, 52).ent('barrier', 300).ent('cone', 420).ent('barrier', 540).flat(900);
+      b.plat(120, 74, 820, 'rail').row(150, 110, 15, 52).ent('barrier', 300).ent('cone', 480).ent('barrier', 680).flat(1160);
       b.kick(180, 80).gap(330).arc(-330, 150, 330, 90, 8).flat(500).hug(60, 50, 6);
       b.tipp(140, 'ducken').hug(60, 40, 8).sperre(620).ent('cone', 1050).sperre(1450).flat(1750);
       b.spuck(790).ent('barrier', 1160).arc(1040, 80, 240, 90, 6).kick(180, 80).gap(300).arc(-300, 150, 300, 90, 7).flat(700);
       b.hug(0, 50, 26, 46).bumps(1200, 120, 3).ent('barrier', 200).flat(420).ent('wisp', 220).kick(180, 84).flat(360).arc(-330, 160, 320, 110, 8);
-      b.plat(60, 74, 380, 'rail').plat(500, 150, 380, 'rail').plat(940, 226, 420, 'rail').row(80, 112, 7, 52).row(520, 188, 7, 52).row(960, 264, 8, 52).item(1330, 330).ent('cone', 300).ent('barrier', 640).ent('cone', 900).ent('barrier', 1180).flat(1500);
+      b.plat(60, 74, 580, 'rail').plat(700, 150, 580, 'rail').plat(1340, 226, 620, 'rail').row(80, 112, 11, 52).row(720, 188, 11, 52).row(1360, 264, 12, 52).item(1930, 330).ent('cone', 300).ent('barrier', 640).ent('cone', 980).ent('barrier', 1320).ent('cone', 1660).flat(2100);
       b.hug(60, 50, 8).ent('cone', 520).sperre(980).flat(1200);
       // Medienhafen: Schiffe auf dem Rhein
       b.zone({ mode: 'skate', bg: 'dus2', hot: 1 });

@@ -52,7 +52,7 @@ const BONUS = {
       b.turbo(140).looping(620).d('laterne', 1000).flat(1250);
       b.slope(260, 110).flat(260).slope(260, -110).flat(200).spur(800, 6).mulde(1000, 210).flat(140).kick(220, 110).flug(8).gap(420, 'void').flat(500);
       b.turbo(80).looping(520).looping(1080).flat(1400);                                                    // Doppel-Looping
-      b.plat(0, 74, 420, 'rail').plat(520, 150, 420, 'rail').plat(1040, 226, 520, 'rail').row(30, 112, 6, 64).row(550, 188, 6, 64).row(1070, 264, 7, 66).ent('ballon', 1720, 180).flat(1900);
+      b.plat(0, 74, 640, 'rail').plat(740, 150, 640, 'rail').plat(1480, 226, 700, 'rail').row(30, 112, 10, 64).row(770, 188, 10, 64).row(1510, 264, 10, 66).ent('ballon', 2340, 180).flat(2520);
       for (let i = 0; i < 2; i++) b.mulde(800, 190).flat(90);
       b.kick(220, 110).flug(8).flat(700);
       // Downhill durch die Altstadt
