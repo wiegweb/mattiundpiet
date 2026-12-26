@@ -359,15 +359,18 @@ function camera(dt) {
 
 // ---------- Bild ----------
 let vig; function vignette(c, col, a) { if (!vig || vig.k !== col + portrait) { vig = mk(256, 144); vig.k = col + portrait; const q = vig.getContext('2d'), [R, Gc, B] = hex(col); const g = q.createRadialGradient(128, 62, 50, 128, 72, 168); g.addColorStop(0, 'rgba(10,14,34,0)'); g.addColorStop(1, 'rgba(10,14,34,.30)'); q.fillStyle = g; q.fillRect(0, 0, 256, 144); q.fillStyle = lg(q, 0, 0, 0, 90, `rgba(${R},${Gc},${B},${a * 1.8})`, `rgba(${R},${Gc},${B},0)`); q.fillRect(0, 0, 256, 144); } c.drawImage(vig, 0, 0, VW, VH); }
-// Neuer Hintergrund schiebt sich mit weicher Kante von rechts herein (kein doppeltes Bild wie beim Überblenden)
+// Neuer Hintergrund schiebt sich mit weichem Verlauf von rechts herein (kein doppeltes Bild wie beim Überblenden)
+let wischCv;
 function hereinschieben(c, T, zeig) {
-  const N = 14, fw = VW * .2, x = VW - T * (VW + fw), px = v => Math.round(v * S) / S;
-  for (let i = 0; i <= N; i++) { const a = px(x + fw * i / N), b = i < N ? px(x + fw * (i + 1) / N) : VW + 1; if (b <= 0 || a >= VW) continue; c.save(); c.beginPath(); c.rect(a, 0, b - a, VH); c.clip(); zeig(i < N ? (i + .5) / (N + 1) : 1); c.restore(); }
+  const cv = c.canvas, fw = VW * .3, x = VW - T * (VW + fw); if (!wischCv || wischCv.width !== cv.width || wischCv.height !== cv.height) wischCv = mk(cv.width, cv.height);
+  const q = wischCv.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-over'; q.globalAlpha = 1; q.clearRect(0, 0, cv.width, cv.height); q.setTransform(S, 0, 0, S, 0, 0); zeig(q);
+  q.globalCompositeOperation = 'destination-in'; q.globalAlpha = 1; q.fillStyle = lg(q, x, 0, x + fw, 0, 'rgba(0,0,0,0)', '#000'); q.fillRect(0, 0, VW + 2, VH + 2); q.globalCompositeOperation = 'source-over';
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.drawImage(wischCv, 0, 0); c.restore();
 }
 function render(dt) {
   const c = ctx, L = G.L, cam = G.cam, t = G.t; c.setTransform(S, 0, 0, S, 0, 0); const GY = VH * GL; const sx = cam.sh ? rand(-1, 1) * cam.sh : 0, sy = cam.sh ? rand(-1, 1) * cam.sh * .7 : 0;
-  const dy = cam.gy - (L.mittel ? L.mittel(cam.x + VW * .4) : 600), zeig = (n, a) => { const r = G.rng[n] || [0, L.len]; drawBG(c, n, VW, VH, GY, cam.x + sx, (cam.x - r[0]) / Math.max(1, r[1] - r[0] - VW * .5), dy, t, a); };
-  if (G.bgT < 1) { zeig(G.bgA, 1); hereinschieben(c, ease(G.bgT), a => zeig(G.bgB, a)); } else zeig(G.bgB, 1); voegel(c, t, cam.x, VH * GL, 1);
+  const dy = cam.gy - (L.mittel ? L.mittel(cam.x + VW * .4) : 600), zeig = (n, a, z = c) => { const r = G.rng[n] || [0, L.len]; drawBG(z, n, VW, VH, GY, cam.x + sx, (cam.x - r[0]) / Math.max(1, r[1] - r[0] - VW * .5), dy, t, a); };
+  if (G.bgT < 1) { zeig(G.bgA, 1); hereinschieben(c, ease(G.bgT), q => zeig(G.bgB, 1, q)); } else zeig(G.bgB, 1); voegel(c, t, cam.x, VH * GL, 1);
   c.save(); c.translate(-cam.x + sx, -cam.y + sy); const x0 = cam.x - 60, x1 = cam.x + VW + 60;
   for (const d of L.deco) if (d.x > x0 - 380 && d.x < x1 + 380) { c.globalAlpha = 1; if (d.n === 'kutter' || d.n === 'yacht') put(c, d.n, d.x, d.y + Math.sin(t * 1.9 + d.x) * 1.8, d.v, d.s, d.f, Math.sin(t * 1.4 + d.x * .01) * .028); else put(c, d.n, d.x, d.y, d.v, d.s, d.f); if (d.n === 'pilsum' || d.n === 'cordouan') glow(c, d.x, d.y - (d.n === 'pilsum' ? 236 : 452) * d.s, 80 + Math.sin(t * 3) * 14, '#fff2b0', .8); }
   const back = G.act || []; for (const e of back) if (!e.dead && HINTEN[e.type]) E[e.type].d(c, e, t);

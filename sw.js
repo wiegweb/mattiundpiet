@@ -105,7 +105,7 @@ const LISTE = {
 "fonts/barlow-condensed-latin-700-normal.woff2": "3787a5a419171630",
 "fonts/barlow-condensed-latin-800-italic.woff2": "59b48100622b2dea",
 "fonts/barlow-condensed-latin-900-italic.woff2": "b58672f4b4057243",
-"game.js": "ea07e2dce949319e",
+"game.js": "71584ae884fde6ae",
 "icon-192.png": "ff9d56ea9d61de47",
 "icon-512.png": "698f0a26726252cd",
 "index.html": "4be72a076bf7fdf9",
