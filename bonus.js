@@ -160,8 +160,9 @@ Object.assign(E, {
   looping: {
     u(e) { e.n = e.n || []; for (const p of G.P) if (!e.n[p.i] && p.x >= e.x - 4 && p.x < e.x + 80 && !p.bub) { e.n[p.i] = 1; if (p.gr && !p.on && !p.loop && ['skate', 'sand'].includes(p.mode)) { p.loop = { x: e.x, y: e.y, R: e.R, a: 0 }; p.dash = 0; p.gr = false; p.tr = null; p.rot = p.rv = 0; Sound.play('trick'); } } },
     d(c, e) {
-      const R = e.R, y = e.y - R, bunt = G.id === 'boss'; for (const s of [-1, 1]) { ln(c, INK, 13, e.x + s * (R + 8), y + 20, e.x + s * (R + 46), e.y + 6); ln(c, '#8f9bb8', 7, e.x + s * (R + 8), y + 20, e.x + s * (R + 46), e.y + 6); }
-      const k = (w, r, q) => { c.lineWidth = w; c.strokeStyle = q; c.beginPath(); c.arc(e.x, y, r, 0, TAU); c.stroke(); }; if (bunt) { k(44, R + 21, INK); FARBEN.forEach((q, i) => k(6.6, R + 4 + i * 6.4, q)); k(3, R + 2, '#fff'); } else { k(26, R + 12, INK); k(18, R + 12, '#c9d2e6'); k(6, R + 5, '#fff'); c.setLineDash([26, 26]); k(5, R + 17, '#ff5a5f'); c.setLineDash([]); }
+      const R = e.R, y = e.y - R, bunt = G.id === 'boss'; for (const s of [-1, 1]) { ln(c, INK, 13, e.x + s * (R + 8), y + 20, e.x + s * (R + 46), e.y + 6); ln(c, '#8f9bb8', 7, e.x + s * (R + 8), y + 20, e.x + s * (R + 46), e.y + 6); ln(c, '#c9d2e6', 2.4, e.x + s * (R + 7), y + 20, e.x + s * (R + 45), e.y + 4); toon(c, [[rr(e.x + s * (R + 46) - 16, e.y - 1, 32, 11, 4), '#ffc928']], 3); }
+      const k = (w, r, q) => { c.lineWidth = w; c.strokeStyle = q; c.beginPath(); c.arc(e.x, y, r, 0, TAU); c.stroke(); }; if (bunt) { k(44, R + 21, INK); FARBEN.forEach((q, i) => k(6.6, R + 4 + i * 6.4, q)); k(3, R + 2, '#fff'); } else { const bg = (w, r, q, a0, a1) => { c.lineWidth = w; c.strokeStyle = q; c.beginPath(); c.arc(e.x, y, r, a0, a1); c.stroke(); }; k(31, R + 13, INK); k(23, R + 13, '#c9d2e6'); bg(9, R + 7, '#97a3c4', -.35, 2.5); bg(5, R + 7, '#fff', 3.3, 4.6); k(7, R + 20, '#fff'); c.setLineDash([24, 24]); k(7, R + 20, '#ff5a5f'); c.setLineDash([]); c.lineCap = 'butt'; k(1.6, R + 16, INK);
+        for (let i = 0; i < 16; i++) { const a = (i + .5) * TAU / 16, X = e.x + Math.cos(a) * (R + 9), Y = y + Math.sin(a) * (R + 9); c.fillStyle = INK; dot(c, X, Y, 4.6); c.fillStyle = '#e8edf8'; dot(c, X, Y, 2.8); } }
     }
   },
   katapult: { // v: 0 Sprungfeder, 1 Windstoß, 2 Lavafontäne, 3 Wolke
@@ -234,6 +235,6 @@ function bonusBild(c, t) { // Tempostreifen, Titel, Ergebnis
   if (G.st === 'win' && G.ende) { const k = ease(sat(G.winT * 2.5)); c.save(); c.translate(VW / 2, VH * .3); c.scale(k, k); schrift(c, G.ende[0], 0, 0, z * .72, '#ffe14a'); schrift(c, G.ende[1], 0, z * .62, z * .42, '#fff'); c.restore(); }
 }
 function bonusTor(c, t) { // Zielbogen
-  const x = G.L.goalX, y = G.L.goalY; for (const s of [-1, 1]) toon(c, [[rr(x + s * 120 - 8, y - 250, 16, 254, 5), '#fff'], [el(x + s * 120, y - 256, 13), '#ffc928']], 4); toon(c, [[rr(x - 132, y - 236, 264, 74, 8), '#fff']], 4.4); for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2) { c.fillStyle = INK; for (const q of [y - 234, y - 180]) c.fillRect(x - 128 + i * 16, q + j * 8, 16, 8); }
-  c.fillStyle = '#e0303a'; c.font = 'italic 800 34px "Barlow Condensed", sans-serif'; c.textAlign = 'center'; c.fillText('ZIEL', x, y - 187); glow(c, x, y - 200, 220, FARBEN[Math.floor(t * 5) % 6], .6);
+  const x = G.L.goalX, y = G.L.goalY; put(c, 'zielbogen', x, y + 4);
+  glow(c, x, y - 200, 220, FARBEN[Math.floor(t * 5) % 6], .6);
 }

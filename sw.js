@@ -52,7 +52,7 @@ const LISTE = {
 "bg/titel_q2.webp": "fdf7c5592d5c1d78",
 "bg/titel_q3.webp": "7ce3dae4329665a7",
 "bg/titel_qr.webp": "5cb30bd9b9319f1f",
-"bonus.js": "4b49046296dcd3bd",
+"bonus.js": "4975bc41e3555051",
 "core.js": "afdc1a0dff6acb52",
 "feinde.js": "ad5cb1a7ad80ba08",
 "fig/bande.webp": "21df15a0546534bc",
@@ -78,7 +78,7 @@ const LISTE = {
 "fig/p_lan.webp": "687d3b53279a776d",
 "fig/p_lava.webp": "381e6105fae00913",
 "fig/p_neu.webp": "b5888c99ac478e0b",
-"fig/p_neu2.webp": "0f645e8ea83ec129",
+"fig/p_neu2.webp": "34f1d1c5fccd428f",
 "fig/p_ost.webp": "59ff04640192f77e",
 "fig/p_strand.webp": "defbc9f91a4adca8",
 "fig/p_tha.webp": "a0bdcdfd4472e7e5",
@@ -113,13 +113,13 @@ const LISTE = {
 "manifest.webmanifest": "0cdbb7313ab57ae9",
 "mehr.js": "1f76f9bf117d4352",
 "offline.js": "1e6d0b033ffbcc57",
-"props.js": "ef1595e1c62a00d2",
+"props.js": "5104abf16abcb4e2",
 "strand.js": "08fd3be1b05f0234",
 "style.css": "7195218cfb8ff1b0",
 "thai.js": "3aa97ded4ec249cc",
 "ui.js": "beb024125b23c768",
 "wesen.js": "35093d94315c1af5",
-"world.js": "5d4b49682dbaf8b0"
+"world.js": "4764cd08f79ad4a4"
 };
 const LAGER = 'mattiundpiet', DATEIEN = Object.keys(LISTE), basis = new URL('./', self.location).href, schluessel = d => `${basis}${d}?h=${LISTE[d]}`;
 
