@@ -105,7 +105,7 @@ const LISTE = {
 "fonts/barlow-condensed-latin-700-normal.woff2": "3787a5a419171630",
 "fonts/barlow-condensed-latin-800-italic.woff2": "59b48100622b2dea",
 "fonts/barlow-condensed-latin-900-italic.woff2": "b58672f4b4057243",
-"game.js": "91fd30f4acb183b8",
+"game.js": "ea07e2dce949319e",
 "icon-192.png": "ff9d56ea9d61de47",
 "icon-512.png": "698f0a26726252cd",
 "index.html": "4be72a076bf7fdf9",
@@ -119,7 +119,7 @@ const LISTE = {
 "thai.js": "3aa97ded4ec249cc",
 "ui.js": "beb024125b23c768",
 "wesen.js": "35093d94315c1af5",
-"world.js": "4764cd08f79ad4a4"
+"world.js": "2995fd1c7c549e81"
 };
 const LAGER = 'mattiundpiet', DATEIEN = Object.keys(LISTE), basis = new URL('./', self.location).href, schluessel = d => `${basis}${d}?h=${LISTE[d]}`;
 
