@@ -89,7 +89,7 @@ Object.assign(E, {
     const h = e.hh - T; if (h > 4) { const hoch = h >= 120, v = h < 55 ? 0 : h < 120 ? 1 : [2, 3][Math.floor(t * 8) & 1], q = hoch ? clamp(h / 155, .85, 1.1) : clamp(h / (v ? 138 : 124), .1, 1); c.save(); c.translate(e.x, e.y - T + 4); c.scale(hoch ? 1 : Math.max(.5, q), q); put(c, 'ejet', 0, 0, v); c.restore(); } } },
   wasserfall: { // h Höhe, w Breite; nur Kulisse. Standbild, darüber die Wasserschleife (26 Bilder, 10 je Sekunde)
     u(e) { if (Math.random() < .25) part({ x: e.x + rand(-e.w / 3, e.w / 3), y: e.y - rand(0, 16), vx: rand(-90, 90), vy: rand(-150, -40), g: 260, l: .8, r: rand(4, 9), c: pick(['#fff', '#d9f8ff']), k: 'puff' }); },
-    d(c, e, t) { const x = e.x, y = e.y + 12, sy = e.h / 560, f = e.w / 300 / sy; put(c, 'fall', x, y, 0, sy, f); put(c, 'wfall', x, y, Math.floor(t * 10) % 26, sy, f); }
+    d(c, e, t) { const x = e.x, y = e.y + 12, sy = e.h / 560, f = e.w / 300 / sy; put(c, 'fall', x, y, 0, sy, f); put(c, 'wfall', x, y, Math.floor(t * 12) % 12, sy, f); }
   }
 });
 HINTEN.wasserfall = 1;
