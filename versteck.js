@@ -18,11 +18,12 @@ Object.assign(Bau.prototype, {
     this.sternweg([X - 110, y - 60], [X + 400, y - 60], [X + 470, y - 175]).sternweg([X + 492, y - 200], [X + 492, y - 60]);
     return this.drinsterne(v, [492, y + 70], [492, y + 120], [410, O + 245], [330, O + 245], [299, O + 330], [299, O + 385], [380, O + 535], [450, O + 535], [533, O + 620], [533, O + 675], [440, O + 815], [370, O + 815], [300, O + 815]).tor(v, 130, y + 886, [X + 660, y]);
   },
-  // Schlucht mit Wasserfall: der Weg führt auf Bambus darüber, unten geht es durch das Wasser in die Höhle
+  // Lagune mit Wasserfall: Felsen stehen im Becken, oben geht es von Säule zu Säule, unten watet man durch das Wasser in die Höhle
   wasserfall() {
-    const y = this.y, T = 300, W = 470, G0 = this.x; this.y = y + T; this._p(W - 10, () => this.y); const v = this.hohl('hoehle', 800, y + T, () => y, { yo: y }), X = v.x0; v.fall = X - 62; v.decken.push([X, X + 800, y + 26]); this.plats.push({ x: X - 4, y, w: 826, kind: 'unsichtbar', haut: v });
-    this.plats.push({ x: G0 + 86, y: y - 6, w: 130, kind: 'bambus' }, { x: G0 + 292, y: y - 6, w: 130, kind: 'bambus' }, { x: G0 + 8, y: y + 158, w: 130, kind: 'fels' });
-    v.g0 = G0; this.sternweg([G0 - 190, y - 62], [G0 - 50, y - 74], [G0 + 20, y - 40], [G0 + 48, y + 40], [G0 + 96, y + 104], [G0 + 190, y + 150], [G0 + 250, y + 236], [G0 + 420, y + 240]);
+    const y = this.y, T = 300, W = 710, G0 = this.x; this.y = y + T; this._p(W - 10, () => this.y); const v = this.hohl('hoehle', 800, y + T, () => y, { yo: y }), X = v.x0; Object.assign(v, { fall: X - 84, g0: G0, yw: y + T - 42 }); v.decken.push([X, X + 800, y + 26]); this.plats.push({ x: X - 4, y, w: 826, kind: 'unsichtbar', haut: v });
+    v.felsen = [[82, 146, 2, 0], [226, -4, 0, 0], [474, -4, 1, 0], [350, 226, 3, .4]].map(([x, h, n, ph]) => ({ x: G0 + x, y: y + h, n, ph }));      // Mitte, Oberkante, Bild, Takt der Schaumringe
+    for (const f of v.felsen) { const w = [140, 140, 112, 92][f.n]; this.plats.push({ x: f.x - w / 2, y: f.y, w, kind: 'unsichtbar' }); }
+    this.sternweg([G0 - 190, y - 62], [G0 - 50, y - 74], [G0 + 30, y - 40], [G0 + 82, y + 66], [G0 + 210, y + 120], [G0 + 354, y + 160], [G0 + 470, y + 196], [G0 + 640, y + 230]);
     return this.drinsterne(v, [60, y + 240], [130, y + 240], [200, y + 240], [270, y + 240], [340, y + 215], [410, y + 200], [480, y + 215], [550, y + 240]).tor(v, 690, y + T, [X + 860, y]);
   },
   // Vulkan: der Weg führt über den Berg, das Tor liegt unten in der Magmakammer
@@ -58,6 +59,7 @@ const imVersteck = {
 };
 const versteckBreit = (v, y) => lerp(166, 112, sat((v.yu - y) / 654));      // halbe Innenbreite des Leuchtturms
 function versteckSchritt(dt) {
+  baden(dt);
   for (const v of G.L.verst) {
     if (v.x1 < G.cam.x - 400 || v.x0 > G.cam.x + VW + 400) { v.a = 1; continue; } let da = 0;
     for (const p of G.P) {
@@ -72,7 +74,7 @@ function versteckSchritt(dt) {
     if (v.luke && !v.offen) for (const p of G.P) if (p.on === v.klappe && (p.pad.d && (Math.abs(p.vx) < 170 || p.slide < .15) || p.st)) { v.offen = 1; v.klappe.gone = 1; p.on = null; p.gr = false; p.vx *= .15; p.st = 0; p.slide = 0; Sound.play('crate'); Sound.play('check'); shake(5); burst(v.luke.x + 62, v.yo, 18, ['#ffe14a', '#fff', '#ffb01f'], { k: 'star', v: 340 }); }
     if (v.luke && !v.offen && v.haus.a < .4 && Math.random() < dt * 9) part({ x: v.luke.x + rand(6, v.luke.w - 6), y: v.yo - 8, vy: rand(-90, -30), l: .8, r: rand(3, 5), c: '#ffe14a', k: 'star' });
     if (v.art === 'vulkan' && Math.random() < dt * 16) { const X = (v.x0 + v.x1) / 2, n = Math.random() < .2; part({ x: X + rand(-70, 70), y: v.rand + rand(20, 120), vx: rand(-16, 16), vy: rand(-170, -80), l: rand(.8, 1.7), r: n ? rand(9, 15) : rand(4, 7), c: n ? '#e8dfe6' : pick(['#ffe14a', '#fff', '#8ff0ff', '#ffb0e0']), k: n ? 'puff' : 'star' }); }
-    if (v.fall && Math.random() < dt * 40) part({ x: v.fall + rand(-70, 70), y: v.yu - rand(0, 14), vx: rand(-150, 150), vy: rand(-260, -60), g: 760, l: rand(.4, .8), r: rand(4, 8), c: pick(['#fff', '#bdf3ff', '#5fd9f0']), k: 'spray' });
+    if (v.fall && Math.random() < dt * 7) { const h = rand(260, 400); part({ x: v.fall + rand(-80, 50), y: v.yw - 6, vx: rand(-150, 60), vy: -h, g: 900, l: h / 450, r: rand(3, 6), c: pick(['#fff', '#bdf3ff', '#5fd9f0']), k: 'spray' }); }
   }
 }
 // Sichtbarer Boden unter jemandem, der oben über einen Hohlraum läuft
@@ -80,10 +82,17 @@ const obenauf = (x, y) => { const v = G.L.verst.find(q => q.top && x > q.x0 && x
 
 // ---------- Zeichnen in drei Schichten: hinter dem Boden, auf dem Boden, vor den Figuren ----------
 const verstNah = c => G.L.verst.filter(v => v.x1 > G.cam.x - 620 && v.x0 < G.cam.x + VW + 620);
-function wasser(c, x, y0, y1, t) { c.save(); c.beginPath(); c.rect(x - 67, y0, 134, y1 - y0); c.clip(); for (let y = y0 - 600 + (t * 560) % 600; y < y1; y += 600) put(c, 'fallwasser', x, y); c.restore(); for (const s of [-1, 1]) ln(c, INK, 4, x + s * 66, y0, x + s * 66, y1); }
+// Wasserstrahl: das Bild läuft endlos nach unten; oben und unten zeichnen dieselbe Bahn, damit keine Naht entsteht
+function wasser(c, x, y0, y1, t) { c.save(); c.beginPath(); c.rect(x - 100, y0, 200, y1 - y0); c.clip(); for (let y = Math.floor((y0 - t * 560) / 600) * 600 + t * 560; y < y1; y += 600) put(c, 'fallwasser', x, y); c.restore(); }
+const imBecken = (x, y) => (G.L.verst || []).find(v => v.fall && x > v.g0 + 6 && x < v.x0 + 4 && y > v.yw + 6);
+function baden(dt) { // Platschen beim Hineinspringen und Waten
+  for (const p of G.P) {
+    const v = !p.bub && imBecken(p.x, p.y); if (v && !p.bad) { if (p.vy > 150 || p.air > .15) Sound.play('splash'); platsch(p.x, v.yw, 'gischt', 1); burst(p.x, v.yw, 12, ['#fff', '#8fe6f5', '#4fc0e8'], { up: 260, v: 190, g: 1000, k: 'spray' }); } if (v && !p.ko && Math.abs(p.vx) > 70 && (p.badT = (p.badT || 0) - dt) < 0) { p.badT = .17; for (let i = 0; i < 2; i++) part({ x: p.x + rand(-16, 16), y: v.yw - 2, vx: p.vx * .35 + rand(-70, 70), vy: rand(-230, -110), g: 900, l: rand(.3, .5), r: rand(3, 6), c: '#8fe6f5', k: 'spray' }); } p.bad = !!v;
+  }
+}
 function versteckHinten(c, t) {
   for (const v of verstNah()) {
-    if (v.art === 'hoehle') { const x = v.fall - 272.5; put(c, 'vschlucht', v.g0 - 14, v.yo); put(c, 'fallfels', x, v.yu + 3); wasser(c, v.fall, v.yu - 606, v.yo + 8, t); }
+    if (v.art === 'hoehle') { put(c, 'vlagune', v.g0 - 6, v.yo); put(c, 'fallfels', v.fall - 272.5, v.yu + 3); wasser(c, v.fall, v.yu - 640, v.yu - 20, t); put(c, 'vlippe', v.fall, v.yu - 640); }
     if (v.art === 'turm') { shadow(c, v.c, v.yu - 2, 200); put(c, 'leucht', v.c, v.yu + 2); const y = v.yu - 730; glow(c, v.c, y, 150 + Math.sin(t * 2.6) * 26, '#ffe9a0', .8); if (v.a > .5) glow(c, v.c, v.yu - 60, 96, '#ffd25e', .5 + .2 * Math.sin(t * 4)); }
     if (v.art === 'wolke') { const y = v.yu; put(c, 'riese', v.c, y); if (v.a > .5) glow(c, v.c - 2, y - 40, 110, FARBEN[Math.floor(t * 3) % 6], .55); }
     if (v.a < .985 && !v.top) { c.globalAlpha = 1 - v.a; put(c, v.art === 'turm' ? 'leuchtin' : 'riesein', v.c, v.yu + (v.art === 'turm' ? 2 : 0)); c.globalAlpha = 1; }
@@ -96,7 +105,8 @@ function versteckMitte(c, t) {
       if (a > .015) { c.globalAlpha = a; c.fillStyle = '#3f3f78'; c.fillRect(v.luke.x, v.yo + 1, v.luke.w, 30); put(c, 'vkeller', v.x0, v.yo + 24); for (const s of [0, 1]) ln(c, INK, 4, v.luke.x + s * v.luke.w, v.yo + 2, v.luke.x + s * v.luke.w, v.yo + 26); c.globalAlpha = 1; }
       const X = v.luke.x + v.luke.w / 2; c.globalAlpha = sat(1.1 - v.haus.a * 1.1); if (v.haus.a > .97); else if (v.offen) put(c, 'luke', X, v.yo + 6, 1); else { glow(c, X, v.yo - 10, 100, '#ffd23e', .5 + .25 * Math.sin(t * 4)); put(c, 'luke', X, v.yo + 6); const y = v.yo - 62 + Math.sin(t * 5) * 7; toon(c, [[pa(`M${X - 13} ${y - 26} H${X + 13} V${y - 4} H${X + 28} L${X} ${y + 24} L${X - 28} ${y - 4} H${X - 13}Z`), '#ffc928']], 5); } c.globalAlpha = 1;
     }
-    if (v.art === 'hoehle' && a > .015) { c.globalAlpha = a; put(c, 'vhoehle', v.x0, v.yo); c.globalAlpha = 1; } if (v.fall) put(c, 'vteich', v.fall - 62, v.yu - 3);
+    if (v.art === 'hoehle' && a > .015) { c.globalAlpha = a; put(c, 'vhoehle', v.x0, v.yo); c.globalAlpha = 1; }
+    if (v.fall) for (const f of v.felsen) { put(c, 'vsaeule', f.x, f.y, f.n); put(c, 'vring', f.x, v.yw + 2, Math.floor(t * 2.6 + f.ph * 4) % 4, [1, 1, .84, .7][f.n]); }
     if (v.art === 'vulkan') {
       const X = (v.x0 + v.x1) / 2; put(c, 'flanke', v.x0, v.rand); put(c, 'flanke', v.x1, v.rand, 0, 1, -1); if (a > .015) { c.globalAlpha = a; put(c, 'vmagma', v.x0, v.rand); put(c, 'krater', X - 88, v.rand, 0); put(c, 'krater', X + 88, v.rand, 1); } c.globalAlpha = v.a; if (v.a > .015) put(c, 'schlund', X, v.rand); c.globalAlpha = 1; glow(c, X, v.rand + 70, 150 + 14 * Math.sin(t * 2), '#ffd76a', v.a * .45);
     }
@@ -118,7 +128,8 @@ function versteckBlick() {
 function versteckVorn(c, t) { // das Wasser fällt vor den Figuren herunter
   versteckGlitzern(c, t);
   for (const v of verstNah()) if (v.fall) {
-    const drin = G.P.some(p => Math.abs(p.x - v.fall) < 96 && p.y > v.yo + 40); v.w = lerp(v.w ?? 1, drin ? .62 : 1, .15); c.globalAlpha = v.w; wasser(c, v.fall, v.yo + 6, v.yu - 2, t); c.globalAlpha = 1;
-put(c, 'vgischt', v.fall, v.yu + 6, Math.floor(t * 9) % 4);
+    const drin = G.P.some(p => Math.abs(p.x - v.fall) < 96 && p.y > v.yo + 40); v.w = lerp(v.w ?? 1, drin ? .62 : 1, .15); c.globalAlpha = v.w; wasser(c, v.fall, v.yo + 6, v.yu - 20, t); c.globalAlpha = 1;
+    for (const p of G.P) if (!p.bub && imBecken(p.x, p.y)) put(c, 'vring', p.x, v.yw + 2, Math.floor(t * (Math.abs(p.vx) > 60 ? 9 : 3)) % 4, .52);
+    c.save(); c.beginPath(); c.rect(v.g0, v.yo, v.x0 - v.g0 - 6, 400); c.clip(); put(c, 'vgischt', v.fall, v.yw + 16 + Math.sin(t * 5) * 1.5, Math.floor(t * 9) % 4, 1.02); c.restore(); put(c, 'vbecken', v.g0, v.yw);
   }
 }
