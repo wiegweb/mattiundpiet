@@ -29,7 +29,7 @@ const punkte = (sterne, schaetze, zeit, g) => Math.round((sterne * 10 + schaetze
 // ---------- Spielstand (nur auf diesem Gerät) ----------
 const Save = {
   key: 'matti-piet-v1',
-  neu: () => ({ done: {}, best: {}, items: {}, bank: 0, hats: ['none'], hat: { matti: 'none', piet: 'none' }, specials: [], spez: { matti: null, piet: null }, hero: 'matti', two: false, wechsel: false, music: true, sfx: true, grade: { matti: 1, piet: 1 }, hs: {}, bonus: {}, all: false, eltern: false, bossfrei: false, intro: false }),
+  neu: () => ({ done: {}, best: {}, items: {}, bank: 0, hats: ['none'], hat: { matti: 'none', piet: 'none' }, specials: [], spez: { matti: null, piet: null }, hero: 'matti', two: false, wechsel: false, music: true, sfx: true, grade: { matti: 1, piet: 1 }, hs: {}, bonus: {}, all: false, eltern: false, bossfrei: false, intro: false, karten: {} }),
   load() { this.d = this.neu(); try { const j = JSON.parse(localStorage.getItem(this.key)); if (j) { const N = { viking: 'knight', capt: 'astro', prop: 'ninja', shades: 'hero', crown: 'king' }, WEG = { xmas: 0, king: 90, astro: 300 }, alle = [...new Set((j.hats || []).map(h => N[h] || h))], u = h => { h = N[h] || h; return h in WEG ? 'none' : h; }; this.d = { ...this.d, ...j, hats: [...new Set(['none', ...alle.map(u)])], bank: (j.bank || 0) + alle.reduce((a, h) => a + (WEG[h] || 0), 0) /* abgeschaffte Kostüme: Sterne zurück */, hat: { matti: u(j.hat?.matti || 'none'), piet: u(j.hat?.piet || 'none') } }; const it = this.d.items.ost; if (it?.length > 3) this.d.items.ost = [it[0], it[1], it[3]];
     const alt = j.grad ?? (j.easy === false ? 1 : 0); if (!j.grade) this.d.grade = { matti: alt, piet: alt }; delete this.d.easy; delete this.d.grad;          // früher nur 5 oder 3 Herzen
     if (!j.eltern) this.d.all = false;          // „Alle Level öffnen“ gibt es nur noch mit dem Elterncode
@@ -69,14 +69,14 @@ const Input = {
     let g = []; try { g = [...(navigator.getGamepads?.() || [])].filter(Boolean); } catch (e) { } if (!g.length) return;
     const b = n => g.some(p => p.buttons[n]?.pressed), a = (i, v) => g.some(p => (p.axes[i] || 0) * v > .55), jetzt = { l: b(14) || a(0, -1), r: b(15) || a(0, 1), o: b(12) || a(1, -1), u: b(13) || a(1, 1), ok: b(0), zur: b(1), start: b(9) }, neu = k => jetzt[k] && !this.gm[k];
     const start = neu('start'), l = neu('l'), r = neu('r'), o = neu('o'), u = neu('u'), ok = neu('ok'), zur = neu('zur'); this.gm = jetzt; if (start && (!UI.cur || UI.cur === 'pause')) { UI.togglePause(); return; } if (!UI.cur) return;
-    if (UI.cur === 'tk') { if (ok || start || zur || o) UI.karteZu(); return; }
+    if (UI.cur === 'tk') { if (ok || start || zur) UI.karteZu(); return; }
     if (l || r || o || u || ok || zur) document.body.classList.add('tastatur'); if (l || r || o || u) UI.nav(r - l, u - o); else if (ok || start) UI.ok(); else if (zur) UI.back();
   }
 };
 addEventListener('keydown', e => {
   Sound.unlock(); const menu = window.UI?.cur, pfeil = /^Arrow/.test(e.code); document.body.classList.add('tastatur');
   if (pfeil || (e.code === 'Space' && !menu)) e.preventDefault();          // im Menü drückt die Leertaste den gewählten Knopf
-  if (menu === 'tk') { e.preventDefault(); if (!e.repeat) UI.karteZu(); return; }        // Erklärkarte: jede Taste bestätigt
+  if (menu === 'tk') { e.preventDefault(); if (!e.repeat && ['Enter', 'NumpadEnter', 'Space', 'Escape', 'KeyX'].includes(e.code)) UI.karteZu(); return; }        // Infokarte: zu geht sie erst, wenn der Balken voll ist
   if (menu && pfeil) UI.nav((e.code === 'ArrowRight') - (e.code === 'ArrowLeft'), (e.code === 'ArrowDown') - (e.code === 'ArrowUp'));
   if (e.repeat) return; if (!menu) Input.keys[e.code] = Input.tipp[e.code] = 1;
   if (e.code === 'Escape') UI.back(); else if (e.code === 'KeyP') UI.togglePause();
