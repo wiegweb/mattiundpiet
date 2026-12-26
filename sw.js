@@ -126,10 +126,10 @@ const LISTE = {
 "fonts/barlow-condensed-latin-700-normal.woff2": "3787a5a419171630",
 "fonts/barlow-condensed-latin-800-italic.woff2": "59b48100622b2dea",
 "fonts/barlow-condensed-latin-900-italic.woff2": "b58672f4b4057243",
-"game.js": "454f46c5e143059d",
+"game.js": "5ba5a46e2d986c95",
 "icon-192.png": "ff9d56ea9d61de47",
 "icon-512.png": "698f0a26726252cd",
-"index.html": "8de58587b903b670",
+"index.html": "280351fbcbce2493",
 "karten/atl_dose.webp": "dfc782de715e491f",
 "karten/atl_ducken.webp": "d52e5a5195f038b2",
 "karten/atl_spuck.webp": "7595928f3002f9a0",
@@ -169,7 +169,7 @@ const LISTE = {
 "strand.js": "d8a600fbcc775bca",
 "style.css": "ed8c907a3d414fcf",
 "thai.js": "a9d70b8149573977",
-"ui.js": "23ffb0da6a8e4333",
+"ui.js": "a12b1ace1e2447b6",
 "wesen.js": "5d39f3d11549eb68",
 "world.js": "6eb3458ec4229ee2"
 };

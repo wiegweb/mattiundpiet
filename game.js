@@ -1,7 +1,6 @@
 // ============ Spiel: Physik, Gegner, Kamera, Ablauf ============
 const cvs = $('game'), ctx = cvs.getContext('2d', { alpha: false });
 const SIZE = { matti: 1.05, piet: .9 };          // Matti ist zwei Jahre älter und etwas größer
-const groesse = w => SIZE[w] * (figKey(w) === 'piet_batman' ? .88 : 1);     // als Batman sehen beide gleich aus, da ist Piet deutlich kleiner
 const NAMES = { matti: 'Matti', piet: 'Piet' };
 const G = { st: 'title', t: 0, L: null, P: [], parts: [], pops: [], shots: [], cam: { x: 0, y: 0, sh: 0 }, zoom: 1, stars: 0, items: [0, 0, 0], time: 0, paused: false, bgA: null, bgB: null, bgT: 1 };
 let W = 1, HH = 1, VW = 1280, VH = 720, S = 1, GL = .8, portrait = false, cap = 1080;
@@ -232,7 +231,7 @@ function poseOf(p) {
   return o;
 }
 function drawActor(c, o, a = 1) {
-  const z = groesse(o.who); c.save(); c.globalAlpha *= a; c.translate(o.x, o.y); c.scale(z, z); const h = { ...o, x: 0, y: 0, a: undefined }; if (a < 1) h.a = a;
+  const z = SIZE[o.who]; c.save(); c.globalAlpha *= a; c.translate(o.x, o.y); c.scale(z, z); const h = { ...o, x: 0, y: 0, a: undefined }; if (a < 1) h.a = a;
   if (o.m === 'surf') { // Figur samt Brett ist ein Bild
     c.rotate((o.tilt || 0) + .09); if (o.an === 'salto') { c.translate(0, -46); c.rotate(o.rot); c.translate(0, 46); } h.an = 'surf'; drawHero(c, o.who, { ...h, tilt: 0, rot: 0, y: 6 }); }
   else if (o.m === 'skate' || o.m === 'sand') { c.rotate(o.tilt || 0); const n = o.m === 'sand' ? 'gleiter' : 'board', by = -4, lift = o.m === 'sand' ? -11 : -17; h.an = h.an === 'hurt' ? 'hurt' : 'skate'; if (o.gz && o.an === 'board') { c.rotate(Math.sin(o.t * 7) * .035); if (grindBild(c, o.who, GRINDS[o.gz] + (Math.sin(o.t * 9) > 0 ? 1 : 0))) { c.restore(); return; } } if (o.tr && o.an === 'board') trickBild(c, o.who, o.tr, o.t); else if (o.m === 'skate' && brettBild(c, o.who, { ...o, a: h.a })); else if (o.an === 'salto') { put(c, n, 0, by - 8, brettV(o.who), 1, 1, -o.rot * 2); drawHero(c, o.who, { ...h, tilt: 0, y: lift - 8 }); } else { put(c, n, 0, by, brettV(o.who)); drawHero(c, o.who, { ...h, tilt: 0, y: lift }); } }
