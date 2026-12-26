@@ -6,11 +6,13 @@ Object.assign(Bau.prototype, {
   roll(w, drop, amp = 0, n = 1) { const y = this.y; this._p(w, t => y + drop * t - amp * (1 - Math.cos(TAU * n * t)) / 2); this.y = y + drop; return this; },
   mulde(w, d) { const y = this.y; return this._p(w, t => y + d * (1 - (2 * t - 1) ** 2)); },                  // Halfpipe: am Rand hebt man ab
   tief(d) { this.y += d; return this; },                                                                     // Absatz nach unten
-  flug(n, vx = 900) { const [y, k] = this.kante, v = Math.min(1020, vx * k * 2.05); for (let i = 0; i < n; i++) { const t = .12 + i * .1; this.stars.push({ x: this.x + vx * t, y: y - 56 - v * t + 1150 * t * t }); } return this; },      // Sterne auf der Flugbahn hinter einer Schanze
+  flug(n, vx = 900) { vx *= this.flott || 1; const [y, k] = this.kante, v = Math.min(1020, vx * k * 2.05); for (let i = 0; i < n; i++) { const t = .12 + i * .1; this.stars.push({ x: this.x + vx * t, y: y - 56 - v * t + 1150 * t * t }); } return this; },      // Sterne auf der Flugbahn hinter einer Schanze
   spur(w, n = 8, h = 50) { return this.hug(80, h, n, (w - 160) / Math.max(1, n - 1)); },                     // n Sterne auf den nächsten w Einheiten
   turbo(dx) { return this.ent('turbo', dx); },
   looping(dx, R = 165) { this.ent('looping', dx, undefined, { R }); for (let i = 1; i < 8; i++) { const a = i * TAU / 8; this.star(dx + Math.sin(a) * (R - 52), R + Math.cos(a) * -(R - 52)); } return this; },
-  wurf(dx, up = 1250, v = 0) { this.ent('katapult', dx, undefined, { up, v }); for (let i = 1; i < 9; i++) { const t = i * .12; this.star(dx + 950 * t, 60 + up * t - 1050 * t * t); } return this; },
+  wurf(dx, up = 1250, v = 0) { this.ent('katapult', dx, undefined, { up, v }); for (let i = 1; i < 9; i++) { const t = i * .12; this.star(dx + 950 * (this.flott || 1) * t, 60 + up * t - 1050 * t * t); } return this; },
+  spritzer(up, vx) { // hinter einer Schanze: tiefer steht ein Elefant und spritzt; der Strahl trägt einen hoch über ihn hinweg
+    this.tief(150).ent('katapult', 190, undefined, { up, v: 5 }); for (let i = 1; i < 10; i++) { const t = i * .12; this.star(190 + vx * t, 470 + up * t - 1150 * t * t); } return this; },
   gelaender(dx, w, sl, h = 74) { return this.plat(dx, h - sl * dx, w, 'rail', { sl }); }      // sl = Gefälle des Bodens darunter, h = Höhe über dem Boden
 });
 
@@ -42,9 +44,9 @@ const BONUS = {
     }
   },
   dus: {
-    name: 'Skatepark am Rhein', sub: 'Halfpipes, Loopings und Downhill', tempo: 1.63,
+    name: 'Skatepark am Rhein', sub: 'Halfpipes, Loopings und Downhill', tempo: 1.22, zug: .6,
     build(b) {
-      b.mat = 'promenade'; b.zone({ mode: 'skate', bg: 'dus1', hot: 1 });
+      b.flott = .78; b.mat = 'promenade'; b.zone({ mode: 'skate', bg: 'dus1', hot: 1 });      // flott: Sternbögen passend zum gemütlichen Tempo
       b.d('laterne', 120).d('baum', 330, 0).turbo(420).flat(640).spur(520, 6).slope(520, -330).turbo(120).flat(420);
       for (let i = 0; i < 3; i++) b.spur(900, 6).mulde(900, 170).flat(130);                                   // Halfpipes
       b.d('laterne', 100).kick(200, 90).flug(7).flat(900).gelaender(60, 1700, 0).row(90, 112, 25, 66).d('baum', 500, 1).d('laterne', 1100).flat(2100);
@@ -59,13 +61,13 @@ const BONUS = {
       const gasse = (w, sl, v) => { for (let x = 100; x < w - 100; x += 178) b.d('haus', x, (v + Math.round(x / 178)) % 11, { dy: 28 + sl * 90 }); };
       b.turbo(100).flat(300); gasse(2600, .3, 0); b.spur(2600, 9).roll(2600, 780, 60, 3);
       b.kick(200, 100).tief(120).flug(8, 980).roll(1500, 420).turbo(100); b.gelaender(120, 1500, .28).row(140, 90, 1).roll(2000, 560); gasse(1900, .42, 5); b.spur(1900, 7).roll(1900, 800, 70, 2);
-      b.kick(240, 130).tief(260).flug(9, 1050).gap(700, 'void').roll(1400, 420).flat(300).turbo(60).looping(520, 190).flat(1000);
+      b.kick(240, 130).tief(260).flug(9, 1050).gap(420, 'void').roll(1400, 420).flat(300).turbo(60).looping(520, 190).flat(1000);
       gasse(3000, .36, 3); b.spur(3000, 9).roll(3000, 1080, 110, 4).kick(240, 120).tief(200).flug(9, 1050).roll(1600, 520).flat(500);
       // Medienhafen
       b.mat = 'promenade'; b.zone({ mode: 'skate', bg: 'dus2', hot: 1 });
       b.d('baum', 200, 0).d('laterne', 420).turbo(500).flat(700).kick(200, 100).flug(5).gap(1900).plat(-1450, 0, 400, 'schiff', { ax: 0, ay: 10, T: 3 }).plat(-700, 10, 400, 'schiff', { ax: 0, ay: 10, T: 3, ph: .4 }).row(-1400, 56, 4, 80).arc(-980, 90, 260, 70, 5).row(-640, 66, 4, 80).flat(400);
       b.wurf(300, 1300, 0).ent('ring', 760, 330).flat(1700).mulde(900, 180).flat(120).turbo(200).looping(700).looping(1220, 190).flat(1700).kick(240, 130).flug(9, 1000).flat(900);
-      b.zone({ mode: 'foot', bg: 'dus2', hot: 1 }); b.goal(330).d('baum', 120, 0).d('laterne', 640).d('baum', 980, 1).flat(1500);
+      b.zone({ mode: 'foot', bg: 'dus2', hot: 1 }); b.goal(90).d('baum', 400, 0).d('laterne', 640).d('baum', 980, 1).flat(1500);
     }
   },
   atl: {
@@ -109,10 +111,10 @@ const BONUS = {
       const wald = w => { for (let x = 120; x < w - 80; x += 330) b.d(['banane', 'kopalme', 'farn', 'brocken'][Math.round(x / 330) % 4], x, Math.round(x / 330) % 2, { dy: 14 }); return b.affe(190, 290); };
       b.mat = 'grass'; b.zone({ mode: 'surf', bg: 'tha2', hot: 1 });
       b.ent('wasserfall', 140, 0, { w: 220, h: 480 }).d('farn', 420, 1).flat(600).slope(500, -160); bach(2500, 460, 36);
-      b.kick(240, 110).tief(140).flug(8, 950); wald(500).slope(500, -120).turbo(80); bach(2300, 700, 45); b.flat(140).wurf(260, 1300, 4).ent('ring', 800, 390).tief(0).flat(300).slope(400, -90);
+      b.kick(240, 110).tief(140).flug(8, 950); wald(500).slope(500, -120).turbo(80); bach(2300, 700, 45); b.flat(140).kick(280, 150).spritzer(1300, 1120).ent('ring', 830, 765).flat(560).slope(400, -90);
       bach(3000, 720, 70, 9); b.kick(260, 130).tief(260).flug(9, 1050).gap(720).ent('wasserfall', -360, -60, { w: 260, h: 420 }); wald(500).slope(500, -140).turbo(100);
       b.zone({ mode: 'surf', bg: 'tha2', hot: 1 }); bach(3200, 1900, 30, 11); b.flat(120).kick(280, 150).tief(320).flug(11, 1200).gap(700).slope(500, -160).ent('ring', -300, 300);
-      for (let i = 0; i < 3; i++) { b.flat(120).wurf(220, 1050, 4).tief(0).flat(260).slope(360, -70); bach(1150, 260, 30, 5); }
+      for (let i = 0; i < 3; i++) { if (i === 1) b.flat(80).kick(260, 140).spritzer(1150, 1100).flat(560).slope(360, -70); else b.flat(120).wurf(220, 1050, 4).tief(0).flat(260).slope(360, -70); bach(1150, 260, 30, 5); }
       b.ent('ballon', 900, 240); bach(3200, 640, 85, 10); b.kick(240, 120).tief(200).flug(9, 1000); wald(500).slope(500, -170).turbo(80); bach(2400, 820, 40);
       b.mat = 'sand'; b.zone({ mode: 'surf', bg: 'tha3', hot: 1 }); b.kick(260, 130).tief(160).flug(9, 1000).slope(900, -200).turbo(100).flat(200); b.ent('ring', 700, 320).ent('ring', 1100, 240).ent('ballon', 1700, 260); bach(3000, 60, 100, 10); b.kick(260, 120).flug(8, 950).d('kopalme', 520, 0).d('huette', 820).flat(1200);
       b.zone({ mode: 'foot', bg: 'tha3', hot: 1 }); b.goal(330).d('kopalme', 620, 1).flat(760).brettschaukel(360, { land: 1 }).d('kopalme', 240, 2).flat(500);
@@ -153,7 +155,7 @@ Object.assign(E, {
     d(c, e) { const w = 34 + e.name.length * 17; toon(c, [[rr(e.x - w / 2 + 10, e.y - 96, 9, 98, 3), '#8a5a30'], [rr(e.x + w / 2 - 19, e.y - 96, 9, 98, 3), '#8a5a30'], [rr(e.x - w / 2, e.y - 126, w, 50, 9), '#fffdf4']], 3.6); c.fillStyle = '#1f6fb8'; c.font = 'italic 800 34px "Barlow Condensed", sans-serif'; c.textAlign = 'center'; c.fillText(e.name, e.x, e.y - 90); }
   },
   turbo: {
-    u(e) { for (const p of G.P) if (p.gr && Math.abs(p.x - e.x) < 70 && Math.abs(p.y - e.y) < 60 && !((p.boost || 0) > .9)) { p.boost = 1.15; p.vx = Math.max(p.vx, 820); Sound.play('dash'); burst(p.x - 30, p.y - 14, 10, ['#ffe14a', '#fff', '#ff9a3c'], { k: 'star', v: 260 }); } },
+    u(e) { for (const p of G.P) if (p.gr && Math.abs(p.x - e.x) < 70 && Math.abs(p.y - e.y) < 60 && !((p.boost || 0) > .9)) { p.boost = 1.15; p.vx = Math.max(p.vx, G.bonus?.zug ? 700 : 820); Sound.play('dash'); burst(p.x - 30, p.y - 14, 10, ['#ffe14a', '#fff', '#ff9a3c'], { k: 'star', v: 260 }); } },
     d(c, e, t) { const s = clamp((G.L.raw(e.x + 40) - G.L.raw(e.x - 40)) / 80, -1.5, 1.5) || 0; c.save(); c.transform(1, s, 0, 1, e.x, e.y); toon(c, [[pl(-76, 3, -66, -9, 66, -9, 76, 3), '#27304f']], 3.4); for (let i = 0; i < 4; i++) { const an = Math.floor(t * 12) % 4 === i, x = -52 + i * 30; c.fillStyle = an ? '#fff' : '#ffc928'; c.fill(pl(x - 8, 0, x + 4, 0, x + 14, -3.5, x + 6, -7, x - 6, -7, x + 4, -3.5)); } c.restore(); glow(c, e.x, e.y - 14, 90, '#ffc928', .45); }
   },
   looping: {
@@ -164,10 +166,10 @@ Object.assign(E, {
         for (let i = 0; i < 16; i++) { const a = (i + .5) * TAU / 16, X = e.x + Math.cos(a) * (R + 9), Y = y + Math.sin(a) * (R + 9); c.fillStyle = INK; dot(c, X, Y, 4.6); c.fillStyle = '#e8edf8'; dot(c, X, Y, 2.8); } }
     }
   },
-  katapult: { // v: 0 Sprungfeder, 1 Windstoß, 2 Geysir, 3 Wolke, 4 Sprungblume
+  katapult: { // v: 0 Sprungfeder, 1 Windstoß, 2 Geysir, 3 Wolke, 4 Sprungblume, 5 Elefant mit Dauerstrahl
     u(e, dt) {
       e.n = e.n || []; e.sq = lerp(e.sq || 0, 0, 1 - Math.exp(-5 * dt));
-      for (const p of G.P) if (!e.n[p.i] && !p.bub && Math.abs(p.x - e.x) < 60 && p.y > e.y - 70) { e.n[p.i] = 1; e.sq = 1; p.vy = -e.up; p.gvy = 0; p.gr = false; p.on = null; p.dj = true; p.air = 0; p.boost = 1; p.rot = 0; p.tr = null; if (p.mode !== 'surf') { p.rv = TAU / .8; p.trick = 1; } shake(6); Sound.play('boing'); Sound.play('geyser'); burst(p.x, p.y, 20, e.v === 2 ? ['#fff', '#dfe8f2'] : ['#fff', '#ffe14a', '#8ff0ff'], { v: 380, k: 'star' });  }
+      for (const p of G.P) if (!e.n[p.i] && !p.bub && Math.abs(p.x - e.x) < 60 && (e.v === 5 ? p.y > e.y - 900 : p.y > e.y - 70)) { e.n[p.i] = 1; e.sq = 1; p.vy = -e.up; p.gvy = 0; p.gr = false; p.on = null; p.dj = true; p.air = 0; p.boost = 1; p.rot = 0; p.tr = null; if (p.mode !== 'surf') { p.rv = TAU / .8; p.trick = 1; } shake(6); Sound.play('boing'); Sound.play('geyser'); if (e.v === 5) burst(p.x, p.y, 22, ['#fff', '#bdefff', '#7cd4f5'], { v: 420, up: 260, g: 900, k: 'spray' }); burst(p.x, p.y, e.v === 5 ? 8 : 20, e.v === 2 ? ['#fff', '#dfe8f2'] : ['#fff', '#ffe14a', '#8ff0ff'], { v: 380, k: 'star' });  }
       if (e.v === 1) part({ x: e.x + rand(-60, 40), y: e.y - rand(0, 30), vx: rand(60, 220), vy: rand(-620, -260), l: .7, r: rand(6, 13), c: pick(['#ffeec2', '#fff']), k: 'puff' });
     },
     d(c, e, t) {
@@ -181,7 +183,7 @@ Object.assign(E, {
     d(c, e, t) { for (let i = 0; i < 3; i++) { const u = (t * .45 + i / 3) % 1, a = Math.min(1, Math.sin(u * Math.PI) * 1.6); c.save(); c.globalAlpha *= a; c.translate(e.x + (i - 1) * 46, e.y + 40 - u * 520); c.scale(Math.floor(t * 7 + i) & 1 ? -1 : 1, 1); put(c, 'boee', 0, 0); c.restore(); } }
   }
 });
-E.katapult.d = (alt => function (c, e, t) { if (e.v !== 4) { alt.call(this, c, e, t); return; } const q = e.sq || 0; shadow(c, e.x, e.y - 2, 100); c.save(); c.translate(e.x, e.y + 5); c.rotate(Math.sin(t * 2 + e.x) * .012); put(c, 'blume', 0, 0, q > .55 ? 1 : 0, 1, 1 + (q > .55 ? 0 : Math.sin(q * 18) * q * .5)); c.restore(); })(E.katapult.d);      // v 4: Sprungblume
+E.katapult.d = (alt => function (c, e, t) { if (e.v === 5) { elefantBild(c, e, t, 203 * ELE + 225 + Math.sin(t * 9) * 12 + (e.sq || 0) * 60); return; } if (e.v !== 4) { alt.call(this, c, e, t); return; } const q = e.sq || 0; shadow(c, e.x, e.y - 2, 100); c.save(); c.translate(e.x, e.y + 5); c.rotate(Math.sin(t * 2 + e.x) * .012); put(c, 'blume', 0, 0, q > .55 ? 1 : 0, 1, 1 + (q > .55 ? 0 : Math.sin(q * 18) * q * .5)); c.restore(); })(E.katapult.d);      // v 4: Sprungblume
 HINTEN.looping = HINTEN.turbo = HINTEN.thermik = HINTEN.insel = 1;
 
 function loopFahrt(p, dt) { // einmal innen im Kreis herum

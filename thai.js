@@ -27,6 +27,12 @@ Object.assign(Bau.prototype, {
   astschaukel(dx, o) { return this.d('astbaum', dx).schaukel(dx + 340, 372, 258, o); }
 });
 
+function elefantBild(c, e, t, hh) { // hh: Höhe des Strahls über dem Boden
+  const T = 203 * ELE, X = e.x + 147 * ELE, h = hh - T, nass = h > 8 || e.act;
+  shadow(c, X, e.y - 2, 110 * ELE); c.save(); c.translate(X + (e.warn ? Math.sin(t * 60) * 1.5 : 0), e.y + 3); c.scale(-ELE, ELE * (1 + (e.warn ? .03 * Math.sin(t * 20) : Math.sin(t * 2) * .008))); put(c, 'ele', 0, 0, nass ? 8 : e.warn ? 7 : 6); c.restore();
+  if (h > 4) { const hoch = h >= 120, v = h < 55 ? 0 : h < 120 ? 1 : [2, 3][Math.floor(t * 8) & 1], q = hoch ? clamp(h / 155, .85, 1.5) : clamp(h / (v ? 138 : 124), .1, 1); c.save(); c.translate(e.x, e.y - T + 4); c.scale(hoch ? Math.max(1.15, q * .95) : Math.max(.5, q), q); put(c, 'ejet', 0, 0, v); c.restore(); }
+}
+
 // ---------- Belebtes ----------
 Object.assign(E, {
   sack: { u(e, dt) { e.sq = lerp(e.sq || 0, 0, 1 - Math.exp(-7 * dt)); bounceOn(e, 60, 88, 1120); }, d(c, e) { shadow(c, e.x, e.y - 2, 74); c.save(); c.translate(e.x, e.y + 3); c.scale(1 + (e.sq || 0) * .16, 1 - (e.sq || 0) * .36); put(c, 'sack', 0, 0); c.restore(); } },
@@ -47,11 +53,7 @@ Object.assign(E, {
   // Rüsselspitze beim Spritzen: 147 vor und 203 über der Körpermitte; ele6 steht, ele7 holt Luft, ele8 spritzt
   elefant: {
     u(e, dt) { e.v = 1; e.top = 203 * ELE + 175; e.fuss = 130; E.geyser.u(e, dt); },
-    d(c, e, t) {
-      const T = 203 * ELE, X = e.x + 147 * ELE, nass = e.act || e.hh > T + 8;
-      shadow(c, X, e.y - 2, 110 * ELE); c.save(); c.translate(X + (e.warn ? Math.sin(t * 60) * 1.5 : 0), e.y + 3); c.scale(-ELE, ELE * (1 + (e.warn ? .03 * Math.sin(t * 20) : Math.sin(t * 2) * .008))); put(c, 'ele', 0, 0, nass ? 8 : e.warn ? 7 : 6); c.restore();
-      const h = e.hh - T; if (h > 4) { const hoch = h >= 120, v = h < 55 ? 0 : h < 120 ? 1 : [2, 3][Math.floor(t * 8) & 1], q = hoch ? clamp(h / 155, .85, 1.2) : clamp(h / (v ? 138 : 124), .1, 1); c.save(); c.translate(e.x, e.y - T + 4); c.scale(hoch ? 1.15 : Math.max(.5, q), q); put(c, 'ejet', 0, 0, v); c.restore(); }
-    }
+    d(c, e, t) { elefantBild(c, e, t, e.hh); }
   },
   // Äffchen: sitzt und mampft; kommt jemand näher, erschrickt es, rennt weg und verschwindet in der nächsten Palme. z: Weg bis zur Palme, h: Höhe der Krone
   affe: {
