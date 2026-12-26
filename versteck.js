@@ -4,7 +4,9 @@
 Object.assign(Bau.prototype, {
   hohl(art, w, boden, top, o = {}) { const X = this.x, i0 = this.H.length, v = { art, x0: X, x1: X + w, yu: boden, top: x => top(clamp(x - X, 0, w)), decken: [], a: 1, ...o }; this._p(w, () => boden); for (let i = i0; i < this.H.length; i++) this.S[i] = top((i - i0 + 1) * ST); this.y = this.H[this.H.length - 1] = top(w); this.verst.push(v); return v; },
   rein(v, dx, y, w, kind, o) { this.plats.push({ x: v.x0 + dx, y, w, kind, nur: v, ...o }); return this; },
-  drinsterne(v, ...P) { for (const [x, y] of P) this.stars.push({ x: v.x0 + x, y, nur: v }); return this; },
+  // Sternspur: Sterne in gleichem Abstand entlang der Punkte [x, y]; eine Lichtwelle läuft in ihre Richtung (sternWelle)
+  sternweg(...P) { let rest = 0; const S = (x, y) => this.stars.push({ x, y, weg: this.wn = (this.wn || 0) + 1 }); S(...P[0]); for (let i = 1; i < P.length; i++) { const [ax, ay] = P[i - 1], [bx, by] = P[i], l = Math.hypot(bx - ax, by - ay); let d = 66 - rest; for (; d <= l; d += 66) S(lerp(ax, bx, d / l), lerp(ay, by, d / l)); rest = l - d + 66; } return this; },
+  drinsterne(v, ...P) { for (const [x, y] of P) this.stars.push({ x: v.x0 + x, y, nur: v, weg: this.wn = (this.wn || 0) + 1 }); return this; },
   tor(v, dx, y, raus) { this.ents.push({ type: 'portal', x: v.x0 + dx, y, nur: v, raus }); return this; },
   // Bunkerkeller: Luke im Boden, darunter drei Etagen; das Tor steht ganz unten
   keller() {
@@ -13,35 +15,37 @@ Object.assign(Bau.prototype, {
     for (const [q, a, b] of [[295, 248, 350], [583, 478, 588]]) { this.rein(v, -10, O + q, a + 10, 'unsichtbar').rein(v, b, O + q, 610 - b, 'unsichtbar'); v.decken.push([X, X + a, O + q + 18], [X + b, X + 600, O + q + 18]); }
     v.decken.push([X, X + L[0], y + 26], [X + L[0] + L[1], X + 600, y + 26]);
     this.rein(v, 392, O + 145, 190, 'holz').rein(v, 204, O + 440, 190, 'holz').rein(v, 392, O + 730, 190, 'holz');
+    this.sternweg([X - 110, y - 60], [X + 400, y - 60], [X + 470, y - 175]).sternweg([X + 492, y - 200], [X + 492, y - 60]);
     return this.drinsterne(v, [492, y + 70], [492, y + 120], [410, O + 245], [330, O + 245], [299, O + 330], [299, O + 385], [380, O + 535], [450, O + 535], [533, O + 620], [533, O + 675], [440, O + 815], [370, O + 815], [300, O + 815]).tor(v, 130, y + 886, [X + 660, y]);
   },
   // Schlucht mit Wasserfall: der Weg führt auf Bambus darüber, unten geht es durch das Wasser in die Höhle
   wasserfall() {
     const y = this.y, T = 300, W = 470, G0 = this.x; this.y = y + T; this._p(W - 10, () => this.y); const v = this.hohl('hoehle', 800, y + T, () => y, { yo: y }), X = v.x0; v.fall = X - 62; v.decken.push([X, X + 800, y + 26]); this.plats.push({ x: X - 4, y, w: 826, kind: 'unsichtbar', haut: v });
     this.plats.push({ x: G0 + 86, y: y - 6, w: 130, kind: 'bambus' }, { x: G0 + 292, y: y - 6, w: 130, kind: 'bambus' }, { x: G0 + 8, y: y + 158, w: 130, kind: 'fels' });
-    for (const [x, q] of [[60, 70], [150, 60], [254, 90], [254, -50], [254, -130], [254, -210], [330, -250], [400, -250]]) this.stars.push({ x: G0 + x, y: y - q });
-    return this.drinsterne(v, [210, y + 230], [290, y + 230], [370, y + 170], [450, y + 170], [530, y + 230]).tor(v, 690, y + T, [X + 860, y]);
+    v.g0 = G0; this.sternweg([G0 - 190, y - 62], [G0 - 50, y - 74], [G0 + 20, y - 40], [G0 + 48, y + 40], [G0 + 96, y + 104], [G0 + 190, y + 150], [G0 + 250, y + 236], [G0 + 420, y + 240]);
+    return this.drinsterne(v, [60, y + 240], [130, y + 240], [200, y + 240], [270, y + 240], [340, y + 215], [410, y + 200], [480, y + 215], [550, y + 240]).tor(v, 690, y + T, [X + 860, y]);
   },
   // Vulkan: der Weg führt über den Berg, das Tor liegt unten in der Magmakammer
   vulkan() {
     const y = this.y, R = y - 300, k = 104 / 160, Q = u => u < 160 ? R + (160 - u) * k : u < 300 ? R : u <= 490 ? R + 84 : u < 630 ? R : R + (u - 630) * k; this._p(300, t => y - 196 * t); const v = this.hohl('vulkan', 790, R + 640, Q, { rand: R }), X = v.x0; v.decken.push([X, X + 300, R + 26], [X + 490, X + 790, R + 26]); this._p(300, t => y - 196 * (1 - t)); this.y = y;
     const o = (x, w, y0, sl) => this.plats.push({ x: X + x, y: y0, w, kind: 'unsichtbar', haut: v, sl }); o(-4, 164, R + 164 * k, -k); o(160, 142, R); o(488, 142, R); o(630, 166, R, k);
     for (const [x, h, w] of [[150, 140, 160], [470, 270, 160], [170, 395, 160], [420, 510, 130]]) this.rein(v, x, v.yu - h, w, 'basalt');
-    for (const [x, q] of [[-240, 60], [-150, 60], [-60, 60], [40, 60], [130, 60], [395, 110], [395, 30], [660, 60], [750, 60], [850, 60]]) this.stars.push({ x: X + x, y: (x < 0 ? R + 104 - x * k : x > 790 ? R + 104 + (x - 790) * k : x > 300 && x < 490 ? R : Q(x)) - q });
-    return this.drinsterne(v, [395, R + 90], [395, R + 170], [395, R + 250], [395, R + 330], [395, R + 410], [395, R + 490], [480, v.yu - 60], [550, v.yu - 60]).tor(v, 660, v.yu, [X + 1130, y]);
+    this.sternweg([X - 290, y - 62], [X - 40, R + 104 + 40 * k - 62], [X + 160, R - 62], [X + 262, R - 70], [X + 340, R - 120], [X + 385, R - 90], [X + 395, R - 40], [X + 395, R + 215]);
+    return this.drinsterne(v, [395, R + 280], [395, R + 346], [395, R + 412], [395, R + 478], [400, R + 544], [470, v.yu - 60], [540, v.yu - 60], [600, v.yu - 60]).tor(v, 660, v.yu, [X + 1130, y]);
   },
   // Leuchtturm: durch die offene Tür springen, dann innen Absatz für Absatz hinauf ins Lampenzimmer
   leuchtturm(dx) {
     const c = this.x + dx, y = this.y, v = { art: 'turm', x0: c - 200, x1: c + 200, c, yu: y, yo: y - 960, a: 1, decken: [] }; this.verst.push(v);
     for (const [x, h] of [[45, 134], [220, 264], [58, 394], [205, 524]]) this.rein(v, x, y - h, 130, 'holz'); this.rein(v, 84, y - 654, 232, 'unsichtbar');
-    this.star(dx - 64, 60).star(dx, 150).star(dx + 64, 60);
+    this.sternweg([c - 400, y - 62], [c - 70, y - 62], [c, y - 110], [c, y - 180]);
     return this.drinsterne(v, [110, y - 190], [285, y - 320], [122, y - 450], [270, y - 580]).tor(v, 200, y - 654, [c + 260, y]);
   },
   // Riesenwolke: von unten durch die kleine Öffnung hineinspringen
   riesenwolke(dx, h) {
     const c = this.x + dx, u = this.y - h, v = { art: 'wolke', x0: c - 380, x1: c + 380, c, yu: u, yo: u - 697, a: 1, decken: [] }; this.verst.push(v);
     this.rein(v, 70, u - 34, 620, 'unsichtbar'); for (const [x, q, w] of [[190, 160, 150], [430, 285, 140], [285, 410, 200]]) this.rein(v, x, u - q, w, 'wolke');
-    return this.drinsterne(v, [380, u - 90], [265, u - 215], [500, u - 340], [600, u - 90], [160, u - 90]).tor(v, 385, u - 410, [c + 60, this.y]);
+    this.plat(dx - 90, h - 110, 180, 'wolke').sternweg([c - 480, this.y - 62], [c - 300, this.y - 80], [c - 150, this.y - 230], [c - 70, this.y - 300], [c, this.y - 306], [c, u - 10]);
+    return this.drinsterne(v, [380, u - 90], [265, u - 215], [500, u - 340]).tor(v, 385, u - 410, [c + 60, this.y]);
   }
 });
 
@@ -66,7 +70,7 @@ function versteckSchritt(dt) {
     v.a = lerp(v.a, da ? 0 : 1, 1 - Math.exp(-(da ? 11 : 6) * dt)); if (da && !v.da) { v.da = 1; Sound.play('trick'); Sound.play('item'); const p = G.P.find(q => q.innen === v); pop(p.x, p.y - 150, 'Geheimversteck!', '#8ff0ff', 34); }
     if (v.luke && !v.offen) for (const p of G.P) if (p.on === v.klappe && (p.pad.d && (Math.abs(p.vx) < 170 || p.slide < .15) || p.st)) { v.offen = 1; v.klappe.gone = 1; p.on = null; p.gr = false; p.vx *= .15; p.st = 0; p.slide = 0; Sound.play('crate'); Sound.play('check'); shake(5); burst(v.luke.x + 62, v.yo, 18, ['#ffe14a', '#fff', '#ffb01f'], { k: 'star', v: 340 }); }
     if (v.luke && !v.offen && v.haus.a < .4 && Math.random() < dt * 9) part({ x: v.luke.x + rand(6, v.luke.w - 6), y: v.yo - 8, vy: rand(-90, -30), l: .8, r: rand(3, 5), c: '#ffe14a', k: 'star' });
-    if (v.art === 'vulkan' && Math.random() < dt * 14) part({ x: (v.x0 + v.x1) / 2 + rand(-70, 70), y: v.rand + 60, vx: rand(-30, 30), vy: rand(-190, -80), l: rand(.8, 1.6), r: rand(10, 20), c: pick(['#8a7f88', '#a59aa2', '#6d6470']), k: 'puff' });
+    if (v.art === 'vulkan' && Math.random() < dt * 16) { const X = (v.x0 + v.x1) / 2, n = Math.random() < .2; part({ x: X + rand(-70, 70), y: v.rand + rand(20, 120), vx: rand(-16, 16), vy: rand(-170, -80), l: rand(.8, 1.7), r: n ? rand(9, 15) : rand(4, 7), c: n ? '#e8dfe6' : pick(['#ffe14a', '#fff', '#8ff0ff', '#ffb0e0']), k: n ? 'puff' : 'star' }); }
     if (v.fall && Math.random() < dt * 40) part({ x: v.fall + rand(-70, 70), y: v.yu - rand(0, 14), vx: rand(-150, 150), vy: rand(-260, -60), g: 760, l: rand(.4, .8), r: rand(4, 8), c: pick(['#fff', '#bdf3ff', '#5fd9f0']), k: 'spray' });
   }
 }
@@ -78,7 +82,7 @@ const verstNah = c => G.L.verst.filter(v => v.x1 > G.cam.x - 420 && v.x0 < G.cam
 function wasser(c, x, y0, y1, t) { c.save(); c.beginPath(); c.rect(x - 67, y0, 134, y1 - y0); c.clip(); for (let y = y0 - 600 + (t * 560) % 600; y < y1; y += 600) put(c, 'fallwasser', x, y); c.restore(); for (const s of [-1, 1]) ln(c, INK, 4, x + s * 66, y0, x + s * 66, y1); }
 function versteckHinten(c, t) {
   for (const v of verstNah()) {
-    if (v.art === 'hoehle') { const x = v.fall - 272.5; put(c, 'fallfels', x, v.yu + 3); wasser(c, v.fall, v.yu - 606, v.yo + 8, t); }
+    if (v.art === 'hoehle') { const x = v.fall - 272.5; put(c, 'vschlucht', v.g0 - 14, v.yo); put(c, 'fallfels', x, v.yu + 3); wasser(c, v.fall, v.yu - 606, v.yo + 8, t); }
     if (v.art === 'turm') { shadow(c, v.c, v.yu - 2, 200); put(c, 'leucht', v.c, v.yu + 2); const y = v.yu - 730; glow(c, v.c, y, 150 + Math.sin(t * 2.6) * 26, '#ffe9a0', .8); if (v.a > .5) glow(c, v.c, v.yu - 60, 96, '#ffd25e', .5 + .2 * Math.sin(t * 4)); }
     if (v.art === 'wolke') { const y = v.yu; put(c, 'riese', v.c, y); if (v.a > .5) glow(c, v.c - 2, y - 40, 110, FARBEN[Math.floor(t * 3) % 6], .55); }
     if (v.a < .985 && !v.top) { c.globalAlpha = 1 - v.a; put(c, v.art === 'turm' ? 'leuchtin' : 'riesein', v.c, v.yu + (v.art === 'turm' ? 2 : 0)); c.globalAlpha = 1; }
@@ -91,16 +95,30 @@ function versteckMitte(c, t) {
       if (a > .015) { c.globalAlpha = a; c.fillStyle = '#3f3f78'; c.fillRect(v.luke.x, v.yo + 1, v.luke.w, 30); put(c, 'vkeller', v.x0, v.yo + 24); for (const s of [0, 1]) ln(c, INK, 4, v.luke.x + s * v.luke.w, v.yo + 2, v.luke.x + s * v.luke.w, v.yo + 26); c.globalAlpha = 1; }
       const X = v.luke.x + v.luke.w / 2; c.globalAlpha = sat(1.1 - v.haus.a * 1.1); if (v.haus.a > .97); else if (v.offen) put(c, 'luke', X, v.yo + 6, 1); else { glow(c, X, v.yo - 10, 100, '#ffd23e', .5 + .25 * Math.sin(t * 4)); put(c, 'luke', X, v.yo + 6); const y = v.yo - 62 + Math.sin(t * 5) * 7; toon(c, [[pa(`M${X - 13} ${y - 26} H${X + 13} V${y - 4} H${X + 28} L${X} ${y + 24} L${X - 28} ${y - 4} H${X - 13}Z`), '#ffc928']], 5); } c.globalAlpha = 1;
     }
-    if (v.art === 'hoehle' && a > .015) { c.globalAlpha = a; put(c, 'vhoehle', v.x0, v.yo); c.globalAlpha = 1; }
+    if (v.art === 'hoehle' && a > .015) { c.globalAlpha = a; put(c, 'vhoehle', v.x0, v.yo); c.globalAlpha = 1; } if (v.fall) put(c, 'vteich', v.fall - 62, v.yu - 3);
     if (v.art === 'vulkan') {
-      const X = (v.x0 + v.x1) / 2; if (a < .985) { glow(c, X, v.rand + 60, 190, '#ff7a1a', v.a * (.7 + .15 * Math.sin(t * 3))); c.globalAlpha = v.a; c.fillStyle = lg(c, 0, v.rand + 4, 0, v.rand + 190, '#3a1c22', '#c2410c', '#ffb01c'); c.fill(pa(`M${X - 109} ${v.rand + 4} H${X + 109} V${v.rand + 150} Q${X} ${v.rand + 236} ${X - 109} ${v.rand + 150}Z`)); c.globalAlpha = 1; }
+      const X = (v.x0 + v.x1) / 2; if (a > .015) { c.globalAlpha = a; put(c, 'vmagma', v.x0, v.rand); put(c, 'krater', X - 88, v.rand, 0); put(c, 'krater', X + 88, v.rand, 1); } c.globalAlpha = v.a; if (v.a > .015) put(c, 'schlund', X, v.rand); c.globalAlpha = 1; glow(c, X, v.rand + 70, 150 + 14 * Math.sin(t * 2), '#ffd76a', v.a * .45);
       if (a > .015) { c.globalAlpha = a; put(c, 'vmagma', v.x0, v.rand); c.globalAlpha = 1; } put(c, 'krater', X - 88, v.rand, 0); put(c, 'krater', X + 88, v.rand, 1);
     }
   }
 }
+// Sternspuren: eine Lichtwelle wandert von Stern zu Stern zum Versteck; was noch verborgen ist, glitzert durch die Wand
+const welle = (s, t) => Math.pow(Math.max(0, Math.sin(t * 3.4 - s.weg * .6)), 5);
+function sternWelle(c, s, t) { const w = welle(s, t), y = s.yy ?? s.y; if (w > .03) glow(c, s.x, y, 40 + 34 * w, '#fff0a0', w); put(c, 'star', s.x, y, Math.floor(t * 11 + s.x * .023) % 12, 1 + .34 * w); }
+function versteckGlitzern(c, t) {
+  for (const s of G.nstars) if (s.nur && !s.got && s.nur.a > .1 && s.x > G.cam.x - 40 && s.x < G.cam.x + VW + 40) { const w = welle(s, t) * s.nur.a; if (w < .03) continue; glow(c, s.x, s.y, 46, '#ffe58a', w * .8); c.globalAlpha = w * .75; put(c, 'star', s.x, s.y, 0, .5 + .4 * w); c.globalAlpha = 1; }
+  for (const e of G.act) if (e.type === 'portal' && e.nur && e.nur.a > .1) glow(c, e.x, e.y - 74, 120 + 20 * Math.sin(t * 3), FARBEN[Math.floor(t * 2) % 6], .42 * e.nur.a);
+}
+// Kamera schaut an den Öffnungen ein Stück nach unten
+function versteckBlick() {
+  const p = G.P.find(q => !q.bub && !q.ko) || G.P[0], k = portrait ? .6 : 1; for (const v of G.L.verst) { if (p.innen || !v.top || p.x < v.x0 - 560 || p.x > v.x1) continue;
+    if (v.art === 'vulkan' && p.x > v.x0 + 60 && p.x < v.x1 - 200 && p.y < v.rand + 90) return 130 * k; if (v.fall && p.x > v.g0 - 120 && p.x < v.x0 + 60 && p.y < v.yo + 60) return 120 * k; if (v.offen && Math.abs(p.x - v.luke.x - 62) < 190 && p.y < v.yo + 20) return 130 * k; }
+  return 0;
+}
 function versteckVorn(c, t) { // das Wasser fällt vor den Figuren herunter
+  versteckGlitzern(c, t);
   for (const v of verstNah()) if (v.fall) {
     const drin = G.P.some(p => Math.abs(p.x - v.fall) < 96 && p.y > v.yo + 40); v.w = lerp(v.w ?? 1, drin ? .62 : 1, .15); c.globalAlpha = v.w; wasser(c, v.fall, v.yo + 6, v.yu - 2, t); c.globalAlpha = 1;
-    const P = new Path2D(); for (let i = 0; i < 6; i++) P.addPath(el(v.fall - 74 + i * 30, v.yu - 8 - Math.abs(Math.sin(t * 5 + i * 2)) * 10, 24 + 5 * Math.sin(t * 7 + i), 19)); c.strokeStyle = INK; c.lineWidth = 6; c.stroke(P); c.fillStyle = '#fff'; c.fill(P); for (let i = 0; i < 6; i++) { c.fillStyle = '#c4f1fb'; c.fill(el(v.fall - 76 + i * 30, v.yu - 1, 17, 7)); }
+put(c, 'vgischt', v.fall, v.yu + 6, Math.floor(t * 9) % 4);
   }
 }

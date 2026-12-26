@@ -46,7 +46,7 @@ class Bau {
   zone(o) { this.zones.push({ x: this.x, ...o }); return this; }
   mill(dx, s = 1.12) { this.d('millbody', dx, 0, { s }); return this.ent('mill', dx, 322 * s, { s }); }
   // geheimer Weg nach oben: Wolken [dx, Höhe, Breite], auf der letzten steht das Tor zum Bonuslevel
-  himmel(...W) { W.forEach(([dx, h, w], i) => { this.plat(dx, h, w, 'wolke'); if (i < W.length - 1) this.star(dx + w / 2, h + 60); }); const [dx, h, w] = W[W.length - 1]; return this.ent('portal', dx + w / 2, h); }
+  himmel(...W) { W.forEach(([dx, h, w], i) => { this.plat(dx, h, w, 'wolke'); if (i < W.length - 1) this.stars.push({ x: this.x + dx + w / 2, y: this.y - h - 60, weg: this.wn = (this.wn || 0) + 1 }); }); const [dx, h, w] = W[W.length - 1]; return this.ent('portal', dx + w / 2, h); }
   goal(dx) { this.goalX = this.x + dx; return this; }
 }
 
@@ -112,7 +112,7 @@ const LEVELS = {
       b.crate(0).crate(56).crate(28, 56).gap(170, 'void').arc(-190, 110, 210, 70, 6).flat(380).ent('knuff', -160, undefined, { v: 1 });
       H(150, 5, 5); b.mov(260, 120, 140, 'lift', 0, 130, 5).plat(460, 330, 200, 'balkon').row(480, 380, 4).ent('wisp', 560, 330.1).plat(740, 250, 160, 'balkon').ent('markise', 960, 110, { v: 1 }).ent('dove', 600).flat(1100);
       b.item(-140, 470).arc(-240, 380, 220, 60, 5);
-      b.ent('geyser', 170, undefined, { v: 1, up: 1000 }).plat(300, 400, 190, 'balkon').row(320, 450, 4).himmel([530, 530, 150], [340, 660, 150], [540, 790, 150], [340, 920, 150], [540, 1050, 150], [330, 1180, 190]).d('laterne', 60).ent('knuff', 420, undefined, { v: 1 }).ent('wirbel', 640, 150).flat(760);
+      b.ent('geyser', 170, undefined, { v: 1, up: 1000 }).plat(300, 400, 190, 'balkon').sternweg([b.x + 170, b.y - 130], [b.x + 170, b.y - 420], [b.x + 230, b.y - 500], [b.x + 330, b.y - 462], [b.x + 480, b.y - 462], [b.x + 560, b.y - 530]).himmel([530, 530, 150], [340, 660, 150], [540, 790, 150], [340, 920, 150], [540, 1050, 150], [330, 1180, 190]).d('laterne', 60).ent('knuff', 420, undefined, { v: 1 }).ent('wirbel', 640, 150).flat(760);
       H(140, 5, 6); b.d('laterne', 90).d('baum', 1000, 1).row(420, 60, 6).flat(1150);
       H(120, 4, 2); b.tipp(20, 'ducken').d('laterne', 60).sperre(430).ent('dove', 640).tipp(640, 'spuck').spuck(1150).crate(900).d('laterne', 1000).ent('markise', 1330, 110, { v: 1 }).plat(1430, 330, 170, 'balkon').row(1450, 380, 3).flat(1650);
       b.gap(170, 'void').arc(-190, 110, 210, 70, 6); H(100, 5, 6); b.ent('wirbel', 340, 150).sperre(620).spuck(1100, undefined, { erst: 1 }).ent('knuff', 860, undefined, { v: 1 }).sperre(1330).d('laterne', 220).flat(1550);
@@ -153,7 +153,7 @@ const LEVELS = {
       b.d('ganiv', 210, 0).d('kiefer', 340, 1).d('bush', 460).hug(20, 50, 14).slope(760, 210).turm(210, { wache: 1 }).row(150, 345, 3).d('kiefer', 440, 2).flat(520);
       b.plat(120, 150, 150, 'ast').plat(350, 270, 150, 'ast').row(365, 320, 3).plat(580, 390, 150, 'ast').item(655, 480).arc(740, 380, 300, 40, 7).d('kiefer', 200, 1, { s: 1.15 }).d('ganiv', 330, 1).d('kiefer', 430, 2, { s: 1.3 }).d('ganiv', 560, 0).d('kiefer', 660, 3, { s: 1.4 }).d('bush', 860).ent('flitz', 500, 200).ent('knuff', 780).flat(1050);
       b.gap(160, 'void').flat(230).gap(160, 'void').arc(-560, 100, 570, 70, 10);
-      b.d('ganiv', 70, 1).flat(150).bunker(236, 'grummel', { grau: 1, dose: [110, -150], gruss: 'Grummels Versteck!' }).row(270, 250, 6).keller().flat(180);                       // Luke im Bunker: drei Etagen tief liegt das Bonuslevel
+      b.d('ganiv', 70, 1).flat(150).bunker(236, 'grummel', { grau: 1, dose: [110, -150], gruss: 'Grummels Versteck!' }).keller().flat(180);                       // Luke im Bunker: drei Etagen tief liegt das Bonuslevel
       b.tipp(20, 'ducken').d('kiefer', 80, 0).sperre(470).d('ganiv', 640, 0).tipp(700, 'spuck').spuck(1230).crate(1000).d('kiefer', 1330, 2).sperre(1540).flat(1720);
       b.hug(20, 50, 16).slope(860, 250).turm(200, { wache: 1 }).row(140, 345, 3).d('sign', 380).flat(460);                      // Gipfel der Düne
       b.hug(30, 50, 24, 56).slope(1400, -290).flat(200);
@@ -258,7 +258,7 @@ const LEVELS = {
       b.row(300, 50, 6).ent('wisp', 700).flat(860).gap(180, 'void').arc(-190, 110, 200, 70, 6).flat(260);
       b.ent('bolt', 160, undefined, { T: 2.6 }).ent('bolt', 380, undefined, { T: 2.6, ph: .5 }).ent('knuff', 480).row(80, 50, 7, 60).flat(600);
       b.gap(900, 'void').plat(-860, 20, 150, 'wolke').plat(-650, 90, 130, 'puff', { T: 3 }).plat(-450, 150, 130, 'puff', { T: 3, ph: .5 }).plat(-250, 90, 150, 'wolke').row(-830, 70, 3).row(-625, 140, 2).row(-425, 200, 2).row(-220, 140, 3).flat(320).item(-1090, 380).plat(-1160, 330, 140, 'wolke');
-      b.ent('wisp', -80).ent('geyser', 150, undefined, { v: 2, up: 1050 }).plat(280, 430, 180, 'wolke').row(300, 480, 3).plat(560, 520, 180, 'wolke').item(650, 610).riesenwolke(800, 640).arc(760, 480, 260, 40, 6).ent('bolt', 460, undefined, { T: 2.2 }).ent('bolt', 640, undefined, { T: 2.2, ph: .33 }).ent('bolt', 820, undefined, { T: 2.2, ph: .66 }).flat(980);
+      b.ent('wisp', -80).ent('geyser', 150, undefined, { v: 2, up: 1050 }).plat(215, 430, 150, 'wolke').item(290, 530).riesenwolke(800, 350).ent('bolt', 440, undefined, { T: 2.2 }).ent('bolt', 600, undefined, { T: 2.2, ph: .33 }).ent('bolt', 960, undefined, { T: 2.2, ph: .66 }).flat(980);
       b.tipp(20, 'ducken').sperre(420).tipp(620, 'spuck').spuck(1060).ent('bolt', 740, undefined, { T: 2.6 }).flat(1250);
       b.gap(170, 'void').arc(-180, 110, 190, 60, 5).ent('knuff', 260).sperre(560).spuck(980, undefined, { erst: 1 }).flat(1150);
       b.arc(360, 70, 460, 90, 8).flat(1250);
