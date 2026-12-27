@@ -1,12 +1,12 @@
 // ============ Infokarten: ein großes Bild, wenige Wörter. Das Spiel steht, ein Balken gibt die Lesezeit vor, dann geht es mit X weiter ============
 const LESEZEIT = 4000;      // so lange (ms) füllt sich der Balken, erst danach geht das X
-// Zu jeder Karte gehört ein gemaltes Bild karten/<level>_<karte>.webp; k = Knöpfe darauf: [x, y, Zeichen, wie oft drücken], gemessen auf 480 × 290
+// Zu jeder Karte gehört ein gemaltes Bild karten/<level>_<karte>.webp; k = Knöpfe darauf: [x, y, Zeichen, wie oft drücken (0: gedrückt halten), wie viel später], gemessen auf 480 × 290
 const KARTEN = {
   salto: { t: 'Salto!', s: 'Zweimal springen.', k: [[412, 236, 'j', 2]] },
   ducken: { t: 'Ducken!', s: 'Runter drücken.', k: [[430, 238, 'd']] },
   spuck: { t: 'Aufpassen!', s: 'Ducken oder springen.', k: [[338, 238, 'd'], [430, 238, 'j']] },
   kokos: { t: 'Vorsicht!', s: 'Roter Kreis? Schnell weg!' },
-  drachen: { t: 'Fliegen!', s: 'Hoch und runter.', k: [[338, 238, 'd'], [430, 238, 'j']] },
+  drachen: { t: 'Fliegen!', s: 'Halten: hoch!', k: [[430, 238, 'j', 0]] },
   skate: { t: 'Skaten!', s: 'Spring drüber!', k: [[412, 236, 'j', 2]] },
   surf: { t: 'Surfen!', s: 'Spring drüber!', k: [[412, 236, 'j', 2]] },
   reiten: { t: 'Reiten!', s: 'Zweimal springen.', k: [[412, 236, 'j', 2]] },
@@ -14,10 +14,13 @@ const KARTEN = {
   blitz: { t: 'Weg da!', s: 'Gelber Kreis? Schnell weg!' },
   geyser: { t: 'Hoch!', s: 'Rein in den Strahl!' },
   dose: { t: 'Anmalen!', s: 'Hol die Farbe!' },
+  // die eigene Kraft: einmal je Bruder, kurz vor dem ersten Gegner
+  matti: { fund: 1, t: 'Turbo!', s: 'Blaue Taste drücken.', k: [[430, 238, 'matti']] },
+  piet: { fund: 1, t: 'Croc-Wurf!', s: 'Blaue Taste drücken.', k: [[430, 238, 'piet']] },
   // Funde aus den Kisten: jeder einmal erklärt, wenn man ihn zum ersten Mal hat
-  gleit: { fund: 1, t: 'Gleitschirm', s: 'Springen halten.', k: [[430, 238, 'j']] },
+  gleit: { fund: 1, t: 'Gleitschirm', s: 'Springen halten.', k: [[430, 238, 'j', 0]] },
   drei: { fund: 1, t: 'Dreifachsprung', s: 'Dreimal springen.', k: [[412, 236, 'j', 3]] },
-  stampf: { fund: 1, t: 'Donnerstampfer', s: 'Im Sprung ▼ drücken.', k: [[430, 238, 'd']] },
+  stampf: { fund: 1, t: 'Donnerstampfer', s: 'Im Sprung ▼ drücken.', k: [[338, 238, 'j'], [430, 238, 'd', 1, .5]] },
   magnet: { fund: 1, t: 'Sternenmagnet', s: 'Zieht Sterne an.' },
   schild: { fund: 1, t: 'Schutzblase', s: 'Hält einen Treffer ab.' },
   stark: { fund: 1, t: 'Superkraft', s: 'Nichts haut dich um!' }
@@ -38,12 +41,11 @@ Object.assign(UI, {
     const ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches, mal = () => { if (this.cur !== 'tk' || this.tkN !== k) return; c.setTransform(1, 0, 0, 1, 0, 0); if (P) c.drawImage(P, 0, (P.height - ph) / 2, P.width, ph, 0, 0, cv.width, cv.height); c.setTransform(Z, 0, 0, Z, 0, 0); this.tasten(c, ruhig ? 0 : performance.now() - this.tkT); if (!ruhig && this.tkK.length) setTimeout(() => requestAnimationFrame(mal), 30); }; mal();
   },
   tasten(c, t) { // die Knöpfe auf der Karte drücken sich so oft, wie man selbst drücken soll
-    for (const [x, y, dir, n = 1] of this.tkK) {
-      const u = t % 1700 / 1000, an = t && Array.from({ length: n }, (_, i) => u > .35 + i * .3 && u < .52 + i * .3).some(Boolean), s = an ? .92 : 1.06; c.save(); c.translate(x, y + (an ? 5 : 0)); c.scale(s, s); toon(c, [[el(0, 0, 40), an ? '#ffd23e' : '#fff']], 4.4);
+    for (const [x, y, dir, n = 1, ab = 0] of this.tkK) {
+      const u = t % 1700 / 1000, an = t && (n ? Array.from({ length: n }, (_, i) => u > ab + .35 + i * .3 && u < ab + .52 + i * .3).some(Boolean) : u > .2 && u < 1.45), s = an ? .92 : 1.06; c.save(); c.translate(x, y + (an ? 5 : 0)); c.scale(s, s); toon(c, [[el(0, 0, 40), an ? '#ffd23e' : dir === 'matti' || dir === 'piet' ? '#3fb8ff' : '#fff']], 4.4);
       c.save(); c.translate(-26.4, -26.4); c.scale(2.2, 2.2); c.fillStyle = '#27304f'; c.fill(new Path2D(/ d="([^"]+)"/.exec(SVGS[dir])[1])); c.restore(); if (n > 1) { toon(c, [[el(34, -32, 25), '#ffd23e']], 4); c.fillStyle = INK; c.font = 'italic 900 30px "Barlow Condensed", sans-serif'; c.textAlign = 'center'; c.fillText(n + '×', 33, -21); } c.restore();
     }
   },
   karteFertig() { if (this.cur !== 'tk') return; const X = $('tk-go'); X.disabled = false; $('tk').classList.add('fertig'); Sound.play('check'); if (document.body.classList.contains('tastatur')) X.focus({ preventScroll: true }); },
-  karteZu() { if (this.cur !== 'tk' || performance.now() - this.tkT < LESEZEIT) return; const o = this.karteOrt(this.tkN); (Save.d.karten[o] ||= []).push(this.tkN); delete IMG[`ka_${o}_${this.tkN}`]; Save.put(); Sound.unlock(); Sound.play('ui'); G.paused = false; Input.clear(); this.keys(); this.show(null); }
+  karteZu() { if (this.cur !== 'tk' || performance.now() - this.tkT < LESEZEIT) return; const o = this.karteOrt(this.tkN); (Save.d.karten[o] ||= []).push(this.tkN); delete IMG[`ka_${o}_${this.tkN}`]; Save.put(); Sound.unlock(); Sound.play('ui'); G.paused = false; for (const p of G.P) p.inv = Math.max(p.inv, 1.5); Input.clear(); this.keys(); this.show(null); this.liegen(); }
 });
-$('tk-go').onclick = () => UI.karteZu();

@@ -2,7 +2,7 @@
 const SPALT = 62;
 // steckt der Kopf unter einer Wand? (x, Füße)
 const unterWand = (x, y, w = 17) => G.sper && G.sper.find(q => Math.abs(x - q.x) < q.hb + w - 5 && y > q.y - SPALT + 4 && y - 100 < q.y - SPALT);
-const wandStopp = (p, nx) => G.sper && (G.sper.some(q => Math.abs(nx - q.x) < q.hb + p.w - 4 && Math.abs(nx - q.x) < Math.abs(p.x - q.x) && p.y > q.y - q.hh && p.y - (p.duck ? 56 : 94) < q.y - SPALT) || G.act.some(q => q.sperrig && Math.abs(nx - q.x) < q.sperrig + p.w - 4 && Math.abs(nx - q.x) < Math.abs(p.x - q.x) && p.y > q.y - q.hoch2 + 20));
+const wandStopp = (p, nx) => G.sper && (G.sper.some(q => Math.abs(nx - q.x) < q.hb + p.w - 4 && Math.abs(nx - q.x) < Math.abs(p.x - q.x) && p.y > q.y - q.hh + (q.dach || 0) * Math.abs(nx - q.x) + 4 && p.y - (p.duck ? 56 : 94) < q.y - SPALT) || G.act.some(q => q.sperrig && Math.abs(nx - q.x) < q.sperrig + p.w - 4 && Math.abs(nx - q.x) < Math.abs(p.x - q.x) && p.y > q.y - q.hoch2 + 20));
 Object.assign(E, {
   sperre: {
     u(e) { for (const p of G.P) { if (p.bub || p.ko) continue; const dx = Math.abs(p.x - e.x); if (['foot', 'boss'].includes(p.mode)) { if (!e.ok && p.duck && dx < 30) { e.ok = 1; if (Math.abs(p.vx) > 150) { addStars(p, 2); pop(e.x, e.y - 150, '+2', '#8ff0ff', 30); Sound.play('trick'); } } }

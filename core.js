@@ -32,8 +32,13 @@ const Save = {
     const alt = j.grad ?? (j.easy === false ? 1 : 0); if (!j.grade) this.d.grade = { matti: alt, piet: alt }; delete this.d.easy; delete this.d.grad;          // früher nur 5 oder 3 Herzen
     if (!j.eltern) this.d.all = false;          // „Alle Level öffnen“ gibt es nur mit der Rechenaufgabe für Eltern
     if (j.bossfrei === undefined) this.d.bossfrei = !!this.d.done.lan;          // früher stand Lanzarote direkt vor der Wolkenburg: wer sie schon offen hatte, behält sie
-    if (!j.hs) { this.d.hs = {}; for (const k in this.d.best) { const b = this.d.best[k], z = b.time < 1e9 ? b.time : 300, n = (this.d.items[k] || []).filter(Boolean).length; this.d.hs[k] = [{ p: punkte(b.stars || 0, n, z, alt), w: this.d.two ? 'beide' : this.d.hero, z, g: alt }]; } } } } catch (e) { } },
-  put() { try { localStorage.setItem(this.key, JSON.stringify(this.d)); } catch (e) { } }
+    if (!j.hs) { this.d.hs = {}; for (const k in this.d.best) { const b = this.d.best[k], z = b.time < 1e9 ? b.time : 300, n = (this.d.items[k] || []).filter(Boolean).length; this.d.hs[k] = [{ p: punkte(b.stars || 0, n, z, alt), w: this.d.two ? 'beide' : this.d.hero, z, g: alt }]; } } } } catch (e) { } this.heil(); },
+  heil() { // kaputte oder fehlende Einzelwerte durch die Grundwerte ersetzen
+    const n = this.neu(), d = this.d, art = v => v === null ? 'null' : Array.isArray(v) ? 'liste' : typeof v; for (const k in n) if (art(d[k]) !== art(n[k])) d[k] = n[k]; if (!n.hat[d.hero]) d.hero = 'matti'; if (!(d.bank >= 0)) d.bank = 0;
+    for (const w of ['matti', 'piet']) { if (!GRADE[d.grade[w]]) d.grade[w] = 1; if (!d.hats.includes(d.hat[w]) || typeof OUTFITS !== 'undefined' && !OUTFITS.some(o => o.id === d.hat[w])) d.hat[w] = 'none'; if (!d.specials.includes(d.spez[w])) d.spez[w] = null; }
+    for (const f of ['best', 'items', 'hs']) for (const k in d[f]) if (!d[f][k] || typeof d[f][k] !== 'object') delete d[f][k];
+  },
+  put() { try { localStorage.setItem(this.key, JSON.stringify(this.d)); this.voll = false; } catch (e) { this.voll = true; } }
 };
 Save.load();
 
@@ -76,7 +81,7 @@ addEventListener('keydown', e => {
   if (pfeil || (e.code === 'Space' && !menu)) e.preventDefault();          // im Menü drückt die Leertaste den gewählten Knopf
   if (menu === 'tk') { e.preventDefault(); if (!e.repeat && ['Enter', 'NumpadEnter', 'Space', 'Escape', 'KeyX'].includes(e.code)) UI.karteZu(); return; }        // Infokarte: zu geht sie erst, wenn der Balken voll ist
   if (menu && pfeil) UI.nav((e.code === 'ArrowRight') - (e.code === 'ArrowLeft'), (e.code === 'ArrowDown') - (e.code === 'ArrowUp'));
-  if (e.repeat) return; if (!menu) Input.keys[e.code] = Input.tipp[e.code] = 1;
+  if (e.repeat) { if (menu && !pfeil && e.target.tagName !== 'INPUT') e.preventDefault(); return; } if (!menu) Input.keys[e.code] = Input.tipp[e.code] = 1;
   if (e.code === 'Escape') UI.back(); else if (e.code === 'KeyP') UI.togglePause();
 });
 addEventListener('keyup', e => { Input.keys[e.code] = 0; });
@@ -90,7 +95,7 @@ const hz = m => 440 * 2 ** ((m - 69) / 12);
 const Sound = {
   ac: null,
   unlock() {
-    if (this.ac) { if (this.ac.state === 'suspended') this.ac.resume().catch(() => { }); return; }
+    if (this.ac) { if (this.ac.state !== 'running') this.ac.resume().catch(() => { }); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     try {
       const a = this.ac = new AC({ latencyHint: 'interactive' });
@@ -235,4 +240,4 @@ const Music = {
     }
   }
 };
-document.addEventListener('visibilitychange', () => { if (!Sound.ac) return; document.hidden ? Sound.ac.suspend() : Sound.ac.resume(); });
+document.addEventListener('visibilitychange', () => { if (!Sound.ac) return; (document.hidden ? Sound.ac.suspend() : Sound.ac.resume()).catch(() => { }); });

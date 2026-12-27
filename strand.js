@@ -32,7 +32,7 @@ Object.assign(E, {
         if (e.mal >= 1) { const n = G.L.ents.filter(q => q.type === 'bunker' && q.grau && q.malt && q.mal >= 1).length, N = G.L.malen, p = G.P[0]; addStars(p, 5); Sound.play('trick'); Sound.play('check'); shake(5); for (let i = 0; i < 4; i++) burst(e.ox + e.bw * (.15 + i * .23), e.oy - e.bh * .8, 10, LACK, { k: 'star', v: 360, up: 160 }); pop(e.x, e.oy - e.bh - 175, `${n}/${N}`, '#ffe14a', 36); if (n === N) { addStars(p, 15); setTimeout(() => { if (G.st !== 'play') return; Sound.play('win'); pop(G.P[0].x, G.P[0].y - 210, '+15', '#ff8ad0', 42); burst(G.P[0].x, G.P[0].y - 120, 40, LACK, { k: 'star', v: 520 }); }, 1100); } }
       }
     },
-    d(c, e, t) { bunkerBild(c, e, t); if (e.raum && e.a < .99) { c.globalAlpha = 1 - e.a; put(c, 'i_' + e.n, e.ox, e.oy); c.globalAlpha = 1; } }
+    d(c, e, t) { bunkerBild(c, e, t); if (e.raum && e.a < .99) { const P = vorderseite(e, 30); c.save(); c.globalAlpha = 1 - e.a; c.clip(P); put(c, 'i_' + e.n, e.ox, e.oy); c.lineWidth = 9; c.strokeStyle = INK; c.stroke(P); c.restore(); } }
   },
   innen: { u() { }, d(c, e) { const b = e.b; if (b.a < .99) { c.globalAlpha = 1 - b.a; put(c, 'v_' + b.n, b.ox, b.oy); c.globalAlpha = 1; } } },      // Decken, Leiter und Mauern vor dem Boden
   dose: { u(e) { const y = e.y - 34; for (const p of G.P) if (!p.bub && !p.ko && (Math.hypot(e.x - p.x, y - p.y + 54) < 74 || (p.croc && Math.hypot(e.x - p.croc.x, y - p.croc.y) < 52))) { e.dead = 1; burst(e.x, y, 22, LACK, { k: 'star', v: 320 }); bemalen(e.b); return; } }, d(c, e, t) { const y = e.y - 6 + Math.sin(t * 3 + e.x0) * 6; glow(c, e.x, y - 32, 100, '#ffd0ec', .9); rays(c, e.x, y - 32, 78, t * 12, .8); put(c, 'dose', e.x, y, 0, .96, 1, Math.sin(t * 4) * .16); } },
@@ -50,5 +50,5 @@ Object.assign(E, {
   camp: { u() { }, d(c, e) { shadow(c, e.x, e.y - 2, 112); put(c, 'camp', e.x, e.y + 3, e.v); } },      // Wohnwagen und Campervan: seitlich zu, oben begehbar (Dach kommt aus levels.js)
   iglu: { u(e, dt) { e.sq = lerp(e.sq || 0, 0, 1 - Math.exp(-7 * dt)); bounceOn(e, 48, 88, 1080); }, d(c, e) { shadow(c, e.x, e.y - 2, 80); c.save(); c.translate(e.x, e.y + 2); c.scale(1 + (e.sq || 0) * .12, 1 - (e.sq || 0) * .3); put(c, 'iglu', 0, 0, e.v); c.restore(); } },
   sbrett: { u(e) { haz(e, 13, 82); }, d(c, e, t) { put(c, 'sbrett', e.x, e.y + 3, e.v, 1, 1, Math.sin(t * 2 + e.x0) * .025); } },      // Surfbrett im Sand
-  tipp: { u(e) { if (G.P[0].x > e.x) { e.dead = 1; UI.karteZeigen(e.txt); } }, d() { } }
+  tipp: { u(e) { if (G.P[0].x > e.x) { e.dead = 1; for (const k of e.txt === 'kraft' ? G.P.map(p => p.who) : [e.txt]) UI.karteZeigen(k); } }, d() { } }
 });

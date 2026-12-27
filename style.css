@@ -69,8 +69,8 @@ button:focus-visible,.tastatur button:focus{outline:4px solid var(--himmel);outl
 #rkf{position:absolute;inset:0;z-index:4;display:grid;place-items:center;padding:14px 26px;background:rgba(12,18,44,.66)}#rkf .fen{position:relative;width:min(100%,720px)}#b-rkx{position:absolute;right:-16px;top:-16px;z-index:1}
 #einst .tafel{width:min(100%,560px);margin-block:auto}
 #einst h3{margin:0;font:italic 900 28px/1 "Barlow Condensed",sans-serif}#einst .umschalt{background:#e6ecf9;box-shadow:none}
-#o-gradt{margin:0;font-size:19px;line-height:1.25;color:#44527a;max-width:24em;min-height:3.75em}
-#o-weg.rot{background:var(--rot);color:#fff}
+#o-gradt{margin:0;font-size:19px;line-height:1.25;color:#44527a;max-width:24em;min-height:1.25em}
+
 
 /* ---------- Figurenwahl ---------- */
 #wahl{background:linear-gradient(#f7f9ff,#dfe8fb);color:var(--navy2);justify-content:space-between;gap:8px}
@@ -99,10 +99,10 @@ button:focus-visible,.tastatur button:focus{outline:4px solid var(--himmel);outl
 .pk .los{font-size:clamp(28px,5vh,42px);min-height:0;padding:.18em .7em .22em;border-radius:14px;box-shadow:0 0 0 3px #fff,0 6px 0 3px #14702f,0 10px 18px rgba(6,10,30,.3);margin-right:8px;flex:none}.pk:not(.mitte) .los{animation:none}
 /* Bonuslevel: direkt unter seiner Karte */
 #post.mitb .pk{margin-bottom:clamp(58px,10.5vh,86px)}
-.pk .bon{position:absolute;left:50%;top:calc(100% + 10px);translate:-50% 0;white-space:nowrap;font-size:clamp(22px,4vh,32px);min-height:clamp(44px,7.6vh,62px)}
+.pk .bon{max-width:100%;padding-inline:.6em;position:absolute;left:50%;top:calc(100% + 10px);translate:-50% 0;white-space:nowrap;font-size:clamp(22px,4vh,32px);min-height:clamp(44px,7.6vh,62px)}
 .pk h3{margin:0;font:italic 900 clamp(26px,5vh,40px)/1 "Barlow Condensed",sans-serif}
-.pk .marke{position:absolute;right:20px;top:20px;width:62px;height:76px;background:#fff;border:5px dotted #cfd8ec;display:grid;place-items:center;transform:rotate(5deg)}
-.pk .marke canvas{width:48px;height:60px;background:none;aspect-ratio:auto}
+.pk .marke{position:absolute;right:clamp(10px,3%,20px);top:clamp(10px,3%,20px);width:clamp(36px,11%,64px);aspect-ratio:62/76;background:#fff;border:clamp(3px,.8vh,5px) dotted #cfd8ec;display:grid;place-items:center;transform:rotate(5deg)}
+.pk .marke canvas{width:80%;height:auto;background:none;aspect-ratio:auto}
 .pk .marke.leer{background:#f3f5fb}.pk .marke.leer canvas{filter:grayscale(1) contrast(.6);opacity:.38}      /* Kristall noch nicht geholt */
 .pk .hin{display:block;width:100%;text-align:left}.pk .medk{position:absolute;right:10px;bottom:6px;width:clamp(56px,10vh,78px);height:clamp(56px,10vh,78px);border-radius:16px;transition:transform .12s}.pk .medk:active{transform:scale(.88)}.pk .medk canvas{width:100%;height:100%;aspect-ratio:auto;max-height:none;background:none;filter:drop-shadow(0 3px 3px rgba(8,12,40,.3))}@media(hover:hover){.pk .medk:hover{transform:scale(1.08) rotate(-4deg)}}
 .pk.zu canvas.gross{filter:grayscale(1) brightness(.7)}
@@ -144,7 +144,7 @@ body.hoch #karte{padding-top:78px}body.hoch #karte h2{font-size:min(8vw,36px);wh
 #hutliste{grid-area:liste;height:100%;min-height:0;overflow-y:auto;width:min(100%,1140px);display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;grid-auto-rows:max-content;align-content:start;padding:2px 13px 10px}
 #hutliste button{background:#fff;border-radius:14px;padding:8px;min-height:126px;border:4px solid transparent;font-size:17px;line-height:1.1;box-shadow:0 4px 0 #d48b00}
 #hutliste button.an{border-color:var(--navy)}
-#hutliste button.arm{opacity:.62}
+#hutliste button.arm>canvas{opacity:.62}
 #bank.fehlt{background:#b3122e}
 #hutliste canvas{width:100%;height:auto;aspect-ratio:14/15;object-fit:contain;display:block;margin:0 auto}
 .st{color:#a86b00}
@@ -170,8 +170,8 @@ body.hoch #karte{padding-top:78px}body.hoch #karte h2{font-size:min(8vw,36px);wh
 #hud .re{position:absolute;right:12px;top:10px;display:flex;gap:8px;align-items:center;pointer-events:auto}
 #zahl{display:flex;align-items:center;gap:7px;background:rgba(17,27,56,.78);border-radius:30px;padding:0 14px 0 9px;height:48px;font:italic 800 28px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
 #zahl svg{width:26px;height:26px}
-#dinge{position:absolute;right:12px;top:66px;display:flex;gap:2px}
-#dinge canvas{width:38px;height:38px;filter:brightness(0) opacity(.35);transition:filter .3s}
+#dinge{position:absolute;right:12px;top:66px;display:flex;gap:2px;background:rgba(17,27,56,.62);border-radius:30px;padding:3px 9px}
+#dinge canvas{width:38px;height:38px;filter:grayscale(1) brightness(.55) opacity(.75);transition:filter .3s}
 #dinge canvas.da{filter:none}
 #weg{position:absolute;left:50%;top:22px;width:min(34vw,420px);height:10px;transform:translateX(-50%);background:rgba(17,27,56,.6);border-radius:9px}
 #weg i{position:absolute;inset:2px auto 2px 2px;border-radius:9px;background:var(--gelb);width:0}
@@ -233,11 +233,11 @@ body.hoch #tk .tafel{width:100%;padding:16px 14px 20px;gap:20px}body.hoch #tk-b{
 
 #helden{grid-template-rows:minmax(0,1fr) auto}
 .stufe{justify-self:center;display:flex;align-items:center;background:#fff;border-radius:14px;padding:3px;box-shadow:0 3px 0 #b9c6e6;color:#fff}
-.stufe button{width:42px;min-height:42px;border-radius:11px;color:var(--navy);font-size:20px}.stufe span{width:104px;padding:7px 0;text-align:center;border-radius:10px;font-size:19px;font-weight:700;background:#2f9e57}
+.stufe button{position:relative;width:46px;min-height:46px;border-radius:11px;color:var(--navy);font-size:20px}.stufe span{width:104px;padding:7px 0;text-align:center;border-radius:10px;font-size:19px;font-weight:700;background:#2f9e57}
 .stufe[data-g="1"] span{background:#2478c8}.stufe[data-g="2"] span{background:#d9571c}.stufe[data-g="3"] span{background:#a3164a}
 #o-grad{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:8px 16px;font-size:22px}#o-grad .stufe{background:#e6ecf9;box-shadow:none}
-@media(max-height:500px) and (orientation:landscape){.stufe button{min-height:34px}.stufe span{padding:4px 0}#helden .schild{font-size:22px}}
-@media(max-width:430px){.stufe button{width:34px}.stufe span{width:98px}}
+@media(max-height:500px) and (orientation:landscape){.stufe button{min-height:40px}.stufe span{padding:4px 0}#helden .schild{font-size:22px}}
+@media(max-width:430px){.stufe button{width:42px}.stufe span{width:98px}}
 
 .fund{position:absolute;display:grid;place-items:center;opacity:0;will-change:transform}.fund>*{grid-area:1/1}.fund canvas,.fund svg{position:relative;width:100%;height:100%;filter:drop-shadow(0 4px 5px rgba(8,12,40,.5))}
 .fund i{width:190%;height:190%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95) 8%,rgba(255,225,74,.6) 34%,transparent 66%),repeating-conic-gradient(rgba(255,225,74,.75) 0 12deg,transparent 12deg 30deg);-webkit-mask:radial-gradient(circle,#000 35%,transparent 68%);mask:radial-gradient(circle,#000 35%,transparent 68%);animation:strahl 3s linear infinite}.fund.herz i{background:radial-gradient(circle,rgba(255,255,255,.95) 8%,rgba(255,110,135,.65) 36%,transparent 68%)}
@@ -274,7 +274,7 @@ body.hoch #tk .tafel{width:100%;padding:16px 14px 20px;gap:20px}body.hoch #tk-b{
 /* halbe Herzen; ab sechs Herzen zwei Reihen */
 .leben>span{display:grid;grid-template-columns:repeat(var(--n,5),auto);gap:1px 3px;line-height:0}.leben>span.viele svg{width:20px;height:20px}
 /* Abzeichen am Kostüm */
-#hutliste .kraft{position:absolute;top:5px;right:-9px;display:flex;flex-direction:column;align-items:center;gap:3px;font:italic 900 21px/1 "Barlow Condensed",sans-serif;color:#d3173a}#hutliste .kraft canvas{width:36px;height:36px;aspect-ratio:1;margin:0}#hutliste .kraft div{display:flex;flex-direction:column;align-items:center}#hutliste .kraft svg{width:33px;height:33px;margin-top:-4px}
+#hutliste .kraft{position:absolute;top:5px;right:-9px;display:flex;flex-direction:column;align-items:center;gap:3px;font:italic 900 21px/1 "Barlow Condensed",sans-serif;color:#d3173a}#hutliste .kraft canvas{width:36px;height:36px;aspect-ratio:1;margin:0}#hutliste .kraft b{margin-right:9px}#hutliste .kraft div{display:flex;flex-direction:column;align-items:center}#hutliste .kraft svg{width:33px;height:33px;margin-top:-4px}
 #hutliste .spez.immer{background:#eaf4ff}#hutliste [hidden]{display:none}
 /* ---------- Siegerbild (sieg.js) ---------- */
 .nurton{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -292,8 +292,30 @@ body.hoch #tk .tafel{width:100%;padding:16px 14px 20px;gap:20px}body.hoch #tk-b{
 #erg .reihe{display:flex;flex-wrap:nowrap;gap:clamp(18px,4vw,34px);justify-content:center;align-items:stretch;margin-top:4px;opacity:0;transform:translateY(20px);pointer-events:none}#erg.knoepfe .reihe{opacity:1;transform:none;pointer-events:auto;transition:.3s}
 #erg .knopf{white-space:nowrap;padding-inline:.6em;font-size:clamp(28px,5.6vh,46px)}#e-kauf>span{display:flex;align-items:center;gap:.18em}#e-kauf canvas{width:1.5em;height:1.5em;display:block}#e-kauf em{font-size:.86em;margin-left:.3em}
 #e-h,.herzflug{position:absolute;z-index:7;width:min(66vw,72vh);left:50%;top:50%;translate:-50% -50%;filter:drop-shadow(0 8px 12px rgba(8,12,40,.4));pointer-events:none}#e-h[hidden]{display:none}
-#hud.sieg{opacity:1;z-index:6;transition:none}@media(min-height:600px){#hud.sieg .li{scale:1.5;transform-origin:0 0}}#hud.sieg>:not(.li){visibility:hidden}
+#hud.sieg{opacity:1;z-index:6;transition:none}#hud.sieg .spz{display:none}#hud.sieg .leben{padding-right:12px}body.zwei #hud.sieg .li{grid-auto-flow:column;justify-content:space-between;width:calc(100vw - 24px)}@media(min-height:600px){#hud.sieg .li{scale:1.5;transform-origin:0 0}body.zwei #hud.sieg .li{width:calc((100vw - 24px)/1.5)}}#hud.sieg>:not(.li){visibility:hidden}
 @media(orientation:portrait){#erg .tafel{margin-top:14vh}#e-g{height:auto;width:min(66vw,34vh);margin-top:-12vh}}
 @media(orientation:portrait) and (max-width:600px){#erg .tafel{margin-top:11vh;gap:12px;padding-bottom:22px}#e-g{width:min(52vw,27vh);margin-top:-10vh}#erg b{font-size:38px}#e-si canvas,#e-ui canvas,#e-pi canvas{width:46px}#e-z{flex-wrap:wrap;justify-content:space-evenly;gap:8px 4px}#e-d{order:3;width:100%;justify-content:center;gap:12px}#e-d canvas{width:68px}#e-s,#e-u{min-width:0}#e-l{gap:6px 14px;flex-wrap:wrap}#e-m canvas{height:16vh}#erg .reihe{flex-direction:column;width:88%;gap:22px}#erg .knopf{font-size:32px;min-height:60px}#e-kauf>span{justify-content:center}}
 @media(max-height:500px) and (orientation:landscape){#erg .tafel{display:grid;grid-template-columns:auto 1fr;width:min(94vw,780px);margin-top:0;padding:14px 20px 20px 8px;gap:8px 14px;align-items:center;justify-items:center}#e-g{grid-row:1/3;height:46vh;margin:0 0 0 -8px}#e-m canvas{height:27vh}#erg .reihe{grid-column:1/-1}#erg b{font-size:clamp(28px,10vh,42px)}#e-si canvas,#e-ui canvas,#e-pi canvas{width:12vh}#e-d canvas{width:13vh}#erg .knopf{font-size:clamp(24px,7.6vh,32px);min-height:52px}}
 @media(prefers-reduced-motion:reduce){#e-gb,#e-g i{animation:none}#erg .pop.da,#erg .tafel::before,#erg.knoepfe .reihe{transition:none}}
+
+/* ---------- Tippflächen: mindestens 44 px, auch wo der Knopf kleiner gemalt ist ---------- */
+.mal::after,.stufe button::after,.knopf.zwei::after{content:"";position:absolute;inset:-5px -8px}.knopf.zwei{position:relative}.zurueck::after{inset:-14px -10px -8px -14px}.mal::after{inset:0 -14px}#b-einst::after{inset:0 -14px -10px}#b-play::after{inset:-10px 0 0}@media(orientation:portrait){#wahl .stufe button::after{inset:-5px 0}}
+/* Schloss wackelt, wenn eine gesperrte Karte angetippt wird */
+.schloss.wackelt{animation:schloss .6s}@keyframes schloss{0%,100%{rotate:0deg;scale:1}15%,55%{rotate:-7deg;scale:1.25}35%,75%{rotate:7deg;scale:1.25}}
+/* Pause: jeder Knopf mit Bild */
+#pause .knopf>span{display:flex;align-items:center;justify-content:center;gap:.3em}#pause .knopf b{font:inherit}#pause .knopf svg{width:1.05em;height:1.05em;fill:currentColor;flex:none}#pause .knopf .strich,.schalter svg{fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}#p-neu.rot{background:var(--rot);color:#fff;box-shadow:0 5px 0 #8e1430}
+.schalter svg{width:1.2em;height:1.2em;vertical-align:-.24em;margin-right:.4em}
+/* zu wenig Sterne: Fenster zeigt, was es kann, aber nicht „Kaufen!“ */
+#kauf.arm #k-ja{display:none}#kauf.arm #k-p{color:#b3122e;font-size:clamp(32px,5.6vh,46px)}body.hoch #k-ja{padding-inline:0}body.hoch #kauf.arm #k-p{font-size:32px;white-space:nowrap}
+#hutliste{-webkit-mask:linear-gradient(#000 calc(100% - 26px),transparent);mask:linear-gradient(#000 calc(100% - 26px),transparent);padding-bottom:28px}
+.bruch{position:absolute;filter:drop-shadow(0 3px 4px rgba(8,12,40,.5))}.bruch svg{width:100%;height:100%;display:block}
+/* ohne Herzen am Boden: Tasten treten zurück */
+#tasten{transition:opacity .3s}body.liegt #tasten{opacity:.12}
+/* Endkampf: Leisten geben den Blick auf Grummel frei */
+#bossleiste span{margin-right:4px}
+@media(max-height:500px) and (orientation:landscape){.knopf.zurueck{font-size:17px;min-height:38px;padding:.25em .8em;top:calc(8px + env(safe-area-inset-top))}#einst .tafel{width:min(100%,540px)}
+ body.zwei #hud:has(#bossleiste:not([hidden])) .li{grid-auto-flow:column;scale:.8;transform-origin:0 0;opacity:.9}body.zwei #bossleiste span{display:none}#hud:not(.sieg) #bossleiste:not([hidden]){top:14px}body.zwei #hud:not(.sieg) #bossleiste:not([hidden]){top:60px;left:50%}
+ #hutliste{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}#hutliste button:not(.spez)>canvas{aspect-ratio:14/10;object-fit:cover;object-position:50% 0}}
+@media(max-width:760px) and (orientation:landscape){#bossleiste span{display:none}#bossleiste,#weg{left:calc(50% + 45px)}#weg{width:min(24vw,180px)}}
+@media(min-height:600px) and (orientation:landscape){#story{padding-top:34px}#story canvas{width:min(92vw,84vh,820px)}}
+@media(prefers-reduced-motion:reduce){.schloss.wackelt{animation:none}}

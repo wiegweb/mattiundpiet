@@ -83,7 +83,7 @@ Punkte: 10 je Stern, 100 je Schatz und 2 je Sekunde unter fünf Minuten. Der Hig
 
 ## Geheime Bonuslevel
 
-In jeder Welt führt eine Sternspur zu einem Tor, das überall anders versteckt ist (`versteck.js`). Dahinter gibt es keine Gegner und keinen Herzverlust. Die gesammelten Sterne werden direkt gutgeschrieben und zählen nicht für Medaille oder Highscore. Danach geht es am Tor weiter. Ein gefundenes Bonuslevel lässt sich auch von der Levelauswahl starten.
+In jeder Welt gibt es ein Tor, das überall anders versteckt ist (`versteck.js`). Zwei bis vier gewöhnliche Sterne am Eingang (`wink`) sind der einzige Hinweis. Dahinter gibt es keine Gegner und keinen Herzverlust. Die gesammelten Sterne werden direkt gutgeschrieben und zählen nicht für Medaille oder Highscore. Danach geht es am Tor weiter. Ein gefundenes Bonuslevel lässt sich auch von der Levelauswahl starten.
 
 | Welt | Bonuslevel | Das Tor steht |
 |---|---|---|
@@ -95,6 +95,14 @@ In jeder Welt führt eine Sternspur zu einem Tor, das überall anders versteckt 
 | Gewitterburg | Regenbogenbahn | in der Riesenwolke |
 
 Die Strecken stehen in `bonus.js` unter `BONUS`, die Verstecke in `versteck.js`, die Wolken in Düsseldorf in `levels.js` (`himmel`).
+
+## Regeln fürs Bauen von Leveln
+
+- **Springen und Reiten:** `weiter(g)` in `levels.js` setzt nach einer Lücke genug Boden, damit man wieder Anlauf hat. Sternbögen beim Reiten und im Bonuslevel folgen der echten Flugbahn (`sterneOrdnen`, `flugsterne`), nicht der gezeichneten Kurve.
+- **Fahnen:** Rund 360 Einheiten um eine Fahne stehen keine Gegner. Auf dem Meer steht die Fahne auf einer Boje.
+- **Infokarten:** `tipp(dx, 'name')` zeigt eine Karte kurz vor der ersten passenden Stelle, nie gleich am Start. `'kraft'` zeigt die eigene Kraft des Bruders, der gerade spielt.
+- **Häuser am Hang:** `gasse: 1` setzt ein Haus auf einen Sockel, damit es nicht in der Straße versinkt.
+- **Spielstand löschen** und **alle Level öffnen** gehen nur mit der Rechenaufgabe für Eltern (`UI.code`).
 
 ## Veröffentlichen
 
@@ -114,6 +122,9 @@ Nach jeder Änderung die Versionsnummer hinter `?v=` in `index.html` überall gl
 | `thai.js` | Thailand: Elefanten mit Bambustreppe, Äffchen, Palmen, Kokosnüsse, Schaukeln |
 | `bonus.js` | Bonuslevel: Strecken, Tor, Loopings, Turbo |
 | `ui.js` | Menüs, Anzeigen, Touch-Tasten |
+| `karten.js` | Infokarten mit Bild aus `karten/` |
+| `sieg.js`, `rekord.js` | Ergebnis nach dem Level, Highscores |
+| `offline.js`, `offline.py`, `sw.js` | Offline-Vorrat; `offline.py` vor jedem Veröffentlichen laufen lassen |
 | `atlas.js`, `props.js` | Lage der Figuren und Dinge in den Bildern aus `fig/` |
 
 Die Bögen `fig/p_*.webp` sind nach Ort sortiert, damit immer nur das Nötige im Speicher liegt: `a` immer, `m` nur Menüs, `s` alle Level, dazu je Level ein eigener (`ost`, `ost_2` …). `useSets` in `ui.js` lädt sie. Neue Bilder gehören in den Bogen des Levels, in dem sie vorkommen.

@@ -1,5 +1,15 @@
 // ============ Thailand: Elefanten, Kokosnüsse, Schaukeln ============
 
+// Das fallende Wasser über dem gemalten Wasserfall: helle Bahnen und weiße Streifen, die nach unten ziehen und hinter der Gischt verschwinden (Maße in Bildpunkten der Malerei)
+const FALLRAND = [39, 0, 28, 150, 18, 300, 16, 450, 16, 556, 50, 566, 65, 588, 92, 583, 115, 600, 122, 614, 145, 624, 156, 642, 176, 622, 193, 625, 205, 602, 230, 584, 258, 596, 272, 574, 300, 560, 328, 570, 344, 588, 345, 450, 341, 300, 329, 150, 317, 0];
+const STREIFEN = Array.from({ length: 24 }, (_, i) => ({ x: ((i * 7) % 24 + .5 + (hash(i) - .5) * .5) / 24, y: hash(i + 40), l: 110 + 120 * hash(i + 80), b: 7 + 5 * hash(i + 120) }));
+function fallend(c, x, y, sy, f, t) {
+  c.save(); c.translate(x, y); c.scale(sy * f * .6023, sy * .6023); c.translate(-179.5, -777); c.clip(pl(...FALLRAND));
+  const g = r => lg(c, 0, 0, 0, 46, r + '0)', r + '1)');
+  c.fillStyle = g('rgba(0,200,216,'); c.fillRect(0, 0, 360, 660); c.fillStyle = g('rgba(80,226,252,'); for (const b of [[30, 0, 84, 0, 74, 200, 46, 290, 26, 560, 26, 660, 0, 660, 0, 300], [160, 0, 217, 0, 198, 170, 175, 400, 157, 660, 119, 660, 128, 380, 144, 165], [290, 0, 330, 0, 360, 300, 360, 660, 275, 660, 276, 450, 286, 280, 300, 130]]) c.fill(pl(...b));
+  c.fillStyle = g('rgba(255,255,255,'); for (const s of STREIFEN) { const Y = (s.y * 900 + t * 760) % 900 - 170, m = Y + s.l / 2, X = lerp(32, 326, s.x) + (s.x - .5) * m * .06, b = s.b * (1 + m / 5200); c.beginPath(); c.moveTo(X, Y); c.bezierCurveTo(X + b * .5, Y + s.l * .3, X + b, Y + s.l * .98, X, Y + s.l); c.bezierCurveTo(X - b, Y + s.l * .98, X - b * .5, Y + s.l * .3, X, Y); c.fill(); }
+  c.restore();
+}
 // ---------- Bauteile fürs Level ----------
 const takt = T => T * [1.12, 1, .9, .82][stufe()];      // Schaukeln und Gondeln werden mit der Schwierigkeit schneller
 function seil(c, d) { // Tragseil von Mast zu Mast, am Rad der Gondel leicht nach unten gezogen
@@ -24,7 +34,7 @@ Object.assign(Bau.prototype, {
   seilbahn(a, z, von, bis, o = {}) {
     const fy = this.y + 3, q = { x: this.x + (von + bis) / 2 - 110, y: this.y - (o.h || 90), w: 220, kind: 'gondel', ax: (bis - von) / 2, ay: 0, T: takt(5.4), ph: 0, ...o }; this.plats.push(q);
     this.d('seil', (a + z) / 2, 0, { fy, a: this.x + a, z: this.x + z, q, lang: (z - a) / 2 + 60 }); return this.d('seilmast', a, 0, { fy }).d('seilmast', z, 0, { fy, f: -1 }); },
-  astschaukel(dx, o) { return this.d('astbaum', dx).schaukel(dx + 340, 372, 258, o); }
+  astschaukel(dx, o) { return this.d('astbaum', dx - (o.zur || 0))      /* zur: so weit steht der Stamm von der Kante zurück */.schaukel(dx + 340, 372, 258, o); }
 });
 
 function elefantBild(c, e, t, hh) { // hh: Höhe des Strahls über dem Boden
@@ -74,9 +84,9 @@ Object.assign(E, {
       const u = Math.min(1, e.t / (.35 + e.h / 1500)); put(c, 'affe', e.x, y - e.h * u - Math.sin(u * Math.PI) * 60, 3, S);
     }
   },
-  wasserfall: { // h Höhe, w Breite; nur Kulisse. Standbild, darüber die Wasserschleife (26 Bilder, 10 je Sekunde)
+  wasserfall: { // h Höhe, w Breite; nur Kulisse: Standbild, darüber das bewegte Wasser
     u(e) { if (Math.random() < .25) part({ x: e.x + rand(-e.w / 3, e.w / 3), y: e.y - rand(0, 16), vx: rand(-90, 90), vy: rand(-150, -40), g: 260, l: .8, r: rand(4, 8), c: '#fff', k: 'spray' }); },
-    d(c, e, t) { const x = e.x, y = e.y + 12, sy = e.h / 560, f = e.w / 300 / sy; put(c, 'fall', x, y, 0, sy, f); put(c, 'wfall', x, y, Math.floor(t * 12) % 12, sy, f); }
+    d(c, e, t) { const x = e.x, y = e.y + 12, sy = e.h / 560, f = e.w / 300 / sy; put(c, 'fall', x, y, 0, sy, f); fallend(c, x, y, sy, f, t); }
   }
 });
 HINTEN.wasserfall = 1;

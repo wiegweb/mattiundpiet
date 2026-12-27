@@ -61,9 +61,11 @@ const fr = (who, n) => ATLAS[figKey(who)][n];
 function spr(c, who, n, x = 0, y = 0) { const k = figKey(who), f = ATLAS[k][n]; if (!f) return; const s = f[6]; c.drawImage(IMG['f_' + k], f[0], f[1], f[2], f[3], x - f[4] * s, y - f[5] * s, f[2] * s, f[3] * s); }
 // Hand an der Lenkstange, wenn sich der Oberkörper um le zurücklehnt (in Welteinheiten)
 const KITE_LE = -.62, KITE_P = [-14, -92];   // so weit ist das gezeichnete Drachenbild schon geneigt; Drehpunkt
-const kiteHand = (who, le) => { const A = ATLAS[figKey(who)], c = Math.cos(le - KITE_LE), s = Math.sin(le - KITE_LE), x = A.hand[0] - KITE_P[0], y = A.hand[1] - KITE_P[1]; return [(KITE_P[0] + x * c - y * s) * CS, (KITE_P[1] + x * s + y * c) * CS]; };
+const BATFAUST = [-99, 47], GRIFF = [16, -146];      // mit beiden gestreckten Armen an der Stange (Bild haengt), Batman hält sie mit einer Hand
+// → Griffmitte, bei Batman auch Winkel, halbe Länge der Stange und Lage der Fäuste darauf
+const kiteHand = (who, le) => { const A = ATLAS[figKey(who)]; if (A.haengt) return [GRIFF]; const c = Math.cos(le - KITE_LE), s = Math.sin(le - KITE_LE), P = (X, Y) => { const x = X - KITE_P[0], y = Y - KITE_P[1]; return [(KITE_P[0] + x * c - y * s) * CS, (KITE_P[1] + x * s + y * c) * CS]; }, a = P(A.hand[0], A.hand[1]), b = P(A.hand[0] + BATFAUST[0], A.hand[1] + BATFAUST[1]), d = Math.hypot(a[0] - b[0], a[1] - b[1]) / 2; return [[(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], Math.atan2(a[1] - b[1], a[0] - b[0]), d + 14, [-d, d]]; };
 // Kostüme: jede Haltung ist ein fertig gezeichnetes Bild
-const PROBE = { brems: 'brems0', wirbel: 'wirbel0', flug: 'flug0', segel: 'segel', haengt: 'haengt' }, ERSATZ = { brems: 'land', wirbel: 'run', flug: 'up', segel: 'down', haengt: 'up' };      // Spezialbilder hat nicht jedes Kostüm: der Bruder läuft die Haltung sonst einfach mit
+const PROBE = { brems: 'brems0', wirbel: 'wirbel0', flug: 'flug0', segel: 'segel', haengt: 'haengt', gleit: 'haengt' }, ERSATZ = { brems: 'land', wirbel: 'run', flug: 'up', segel: 'down', haengt: 'up', gleit: 'down' };      // Spezialbilder hat nicht jedes Kostüm: der Bruder läuft die Haltung sonst einfach mit
 const GEHEN = ['walk1', 'run5', 'walk2', 'run1'];
 function kostuem(c, who, p, h, t) {
   const T = ATLAS[figKey(who)], S = (n, y = 0) => spr(c, who, n, 0, y), dreh = (x, y, a) => { c.translate(x, y); c.rotate(a); c.translate(-x, -y); }, u = h - Math.floor(h);
@@ -77,13 +79,14 @@ function kostuem(c, who, p, h, t) {
     case 'flug': if (p.fl < .13) { S('start'); break; } dreh(0, -95, -Math.PI / 4 + Math.sin(t * 9) * .03); S('flug' + [0, 1, 0, 2][Math.floor(t * 14) & 3]); break;      // Heldenflug: liegend gemalt, im Spiel schräg nach oben gedreht
     case 'segel': dreh(0, -100, .12 + Math.sin(t * 3) * .05); S('segel'); break;
     case 'haengt': S('haengt'); break;      // Griff bei 0/0: der Bruder hält sich an den Füßen fest
+    case 'gleit': c.translate(GRIFF[0] / CS, GRIFF[1] / CS); c.rotate(.12 + Math.sin(t * 2.4) * .07); S('haengt'); break;      // am Gleitschirm
     case 'throw': S('dash'); break;
     case 'up': S('up'); break;
     case 'top': case 'win': S(T.luft ? 'luft' : 'salto'); break;
-    case 'salto': S('salto'); break;
+    case 'salto': if (T.sk0) dreh(0, -94, Math.PI); S('salto'); break;      // Batman ist im Bild kopfüber gemalt
     case 'down': case 'land': case 'duck': case 'slide': case 'hurt': case 'ko': S(p.an); break;
     case 'ride': S('ride', Math.sin(h * TAU * 2) * 3); break;
-    case 'kite': dreh(KITE_P[0], KITE_P[1], (p.lean ?? KITE_LE) - KITE_LE + Math.sin(t * 4.4) * .02); S('kite'); break;
+    case 'kite': if (T.haengt) { c.translate(GRIFF[0] / CS, GRIFF[1] / CS); c.rotate((p.lean ?? KITE_LE) - KITE_LE + .1 + Math.sin(t * 2.6) * .05); S('haengt'); break; } dreh(KITE_P[0], KITE_P[1], (p.lean ?? KITE_LE) - KITE_LE + Math.sin(t * 4.4) * .02); S('kite'); break;
     case 'board': case 'skate': c.rotate(.085); c.scale(1, 1 - (p.k || 0) * .06 + Math.sin(t * 9) * .008); S('skate'); break;
     case 'surf': S('surf', Math.sin(t * 5) * 1.6); break;
     default: { const br = Math.sin(t * 2.6) * .012; c.scale(1 - br * .6, 1 + br); S(t % 3.4 < .14 ? 'idle3' : 'idle'); }
