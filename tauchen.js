@@ -135,14 +135,15 @@ const Tauchen = (() => {
   }
 
   // Bilder: 0–7 Flossenschlag, 8/9 aufwärts, 10/11 abwärts, 12/13 auftauchen, 14/15 atmen, 16/17 abtauchen, 18 erschrocken, 19 müde
+  const ZUG={matti:[1,5,2,6,7,6,3,5],piet:[1,3,5,6,7,6,5,4]}; // Reihenfolge der Schwimmbilder: Flossenschlag hin und zurück
   function haltung(p) {
     const q=p.tauch, ziel=G.st==='win' && G.L.erfolg, zwei=v=>Math.floor(G.t*v+(p.who==='piet'?.5:0))%2;
     if(p.hurt>0) return 18;
     if(ziel || q.oben) return !ziel && G.t-q.seit<.3 ? 12+Number(G.t-q.seit>.15) : 14+zwei(2.6);
     if(q.seit && G.t-q.seit<.4) return 16+Number(G.t-q.seit>.18);
-    if(q.luft===0 && Math.abs(p.vx)+Math.abs(p.vy)<130) return 19;
+    if(q.luft===0 && Math.abs(p.vx)+Math.abs(p.vy)<130) return 19+Math.floor(G.t*6)%4;
     if(p.vy<-105) return 8+zwei(6); if(p.vy>105) return 10+zwei(6);
-    return Math.floor(q.zug*1.25)%8;
+    return ZUG[p.who][Math.floor(q.zug*1.25)%8];
   }
   function schwimmer(c,p) {
     const q=p.tauch, n=haltung(p);
