@@ -190,7 +190,7 @@ function stepFoot(p, dt) {
   const altX = p.x, nx = p.x + p.vx * dt, d = Math.sign(p.vx); let ok = !wandStopp(p, nx); if (d && ok) { const gy = L.ground(nx + d * p.w, t); if (gy < p.y - 32) { ok = false; } else for (const e of G.solid) if (!e.dead && Math.abs(nx - e.x) < 28 + p.w && p.y > e.y - 50 && p.y - 88 < e.y - 2 && Math.abs(p.x - e.x) > Math.abs(nx - e.x)) { if (p.dash > 0) breakCrate(e, p); else ok = false; } } if (ok) p.x = nx; else { p.vx = 0; }
   if (p.x < 30) { p.x = 30; p.vx = 0; } if (G.wallL && p.x < G.wallL) { p.x = G.wallL; p.vx = Math.max(0, p.vx); } if (G.wallR && p.x > G.wallR) { p.x = G.wallR; p.vx = Math.min(0, p.vx); }
   vertical(p, dt, true);
-  if (L.kor) Korsika.fels(p, altX);
+  if (L.kor) Korsika.fels(p);
 }
 // Boden unter den Füßen: am Abgrund zählt der ganze Fuß, nicht nur die Körpermitte
 function boden(p, py, t) { const L = G.L, g = L.ground(p.x, t); if (g < 1e8) return g; for (const s of [-1, 1]) { const x = p.x + s * FUSS, x2 = p.x + s * 27; let k = L.ground(x, t); if (k === Infinity && L.M[clamp(Math.round(x2 / ST), 0, L.M.length - 1)] === 'cloud') k = L.ground(x2, t); if (k < 1e8 && py <= k + 14) return k; } return Infinity; }
@@ -540,7 +540,7 @@ function render(dt) {
   if (G.bonus?.dive) return Tauchen.bild(dt);
   const c = ctx, L = G.L, cam = G.cam, t = G.t; c.setTransform(S, 0, 0, S, 0, 0); const GY = VH * GL; const sx = cam.sh ? rand(-1, 1) * cam.sh : 0, sy = cam.sh ? rand(-1, 1) * cam.sh * .7 : 0;
   const dy = cam.gy - (L.mittel ? L.mittel(cam.x + VW * .4) : 600), zeig = (n, a, z = c) => { const r = G.rng[n] || [0, L.len]; drawBG(z, n, VW, VH, GY, cam.x + sx, (cam.x - r[0]) / Math.max(1, r[1] - r[0] - VW * .5), dy, t, a); };
-  if (G.bgT < 1) { zeig(G.bgA, 1); hereinschieben(c, ease(G.bgT), q => zeig(G.bgB, 1, q)); } else zeig(G.bgB, 1); if (L.kor) Korsika.himmel(c, cam, VW, VH, t); voegel(c, t, cam.x, VH * GL, 1); falter(c, t);
+  if (L.kor) Korsika.hintergrund(c, zeig, cam); else if (G.bgT < 1) { zeig(G.bgA, 1); hereinschieben(c, ease(G.bgT), q => zeig(G.bgB, 1, q)); } else zeig(G.bgB, 1); if (L.kor) Korsika.himmel(c, cam, VW, VH, t); voegel(c, t, cam.x, VH * GL, 1); falter(c, t);
   c.save(); c.translate(-cam.x + sx, -cam.y + sy); const x0 = cam.x - 60, x1 = cam.x + VW + 60;
   for (const d of L.deco) if (d.x > x0 - (d.lang || 380) && d.x < x1 + (d.lang || 380)) { c.globalAlpha = 1; if (d.n === 'seil') seil(c, d); else if (d.sockel) { toon(c, [[rr(d.x - 91, d.y - 6, 190, d.sockel + 6, 4), '#8d8791']], 4); c.fillStyle = 'rgba(30,24,44,.16)'; for (let y = 14, n = 0; y < d.sockel; y += 17, n++) { c.fillRect(d.x - 89, d.y + y, 186, 2.4); for (let x = -70 + (n & 1) * 19; x < 88; x += 38) c.fillRect(d.x + x, d.y + y, 2.4, 17); } put(c, d.n, d.x, d.y, d.v, d.s, d.f); } else if (d.watt) put(c, d.n, d.x, d.y, d.v, d.s, d.f, d.f * .14); else if (d.n === 'kutter' || d.n === 'yacht') put(c, d.n, d.x, d.y + Math.sin(t * 1.9 + d.x) * 1.8, d.v, d.s, d.f, Math.sin(t * 1.4 + d.x * .01) * .028); else put(c, d.n, d.x, d.y, d.v, d.s, d.f); if (d.n === 'leucht' || d.n === 'cordouan') glow(c, d.x, d.y - (d.n === 'leucht' ? 790 : 452) * d.s, 80 + Math.sin(t * 3) * 14, '#fff2b0', .8); }
   const back = G.act || []; for (const e of back) if (!e.dead && HINTEN[e.type]) E[e.type].d(c, e, t);
@@ -571,7 +571,7 @@ function render(dt) {
   if (G.bonus) loopingVorn(c);
   if (L.verst.length) versteckVorn(c, t);
   for (const e of back) if (e.type === 'bunker' && !e.rampe) bunkerVorn(c, e, t);
-  if (L.kor) Korsika.wasser(c,L,t); else drawSea(c, L, cam, VW, VH, t); for (const e of back) if (e.rampe) bunkerNass(c, e, t); drawParts(c, dt);
+  if (L.kor) { Korsika.wasser(c,L,t); Korsika.vorn(c,L); } else drawSea(c, L, cam, VW, VH, t); for (const e of back) if (e.rampe) bunkerNass(c, e, t); drawParts(c, dt);
   for (let i = G.pops.length - 1; i >= 0; i--) { const q = G.pops[i]; q.t += dt; const lf = q.l || 1.1 + q.s.length * .035; if (q.t > lf) { G.pops.splice(i, 1); continue; } const u = q.t / lf, k = q.t < .16 ? q.t / .16 * 1.15 : 1; const z = Math.min(q.z, (VW - 40) / (q.s.length * .52)); c.save(); c.font = `italic 800 ${z}px "Barlow Condensed", sans-serif`; const hw = c.measureText(q.s).width / 2 + 14; c.translate(clamp(q.x, cam.x + hw, cam.x + VW - hw), Math.max(q.y - u * 46, cam.y + (portrait ? 190 : 104))); c.scale(k, k); c.globalAlpha = Math.min(1, (1 - u) * 4); c.textAlign = 'center'; c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = 8; c.strokeText(q.s, 0, 0); c.fillStyle = q.c; c.fillText(q.s, 0, 0); c.restore(); }
   c.restore(); { const alt = G.bgT < .5 && G.bgA, th = alt ? G.bgA : G.bgB, gr = BG[th].grade; c.save(); c.globalAlpha = G.bgT < 1 ? Math.abs(2 * G.bgT - 1) : 1; weather(c, t, th); vignette(c, gr[0], gr[1]); c.restore(); }      // Wetter und Tönung wechseln weich mit dem Hintergrund
   if (G.bonus) bonusBild(c, t);
