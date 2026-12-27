@@ -283,7 +283,6 @@ function poseOf(p) {
 }
 function drawActor(c, o, a = 1) {
   const z = SIZE[o.who]; c.save(); c.globalAlpha *= a; c.translate(o.x, o.y); c.scale(z, z); const h = { ...o, x: 0, y: 0, a: undefined }; if (a < 1) h.a = a;
-  if (o.cape && o.sch > .05) { const s = o.sch, fuss = ['foot', 'boss'].includes(o.m); put(c, 'umhang', 0, fuss ? -124 : o.m === 'camel' ? -226 : -138, Math.floor(o.t * 6) & 1, (.4 + .95 * s), o.f || 1, (o.f || 1) * .1 + Math.sin(o.t * 3) * .05); }      // Umhang spannt sich hinter der Figur auf
   if (o.an === 'flug' && o.fl >= .13 && a === 1) { const f = o.f || 1, s = Math.min(1, (o.fl - .13) * 7); put(c, 'heldschweif', -f * 62, 10, Math.floor(o.t * 14) & 1, s, f, -f * Math.PI / 4); }
   if (o.wir) put(c, 'schwung', 0, 4, Math.floor(o.t * 20) % 3, 1, o.f || 1);
   if (o.m === 'surf') { // Figur samt Brett ist ein Bild
