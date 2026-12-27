@@ -34,7 +34,8 @@ Object.assign(Bau.prototype, {
   seilbahn(a, z, von, bis, o = {}) {
     const fy = this.y + 3, q = { x: this.x + (von + bis) / 2 - 110, y: this.y - (o.h || 90), w: 220, kind: 'gondel', ax: (bis - von) / 2, ay: 0, T: takt(5.4), ph: 0, ...o }; this.plats.push(q);
     this.d('seil', (a + z) / 2, 0, { fy, a: this.x + a, z: this.x + z, q, lang: (z - a) / 2 + 60 }); return this.d('seilmast', a, 0, { fy }).d('seilmast', z, 0, { fy, f: -1 }); },
-  astschaukel(dx, o) { return this.d('astbaum', dx - (o.zur || 0))      /* zur: so weit steht der Stamm von der Kante zurück */.schaukel(dx + 340, 372, 258, o); }
+  // Schwingseil an einer langen, schiefen Palme; zur: so weit steht der Stamm von der Kante zurück
+  astschaukel(dx, o) { return this.d('spalme', dx - 10).schwing(dx + 340, 114, 270, { ...o, frei: 1 }); }
 });
 
 function elefantBild(c, e, t, hh) { // hh: Höhe des Strahls über dem Boden
@@ -85,7 +86,7 @@ Object.assign(E, {
     }
   },
   wasserfall: { // h Höhe, w Breite; nur Kulisse: Standbild, darüber das bewegte Wasser
-    u(e) { if (Math.random() < .25) part({ x: e.x + rand(-e.w / 3, e.w / 3), y: e.y - rand(0, 16), vx: rand(-90, 90), vy: rand(-150, -40), g: 260, l: .8, r: rand(4, 8), c: '#fff', k: 'spray' }); },
+    u() { },
     d(c, e, t) { const x = e.x, y = e.y + 12, sy = e.h / 560, f = e.w / 300 / sy; put(c, 'fall', x, y, 0, sy, f); fallend(c, x, y, sy, f, t); }
   }
 });

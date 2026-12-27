@@ -4,8 +4,8 @@
 Object.assign(Bau.prototype, {
   hohl(art, w, boden, top, o = {}) { const X = this.x, i0 = this.H.length, v = { art, x0: X, x1: X + w, yu: boden, top: x => top(clamp(x - X, 0, w)), decken: [], a: 1, ...o }; this._p(w, () => boden); for (let i = i0; i < this.H.length; i++) this.S[i] = top((i - i0 + 1) * ST); this.y = this.H[this.H.length - 1] = top(w); this.verst.push(v); return v; },
   rein(v, dx, y, w, kind, o) { this.plats.push({ x: v.x0 + dx, y, w, kind, nur: v, ...o }); return this; },
-  // Wegweiser: wenige gewöhnliche Sterne dort, wo es ins Versteck geht
-  wink(...P) { for (const [x, y] of P) this.stars.push({ x, y }); return this; },
+  // Wegweiser: nur ein einziger gewöhnlicher Stern dort, wo es ins Versteck geht
+  wink(...P) { for (const [x, y] of P.slice(0, 1)) this.stars.push({ x, y }); return this; },
   drinsterne(v, ...P) { for (const [x, y] of P) this.stars.push({ x: v.x0 + x, y, nur: v }); return this; },
   tor(v, dx, y, raus) { this.ents.push({ type: 'portal', x: v.x0 + dx, y, nur: v, raus }); return this; },
   // Bunkerkeller: Luke im Boden, darunter drei Etagen; das Tor steht ganz unten
@@ -31,14 +31,14 @@ Object.assign(Bau.prototype, {
     const y = this.y, R = y - 300, k = 104 / 160, Q = u => u < 160 ? R + (160 - u) * k : u < 300 ? R : u <= 490 ? R + 84 : u < 630 ? R : R + (u - 630) * k; const an = t => 196 * Math.pow(t, 1.35); this._p(400, t => y - an(t)); const v = this.hohl('vulkan', 790, R + 640, Q, { rand: R }), X = v.x0; v.decken.push([X, X + 300, R + 26], [X + 490, X + 790, R + 26]); this._p(400, t => y - an(1 - t)); this.y = y;
     for (const [x, n, s, f] of [[-520, 3, 1, 1], [-440, 1, .8, 1], [-366, 0, .62, 1], [1140, 0, .7, -1], [1215, 1, .9, -1], [1310, 2, .8, 1], [1390, 3, 1, -1]]) this.deco.push({ n: 'geroell', x: X + x, v: n, s, f });
     const o = (x, w, y0, sl) => this.plats.push({ x: X + x, y: y0, w, kind: 'unsichtbar', haut: v, sl }); o(-4, 164, R + 164 * k, -k); o(160, 142, R); o(488, 142, R); o(630, 166, R, k);
-    for (const [x, h, w] of [[150, 140, 160], [470, 270, 160], [170, 395, 160], [420, 510, 130]]) this.rein(v, x, v.yu - h, w, 'basalt');
+    for (const [x, h, w] of [[150, 140, 160], [470, 270, 160], [170, 395, 160], [420, 510, 130]]) h === 270 || h === 510 ? this.rein(v, x + (w - 120) / 2, v.yu - h, 120, 'broesel') : this.rein(v, x, v.yu - h, w, 'basalt');
     this.wink([X + 395, R - 96], [X + 395, R + 10], [X + 395, R + 116], [X + 395, R + 210]);
     return this.drinsterne(v, [395, R + 280], [395, R + 346], [395, R + 412], [395, R + 478], [400, R + 544], [470, v.yu - 60], [540, v.yu - 60], [600, v.yu - 60]).tor(v, 660, v.yu, [X + 1230, y]);
   },
   // Leuchtturm: durch die offene Tür springen, dann innen Absatz für Absatz hinauf ins Lampenzimmer
   leuchtturm(dx) {
     const c = this.x + dx, y = this.y, v = { art: 'turm', x0: c - 200, x1: c + 200, c, yu: y, yo: y - 960, a: 1, decken: [] }; this.verst.push(v);
-    for (const [x, h] of [[45, 134], [220, 264], [58, 394], [205, 524]]) this.rein(v, x, y - h, 130, 'holz'); this.rein(v, 84, y - 654, 232, 'unsichtbar');
+    for (const [x, h, o] of [[45, 134], [230, 264], [130, 394, { ax: 66, ay: 0, T: 4.6 }], [205, 524]]) this.rein(v, x - (o ? 5 : 0), y - h, 130, 'holz', o); this.rein(v, 84, y - 654, 232, 'unsichtbar');
     this.wink([c, y - 104], [c, y - 170]);
     return this.drinsterne(v, [110, y - 190], [285, y - 320], [122, y - 450], [270, y - 580]).tor(v, 200, y - 654, [c + 260, y]);
   },
@@ -71,7 +71,7 @@ function versteckSchritt(dt) {
       }
     }
     v.a = lerp(v.a, da ? 0 : 1, 1 - Math.exp(-(da ? 11 : 6) * dt)); if (da && !v.da) { v.da = 1; Sound.play('trick'); Sound.play('item'); const p = G.P.find(q => q.innen === v); pop(p.x, p.y - 150, 'Geheimversteck!', '#8ff0ff', 34); }
-    if (v.luke && !v.offen) for (const p of G.P) if (p.on === v.klappe && (p.pad.d && (Math.abs(p.vx) < 170 || p.slide < .15) || p.st)) { v.offen = 1; v.klappe.gone = 1; p.on = null; p.gr = false; p.vx *= .15; p.st = 0; p.slide = 0; Sound.play('crate'); Sound.play('check'); shake(5); burst(v.luke.x + 62, v.yo, 18, ['#ffe14a', '#fff', '#ffb01f'], { k: 'star', v: 340 }); }
+    if (v.luke && !v.offen) for (const p of G.P) if (p.on === v.klappe && v.haus && v.haus.mal < .9 && p.pad.d) { if (!(v.zu > G.t)) { v.zu = G.t + 2; Sound.play('hurt'); pop(v.luke.x + 62, v.yo - 150, 'Zu! Erst sprühen!', '#fff', 30); } } else if (p.on === v.klappe && (p.pad.d && (Math.abs(p.vx) < 170 || p.slide < .15) || p.st)) { v.offen = 1; v.klappe.gone = 1; p.on = null; p.gr = false; p.vx *= .15; p.st = 0; p.slide = 0; Sound.play('crate'); Sound.play('check'); shake(5); burst(v.luke.x + 62, v.yo, 18, ['#ffe14a', '#fff', '#ffb01f'], { k: 'star', v: 340 }); }
     if (v.luke && !v.offen && v.haus.a < .4 && Math.random() < dt * 9) part({ x: v.luke.x + rand(6, v.luke.w - 6), y: v.yo - 8, vy: rand(-90, -30), l: .8, r: rand(3, 5), c: '#ffe14a', k: 'star' });
     if (v.art === 'vulkan' && Math.random() < dt * 16) { const X = (v.x0 + v.x1) / 2, n = Math.random() < .2; part({ x: X + rand(-70, 70), y: v.rand + rand(20, 120), vx: rand(-16, 16), vy: rand(-170, -80), l: rand(.8, 1.7), r: n ? rand(9, 15) : rand(4, 7), c: n ? '#e8dfe6' : pick(['#ffe14a', '#fff', '#8ff0ff', '#ffb0e0']), k: n ? 'puff' : 'star' }); }
     if (v.fall && Math.random() < dt * 7) { const h = rand(260, 400); part({ x: v.fall + rand(-80, 50), y: v.yw - 6, vx: rand(-150, 60), vy: -h, g: 900, l: h / 450, r: rand(3, 6), c: pick(['#fff', '#bdf3ff', '#5fd9f0']), k: 'spray' }); }
@@ -83,6 +83,11 @@ const obenauf = (x, y) => { const v = G.L.verst.find(q => q.top && x > q.x0 && x
 // ---------- Zeichnen in drei Schichten: hinter dem Boden, auf dem Boden, vor den Figuren ----------
 const verstNah = c => G.L.verst.filter(v => v.x1 > G.cam.x - 620 && v.x0 < G.cam.x + VW + 620);
 // Wasserstrahl: das Bild läuft endlos nach unten; oben und unten zeichnen dieselbe Bahn, damit keine Naht entsteht
+// Das Wasser vor dem Höhleneingang, von innen gesehen: helle Bahnen ziehen über dem gemalten Vorhang nach unten (Maße in Bildpunkten der Malerei)
+const HFALL = [48, 60, 96, 26, 156, 26, 172, 72, 184, 30, 204, 34, 216, 84, 248, 84, 272, 118, 264, 170, 274, 240, 240, 318, 246, 372, 244, 410, 250, 482, 40, 482, 52, 380, 16, 322, 34, 240, 38, 190, 60, 130];
+function hoehlenfall(c, x, y, t) {
+  c.save(); c.translate(x, y); c.scale(2 / 3, 2 / 3); c.clip(pl(...HFALL)); for (let i = 0; i < 20; i++) { const b = 5 + 8 * hash(i + 7), X = 22 + ((i * 7) % 20 + .5) * 12, l = 70 + 130 * hash(i + 31), Y = (hash(i + 60) * 760 + t * (430 + 160 * hash(i + 90))) % 760 - 210; c.fillStyle = i % 3 ? 'rgba(225,255,255,.62)' : 'rgba(10,150,190,.34)'; c.fill(rr(X, Y, b, l, b / 2)); } c.restore();
+}
 function wasser(c, x, y0, y1, t) { c.save(); c.beginPath(); c.rect(x - 100, y0, 200, y1 - y0); c.clip(); for (let y = Math.floor((y0 - t * 560) / 600) * 600 + t * 560; y < y1; y += 600) put(c, 'fallwasser', x, y); c.restore(); }
 const imBecken = (x, y) => (G.L.verst || []).find(v => v.fall && x > v.g0 + 6 && x < v.x0 + 4 && y > v.yw + 6);
 function baden(dt) { // Platschen beim Hineinspringen und Waten
@@ -116,7 +121,7 @@ function versteckMitte(c, t) {
         for (const s of [0, 1]) ln(c, INK, 4, v.luke.x + s * v.luke.w, v.yo + 2, v.luke.x + s * v.luke.w, v.yo + 26); c.globalAlpha = 1; }
       const X = v.luke.x + v.luke.w / 2; c.globalAlpha = sat(1.1 - v.haus.a * 1.1); if (v.haus.a > .97); else if (v.offen) put(c, 'luke', X, v.yo + 6, 1); else { glow(c, X, v.yo - 10, 100, '#ffd23e', .5 + .25 * Math.sin(t * 4)); put(c, 'luke', X, v.yo + 6); const y = v.yo - 62 + Math.sin(t * 5) * 7; toon(c, [[pa(`M${X - 13} ${y - 26} H${X + 13} V${y - 4} H${X + 28} L${X} ${y + 24} L${X - 28} ${y - 4} H${X - 13}Z`), '#ffc928']], 5); } c.globalAlpha = 1;
     }
-    if (v.art === 'hoehle' && a > .015) { c.globalAlpha = a; put(c, 'vhoehle', v.x0, v.yo); c.globalAlpha = 1; }
+    if (v.art === 'hoehle' && a > .015) { c.globalAlpha = a; put(c, 'vhoehle', v.x0, v.yo); hoehlenfall(c, v.x0, v.yo, t); c.globalAlpha = 1; }
     if (v.fall) for (const f of v.felsen) { put(c, 'vsaeule', f.x, f.y, f.n); put(c, 'vring', f.x, v.yw + 2, Math.floor(t * 2.6 + f.ph * 4) % 4, [1, 1, .84, .7][f.n]); }
     if (v.art === 'vulkan') {
       const X = (v.x0 + v.x1) / 2; put(c, 'flanke', v.x0, v.rand); put(c, 'flanke', v.x1, v.rand, 0, 1, -1); if (a > .015) { c.globalAlpha = a; put(c, 'vmagma', v.x0, v.rand); kraterRand(c, v); put(c, 'krater', X - 88, v.rand, 0); put(c, 'krater', X + 88, v.rand, 1); } c.globalAlpha = v.a; if (v.a > .015) put(c, 'schlund', X, v.rand); c.globalAlpha = 1; glow(c, X, v.rand + 70, 150 + 14 * Math.sin(t * 2), '#ffd76a', v.a * .45);
@@ -138,6 +143,6 @@ function versteckVorn(c, t) { // das Wasser fällt vor den Figuren herunter
   for (const v of verstNah()) if (v.fall) {
     const drin = G.P.some(p => Math.abs(p.x - v.fall) < 96 && p.y > v.yo + 40); v.w = lerp(v.w ?? 1, drin ? .62 : 1, .15); c.globalAlpha = v.w; wasser(c, v.fall, v.yo + 6, v.yu - 20, t); c.globalAlpha = 1;
     for (const p of G.P) if (!p.bub && imBecken(p.x, p.y)) put(c, 'vring', p.x, v.yw + 2, Math.floor(t * (Math.abs(p.vx) > 60 ? 9 : 3)) % 4, .52);
-    c.save(); c.beginPath(); c.rect(v.g0, v.yo, v.x0 - v.g0 - 6, 400); c.clip(); put(c, 'vgischt', v.fall, v.yw + 16 + Math.sin(t * 5) * 1.5, Math.floor(t * 9) % 4, 1.02); c.restore(); for (const oben of [1, 0]) { c.save(); c.beginPath(); c.rect(v.g0 - 20, v.yw - 60, 740, oben ? 58 : 0); if (!oben) c.rect(v.g0 - 20, v.yw - 2, 740, 200); else c.globalAlpha = v.a; c.clip(); put(c, 'vbecken', v.g0, v.yw); c.restore(); } for (const [q, b, d] of [['rgba(20,120,170,.55)', 3, 3], ['rgba(255,255,255,.9)', 3.4, 0]]) { c.strokeStyle = q; c.lineWidth = b; c.lineCap = 'round'; c.beginPath(); for (let x = 74; x <= 630; x += 8) c.lineTo(v.g0 + x, v.yw + d + Math.sin(x * .035 + t * 2.4) * 2.2 + Math.sin(x * .09 - t * 1.7) * 1.1); c.stroke(); }      // gewellte Wasserlinie; steht jemand in der Höhle, ist die Mauer nur noch eine Schwelle
+    for (const oben of [1, 0]) { c.save(); c.beginPath(); c.rect(v.g0 - 20, v.yw - 60, 740, oben ? 58 : 0); if (!oben) c.rect(v.g0 - 20, v.yw - 2, 740, 200); else c.globalAlpha = v.a; c.clip(); put(c, 'vbecken', v.g0, v.yw); c.restore(); } for (const [q, b, d] of [['rgba(20,120,170,.55)', 3, 3], ['rgba(255,255,255,.9)', 3.4, 0]]) { c.strokeStyle = q; c.lineWidth = b; c.lineCap = 'round'; c.beginPath(); for (let x = 74; x <= 630; x += 8) c.lineTo(v.g0 + x, v.yw + d + Math.sin(x * .035 + t * 2.4) * 2.2 + Math.sin(x * .09 - t * 1.7) * 1.1); c.stroke(); }      // gewellte Wasserlinie; steht jemand in der Höhle, ist die Mauer nur noch eine Schwelle
   }
 }
