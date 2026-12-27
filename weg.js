@@ -43,13 +43,7 @@ Object.assign(E, {
     d(c, e) { shadow(c, e.x, e.y - 2, 44); put(c, 'chichi', e.x, e.y + 4, e.sq ? 3 : e.steht || !e.gang ? 0 : 1 + (Math.floor(e.gang * 5) & 1), 1, e.f < 0 ? 1 : -1); }
   },
   // Anne und Martin vor ihrem Wagen: beim Vorbeilaufen fliegen Herzen
-  paar: { u(e) { if (!e.gr && G.P[0].x > e.x - 120) { e.gr = 1; Sound.play('heart'); burst(e.x + 20, e.y - 250, 12, ['#ff7d92', '#ffe14a', '#fff'], { k: 'star', v: 190 }); } }, d(c, e) { shadow(c, e.x, e.y - 2, 280); put(c, 'paar', e.x, e.y + 6); } },
-  // Welle, die dem Jetski entgegenrollt: drüberspringen
-  brecher: {
-    u(e, dt) { const p = G.P[0]; if (!e.los && p.x > e.x - 1150) e.los = 1; if (e.los) { e.x -= 150 * dt; e.t = (e.t || 0) + dt; } e.y = G.L.raw(e.x) + 26; if (!G.L.isSea(e.x)) { e.dead = 1; return; }
-      for (const q of G.P) { if (q.bub || q.ko) continue; const d = q.x - e.x; if (Math.abs(d) < 74 && q.y > e.y - 122) { if (q.dash > 0) { if (!e.durch) { e.durch = 1; Sound.play('splash'); burst(q.x, q.y - 40, 16, ['#fff', '#8fe6ff'], { v: 340, k: 'spray' }); } } else if (!e.durch) hurt(q, -1, KLEIN); } else if (d > 74 && d < 200 && !q.gr && !e.lob) { e.lob = 1; addStars(q, 1); } } },
-    d(c, e) { put(c, 'brecher', e.x, e.y, [0, 1, 2, 3, 2, 1][Math.floor((e.t || 0) * 5) % 6]); }
-  }
+  paar: { u(e) { if (!e.gr && G.P[0].x > e.x - 120) { e.gr = 1; Sound.play('heart'); burst(e.x + 20, e.y - 250, 12, ['#ff7d92', '#ffe14a', '#fff'], { k: 'star', v: 190 }); } }, d(c, e) { shadow(c, e.x, e.y - 2, 280); put(c, 'paar', e.x, e.y + 6); } }
 });
 HINTEN.paar = HINTEN.chichi = 1;
 // Jetski statt Surfbrett (Zone mit jet: 1)

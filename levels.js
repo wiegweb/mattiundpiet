@@ -194,9 +194,9 @@ const LEVELS = {
       // breiter Strand voller Schirme
       for (const [n, x, v] of [['sch', 150, 0], ['stuch', 300, 0], ['ssegel', 520, 0], ['sch', 760, 3], ['sburg', 930, 0], ['sch', 1080, 1], ['smuschel', 1290, 0], ['sch', 1500, 2], ['sliege', 1640, 0], ['ssegel', 1860, 1], ['sch', 2080, 0], ['sbox', 2200, 0], ['sch', 2370, 1], ['swind', 2590, 0], ['sch', 2800, 3], ['stuch', 2960, 0], ['ssegel', 3190, 0], ['sch', 3420, 2], ['sliege', 3560, 0], ['sch', 3730, 0], ['smuschel', 3950, 0], ['sch', 4160, 1], ['sburg', 4300, 0]]) b.d(n, x, v);
       b.ent('parasol', 640, undefined, { v: 0 }).ent('parasol', 1190, undefined, { v: 1 }).plat(1330, 330, 190, 'holz').row(1350, 392, 4).plat(1600, 450, 160, 'wolke').row(1620, 512, 3).ent('chichi', 1900).ent('wisp', 900).ent('sbrett', 2480, undefined, { v: 1 }).arc(2390, 100, 180, 80, 5).ent('parasol', 2700, undefined, { v: 2 }).ent('knuff', 3080).ent('sbrett', 3640, undefined, { v: 0 }).arc(3550, 100, 180, 80, 5).ent('chichi', 4040).hug(160, 60, 10, 56).hug(3700, 60, 8, 56).fahne(4400, 1).flat(4600).d('jetland', 170).slope(400, -40);
-      // mit dem roten Jetski über die entgegenkommenden Wellen
-      b.zone({ mode: 'surf', jet: 1, bg: 'atl2', hot: 1 }); const w = (...x) => { for (const q of x) b.ent('brecher', q, 0, { sea: 1 }).arc(q - 330, 130, 420, 130, 7); return b; };
-      w(1050).hug(120, 60, 8, 56).sea(1700, 40); w(420, 1250).ent('ring', 880, 260).sea(2000, 70); w(300, 1050, 1800).ent('ballon', 700, 260).sea(2300, 90); w(500, 1080).ent('ring', 820, 330).ent('buoy', 1650, undefined, { sea: 1 }).sea(2100, 80);
+      // mit dem roten Jetski über die hohe Dünung: das Wasser selbst ist die Welle
+      b.zone({ mode: 'surf', jet: 1, bg: 'atl2', hot: 1 }); const w = (...x) => { x.forEach((q, i) => { b.arc(q - 330, 130, 420, 130, 7); if (i % 2) b.ent('buoy', q, undefined, { sea: 1 }); }); return b; };
+      w(1050).hug(120, 60, 8, 56).sea(1700, 110); w(420, 1250).ent('ring', 880, 260).sea(2000, 150); w(300, 1050, 1800).ent('ballon', 700, 260).sea(2300, 165); w(500, 1080).ent('ring', 820, 330).ent('buoy', 1650, undefined, { sea: 1 }).sea(2100, 140);
       b.mat = 'sand'; b.zone({ mode: 'foot', bg: 'atl2', hot: 1 }); b.slope(300, 40).d('ganiv', 260, 0).d('cordouan', 1900, 0).d('sch', 520, 1).d('zelt', 760, 1).row(60, 50, 6).goal(1350).flat(2100);
     }
   },

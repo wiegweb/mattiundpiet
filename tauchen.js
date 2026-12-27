@@ -15,6 +15,10 @@ const Tauchen = (() => {
     }
     if(x<=10460 || x>=11240) return -80; const m=Math.abs(x-10850); return m<195 ? -80 : m<250 ? lerp(-80,58,ease((m-195)/55)) : 58+10*Math.cos(x/53);
   }
+  function decke(x) { // sichtbare Unterkante: in der Grotte wölbt sich derselbe Fels als Kuppel über das Wasser
+    if(x<=10400 || x>=11300) return dach(x); const m=Math.abs(x-10850), y=m>225 ? lerp(34,150,ease(sat((m-225)/200)))+9*Math.sin(x/19)+5*Math.sin(x/8.3) : lerp(-30,34,ease(sat((m-150)/75)));
+    return x<=10460 || x>=11240 ? Math.max(dach(x),y) : y;
+  }
   function grund(x) {
     let y=680-24*Math.sin(x/172)-17*Math.cos(x/78);
     for(const [a,h,r] of [[2300,210,310],[3330,293,360],[4240,135,125],[5130,301,290],[5830,125,155],[6540,360,240],[7080,173,162],[7460,170,170],[7860,335,220],[8350,175,160],[9060,155,250],[9830,155,160],[10260,163,160],[10800,252,360],[11450,181,173],[11940,190,160],[12800,310,470]]) {
@@ -159,18 +163,23 @@ const Tauchen = (() => {
   function riff(c,cx,t) {
     const end=cx+VW;
     c.save(); c.beginPath(); c.rect(cx,0,VW,spiegel+20); c.clip(); { const im=IMG.b_kor1, h=330; if(im) panorama(c,im,cx,.12,spiegel-h*.525,h); } c.restore();
+    const grotte=cx<11330 && end>10370;
+    if(grotte) { // Luftkammer: Rückwand, Kristalle und Simse; die Decke davor gehört zum Fels der Überhänge
+      put(c,'kgrotte',10850,spiegel+14); glow(c,10850,80,260,'#fff2a0',.45);
+      put(c,'kkris',10552,spiegel+16,3,.95); put(c,'kkris',11150,spiegel+16,4,.95); put(c,'kkris',10672,spiegel+14,0,.62); put(c,'kkris',11035,spiegel+14,0,.7,-1); put(c,'kkris',10745,spiegel+12,5,.42);
+    }
     c.save(); { const p=new Path2D(); for(let x=cx;x<end+10;x+=8) p.lineTo(x,welle(x,t)); const u=new Path2D(p); p.lineTo(end+10,VH);p.lineTo(cx,VH); p.closePath(); c.clip(p);
       if(IMG.b_kor4) panorama(c,IMG.b_kor4,cx,.35,spiegel-6,VH-spiegel+10); else { c.fillStyle='#1290b4'; c.fillRect(cx,0,VW,VH); }
       for(let i=Math.floor(cx*.5/190)-2;i<end/190-cx*.5/190+2;i++) { // Lichtstrahlen
         const u=cx*.5+i*190+54*Math.sin(t*.7+i); c.fillStyle=lg(c,0,155,0,600,'rgba(255,255,225,.24)','rgba(255,255,225,0)'); c.fill(pl(u,150,u+46,150,u-60,640,u-270,640));
       }
+      if(grotte) { for(let i=0;i<5;i++) { const w=70+i*32; c.fillStyle=lg(c,0,spiegel,0,540-i*20,'rgba(255,220,110,.17)','rgba(255,220,110,0)'); c.fill(pl(10850-w,spiegel,10850+w,spiegel,10850+w*1.7,560,10850-w*1.7,560)); } }
       c.restore(); c.strokeStyle='#fff';c.lineWidth=6;c.stroke(u); c.save(); c.translate(0,9); c.strokeStyle='rgba(255,255,255,.4)'; c.lineWidth=3; c.stroke(u); }
     c.restore();
-    if(cx<11330 && end>10370) { for(const [f,al] of [[pattern(c,'kfels'),1],['rgba(18,26,72,.78)',1]]) { c.fillStyle=f; c.fillRect(10470,-10,770,spiegel+8); } glow(c,10850,120,300,'#fff2a0',.7); put(c,'kkammer',10850,5,0,1.18); }
     if(end>12200) { put(c,'kpin',12930,80,1,.95); put(c,'kblock',12860,430,2,1.6); put(c,'kblock',13290,700,1,1.6); }
     // Fels und Sand folgen genau den Rändern, an denen die Taucher anstoßen
     for(const oben of [true,false]) {
-      const fn=oben?dach:grund, r=new Path2D(); let etwas=!oben;
+      const fn=oben?decke:grund, r=new Path2D(); let etwas=!oben;
       for(let x=Math.floor(cx/8)*8-16;x<end+24;x+=8) { const y=fn(x); r.lineTo(x,y); if(y>0) etwas=true; }
       if(!etwas) continue; const linie=new Path2D(r), rand=oben?-60:VH+30; r.lineTo(end+30,rand); r.lineTo(cx-30,rand); r.closePath();
       c.save(); c.clip(r); c.fillStyle=pattern(c,'kfels'); c.fillRect(cx-10,-60,VW+20,VH+90);
@@ -180,6 +189,7 @@ const Tauchen = (() => {
       c.lineJoin='round'; c.lineWidth=5.5; c.strokeStyle=INK; c.stroke(linie);
       if(oben) for(let i=Math.floor(cx/130)-1;i<(end+60)/130;i++) { const x=i*130+hash(i)*70, y=dach(x); if(y<60) continue; const n=['kgras0','krot1','kgras1'][Math.floor(hash(i+4)*3)]; c.save(); c.translate(x,y-7); c.scale(1,-1); put(c,n.slice(0,-1),0,0,+n.at(-1),.5+hash(i+2)*.25,1,.1*Math.sin(t*1.4+i)); c.restore(); }
     }
+    if(grotte) { put(c,'kkris',10612,28,1,.62); put(c,'kkris',11085,30,2,.6); put(c,'kkris',10530,64,1,.42); put(c,'kkris',11172,62,1,.45,-1); }
     for(let i=Math.floor(cx/118)-1;i<(end+90)/118;i++) { // Riff
       const x=i*118+hash(i)*60, y=grund(x), n=DEKO[Math.floor(hash(i+7)*DEKO.length)], schief=Math.abs(grund(x+40)-grund(x-40)); if(hash(i+3)<.2) continue;
       const weich=n.startsWith('kgras'), k=schief>34&&!weich?'kgras0':n; put(c,k.slice(0,-1),x,y+(schief>34?12:7),+k.at(-1),.78+hash(i+1)*.35,hash(i+5)<.5?-1:1,weich?.07*Math.sin(t*1.5+i):0);
