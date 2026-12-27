@@ -237,7 +237,7 @@ function flugsterne(p, dt) {
 }
 function bonusNeu() {
   if (G.id === 'kor') return Tauchen.start();
-  const D = BONUS[G.id], L = buildLevel(G.id, D); L.lavasee = D.lava; const M = [], n = L.H.length; for (let i = 0; i < n; i += 40) { let s = 0, k = 0; for (let d = -280; d <= 280; d += 20) { const h = L.H[clamp(i + d, 0, n - 1)]; if (h === h) { s += h; k++; } } M.push(k ? s / k : M[M.length - 1] ?? 600); } L.mittel = x => { const u = clamp(x / 400, 0, M.length - 1.001), i = Math.floor(u); return lerp(M[i], M[i + 1], u - i); };
+  const D = BONUS[G.id], L = buildLevel(G.id, D); L.lavasee = D.lava; L.mittel = mittelHoehe(L);
   umzug({ bonus: D, L, rng: strecken(L), stars: 0, items: [0, 0, 0], time: 0, check: null, zone: null, lava: null, bgA: null, bgB: null, spitze: 0, titel: 0 });
   for (const e of L.ents) if (e.type === 'mill') for (let k = 0; k < 4; k++) L.plats.push({ kind: 'fluegel', w: 116, x: e.x, y: e.y, x0: e.x, y0: e.y, dx: 0, dy: 0, rot: { x: e.x, y: e.y + 62, r: 232 * e.s * .92 - 8, a: k * TAU / 4 } });
   probefahrt(L); Object.assign(G, { stars: 0, parts: [], pops: [] }); G.cam.sh = 0; for (const p of G.P) hinstellen(p, 200 - p.i * 70, L.ground(200 - p.i * 70, 0)); for (const p of G.P) { p.mode = zoneAt(p.x).mode; p.gr = true; p.nass = L.isSea(p.x); } if (G.buddy) Object.assign(G.buddy, { i: 0, o: null, ab: 0, a: 1 }); setBG(L.zones[0].bg); G.zone = null; camera(0); camSnap(); for (let i = 0; i < 60; i++) camera(1 / 30); G.nstars = G.near = G.solid = []; buddyStep(0); Music.play('bonus'); UI.hudInit(); UI.hud();
@@ -271,4 +271,8 @@ function bonusBild(c, t) { // Tempostreifen, Titel, Ergebnis
 function bonusTor(c, t) { // Zielbogen
   const x = G.L.goalX, y = G.L.goalY; put(c, 'zielbogen', x, y + 4);
   glow(c, x, y - 200, 220, FARBEN[Math.floor(t * 5) % 6], .6);
+}
+function mittelHoehe(L) { // mittlere Bodenhöhe der weiteren Umgebung, danach richtet sich das Panorama
+  const M = [], n = L.H.length; for (let i = 0; i < n; i += 40) { let s = 0, k = 0; for (let d = -280; d <= 280; d += 20) { const h = L.H[clamp(i + d, 0, n - 1)]; if (h === h) { s += h; k++; } } M.push(k ? s / k : M[M.length - 1] ?? 600); }
+  return x => { const u = clamp(x / 400, 0, M.length - 1.001), i = Math.floor(u); return lerp(M[i], M[i + 1], u - i); };
 }
