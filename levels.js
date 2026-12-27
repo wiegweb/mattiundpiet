@@ -384,7 +384,7 @@ function buildLevel(id, D = LEVELS[id]) { // mit D aus BONUS: ein Bonuslevel, oh
   for (const d of L.deco) { d.y = d.fy ?? snap(d.x) + 3 + (d.dy || 0); if (d.gasse) { const Y = [-84, -42, 0, 42, 84].map(q => snap(d.x + q)), o = Math.min(...Y); d.y = o + 5; d.sockel = Math.max(...Y) - o + 26; } if (d.n === 'kutter' && L.M[clamp(Math.round(d.x / ST), 0, L.M.length - 1)] === 'mud') { d.watt = 1; d.y += 10; } }
   L.raum = L.ents.filter(e => e.type === 'bunker' && e.raum); L.malen = L.ents.filter(e => e.type === 'bunker' && e.grau).length;
   // Löcher: yb = Höhe der tieferen Kante, sp = so tief darunter steht Wasser oder Lava
-  for (const g of L.gaps) { const r = L.raw(g.x1 + 12); g.yb = r !== Infinity && r > g.y ? r : g.y; const boot = k => L.plats.some(q => q.kind === k && q.x > g.x0 - 40 && q.x < g.x1); g.sp = g.kind !== 'water' ? 58 : boot('schiff') ? 34 : boot('longtail') ? 20 : 16; }
+  for (const g of L.gaps) { const r = L.raw(g.x1 + 12); g.yb = r !== Infinity && r > g.y ? r : g.y; const boot = k => L.plats.some(q => q.kind === k && q.x > g.x0 - 40 && q.x < g.x1); g.sp = g.kind !== 'water' ? 58 : boot('schiff') ? 34 : boot('longtail') ? 20 : 16; if (g.see && g.kind === 'water') g.sp = g.see - g.yb; }
   if (!D.bonus) gegnerStaffeln(L);
   if (!D.bonus) wesenSetzen(L, GR().wesen, F);
   if (!D.bonus) { L.ents = L.ents.filter(e => !GEGNER.includes(e.type) || F.every(f => Math.abs(f - e.x) > 360)); gegnerAnpassen(L, GR().gegner, F); }      // rund um die Speicherfahnen ist es ruhig

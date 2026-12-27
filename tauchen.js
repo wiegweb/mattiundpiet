@@ -153,8 +153,8 @@ const Tauchen = (() => {
   }
 
   const DEKO=['krot0','kgras0','kalge0','kschwamm0','kgras1','kanker0','krot1','kgras0','kamph0','kalge0','kfass0','kgras1','ksaeul0','krot0'];
-  function panorama(c,im,cx,v,y0,h) { // nahtlos wiederholtes Bild, langsamer als der Vordergrund
-    const w=im.width/im.height*h; for(let x=cx-((cx*v)%w);x<cx+VW;x+=w) c.drawImage(im,x,y0,w+1,h);
+  function panorama(c,im,cx,v,y0,h) { // jedes zweite Bild gespiegelt: ohne Naht wiederholt, langsamer als der Vordergrund
+    const w=h*im.width/im.height; for(let i=Math.floor(cx*v/w), x=cx*(1-v)+i*w; x<cx+VW; i++, x+=w) { c.save(); if(i&1) { c.translate(2*x+w,0); c.scale(-1,1); } c.drawImage(im,x-.5,y0,w+1,h); c.restore(); }
   }
   function riff(c,cx,t) {
     const end=cx+VW;
