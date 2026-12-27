@@ -31,21 +31,55 @@ function tellerBild(c, p) {
 }
 // Holzsteg, der auf dem Sand liegt und dem Boden folgt (dx0, dx1: von bis)
 Bau.prototype.sandsteg = function (von, bis) { return this.ent('sandsteg', (von + bis) / 2, undefined, { a: this.x + von, z: this.x + bis, gross: 1, bw: bis - von }); };
+// Oberkante der gespannten Stoffe relativ zum Boden, Mitte und Abfall zum Rand.
+const STRANDDACH = {
+  sch: { r: 82, h: 187, ab: 35 }, smuschel: { r: 80, h: 114, ab: 54 },
+  ssegel: { r: 99, h: 134, ab: -14 }, swind: { r: 89, h: 90, ab: -5 }
+};
+Bau.prototype.stranddach = function (x, n, v = 0) {
+  const dach = STRANDDACH[n], h = dach.h + (n === 'sch' && v === 3 ? 5 : 0);
+  return this.ent('stranddach', x, undefined, { n, v, h }).star(x, h + 62);
+};
 Object.assign(E, {
+  stranddach: {
+    u(e, dt) {
+      e.sq = Math.max(0, (e.sq || 0) - dt * 3);
+      const { r, ab } = STRANDDACH[e.n];
+      // Bei Lauftempo 345 trägt der Schwung rund 350 Einheiten. Auch mit Turbo-Kostüm das nächste Dach treffen.
+      bounceOn(e, r, p => e.h - ab * Math.min(1, ((p.x - e.x) / r) ** 2), 1215, p => {
+        // Am vorderen Rand etwas mehr Schwung geben, am hinteren abfangen.
+        const versatz = (e.x - p.x) * (p.pad.r - p.pad.l);
+        p.vy = (p.vy - versatz * 1.6) / flott(p);
+      });
+    },
+    d(c, e) {
+      const feder = e.sq ? Math.sin((1 - e.sq) * TAU) * e.sq : 0;
+      c.save(); c.translate(e.x, e.y); c.scale(1 + feder * .12, 1 - feder * .23);
+      put(c, e.n, 0, 10, e.v); c.restore();
+    }
+  },
+  jetstart: {
+    u() {},
+    d(c, e) {
+      if (G.P.some(p => p.x >= e.x && p.mode === 'surf')) return;
+      const s = SIZE[G.P[0].who];
+      put(c, 'jetski', e.x + 4 * s, e.y + 14 * s, 0, 1.05 * s);
+    }
+  },
   sandsteg: { u() { }, d(c, e) { const n = Math.round((e.z - e.a) / 236), w = (e.z - e.a) / n; for (let i = 0; i < n; i++) { const x0 = e.a + i * w, x1 = x0 + w; if (x1 < G.cam.x - 60 || x0 > G.cam.x + VW + 60) continue; const y0 = G.L.raw(x0), y1 = G.L.raw(x1), l = Math.hypot(w, y1 - y0), s = l / 322, a = Math.atan2(y1 - y0, w), t = 86 * s * .47; put(c, 'seilsteg', (x0 + x1) / 2 - Math.sin(a) * t, G.L.raw((x0 + x1) / 2) + Math.cos(a) * t - 3, 0, s, 1, a); } } },
   // Verkäufer mit Bauchladen: dreimal draufspringen, dann fliegt ein Herz heraus
   chichi: {
     u(e, dt) {
       e.sq = Math.max(0, (e.sq || 0) - dt); e.f = e.f || -1; e.n = e.n || 0; const p = G.P[0], nah = Math.abs(p.x - e.x); if (nah < 620 && !(e.ruf > G.t)) { e.ruf = G.t + 5; pop(e.x, e.y - 215, 'Chichis!', '#fff', 32); }
-      e.steht = nah < 190; if (!e.sq && !e.steht) { e.x += e.f * 46 * dt; e.gang = (e.gang || 0) + dt; if (Math.abs(e.x - e.x0) > 130) e.f = e.x > e.x0 ? -1 : 1; e.y = G.L.ground(e.x, G.t); }
+      e.steht = nah < 190; if (!e.sq && !e.steht) { e.x += e.f * 46 * dt; e.gang = (e.gang || 0) + dt; if (Math.abs(e.x - e.x0) > 80) e.f = e.x > e.x0 ? -1 : 1; e.y = G.L.ground(e.x, G.t); }
       bounceOn(e, 46, 150, 1000, q => { e.sq = .42; e.n++; Sound.play('boing'); burst(e.x, e.y - 90, 8, ['#e9a24a', '#ffd07a'], { v: 240, up: 160 }); if (e.n === 3) G.L.ents.push({ type: 'fund', was: 'herz', p: q, fahrt: false, x: e.x, y: e.y - 120, x0: e.x, y0: e.y, vx: 130, vy: -560, spur: 0, vor: .27, t: 0 }); });
     },
     d(c, e) { shadow(c, e.x, e.y - 2, 44); put(c, 'chichi', e.x, e.y + 4, e.sq ? 3 : e.steht || !e.gang ? 0 : 1 + (Math.floor(e.gang * 5) & 1), 1, e.f < 0 ? 1 : -1); }
   },
   // Anne und Martin vor ihrem Wagen: beim Vorbeilaufen fliegen Herzen
-  paar: { u(e) { if (!e.gr && G.P[0].x > e.x - 120) { e.gr = 1; Sound.play('heart'); burst(e.x + 20, e.y - 250, 12, ['#ff7d92', '#ffe14a', '#fff'], { k: 'star', v: 190 }); } }, d(c, e) { shadow(c, e.x, e.y - 2, 280); put(c, 'paar', e.x, e.y + 6); } }
+  paar: { u(e) { if (!e.gr && G.P[0].x > e.x - 120) { e.gr = 1; Sound.play('heart'); burst(e.x + 32, e.y - 176, 12, ['#ff7d92', '#ffe14a', '#fff'], { k: 'star', v: 190 }); } }, d(c, e) { shadow(c, e.x, e.y - 2, 160); put(c, 'paar', e.x, e.y + 6, 0, .57); } }
 });
-HINTEN.paar = HINTEN.chichi = 1;
+HINTEN.paar = HINTEN.chichi = HINTEN.stranddach = HINTEN.jetstart = 1;
 // Jetski statt Surfbrett (Zone mit jet: 1)
 function jetBild(c, o, h) {
   c.rotate((o.tilt || 0) * .9); if (o.an === 'salto') { c.translate(0, -60); c.rotate(o.rot); c.translate(0, 60); } const v = (o.cvy || 0) * 900, n = o.lu ? v < -120 ? 1 : v > 160 ? 2 : 0 : 0, bat = Save.d.hat[o.who] === 'batman';

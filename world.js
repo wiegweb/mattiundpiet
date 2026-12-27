@@ -27,12 +27,12 @@ function chunk(L, k) {
   const top = mn - 80, bot = Math.max(mx + 60, ...sm.filter((_, i) => i & 1)) + 470, cv = mk((CW + 2) * RS, (bot - top) * RS), c = cv.getContext('2d'); c.scale(RS, RS); c.translate(-(x0 - 1), -top);
   for (const r of runs) {
     if (r.p.length < 4) continue; const P = new Path2D(), T = new Path2D(), a = r.p, n = a.length; P.moveTo(a[0], bot + 40); T.moveTo(a[0], a[1]); for (let i = 0; i < n; i += 2) { P.lineTo(a[i], a[i + 1]); T.lineTo(a[i], a[i + 1]); } P.lineTo(a[n - 2], bot + 40); P.closePath();
-    ground(c, r.m, P, T, a, bot, x0, CW, x => { const g = L.sicht(x); return g === Infinity ? null : g; }, sm);
+    ground(c, r.m, P, T, a, bot, x0, CW, x => { const g = L.sicht(x); return g === Infinity ? null : g; }, sm, L.id === 'atl' && !L.D.bonus);
   }
   q = { cv, top, h: bot - top, bot }; chunks.set(k, q); if (chunks.size > 7) chunks.delete(chunks.keys().next().value); return q;
 }
 const halm = (p, x, y, h, w, b) => { p.moveTo(x - w, y); p.quadraticCurveTo(x - w * .4 + b * .25, y - h * .55, x + b, y - h); p.quadraticCurveTo(x + w * .5 + b * .35, y - h * .45, x + w, y); p.closePath(); };
-function ground(c, m, P, T, a, bot, x0, wid, gy, sm) {
+function ground(c, m, P, T, a, bot, x0, wid, gy, sm, ohneHafer = false) {
   const M = MAT[m], xa = a[0], xb = a[a.length - 2], S = (col, w, dy = 0) => { c.save(); c.translate(0, dy); c.strokeStyle = col; c.lineWidth = w; c.lineJoin = 'round'; c.lineCap = 'butt'; c.stroke(T); c.restore(); }, each = (d, fn) => { for (let j = Math.floor((x0 - 60) / d); j * d < x0 + wid + 60; j++) { const X = j * d; if (X < xa || X > xb) continue; const y = gy(X); if (y !== null) fn(X, y, hash(j * 1.7 + d), hash(j * 3.1 + 7 + d), j); } };
   // Kontur (seitlich nur an echten Kanten, nicht wo bloß der Belag wechselt), Textur, dunkler werdende Schichten
   if (m === 'cloud') { c.save(); c.translate(0, 34); c.fillStyle = pattern(c, m); c.fill(P); c.restore(); wolken(c, a, x0, wid, gy, each); return; }
@@ -61,7 +61,7 @@ function ground(c, m, P, T, a, bot, x0, wid, gy, sm) {
   }
   c.restore();
   if (m === 'grass') { const U = GRAS.map(() => new Path2D()), I = new Path2D(); each(6, (x, y, h, h2, j) => { const H = 6 + h * 9, b = (h2 - .4) * 8; halm(I, x, y + 4, H + 2.6, 3.8, b); halm(U[2 + Math.abs(j) % 4], x, y + 4, H, 2.5, b); }); c.fillStyle = '#143a14'; c.fill(I); for (let i = 2; i < 6; i++) { c.fillStyle = GRAS[i]; c.fill(U[i]); } }
-  else if (m === 'sand' || m === 'asche') each(m === 'sand' ? 118 : 210, (x, y, h, h2, j) => { // Strandhafer bzw. karge Büschel
+  else if ((m === 'sand' && !ohneHafer) || m === 'asche') each(m === 'sand' ? 118 : 210, (x, y, h, h2, j) => { // Strandhafer bzw. karge Büschel
     if (h < (m === 'sand' ? .42 : .55) || (G.L?.raum || []).some(e => x > e.ox - 60 && x < e.ox + e.bw) || (G.L?.verst || []).some(v => v.art === 'vulkan' && x > v.x0 - 430 && x < v.x1 + 430)) return; const n = 9 + Math.floor(h2 * 8), U = HALM.map(() => new Path2D()), I = new Path2D(); for (let i = 0; i < n; i++) { const r = hash(j * 13 + i), H = (m === 'sand' ? 24 : 12) + r * (m === 'sand' ? 32 : 14), b = (i / n - .38) * 34 + r * 10; halm(I, x + i * 2.6, y + 4, H + 3, 3.2, b); halm(U[i % 4], x + i * 2.6, y + 4, H, 2, b); } c.fillStyle = m === 'sand' ? '#4a4a26' : '#1c2a12'; c.fill(I); U.forEach((u, i) => { c.fillStyle = m === 'sand' ? HALM[i] : GRAS[i + 1]; c.fill(u); }); });
 }
 function wolken(c, a, x0, wid, gy, each) { // Wolkenkante im Strich der gemalten Wolken: Kontur, Schattensichel, weiße Fläche
@@ -89,11 +89,12 @@ function drawPlat(c, p, t) {
 
 // ---------- Hintergründe: Panorama hinten, durchlaufende Kulisse vorn ----------
 const BG = { // near: vordere Kulisse, low: etwas tiefer setzen, grade: Tönung oben, top: Himmelsfarbe ganz oben
+  atl3: { grade: ['#ffda88', .07] },
   ost1: { near: 1, grade: ['#bfe6ff', .10] }, ost2: { grade: ['#dfeaf2', .10] }, dus1: { near: 1, low: 20, grade: ['#bfd8ff', .10] }, dus2: { near: 1, low: 20, grade: ['#bfd8ff', .10] }, atl1: { near: 1, grade: ['#cfeaff', .10] }, atl2: { grade: ['#fff2dc', .08] },
   lan1: { near: 1, grade: ['#cfe0f2', .08] }, lan2: { near: 1, grade: ['#5a4a4a', .16] }, lan3: { near: 1, grade: ['#e8e2d6', .08] }, tha1: { near: 1, grade: ['#c8f0ff', .06] }, tha2: { near: 1, grade: ['#d8f5d0', .06] }, tha3: { near: 1, grade: ['#ffd0a8', .10] }, kor1: { grade: ['#cfeaff', .06] }, kor2: { tief: '#a9c9cf', near: 1, low: 60, grade: ['#cfeaff', .06] }, kor3: { tief: '#7fb0ac', low: 20, grade: ['#cfeaff', .06] }, kor5: { grade: ['#cfeaff', .06] }, kor6: { grade: ['#cfeaff', .06] }, boss1: { grade: ['#4a3a9a', .16] }, boss2: { grade: ['#fff4e4', .10] }
 };
 // Dunstschleier über der Kulisse: Sterne, Gegner und Figuren heben sich klar vom Hintergrund ab
-const DUNST = { ost1: 'rgba(214,234,255,.26)', ost2: 'rgba(230,238,255,.10)', dus1: 'rgba(214,230,255,.22)', dus2: 'rgba(214,230,255,.18)', atl1: 'rgba(225,240,255,.18)', atl2: 'rgba(255,240,225,.08)', lan1: 'rgba(222,232,245,.18)', lan2: 'rgba(36,18,36,.20)', lan3: 'rgba(240,236,228,.14)', tha1: 'rgba(214,242,255,.24)', tha2: 'rgba(208,240,236,.30)', tha3: 'rgba(255,224,204,.16)', kor1: 'rgba(225,240,255,.12)', kor2: 'rgba(214,234,255,.24)', kor3: 'rgba(214,234,255,.24)', boss1: 'rgba(34,24,80,.14)' };
+const DUNST = { atl3: 'rgba(255,244,204,.14)', ost1: 'rgba(214,234,255,.26)', ost2: 'rgba(230,238,255,.10)', dus1: 'rgba(214,230,255,.22)', dus2: 'rgba(214,230,255,.18)', atl1: 'rgba(225,240,255,.18)', atl2: 'rgba(255,240,225,.08)', lan1: 'rgba(222,232,245,.18)', lan2: 'rgba(36,18,36,.20)', lan3: 'rgba(240,236,228,.14)', tha1: 'rgba(214,242,255,.24)', tha2: 'rgba(208,240,236,.30)', tha3: 'rgba(255,224,204,.16)', kor1: 'rgba(225,240,255,.12)', kor2: 'rgba(214,234,255,.24)', kor3: 'rgba(214,234,255,.24)', boss1: 'rgba(34,24,80,.14)' };
 const loadBG = th => Promise.all([loadImg('b_' + th, `bg/${th}_0.webp`), BG[th].near ? loadImg('n_' + th, `bg/${th}_1.webp`) : 0]);
 let raysC;
 function rays(c, x, y, R, t, a) { // langsam drehender Strahlenkranz für Schätze
@@ -144,10 +145,11 @@ const TIEF = ['#2f94b4', '#15678a', '#0b4568', '#082c47'];      // Lücken in Th
 const THASEE = ['#a4f3df', '#35cfc8', '#1290b4', '#0b4f7a'];
 function drawSea(c, L, cam, VW, VH, t) {
   const lava = L.lavasee, farben = lava ? LAVASEE : G.id === 'tha' ? THASEE : SEE;
-  let x0 = Math.max(0, Math.floor(cam.x / 14) * 14 - 14); const x1 = cam.x + VW + 28; const pts = [];
+  const atl = L.id === 'atl' && !L.D.bonus;
+  const x0 = Math.max(0, Math.floor(cam.x / 14) * 14 - 14), x1 = cam.x + VW + (atl ? 112 : 28), pts = [];
   const flush = () => { if (pts.length < 4) { pts.length = 0; return; } const n = pts.length, B = cam.y + VH + 50; let mn = 1e9; for (let i = 1; i < n; i += 2) mn = Math.min(mn, pts[i]);
     const wave = (o, k) => { const p = new Path2D(); p.moveTo(pts[0], B); for (let i = 0; i < n; i += 2) p.lineTo(pts[i], pts[i + 1] + o + (k ? Math.sin(pts[i] / (70 + k * 22) + t * (1.4 + k * .3) + k * 2) * (6 + k * 3) : 0)); p.lineTo(pts[n - 2], B); p.closePath(); return p; };
-    const p = wave(0, 0); c.fillStyle = lg(c, 0, mn, 0, mn + 430, ...farben); c.globalAlpha = .97; c.fill(p); c.globalAlpha = 1; c.save(); c.clip(p);
+    const p = wave(0, 0); c.fillStyle = lg(c, 0, mn, 0, mn + 430, ...farben); c.globalAlpha = atl ? 1 : .97; c.fill(p); c.globalAlpha = 1; c.save(); c.clip(p);
     for (let k = 1; k < 9; k++) { c.fillStyle = lava ? `rgba(150,20,10,${.15 + k * .02})` : `rgba(8,52,84,${.13 + k * .01})`; const q = wave(k * 40, k); c.fill(q); c.strokeStyle = lava ? `rgba(255,225,130,${.5 / k})` : `rgba(210,250,246,${.38 / k})`; c.lineWidth = Math.max(1.6, 5 - k); c.stroke(q); }
     // Lichtflecken und Gischtstreifen
     for (let j = Math.floor(cam.x / 58); j * 58 < x1; j++) { const X = j * 58 + hash(j) * 40, g = L.ground(X, t); if (g > 1e5) continue; const Y = g + 18 + hash(j + 4) * 120, w = 12 + 20 * Math.abs(Math.sin(t * 1.6 + j)); c.fillStyle = `rgba(255,250,225,${.5 - hash(j + 4) * .34})`; dot(c, X, Y, w, 1.8); }
@@ -155,7 +157,16 @@ function drawSea(c, L, cam, VW, VH, t) {
     // Schaumkronen: wo die Dünung am höchsten steht, wird das Wasser selbst weiß
     if (!lava) { c.fillStyle = 'rgba(255,255,255,.92)'; for (let i = 0; i + 2 < n; ) { const kr = q => L.seaAmp(pts[q]) > 55 ? sat((L.wave(pts[q], t) / -L.seaAmp(pts[q]) - .42) / .3) : 0; if (!kr(i)) { i += 2; continue; } const a = i, u = new Path2D(); while (i < n && kr(i)) { u.lineTo(pts[i], pts[i + 1] + 4); i += 2; } for (let q = i - 2; q >= a; q -= 2) u.lineTo(pts[q], pts[q + 1] + 6 + kr(q) * (17 + 7 * Math.sin(pts[q] / 13) + 4 * Math.sin(pts[q] / 5.3))); u.closePath(); c.fill(u); } }
     pts.length = 0; };
-  const rand = (x, d) => { let q = x; while (Math.abs(q - x) < 16 && L.isSea(q + d)) q += d; pts.push(q + d * 3, L.ground(x, t)); };      // bis genau an die Uferkante
+  const rand = (x, d) => {
+    let q = x;
+    while (Math.abs(q - x) < 16 && L.isSea(q + d)) q += d;
+    const y = L.ground(x, t);
+    // Am echten Ufer den halben Rasterabstand überdecken. Das Heck liegt schon im Wasser.
+    if (atl && d < 0 && !L.isSea(q - 1) && zoneAt(q + ST).jet) {
+      pts.push(q - 84 + 6 * Math.sin(t * 3), y + 5, q - 44, y + 3);
+    }
+    pts.push(q + d * (atl ? ST / 2 + 3 : 3), y);
+  };
   for (let x = x0; x <= x1; x += 14) { if (L.isSea(x)) { if (!pts.length) rand(x, -1); pts.push(x, L.ground(x, t)); } else { if (pts.length) rand(x - 14, 1); flush(); } } flush();
 }
 function grube(c, g, bot) { // Rückwand der Grube: derselbe Boden wie davor, nach unten immer dunkler

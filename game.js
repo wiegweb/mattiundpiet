@@ -63,7 +63,7 @@ function drawParts(c, dt) {
 const HPM = p => GR(p.who).herz + ORDER.filter(k => Save.d.done[k]).length / 2 + (kraft(p.who, 'herz') ? 1 : 0);
 const zuFuss = p => ['foot', 'boss'].includes(p.mode), kann = (p, k) => !G.bonus && zuFuss(p) && kraft(p.who, k), extra = (p, id) => zuFuss(p) && hat(p, id);      // auf Brett, Tier und Drachen sind Kostümkräfte und Sprung-Extras aus
 const flott = p => kann(p, 'flink') || kann(p, 'sprung') ? 1.15 : 1, hoch = p => Math.sqrt(kann(p, 'sprung') ? 1.5 : kann(p, 'hops') ? 1.2 : flott(p));      // Ninja, Superheld und Batman: Tempo und Sprunghöhe
-const ZAEH = new Set(['wisp', 'knuff', 'spuck', 'hover', 'flitz', 'wirbel', 'wache', 'rumpel', 'hopsi', 'kuller', 'bolt', 'kugel', 'woge', 'bombs']);      // Gegner und Geschosse: laufen beim Ninja 15 % langsamer (eigene Uhr G.ft)
+const ZAEH = new Set(['zapfi', 'wisp', 'knuff', 'spuck', 'hover', 'flitz', 'wirbel', 'wache', 'rumpel', 'hopsi', 'kuller', 'bolt', 'kugel', 'woge', 'bombs']);      // Gegner und Geschosse: laufen beim Ninja 15 % langsamer (eigene Uhr G.ft)
 class Player {
   constructor(who, i) { Object.assign(this, { who, i, x: 160 - i * 70, y: 560, vx: 0, vy: 0, f: 1, w: 17, h: 96, gr: false, on: null, coy: 0, flug: 0, dj: true, ph: 0, rot: 0, rv: 0, hp: HPM({ who }), inv: 0, hurt: 0, ko: 0, dash: 0, dcd: 0, croc: null, land: 0, sq: 0, slide: 0, duck: 0, br: 0, nach: 0, wir: 0, bub: null, safe: { x: 160, y: 560 }, tilt: 0, k: 0, mode: 'foot', trail: [], idle: 0, trick: 0, thr: 0, air: 0, grind: 0, kx: 0, ky: 0, tj: false, st: 0, dl: 1, schirm: 0, stark: 0, blase: 1, lade: 0 }); }
   get pad() { return Input.pads[this.i]; }
@@ -210,7 +210,9 @@ function vertical(p, dt, snap) { // Fallen, Landen, Mitfahren
 function stepRide(p, dt, m) { // Skateboard, Surfbrett, Dromedar, Sandboard; im Bonuslevel schneller und mit höheren Sprüngen
   if (p.loop) return loopFahrt(p, dt); const B = G.bonus;
   untergrund(p, dt, m);
-  const L = G.L, t = G.t, pad = p.pad, lead = G.P[0], base = (m === 'camel' ? 560 : m === 'surf' ? 500 : 520) * (portrait && !B ? .88 : 1) * (B ? B.tempo : GR().tempo * flott(p)), hh = hoch(p) * (m === 'surf' && zoneAt(p.x).jet ? 1.16 : 1); let want = base + pad.r * 110 - pad.l * 130; if (p !== lead) want += clamp((lead.x - 110 - p.x) * 1.4, -220, 260);
+  const L = G.L, t = G.t, pad = p.pad, lead = G.P[0], jet = m === 'surf' && zoneAt(p.x).jet;
+  const base = (jet ? 660 : m === 'camel' ? 560 : m === 'surf' ? 500 : 520) * (portrait && !B ? .88 : 1) * (B ? B.tempo : GR().tempo * flott(p)), hh = hoch(p) * (jet ? 1.16 : 1);
+  let want = base + pad.r * 110 - pad.l * 130; if (p !== lead) want += clamp((lead.x - 110 - p.x) * 1.4, -220, 260);
   special(p, dt); if (p.dash > 0) { p.dash -= dt; want = Math.max(1000, p.vx); p.vx = lerp(p.vx, want, 1 - Math.exp(-14 * dt)); if (Math.random() < .6) p.ghost = 1; } p.boost = Math.max(0, (p.boost || 0) - dt); const zug = B?.zug || 1; if (p.boost > 0) want += B ? 330 * zug : 240;
   p.duck = pad.d && p.gr; if (p.gr) { const s = p.slope || 0; want += B ? clamp(s * 520 * zug, -70, 430 * zug) : clamp(s * 260, -90, 200); if (p.duck) want += B ? 120 : 60; p.dl = pad.d; p.schirm = 0; } p.vx = lerp(p.vx, want, 1 - Math.exp(-(p.gr ? 2.6 : 1.2) * dt)); p.f = 1; p.coy = p.gr ? .13 : p.coy - dt;
   if (B && ((p.gr && !p.on && (p.gvy || 0) < -250) || (!p.gr && p.sch && p.air < .3))) pad.jp = 9;      // Bonuslevel: Von der Schanze fliegt man immer dieselbe schöne Bahn, die Sprungtaste zählt erst wieder in der Luft
@@ -281,7 +283,16 @@ function stepPlayer(p, dt) {
   if (m === 'foot' || m === 'boss') { p.tilt = lerp(p.tilt, 0, .2); stepFoot(p, dt); if (p.gr && Math.abs(p.vx) > 30) { p.ph += Math.abs(p.vx) * dt / (Math.abs(p.vx) > 170 ? 128 : 88) / SIZE[p.who]; const h = Math.floor(p.ph * 2); if (h !== p.lh && Math.abs(p.vx) > 280) dust(p.x - p.f * 12, p.y, 1, p.f); p.lh = h; } p.idle = p.gr && Math.abs(p.vx) < 20 ? p.idle + dt : 0; }
   else if (m === 'kite') stepKite(p, dt); else stepRide(p, dt, m);
 }
-function enterMode(p, m) { p.br = p.wir = p.flug = p.dash = 0; p.wade = 0; p.nass = undefined; p.on = null; p.tr = null; p.st = 0; p.schirm = 0; p.duck = 0; p.trick = 0; p.air = 0; p.rot = p.rv = 0; if (m === 'foot' || m === 'boss') { p.kx = 0; if (p.mode === 'kite') p.vy = -200; if (!zuFuss(p)) { burst(p.x, p.y - 40, 18, ['#ffe14a', '#fff', '#8ff0ff'], { k: 'star', v: 320 }); for (let i = 0; i < 6; i++) part({ x: p.x + rand(-50, 50), y: p.y - rand(10, 60), vx: rand(-60, 60), vy: rand(-70, -10), l: .5, r: rand(9, 16), c: '#fff', k: 'puff' }); Sound.play('trick'); } return; } p.kx = 0; if (m === 'kite') { p.vy = -520; Sound.play('trick'); } else { p.vy = -520; p.gr = false; Sound.play('trick'); } burst(p.x, p.y - 40, 18, ['#ffe14a', '#fff', '#8ff0ff'], { k: 'star', v: 320 }); }
+function enterMode(p, m) {
+  p.br = p.wir = p.flug = p.dash = 0; p.wade = 0; p.nass = undefined; p.on = null; p.tr = null; p.st = 0; p.schirm = 0; p.duck = 0; p.trick = 0; p.air = 0; p.rot = p.rv = 0; p.kx = 0;
+  if (m === 'foot' || m === 'boss') { if (p.mode === 'kite') p.vy = -200; if (!zuFuss(p)) { burst(p.x, p.y - 40, 18, ['#ffe14a', '#fff', '#8ff0ff'], { k: 'star', v: 320 }); for (let i = 0; i < 6; i++) part({ x: p.x + rand(-50, 50), y: p.y - rand(10, 60), vx: rand(-60, 60), vy: rand(-70, -10), l: .5, r: rand(9, 16), c: '#fff', k: 'puff' }); Sound.play('trick'); } return; }
+  if (m === 'surf' && zoneAt(p.x).jet) {
+    // Am Ufer direkt aufs Wasser gleiten. Beim Hineinspringen bleibt die Flugbahn erhalten.
+    p.vx = Math.max(500, p.vx); p.gvy = p.slope = p.tilt = 0;
+    if (p.gr) { p.vy = 0; p.y = G.L.ground(p.x, G.t); Sound.play('splash'); }
+    return;
+  }
+  if (m === 'kite') { p.vy = -520; Sound.play('trick'); } else { p.vy = -520; p.gr = false; Sound.play('trick'); } burst(p.x, p.y - 40, 18, ['#ffe14a', '#fff', '#8ff0ff'], { k: 'star', v: 320 }); }
 function addStars(p, n) { G.stars += n; UI.hud(); }
 
 // ---------- Darstellung der Spieler ----------
@@ -387,7 +398,15 @@ function fundNehmen(e, p) {
   const o = OUTFITS.find(q => q.id === e.id); if (!Save.d.hats.includes(e.id)) Save.d.hats.push(e.id); Save.put(); UI.hint(`${o.n}!`);
   loadFig(p.who, e.id).then(() => { const alt = Save.d.hat[p.who], m = HPM(p); Save.d.hat[p.who] = e.id; p.hp = Math.min(HPM(p), p.hp + Math.max(0, HPM(p) - m)); Save.put(); UI.hudNeu(); UI.zeig(p, 'kost'); if (G.L.zones.some(z => z.mode === 'skate')) loadTrick(p.who).catch(() => { }); if (alt !== 'none' && alt !== e.id) delete IMG[`f_${p.who}_${alt}`]; part({ x: p.x, y: p.y - 55, k: 'ring', r: 30, w: 12, l: .5, c: '#ff8ad0' }); }).catch(() => { });
 }
-const bounceOn = (e, rx, top, v, fn) => { for (const p of G.P) if (!p.bub && !p.ko && p.vy > 0 && Math.abs(p.x - e.x) < rx + 10 && p.y > e.y - top - 6 && p.y < e.y - top + 34) { p.y = e.y - top; p.vy = -v * (p.st ? 1.22 : 1); p.st = 0; p.gr = false; p.on = null; p.dj = true; p.cut = false; p.sq = -.3; e.sq = 1; Sound.play('boing'); burst(p.x, p.y, 7, ['#fff', '#ffe14a'], { k: 'star', v: 190 }); fn && fn(p); } };
+const bounceOn = (e, rx, top, v, fn) => {
+  for (const p of G.P) {
+    if (p.bub || p.ko || p.vy <= 0 || Math.abs(p.x - e.x) >= rx + 10) continue;
+    const y = e.y - (typeof top === 'function' ? top(p) : top);
+    if (p.y <= y - 6 || p.y >= y + 34) continue;
+    p.y = y; p.vy = -v * (p.st ? 1.22 : 1); p.st = 0; p.gr = false; p.on = null; p.dj = true; p.cut = false; p.sq = -.3; e.sq = 1;
+    Sound.play('boing'); burst(p.x, p.y, 7, ['#fff', '#ffe14a'], { k: 'star', v: 190 }); fn && fn(p);
+  }
+};
 const HINTEN = { mill: 1, whale: 1, bunker: 1, turm: 1, badeturm: 1 };
 // Wassersäule aus dem gemalten Strahl: vom Punkt (X, Y) h hoch
 function saeule(c, X, Y, h, v, t, art = 'ejet') {
@@ -494,7 +513,13 @@ function sim(dt) {
   const z = zoneAt(lead.x); if (z !== G.zone) { G.zone = z; if (L.kor && !G.skip && z.x) UI.hint(z.name); setBG(z.bg); Music.hot = z.hot ? 1 : 0; if (z.karte) UI.karteZeigen(z.karte); if (z.mode === 'boss') mkBoss(); if (z.chase && !G.lava) G.lava = { x: Math.max(z.x + 100, lead.x) - 860 }; if (z.safe && G.lava) G.lava.stop = z.x + 60; }
   // Plattformen
   G.millA -= dt * .42; for (const q of L.plats) { const ox = q.x, oy = q.y; if (q.T && q.ax !== undefined) { const s = Math.sin(TAU * (G.t / q.T + (q.ph || 0))); q.x = q.x0 + q.ax * s; q.y = q.y0 - q.ay * (s + 1) / 2; } else if (q.pend) { const e = q.pend, a = e.a * Math.sin(TAU * (G.t / e.T + e.ph)); q.x = e.x + Math.sin(a) * e.r - q.w / 2; q.y = e.y + Math.cos(a) * e.r; } else if (q.rot) { const a = G.millA + q.rot.a, r = q.rot; q.x = r.x + Math.cos(a) * r.r - q.w / 2; q.y = r.y + Math.sin(a) * r.r; } q.dx = q.x - ox; q.dy = q.y - oy; if (q.kind === 'puff') { const u = ((G.t / q.T + (q.ph || 0)) % 1 + 1) % 1; q.sol = u < .68; q.warn = u > .5 && u < .68; } if (q.br) { q.br -= dt; if (q.br <= .0 && !q.gone) { q.br = .001; q.fall = (q.fall || 0) + 900 * dt; q.y = q.y0 + q.fall * 0; if (q.fall > 30) { q.gone = 1; q.bk = 2.6; Sound.play('crate'); burst(q.x + q.w / 2, q.y + 20, 10, ['#6b5062', '#ff8a2a'], { k: 'crate', v: 200, g: 1300 }); } } if (q.gone) { q.br = .001; q.bk -= dt; if (q.bk <= 0) { q.gone = 0; q.br = 0; q.fall = 0; } } } }
-  const cx = G.cam.x, x0 = Math.min(cx, lead.x) - 500, x1 = Math.max(cx + VW, lead.x) + 700; G.near = L.plats.filter(q => q.x < x1 && q.x + q.w > x0); G.act = L.ents.filter(e => !e.dead && ((e.x > x0 && e.x < x1) || e.type === 'bombs')); G.solid = G.act.filter(e => e.solid); G.sper = G.act.filter(e => e.type === 'sperre'); G.nstars = L.stars.filter(s => !s.got && s.x > x0 && s.x < x1);
+  const cx = G.cam.x, x0 = Math.min(cx, lead.x) - 500, x1 = Math.max(cx + VW, lead.x) + 700; G.near = L.plats.filter(q => q.x < x1 && q.x + q.w > x0);
+  // Auch wenn die Mitte weit außerhalb liegt, müssen Stege und Bunker bis zum letzten Brett sichtbar bleiben.
+  G.act = L.ents.filter(e => {
+    const r = (e.bw || 0) / 2;
+    return !e.dead && ((e.x + r > x0 && e.x - r < x1) || e.type === 'bombs');
+  });
+  G.solid = G.act.filter(e => e.solid); G.sper = G.act.filter(e => e.type === 'sperre'); G.nstars = L.stars.filter(s => !s.got && s.x > x0 && s.x < x1);
   for (const p of G.P) { stepPlayer(p, dt); if (p.ghost && G.fr % 3 === 0) { p.ghosts = p.ghosts || []; p.ghosts.push({ o: poseOf(p), t: .28 }); p.ghost = 0; } }
   if (L.verst.length) versteckSchritt(dt);
   for (const e of G.act) if (!e.dead) E[e.type].u(e, ZAEH.has(e.type) && !e.gut ? dt * G.zl : dt); if (G.boss) bossStep(dt * G.zl); if (G.kq.length) UI.karteDran();
@@ -542,12 +567,13 @@ function render(dt) {
   const dy = cam.gy - (L.mittel ? L.mittel(cam.x + VW * .4) : 600), zeig = (n, a, z = c) => { const r = G.rng[n] || [0, L.len]; drawBG(z, n, VW, VH, GY, cam.x + sx, (cam.x - r[0]) / Math.max(1, r[1] - r[0] - VW * .5), dy, t, a); };
   if (L.kor) Korsika.hintergrund(c, zeig, cam); else if (G.bgT < 1) { zeig(G.bgA, 1); hereinschieben(c, ease(G.bgT), q => zeig(G.bgB, 1, q)); } else zeig(G.bgB, 1); if (L.kor) Korsika.himmel(c, cam, VW, VH, t); voegel(c, t, cam.x, VH * GL, 1); falter(c, t);
   c.save(); c.translate(-cam.x + sx, -cam.y + sy); const x0 = cam.x - 60, x1 = cam.x + VW + 60;
+  if (L.pinien) pinienBild(c, L.pinien, false, x0, x1);
   for (const d of L.deco) if (d.x > x0 - (d.lang || 380) && d.x < x1 + (d.lang || 380)) { c.globalAlpha = 1; if (d.n === 'seil') seil(c, d); else if (d.sockel) { toon(c, [[rr(d.x - 91, d.y - 6, 190, d.sockel + 6, 4), '#8d8791']], 4); c.fillStyle = 'rgba(30,24,44,.16)'; for (let y = 14, n = 0; y < d.sockel; y += 17, n++) { c.fillRect(d.x - 89, d.y + y, 186, 2.4); for (let x = -70 + (n & 1) * 19; x < 88; x += 38) c.fillRect(d.x + x, d.y + y, 2.4, 17); } put(c, d.n, d.x, d.y, d.v, d.s, d.f); } else if (d.watt) put(c, d.n, d.x, d.y, d.v, d.s, d.f, d.f * .14); else if (d.n === 'kutter' || d.n === 'yacht') put(c, d.n, d.x, d.y + Math.sin(t * 1.9 + d.x) * 1.8, d.v, d.s, d.f, Math.sin(t * 1.4 + d.x * .01) * .028); else put(c, d.n, d.x, d.y, d.v, d.s, d.f); if (d.n === 'leucht' || d.n === 'cordouan') glow(c, d.x, d.y - (d.n === 'leucht' ? 790 : 452) * d.s, 80 + Math.sin(t * 3) * 14, '#fff2b0', .8); }
   const back = G.act || []; for (const e of back) if (!e.dead && HINTEN[e.type]) E[e.type].d(c, e, t);
   if (L.verst.length) versteckHinten(c, t);
   if (L.kor) Korsika.boden(c, L, x0, x1, t); else {
   for (const g of L.gaps) if (g.x1 > x0 && g.x0 < x1) drawGap(c, g, cam, VH, t);
-  for (let k = Math.floor((cam.x - 20) / CW); k * CW < cam.x + VW + 20; k++) { const q = chunk(L, k); if (!q.cv) continue; c.drawImage(q.cv, k * CW - 1, q.top, CW + 2, q.h); if (q.bot < cam.y + VH) { const X = clamp(k * CW + CW / 2, 0, L.len - 10); const m = L.M[Math.round(X / ST)]; c.fillStyle = MAT[m].deep; if (m !== 'sea') c.fillRect(k * CW - 1, q.bot - 2, CW + 2, cam.y + VH - q.bot + 20); for (const g of L.gaps) if (g.kind === 'void' && g.x1 > k * CW && g.x0 < k * CW + CW) { const a = Math.max(g.x0, k * CW), b = Math.min(g.x1, k * CW + CW); c.fillStyle = '#100e22'; c.fillRect(a, q.bot - 4, b - a, cam.y + VH - q.bot + 24); } } } const next = Math.floor((cam.x + VW) / CW) + 1; if (G.fr % 12 === 0 && next * CW < L.len) chunk(L, next);
+  for (let k = Math.floor((cam.x - 20) / CW); k * CW < cam.x + VW + 20; k++) { const q = chunk(L, k); if (!q.cv) continue; c.drawImage(q.cv, k * CW - 1, q.top, CW + 2, q.h); if (q.bot < cam.y + VH) { const X = clamp(k * CW + CW / 2, 0, L.len - 10); const m = L.M[Math.round(X / ST)]; c.fillStyle = m === 'sea' ? MAT.sand.deep : MAT[m].deep; if (m !== 'sea' || (L.id === 'atl' && !L.D.bonus)) c.fillRect(k * CW - 1, q.bot - 2, CW + 2, cam.y + VH - q.bot + 20); for (const g of L.gaps) if (g.kind === 'void' && g.x1 > k * CW && g.x0 < k * CW + CW) { const a = Math.max(g.x0, k * CW), b = Math.min(g.x1, k * CW + CW); c.fillStyle = '#100e22'; c.fillRect(a, q.bot - 4, b - a, cam.y + VH - q.bot + 24); } } } const next = Math.floor((cam.x + VW) / CW) + 1; if (G.fr % 12 === 0 && next * CW < L.len) chunk(L, next);
   tufts(c, L, x0, x1, t); if (L.verst.length) versteckMitte(c, t);
   }
   for (const q of G.near) drawPlat(c, q, t);
@@ -571,6 +597,7 @@ function render(dt) {
   if (G.bonus) loopingVorn(c);
   if (L.verst.length) versteckVorn(c, t);
   for (const e of back) if (e.type === 'bunker' && !e.rampe) bunkerVorn(c, e, t);
+  if (L.pinien) pinienBild(c, L.pinien, true, x0, x1);
   if (L.kor) { Korsika.wasser(c,L,t); Korsika.vorn(c,L); } else drawSea(c, L, cam, VW, VH, t); for (const e of back) if (e.rampe) bunkerNass(c, e, t); drawParts(c, dt);
   for (let i = G.pops.length - 1; i >= 0; i--) { const q = G.pops[i]; q.t += dt; const lf = q.l || 1.1 + q.s.length * .035; if (q.t > lf) { G.pops.splice(i, 1); continue; } const u = q.t / lf, k = q.t < .16 ? q.t / .16 * 1.15 : 1; const z = Math.min(q.z, (VW - 40) / (q.s.length * .52)); c.save(); c.font = `italic 800 ${z}px "Barlow Condensed", sans-serif`; const hw = c.measureText(q.s).width / 2 + 14; c.translate(clamp(q.x, cam.x + hw, cam.x + VW - hw), Math.max(q.y - u * 46, cam.y + (portrait ? 190 : 104))); c.scale(k, k); c.globalAlpha = Math.min(1, (1 - u) * 4); c.textAlign = 'center'; c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = 8; c.strokeText(q.s, 0, 0); c.fillStyle = q.c; c.fillText(q.s, 0, 0); c.restore(); }
   c.restore(); { const alt = G.bgT < .5 && G.bgA, th = alt ? G.bgA : G.bgB, gr = BG[th].grade; c.save(); c.globalAlpha = G.bgT < 1 ? Math.abs(2 * G.bgT - 1) : 1; weather(c, t, th); vignette(c, gr[0], gr[1]); c.restore(); }      // Wetter und Tönung wechseln weich mit dem Hintergrund
