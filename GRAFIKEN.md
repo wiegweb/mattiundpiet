@@ -1,5 +1,7 @@
 # Matti & Piet auf Korsika – Vorlagen für Gemini und ChatGPT
 
+> **Stand 27.12.:** Alle Bilder aus dieser Liste sind gemalt und eingebaut. Die Texte bleiben als Vorlage, falls etwas neu entstehen soll.
+
 **Für den ersten Durchgang reichen zwei Bilder.** Lade pro Auftrag nur die passende Figur als Referenz hoch. Nimm zuerst Matti und dann Piet. Sobald beide Einzelbilder stimmen, verwende sie als feste Vorlage für jede Bewegung. So bleiben Frisur, Brille und Shorts über alle Bilder hinweg gleich. Die beiden Referenz-PNGs im Grafikpaket zeigen Originalposen aus dem Spiel.
 
 ## 1 · Erste Aufträge zum Kopieren

@@ -158,7 +158,7 @@ const LISTE = {
 "game.js": "456d0a45e7d27afe",
 "icon-192.png": "ff9d56ea9d61de47",
 "icon-512.png": "698f0a26726252cd",
-"index.html": "4c2fef4e0d2616ae",
+"index.html": "70f2cf1c5eb8885b",
 "karten/atl_dose.webp": "dfc782de715e491f",
 "karten/atl_ducken.webp": "d52e5a5195f038b2",
 "karten/atl_spuck.webp": "58f7fe5cf531d1e3",

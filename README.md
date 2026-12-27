@@ -123,6 +123,7 @@ Nach jeder Änderung die Versionsnummer hinter `?v=` in `index.html` überall gl
 | `wesen.js` | Die zähen Wolkenwesen Rumpel, Hopsi und Kuller (Ruhezeit, Treffer und Anzahl in `GRADE`) |
 | `feinde.js`, `mehr.js`, `strand.js` | Gegner, Endgegner, Hindernisse, Strand |
 | `thai.js` | Thailand: Elefanten mit Bambustreppe, Äffchen, Palmen, Kokosnüsse, Schaukeln |
+| `weg.js` | Aufzüge, Schwingseile, Klippen, Doppelschaukel, Holzsteg, Jetski, Chichi-Verkäufer |
 | `korsika.js` | Korsika, Gebirge, Fluss und Küste |
 | `tauchen.js` | Tauchbonus, Steuerung, Luft und Grafik |
 | `bonus.js` | Bonuslevel: Strecken, Tor, Loopings, Turbo |
@@ -132,4 +133,4 @@ Nach jeder Änderung die Versionsnummer hinter `?v=` in `index.html` überall gl
 | `offline.js`, `offline.py`, `sw.js` | Offline-Vorrat; `offline.py` vor jedem Veröffentlichen laufen lassen |
 | `atlas.js`, `props.js` | Lage der Figuren und Dinge in den Bildern aus `fig/` |
 
-Die Bögen `fig/p_*.webp` sind nach Ort sortiert, damit immer nur das Nötige im Speicher liegt: `a` immer, `m` nur Menüs, `s` alle Level, dazu je Level ein eigener (`ost`, `ost_2` …). `useSets` in `ui.js` lädt sie. Neue Bilder gehören in den Bogen des Levels, in dem sie vorkommen.
+Die Bögen `fig/p_*.webp` sind nach Ort sortiert, damit immer nur das Nötige im Speicher liegt: `a` immer, `m` nur Menüs, `s` alle Level, dazu je Level ein eigener (`ost`, `ost_2`, `kor` …). `useSets` in `ui.js` lädt sie. Neue Bilder gehören in den Bogen des Levels, in dem sie vorkommen.

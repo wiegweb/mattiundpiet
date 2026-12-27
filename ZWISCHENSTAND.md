@@ -1,21 +1,20 @@
-# Übergabe für Claude · Matti & Piet auf Korsika
+# Übergabe · Matti & Piet, Zweig `korsika`
 
-Basis ist das GitHub-Projekt wiegweb/mattiundpiet, Commit 6e008e5083ab538c545e6037c43e31306fb11e3d. Der Arbeitsstand liegt im Branch `korsika`. Die Fotovorlagen sind nicht im Repository enthalten.
+Der Zweig `korsika` enthält den großen Umbau vom 27.12. Live ist weiterhin `main`. Zusammengeführt wird erst nach Freigabe durch den Besitzer.
 
 ## Start und Prüfung
 
-Im Projektordner mit `python3 -m http.server 8123` starten und http://localhost:8123/ öffnen. Die Station Korsika folgt auf die Atlantikküste. Größte Abkürzung für die Entwicklung in der Browserkonsole nach dem Laden ist `UI.load('kor')`, für den Bonus `UI.load('kor',1)`. Zum Testen ein eigenes Browserprofil verwenden. Der normale Schlüssel bleibt matti-piet-v2. Vor Veröffentlichung nach jeder Änderung die Versionskennung in index.html aktualisieren und `python3 offline.py` ausführen. Die enthaltene Liste ist aktuell.
+Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123/ öffnen. In der Konsole lädt `UI.load('kor')` ein Level, `UI.load('kor',1)` das Bonuslevel dazu (ost, dus, atl, kor, lan, tha, boss). Nach jeder Änderung die Kennung hinter `?v=` in index.html überall erhöhen und zuletzt `python3 offline.py` ausführen. `python3 -B tests/korsika.py` prüft Freischaltung, Levelstarts, Eingaben, Luft, Haupt- und Tauchstrecke.
 
 ## Stand
 
-- Die bestehende Engine bleibt erhalten. ORDER, Highscores, Karten, Ergebnis und Speicherstand unterstützen kor. Save.d.lanfrei hält Lanzarote für Nutzer offen, die früher bereits die Atlantikküste erledigt hatten. Die Schwierigkeit der weiteren Welten bleibt gleich.
-- korsika.js zeichnet die Route mit Canvas und liest für die Oberflächen die Bau.H-Werte. Die Sprung- und Laufphysik, die Rutschpose, Kleidung, Sterne, Extras, Gegner, Musikansteuerung und die beiden Originalgesichter kommen aus dem Spiel. Gesammelt werden drei Esskastanien. Eine harmlose Wildschweinfamilie flieht an drei Waldwegen.
-- Wegmarken nach x in Welteinheiten sind Berganfang 4710, Kanonenloch 27725, Abstieg 28290, Meer 49340, Granit 57450, Ziel 66690. Die Gipfelöffnung ist ein perspektivischer Durchgang mit einer Kollisionsprüfung in der Sprungebene und einer Lücke unter den Füßen. Die begehbaren Platten im Granitabschnitt nutzen die gewohnten von unten durchlässigen Plattformen.
-- Das Bonusportal E.spalte aktiviert sich mit ↓ im flachen Becken. tauchen.js nutzt die Bonusübergänge und die Ein- und Ausgabe des Spiels. Der Wasserstand richtet sich nach der Kopfposition. Es gelten acht Sekunden Luft, 2,5 Sekunden für eine volle Füllung und ein halbes Herz je Sekunde ohne Luft. Die Kamera fährt mit 150 Einheiten pro Sekunde. Die letzten Felsdächer reichen von 9640 bis 10460 und 11240 bis 12140. Die Kammer ist 780 Einheiten breit. Zu zweit beendet der erste Ausfall den gemeinsamen Bonus. Herzen und Fortschritt der Hauptstrecke werden nach Erfolg und Fehlschlag wiederhergestellt.
-- Die neue Landschaft und die Tauchbewegungen sind prozedural gezeichnet. Noch keine neuen handgemalten Spritebögen. Die Auftragstexte und Zielabmessungen stehen in GRAFIKEN.md. Neue PNGs nach Upload auf konsistente Anker für Kopf und Füße, Transparenz und Zuordnung prüfen. Beim Einbau Kollision und Spiellogik beibehalten. Die Hauptfiguren, Musik und der blaue Kristall sind wiederverwendet.
+- **Alle Level** sind länger und haben eine hohe Stelle mit Aufzug, Schwingseil, Schaukel oder Klippe (`weg.js`). `b.neu(...)` in `levels.js` fügt Abschnitte ein und verschiebt die festen Fahnen mit.
+- **Kristall** steht auf einer bewachten Empore. Turbo-Sprint und Croc-Wurf laden drei Sekunden (`KRAFTZEIT`). Für 2800 Sterne gibt es einen zweiten Platz für Extras (`Save.d.slot2`, `spez2`). Bonuslevel starten nur noch über ihr Versteck im Level.
+- **Atlantik**: Düne mit Holzsteg, Rettungswache, Strand mit Chichi-Verkäufer, zweiter Wasserteil mit Jetski (`jet: 1` an der Zone).
+- **Korsika** ist gemalt. Panoramen `bg/kor1` bis `kor4`, Kulissenwald `kor2_1`/`kor3_1`, Bodentexturen `t_granit`, `t_grau`, `t_kalk`, `t_ksand`, `t_kfels`, Bögen `fig/p_kor*.webp`. `korsika.js` malt jedes Bodenstück einmal und behält es als Bild (`malen`). Die Bepflanzung entsteht aus den Listen `GRUEN` je Landschaft. Kollision und Strecke kommen unverändert aus `bauen`.
+- Wegmarken nach x: Berganfang 4710, Trou de la Bombe 27725, Abstieg 28290, Meer 49340, Granit 57450, Ziel 66690. Das Bonusportal `E.spalte` öffnet sich mit ↓ im flachen Becken.
+- **Tauchen**: 20 Bilder je Bruder (`tm0`–`tm19`, `tp0`–`tp19`), Zuordnung über `haltung`, Bezugspunkt ist die Kopfmitte. Acht Sekunden Luft, 2,5 Sekunden zum Füllen. Muränen (`art: 'mur'`) schnappen im festen Takt.
 
-## Getestet
+## Stil
 
-`python3 -B tests/korsika.py` benötigt Python mit Playwright und Chromium. Der Test startet einen eigenen lokalen HTTP-Server und ein frisches Browserprofil ohne Service Worker. Er prüft alte und neue Freischaltungen, alle sieben Levelstarts, Touch, simulierte Gamepadeingabe, Größenwechsel, Luft und Pause bei 20/30/60/120 Hz, die Hauptstrecke und die Tauchstrecke für Matti und Piet sowie einen Fehlschlag zu zweit mit Rückkehr. Beide erreichten ohne Bonus und ohne Sturz das Ziel und schafften den Tauchgang ohne Treffer. Im langen Tunnel blieben auf der Testlinie mindestens 1,13 Sekunden Luft.
-
-Noch offen sind ein echter iPad-Safari-Test, manuelle Spieltests mit Kindern und die grafische Verfeinerung nach dem nächsten Upload. Die Tests simulieren Eingaben und prüfen keine vollständigen Durchläufe mit jeder Kostüm- und Schwierigkeitskombination. Die Screenshots im Grafikpaket sind für die Gestaltung positionierte Ansichten.
+Gemalte Comicbilder mit dicker dunkelblauer Kontur (#191e3f), weicher Zellschattierung und Licht von links oben. Keine Fotos, kein 3D, keine Pixelgrafik. Neue Dinge kommen als Bild in den Bogen ihres Levels (`props.js`, `useSets`), nicht als gezeichneter Code. Echte Fotos gehören weder ins Repository noch zu einer Bild-KI.
