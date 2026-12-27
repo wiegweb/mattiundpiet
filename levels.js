@@ -276,11 +276,12 @@ const LEVELS = {
 };
 // Duck-Hindernisse je Level: Breite des Rumpfs und Höhe, auf der man oben stehen kann
 const WAND = { ost: [130, 397, .92], dus: [163, 486], atl: [186, 420, .72], lan: [190, 424], tha: [186, 385, 1.05], boss: [180, 372] };      // Breite, Höhe, Dachneigung
-const ORDER = ['ost', 'dus', 'atl', 'lan', 'tha', 'boss'];
+const ORDER = ['ost', 'dus', 'atl', 'kor', 'lan', 'tha', 'boss'];
 
 // Schwierigkeit: leicht lässt von jeder Gegnerart jeden dritten weg (die ersten beiden bleiben), schwer setzt an freien, ebenen Stellen welche dazu
 // Ab welchem Level (Reihenfolge ORDER) eine Gegnerart mitspielt; vorher steht dort der leichtere Ersatz
-const AB = { wisp: 0, hover: 0, flitz: 0, hopsi: 1, spuck: 1, knuff: 2, wache: 2, rumpel: 3, wirbel: 3, kuller: 4 }, darf = (id, art) => ORDER.indexOf(id) >= (AB[art] ?? 0);
+const staffel = id => ORDER.indexOf(id) - Number(ORDER.indexOf(id) > ORDER.indexOf('kor'));
+const AB = { wisp: 0, hover: 0, flitz: 0, hopsi: 1, spuck: 1, knuff: 2, wache: 2, rumpel: 3, wirbel: 3, kuller: 4 }, darf = (id, art) => staffel(id) >= (AB[art] ?? 0);
 function gegnerStaffeln(L) {
   L.ents = L.ents.filter(e => e.type !== 'tipp' || !(e.txt in AB) || darf(L.id, e.txt)); for (const e of L.ents) if (!darf(L.id, e.type)) { if (e.type === 'wirbel' || e.luft || e.sea) { if (e.type !== 'wirbel') e.y = e.y0 = e.y - 60; e.type = 'hover'; } else e.type = 'wisp'; e.v = undefined; }
 }
@@ -310,7 +311,7 @@ function wesenSetzen(L, zahl, fahnen) {
     if (L.ents.some(e => !egal.includes(e.type) && Math.abs(e.x - x) < Math.max(230, e.gross ? e.bw / 2 + 240 : breit[e.type] || 0)) || L.plats.some(p => p.x < x + 130 && p.x + p.w > x - 130 && p.y > g - 260)) continue;
     frei.push({ x, y: g });
   }
-  const da = [], art = ['hopsi', 'rumpel', 'kuller'].filter(a => darf(L.id, a)), n0 = ORDER.indexOf(L.id); if (!frei.length || !art.length) return; zahl = Math.ceil(zahl * [0, .5, .7, 1, 1, 1][n0]);
+  const da = [], art = ['hopsi', 'rumpel', 'kuller'].filter(a => darf(L.id, a)), n0 = staffel(L.id); if (!frei.length || !art.length) return; zahl = Math.ceil(zahl * [0, .5, .7, 1, 1, 1][n0]);
   for (let i = 0; i < zahl; i++) { const soll = lerp(frei[0].x, frei[frei.length - 1].x, zahl > 1 ? (i + .35) / (zahl - .3) : .5), q = frei.filter(f => da.every(e => Math.abs(e.x - f.x) > 1100)).sort((a, b) => Math.abs(a.x - soll) - Math.abs(b.x - soll))[0]; if (!q) break; da.push({ type: art[(da.length + n0) % art.length], x: q.x, y: q.y, x0: q.x, y0: q.y, g: 1 }); }
   L.ents = L.ents.filter(e => !['wisp', 'knuff'].includes(e.type) || da.every(q => Math.abs(q.x - e.x) > 340)); L.ents.push(...da);
 }
@@ -331,8 +332,8 @@ function sterneOrdnen(L) {
 
 // Rohbau → spielbare Daten
 function buildLevel(id, D = LEVELS[id]) { // mit D aus BONUS: ein Bonuslevel, ohne Gegner und ohne Fahnen
-  const b = new Bau(); b.id = id; const F = D.bonus ? [] : FAHNEN[id][[0, 1, 1, 2][stufe()]]; D.build(b);
-  const L = { id, D, H: Float32Array.from(b.H), M: b.M, A: Float32Array.from(b.A), len: b.x, gaps: b.gaps, plats: b.plats, zones: b.zones, items: b.items, goalX: b.goalX, bossX: b.bossX, stars: b.stars, ents: b.ents, deco: b.deco, verst: b.verst, bahnen: b.bahnen }; L.S = L.H; if (b.verst.length) { L.S = L.H.slice(); for (const i in b.S) L.S[i] = b.S[i]; }
+  const b = new Bau(); b.id = id; const F = D.bonus || id === 'kor' ? [] : FAHNEN[id][[0, 1, 1, 2][stufe()]]; D.build(b); if (b.kor) F.push(...b.kor.fahnen);
+  const L = { id, D, kor: b.kor, H: Float32Array.from(b.H), M: b.M, A: Float32Array.from(b.A), len: b.x, gaps: b.gaps, plats: b.plats, zones: b.zones, items: b.items, goalX: b.goalX, bossX: b.bossX, stars: b.stars, ents: b.ents, deco: b.deco, verst: b.verst, bahnen: b.bahnen }; L.S = L.H; if (b.verst.length) { L.S = L.H.slice(); for (const i in b.S) L.S[i] = b.S[i]; }
   L.mn = 1e9; L.mx = -1e9; for (const h of L.H) if (h === h) { L.mn = Math.min(L.mn, h); L.mx = Math.max(L.mx, h); }
   const hoehe = H => x => { const i = clamp(Math.floor(x / ST), 0, H.length - 2), a = H[i], c = H[i + 1]; if (a !== a || c !== c) return Infinity; const d = c - a; if (Math.abs(d) > 24) return (x / ST - i) < .5 ? a : c; return lerp(a, c, x / ST - i); }; L.raw = hoehe(L.H); L.sicht = hoehe(L.S);      // Boden für die Füße und Boden fürs Auge (versteck.js)
   L.seaAmp = x => L.A[clamp(Math.round(x / ST), 0, L.A.length - 1)];

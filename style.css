@@ -319,3 +319,11 @@ body.hoch #tk .tafel{width:100%;padding:16px 14px 20px;gap:20px}body.hoch #tk-b{
 @media(max-width:760px) and (orientation:landscape){#bossleiste span{display:none}#bossleiste,#weg{left:calc(50% + 45px)}#weg{width:min(24vw,180px)}}
 @media(min-height:600px) and (orientation:landscape){#story{padding-top:34px}#story canvas{width:min(92vw,84vh,820px)}}
 @media(prefers-reduced-motion:reduce){.schloss.wackelt{animation:none}}
+
+/* Tauchen – jede Figur hat eine eigene Luftreserve direkt unter den Herzen. */
+body.tauchen #tempo,body.tauchen .tb.s,body.tauchen .leben .spz{display:none}
+body.tauchen .leben svg{display:block}
+body.tauchen .leben{position:relative;margin-bottom:21px;padding-right:10px}
+.luft{position:absolute;left:8px;right:4px;top:100%;height:17px;border:2px solid #142244;border-radius:12px;background:#102441;overflow:hidden}
+.luft i{display:block;height:100%;border-radius:8px;transform-origin:left}
+.luft b{position:absolute;inset:0;text-align:center;color:white;font:800 14px/17px sans-serif;text-shadow:1px 1px 2px #102441,-1px -1px 2px #102441}

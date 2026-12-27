@@ -141,7 +141,7 @@ const BONUS = {
   }
 };
 for (const k in BONUS) Object.assign(BONUS[k], { bonus: 1, id: k, gem: LEVELS[k].gem, song: 'bonus', item: LEVELS[k].item, itemName: LEVELS[k].itemName });
-const bonusStoffe = id => ({ ost: ['sand'], dus: ['promenade'], atl: [], lan: ['asche'], tha: [], boss: ['bogen'] })[id];      // Bodentexturen, die das Hauptlevel nicht hat
+const bonusStoffe = id => ({ ost: ['sand'], dus: ['promenade'], atl: [], kor: [], lan: ['asche'], tha: [], boss: ['bogen'] })[id];      // Bodentexturen, die das Hauptlevel nicht hat
 
 // ---------- Tor, Schilder, Turbo, Looping, Katapult, Aufwind ----------
 Object.assign(E, {
@@ -207,7 +207,7 @@ function umzug(o) { // Bühne leeren und neu besetzen
 }
 const hinstellen = (p, x, y) => Object.assign(p, { x, y, vx: 0, vy: 0, f: 1, gr: false, on: null, croc: null, dash: 0, loop: null, tr: null, trick: 0, rot: 0, rv: 0, tilt: 0, st: 0, schirm: 0, duck: 0, bub: null, ko: 0, hurt: 0, boost: 0, spr: 0, gvy: 0, slope: 0, air: 0, mode: 'foot', trail: [], ghosts: [], innen: null, hp: Math.max(1, p.hp) });
 function bonusRein(tor) { // tor: das Tor im Hauptlevel, oder null beim Start von der Levelauswahl
-  if (tor) { G.haupt = { tor, P: G.P.map(p => ({ safe: p.safe, stark: p.stark })) }; for (const k of MERKEN) G.haupt[k] = G[k]; }
+  if (tor) { G.haupt = { tor, P: G.P.map(p => ({ safe: p.safe, stark: p.stark, ...(G.id === 'kor' ? {hp:p.hp,blase:p.blase,lade:p.lade} : {}) })) }; for (const k of MERKEN) G.haupt[k] = G[k]; }
   const f = Save.d.bonus[G.id]; if (!f) { Save.d.bonus[G.id] = { s: 0, v: 0 }; Save.put(); } bonusNeu();
 }
 // Probefahrt mit halb gedrücktem Rechts über die ganze Strecke, unsichtbar beim Start: Wo sie abhebt, liegen die Sterne genau auf der Flugbahn, passend zum Tempo des Levels
@@ -236,6 +236,7 @@ function flugsterne(p, dt) {
   for (const s of G.nstars) if (s.zy !== undefined && !s.mag) s.y = lerp(s.y, s.zy, 1 - Math.exp(-11 * dt));
 }
 function bonusNeu() {
+  if (G.id === 'kor') return Tauchen.start();
   const D = BONUS[G.id], L = buildLevel(G.id, D); L.lavasee = D.lava; const M = [], n = L.H.length; for (let i = 0; i < n; i += 40) { let s = 0, k = 0; for (let d = -280; d <= 280; d += 20) { const h = L.H[clamp(i + d, 0, n - 1)]; if (h === h) { s += h; k++; } } M.push(k ? s / k : M[M.length - 1] ?? 600); } L.mittel = x => { const u = clamp(x / 400, 0, M.length - 1.001), i = Math.floor(u); return lerp(M[i], M[i + 1], u - i); };
   umzug({ bonus: D, L, rng: strecken(L), stars: 0, items: [0, 0, 0], time: 0, check: null, zone: null, lava: null, bgA: null, bgB: null, spitze: 0, titel: 0 });
   for (const e of L.ents) if (e.type === 'mill') for (let k = 0; k < 4; k++) L.plats.push({ kind: 'fluegel', w: 116, x: e.x, y: e.y, x0: e.x, y0: e.y, dx: 0, dy: 0, rot: { x: e.x, y: e.y + 62, r: 232 * e.s * .92 - 8, a: k * TAU / 4 } });
@@ -248,7 +249,7 @@ function bonusZiel() {
 }
 function bonusRaus() {
   if (!G.haupt) { UI.karte(); return; }
-  blende(G.P[0].x, G.P[0].y - 60, () => { const h = G.haupt, o = {}; for (const k of MERKEN) o[k] = h[k]; umzug({ bonus: null, haupt: null, ende: null, ...o }); const [rx, ry] = h.tor.raus || [h.tor.x - 50, h.tor.y]; G.P.forEach((p, i) => { hinstellen(p, rx - i * 50, ry); Object.assign(p, h.P[i], { inv: 2 }); if (h.tor.raus) p.safe = { x: rx, y: ry }; }); camSnap(); Music.hot = G.zone?.hot ? 1 : 0; Music.play(G.L.D.song); UI.hudInit(); UI.hud(); UI.hint('Zurück!'); });
+  blende(G.P[0].x, G.P[0].y - 60, () => { const h = G.haupt, o = {}; if (G.bonus?.dive) Tauchen.aufraeumen(); for (const k of MERKEN) o[k] = h[k]; umzug({ bonus: null, haupt: null, ende: null, ...o }); const [rx, ry] = h.tor.raus || [h.tor.x - 50, h.tor.y]; G.P.forEach((p, i) => { hinstellen(p, rx - i * 50, ry); Object.assign(p, h.P[i], { inv: 2 }); if (h.tor.raus) p.safe = { x: rx, y: ry }; }); camSnap(); Music.hot = G.zone?.hot ? 1 : 0; Music.play(G.L.D.song); UI.hudInit(); UI.hud(); UI.hint('Zurück!'); });
 }
 
 // ---------- Überblendung: bunte Kreise, dann Weiß ----------

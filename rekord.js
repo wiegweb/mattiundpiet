@@ -20,7 +20,7 @@ Object.assign(UI, {
       zeile('', be ? `${be.stars} Sterne` : 'noch keine Sterne', this.sym('star', 0, 64), bau('b', '', be ? zahl(be.stars) : '–'), klein(be?.sw)),
       zeile('rk-d', `${it.filter(Boolean).length} von 3 ${D.itemName}`, ...[0, 1, 2].map(i => { const s = this.sym(D.item, 0, 64); s.className = it[i] ? 'da' : ''; return s; })),
       zeile('', zt ? `Bestzeit ${zeit(zt)}` : 'noch keine Zeit', this.sym('yuhr', 0, 64), bau('b', '', zt ? zeit(zt) : '–'), klein(zt && zw)),
-      bo?.s ? zeile('rk-o', `Bonuslevel: ${bo.s} Sterne, ${bo.v} km/h`, this.sym('ytacho', 0, 64), bau('b', '', bo.v), this.sym('star', 0, 64), bau('b', '', zahl(bo.s))) : ''))); return r;
+      bo?.s && id === 'kor' ? zeile('rk-o', 'Tauchen', this.sym('star', 0, 64), bau('b', '', zahl(bo.s))) : bo?.s ? zeile('rk-o', `Bonuslevel: ${bo.s} Sterne, ${bo.v} km/h`, this.sym('ytacho', 0, 64), bau('b', '', bo.v), this.sym('star', 0, 64), bau('b', '', zahl(bo.s))) : ''))); return r;
   },
   // ---------- Highscore-Menü: mit den Pfeilen durch die Level blättern ----------
   hb: 0,

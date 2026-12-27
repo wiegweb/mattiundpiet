@@ -23,6 +23,7 @@ const VERSION = new URL(document.currentScript.src).search;      // Versionsnumm
 const loadImg = (k, src) => IMG[k] ? Promise.resolve() : new Promise((ok, no) => { const i = new Image(); i.onload = () => { IMG[k] = i; ok(); }; i.onerror = () => no(Error('Bild fehlt: ' + src)); i.src = src + VERSION; });
 const propCache = new Map();
 function prop(n, v = 0) {
+  if (n === 'kastanie') { if (!propCache.has(n)) propCache.set(n, kastanie()); return propCache.get(n); }
   const k = n + v; let q = propCache.get(k); if (q) return q; const s = SPR[k] || SPR[n + v % 3] || SPR[n + '0'];
   if (!s) { console.error('Requisite fehlt: ' + k); return { p: { w: 0, h: 0, ox: 0, oy: 0 } }; }      // lieber ein Bild weniger als ein Absturz
   q = { im: IMG[s[0]], s, p: { w: s[5], h: s[6], ox: s[7], oy: s[8] } }; propCache.set(k, q); return q;
