@@ -1,7 +1,7 @@
 // Vom Sand zur Bocca di Bavella. Alle begehbaren Silhouetten stammen aus Bau.H.
 const Korsika = (() => {
   function bauen(b) {
-    const k = b.kor = { teile: [], fahnen: [], wasser: [], bruecken: [], wald: [] }, NN = 616;      // NN: Meeresspiegel
+    const k = b.kor = { teile: [], fahnen: [], wasser: [], bruecken: [], wald: [], rutschen: [] }, NN = 616;      // NN: Meeresspiegel
     b.mat = 'sand';
     const ort = (name, bg, hot = false) => b.zone({ mode: 'foot', bg, name, hot });
     function platte(dx, h, w, sl) {
@@ -19,9 +19,9 @@ const Korsika = (() => {
       const x = b.x, y = b.y;
       if (l > 100) b.arc(-22, 72 + Math.max(0,h), l + 44, l > 200 ? 160 : 90, 4);
       const see = k.fluss && !k.meer ? k.bach : NN;
-      b.gap(l, nass && y > see - 260 ? 'water' : 'void').step(h); b.gaps[b.gaps.length - 1].see = see;
+      b.gap(l, nass ? 'water' : 'void').step(h); b.gaps[b.gaps.length - 1].see = see;
       b.H[b.H.length-1] = b.y;
-      weg(w, 0, art, art === 'watt' ? 0 : art === 'kugel' ? 45 : art === 'kuppel' || art === 'fels' && k.fluss && !k.meer ? w * (art === 'fels' ? .19 : .14) : Math.min(w * .09, 19));
+      weg(w, 0, art, art === 'watt' ? 0 : art === 'flussstein' ? w*.155 : art === 'insel' ? Math.min(42,w*.14) : art === 'kugel' ? 45 : art === 'kuppel' || art === 'fels' && k.fluss && !k.meer ? w * (art === 'fels' ? .19 : .14) : Math.min(w * .09, 19));
     }
     function rast(art = 'fels', optional = false) {
       if (!optional || stufe() < 2) k.fahnen.push(b.x + 180);
@@ -60,8 +60,14 @@ const Korsika = (() => {
       if (i%2===0) b.hug(80,65,6,74);
       if (i===0 || i===2 || i===5) b.ent('rotte',335,undefined,{busch:b.x+w-10});
       weg(w,h,i<6?'pfad':'fels');
+      if(i===0) {
+        // Erste Schlucht im Wald, der Weg folgt dem gemauerten Bogen.
+        k.bruecken.push({x:b.x,y:b.y,w:760});
+        k.wasser.push({x:b.x,w:760,y:b.y+248,meer:true,bach:true,unter:b.x});
+        b.arc(90,95,580,72,8); weg(760,0,'bogen');
+      }
       if (i===1 || i===4 || i===7) {
-        b.crate(120).ent('wisp',520); weg(790,0,'pfad');
+        b.crate(120).ent('kiesel',625,0,{zeit:.5,phase:'wacht',hp:2}); weg(900,0,'pfad');
       }
       stufen.forEach((v,j) => {
         const n = i*5+j;
@@ -73,27 +79,36 @@ const Korsika = (() => {
     rast();
     ort('Trou de la Bombe','kor2',true);
     for (const h of [104,90,112]) sprung(120,h,190);
-    weg(230);
-    // Der Weg führt durch das Felsentor: die rechte Laibung liegt vor den Figuren
-    k.loch = { x:b.x+340, y:b.y-138 };
-    weg(720); b.item(-380,100);
+    // Durch den freien Himmel im Tor springen. Eine Kastanie zeigt den Scheitel der Flugbahn.
+    k.loch = { x:b.x+600, y:b.y-174, faktor:1.36 };
+    weg(510,0,'tor');
+    b.star(-68,105).item(90,207).star(216,132).gap(180,'void');
+    weg(610,0,'tor');
     k.fluss = b.x;
     ort('La Solenzara','kor3');
     weg(870,-280);
     rast();
-    const sturz = (600-b.y-6*370-3*330-9*55)/6;
+    // Unterschiedliche Abstände, Gegenanstiege und kurze Stromschnellen zwischen den langen Rinnen.
+    const reihen=[
+      [28,-18,42], [58,27,-34,52], [34,-32,45,19,32],
+      [56,18,-41,61], [38,21,-24,36,-16,28], [41,-28,48,23,-22,35]
+    ];
+    const sturz = (600-b.y-6*370-3*330-reihen.flat().reduce((s,h)=>s+h,0))/6;
     for (let i=0;i<6;i++) {
       if (i===3) rast();
-      if (i%2===0) {
-        k.bruecken.push({x:b.x, y:b.y, w:760}); k.wasser.push({x:b.x-(i?0:440), w:760+(i?0:440), y:b.y+248, meer:true, bach:true, unter:b.x});
-        b.arc(90,95,580,72,8); weg(760,0,'bogen');
-      } else {
-        k.bruecken.push({x:b.x,y:b.y-315,w:980,hinten:true});
-        const x = b.x; k.bach = b.y + 200; for (const d of [60,100,80]) sprung(d,-55,190,'fels',true);
-        k.wasser.push({x, w:b.x-x, y:k.bach, meer:true, bach:true});
-      }
-      const w = [860,680,1060,730,940,810][i];
-      b.hug(110,64,7,(w-180)/7); weg(w,-sturz,'rutsche');
+      const anfang=b.x;
+      k.bach=b.y+Math.max(...reihen[i].map((_,j)=>reihen[i].slice(0,j+1).reduce((s,h)=>s+h)))+22;
+      reihen[i].forEach((ab,j)=>{
+        const w=[240,215,295,210,220,320][(i+j)%6];
+        sprung(j?[90,120,70,130,80][(i+j)%5]:60,-ab,w,'flussstein',true);
+        b.star(-w/2,104);
+      });
+      const laenge=b.x-anfang;
+      if (i%2) k.bruecken.push({x:anfang+(laenge-980)/2,y:k.bach-476,w:980,hinten:true});
+      k.wasser.push({x:anfang,w:laenge,y:k.bach,meer:true,bach:true});
+      const w = [1510,1280,1990,1440,1840,1580][i];
+      const start = b.x;
+      b.hug(110,64,10,(w-180)/10); weg(w,-sturz,'rutsche');
       const pool = (tiefe, breite) => {
         b.step(-tiefe);
         k.wasser.push({x:b.x, y:b.y-55,w:breite,pool:true,fall:tiefe});
@@ -101,17 +116,21 @@ const Korsika = (() => {
       };
       pool(0,540);
       if (i%2) {
+        // An der hohen Stufe bleibt der Sprung in die tiefe Gumpe frei.
+        k.rutschen.push({von:start, bis:b.x, fall:true});
         b.arc(0,90,210,65,4); pool(405,790);
       }
-      weg(650,-445,'strom');
+      const kamm = b.x;
+      weg([1120,1390,1230,1720,1260,1480][i],-445,'strom');
+      k.rutschen.push({von:i%2 ? kamm-300 : start, kamm, bis:b.x, stein:i<5 && i!==2, tief:!!(i%2)});
     }
     k.meer = b.x;
     ort('Porto-Vecchio','kor5');
     rast('sand');
     for (let i=0;i<19;i++) {
       if (i===9) { k.bonif = b.x; ort('Bonifacio','kor6'); }
-      const h = [12,35,0,45,20,60,10,26,0,42,18,28,66,34,8,50,100,170,245][i];
-      sprung(70+10*i,h+b.y-600,[190,240,160,300,210][i%5],'insel',true);
+      const h = [5,21,-8,14,0,28,2,18,-4,20,4,26,9,38,10,42,94,152,218][i];
+      sprung(70+10*i,h+b.y-600,[212,260,210,320,225][i%5],'insel',true);
       if (i===8) rast('insel',true);
     }
     k.granit = b.x;
@@ -135,21 +154,86 @@ const Korsika = (() => {
     weg(1400,b.y-600,'platte');
     b.hug(140,72,7,64).goal(710);
     weg(2800,0,'sand');
+    // Trockene Sandbänke unterbrechen die Wasserfläche. Nur der flache Wattboden wird überspült.
+    k.wasser=k.wasser.flatMap(q=>{
+      if(!q.meer || q.bach) return q;
+      const seen=[]; let a=q.x;
+      for(const u of k.teile) if(u.art==='sand' && u.x>=a && u.x<q.x+q.w) {
+        if(u.x>a) seen.push({...q,x:a,w:u.x-a});
+        a=u.x+u.w;
+      }
+      if(a<q.x+q.w) seen.push({...q,x:a,w:q.x+q.w-a});
+      return seen;
+    });
+    k.raender=[];
+    const belag=q=>bild(q)?'block':GRUND[q.art] || 'grau';
+    for (let i=1;i<k.teile.length;i++) {
+      const l=k.teile[i-1], r=k.teile[i], x=r.x, y=r.y, breite=x-l.x-l.w;
+      if(breite>0) {
+        if(!bild(l)) k.raender.push({x:x-breite,y:b.H[(x-breite)/ST],d:1,m:belag(l),breite});
+        if(!bild(r)) k.raender.push({x,y,d:-1,m:belag(r),breite});
+      } else if(belag(l)!==belag(r) || Math.abs(b.H[x/ST]-y)>48) {
+        const fall=b.H[x/ST]<y-80;
+        k.raender.push({x,y:fall?b.H[x/ST]:y,block:true,fall,d:bild(r)?1:-1});
+      }
+    }
+    for (const q of k.teile) if (q.w>=400 && ['pfad','platte','sand','fels'].includes(q.art)
+      && q.x>1200 && q.x<k.fluss-1200 && !b.ents.some(e=>Math.abs(e.x-q.x-q.w/2)<q.w*.5)) {
+      b.ents.push({type:'echse', x:q.x+110, y:b.H[(q.x+110)/ST], ende:q.x+q.w-42});
+    }
     pflanzen(b);
   }
 
   function rutschen(p,dt) {
-    if (!p.gr || p.on || p.hurt || !G.L.kor.teile.some(q=>q.art==='rutsche' && p.x>=q.x && p.x<q.x+q.w)) return false;
-    p.f=1; p.dash=p.br=p.flug=p.wir=0; p.duck=true; p.slide+=dt;
-    p.vx=Math.min(740,Math.max(330,p.vx)+470*dt);
-    p.x+=p.vx*dt; p.y=G.L.raw(p.x); p.vy=0; p.tilt=.28;
-    if(Math.random()<dt*2 && Save.d.sfx) Sound.hiss({f:1200,f2:4200,t:.22,v:.05});
-    if(Math.random()<dt*36) part({x:p.x,y:p.y,vx:-210,vy:-180,g:720,k:'spray',c:'#caffff',l:.55,r:7});
+    const L=G.L, k=L.kor;
+    const bahn=p.x>=k.fluss && p.x<k.meer && k.rutschen.find(q=>p.x>=q.von && p.x<q.bis);
+    if(!bahn) { p.bach=false; return false; }
+    // Nach dem Klippensprung frei eintauchen. Spätestens am Scheitel greift die Strömung.
+    if(!p.gr && !p.bach && bahn.tief && p.x<bahn.kamm && p.y<L.raw(p.x)-20) return false;
+    p.bach=true; p.duck=true; p.f=1; p.on=null; p.slide+=dt;
+    p.dash=p.br=p.nach=p.flug=p.wir=p.st=p.schirm=p.rv=p.rot=p.hurt=p.cut=0;
+    p.pad.jp=p.pad.sp=9; p.dj=true;
+    special(p,dt);
+    const hoehe=x=>L.raw(clamp(x,bahn.von,bahn.bis-.1));
+    const hang=(hoehe(p.x+14)-hoehe(p.x-14))/28;
+    // Im Becken ausrollen, danach wieder beschleunigen. Die Sitzhaltung folgt dem Fels.
+    const tempo=345+395*sat(hang*3);
+    p.vx=clamp(tempo,Math.max(330,p.vx-810*dt),Math.max(330,p.vx)+500*dt);
+    p.x+=p.vx*dt;
+    const y=hoehe(p.x);
+    if(!p.gr) { p.vy=Math.max(0,p.vy)+3100*dt; p.y+=p.vy*dt; }
+    if(p.gr || p.y>=y-3) {
+      p.gr=true; p.y=y; p.vy=0;
+      p.tilt=Math.atan(hang)*.86;
+      if(Math.random()<dt*2 && Save.d.sfx) Sound.hiss({f:1200,f2:4200,t:.22,v:.05});
+      if(Math.random()<dt*36) part({x:p.x,y:p.y,vx:-210,vy:-180,g:720,k:'spray',c:'#caffff',l:.55,r:7});
+      fels(p);
+    }
+    if(p.x>=bahn.bis) {
+      p.bach=p.duck=false; p.slide=p.tilt=0; p.vx=345;
+      if(bahn.stein || bahn.fall) {
+        // Mit dem Schwung aus der Rinne auf den ersten Flussstein.
+        p.gr=false; p.vy=bahn.stein ? -350 : -85; p.coy=.12;
+      }
+    }
     return true;
   }
   function fels(p) {
     const k=G.L.kor;
-    const nass=k.wasser.find(q=>(q.pool || q.meer && !q.bach && q.x<k.berg) && p.x>=q.x && p.x<q.x+q.w && p.y>q.y+12);
+    const nass=imWasser(p.x,p.y-12);
+    const h=k.loch, dx=p.x-h.x;
+    if(Math.abs(dx)<133 && !p.gr && !p.bub) {
+      // Der Bogen und die Sprunghöhe benutzen denselben Maßstab wie das gemalte Loch.
+      const decke=h.y-140*h.faktor*Math.sqrt(1-(dx/(146*h.faktor))**2)+101*SIZE[p.who];
+      if(p.y<decke) {
+        p.y=decke; p.vy=Math.max(p.vy,0); p.rv=p.rot=p.dash=p.flug=0; p.cut=false;
+      }
+      if(!p.gipfel && Math.abs(dx)<36 && p.y<h.y+124) {
+        p.gipfel=true; h.durch=G.t;
+        burst(h.x,h.y,25,['#ffde70','#fffbd7','#fff'],{k:'glow',v:210,up:84});
+        Sound.play('trick');
+      }
+    }
     if (nass && !p.imPool) {
       Sound.play('splash');
       burst(p.x,nass.y,nass.fall?44:22,['#fff','#94ffff','#49bce8'],{up:nass.fall?600:350,v:240,g:1060,k:'spray'});
@@ -161,38 +245,66 @@ const Korsika = (() => {
     Sound.loop(Save.d.sfx ? .045+.018*Math.sin(G.t*1.6):0,fluss?1150:berg?420:720);
     if (berg && Save.d.sfx && Math.random()<dt*.22) Sound.tone({f:1720,f2:2360,t:.16,v:.022});
   }
-  function zoom() { return 1+.12*sat(2-Math.abs(G.P[0].x-G.L.kor.loch.x)/600); }
+  function imWasser(x,y) {
+    return G.L.kor?.wasser.find(q=>x>=q.x && x<q.x+q.w && y>=q.y-3);
+  }
+  function zoom() { return 1+.24*sat(2-Math.abs(G.P[0].x-G.L.kor.loch.x)/600); }
 
-  const nahtstellen = () => G.L.zones.filter((z,i)=>i && z.bg!==G.L.zones[i-1].bg);
-  function hintergrund(c,zeig,cam) { // links der Säule noch der alte Ort, rechts schon der neue
-    let von=-1e9, bg=G.L.zones[0].bg;
-    for(const z of [...nahtstellen(),{x:1e9}]) {
-      const X=z.x+240, a=Math.max(0,von-cam.x), e=Math.min(VW,X-cam.x);
-      if(a<e) { c.save(); c.beginPath(); c.rect(a,-50,e-a,VH+100); c.clip(); zeig(bg,1); c.restore(); }
-      von=X; bg=z.bg;
+  function hintergrund(c,zeig,cam) {
+    // Sanft zwischen zwei Panoramen überblenden, auch beim Zurücklaufen.
+    const z=G.L.zones, mitte=cam.x+VW/2, r=Math.min(860,VW*.82);
+    let bg=z[0].bg;
+    for(const ort of z) {
+      if(bg===ort.bg) continue;
+      const d=mitte-ort.x;
+      if(d<-r) break;
+      if(d<r) {
+        zeig(bg,1);
+        hereinschieben(c,ease(sat(.5+d/(2*r))),q=>zeig(ort.bg,1,q),VW*.92);
+        return;
+      }
+      bg=ort.bg;
     }
+    zeig(bg,1);
+  }
+  function gipfel(c,h,t) {
+    // Durch das natürliche Fenster sind nur der Himmel, Wolken und fernes Gebirge zu sehen.
+    c.save(); c.translate(h.x,h.y); c.scale(h.faktor,h.faktor);
+    c.save(); c.clip(el(0,0,171,166));
+    c.fillStyle=lg(c,0,-160,0,150,'#389beb','#92defc','#fff2c6');c.fillRect(-180,-170,360,360);
+    const dx=(G.cam.x+VW/2-h.x)*.09;
+
+    const berg=IMG.b_kor3;
+    if(berg) {
+      // Das entfernte Massiv bewegt sich langsamer als die Laibung.
+      c.drawImage(berg,-220-dx*.45,-42,1050,331);
+      c.fillStyle=lg(c,0,-160,0,67,'#389beb','#75c8ff','#91daff','#91daff00');
+      c.fillRect(-180,-170,360,240);
+      glow(c,55-dx,-68,112,'#fff6b8',.8);
+      c.fillStyle='#fffbea'; dot(c,55-dx,-68,24);
+      put(c,'kwolke',-66-dx+Math.sin(t*.15)*28,-14,2,.48);
+    }
+    const u=(G.t-h.durch)/1.35;
+    if(u>=0 && u<1) rays(c,0,0,235,t*6,.45*(1-u));
+    c.restore(); put(c,'ktrou',0,0); c.restore();
   }
   function vorn(c,L) {
-    const k=L.kor, cam=G.cam, h=k.loch;
-    for(const z of nahtstellen()) {
-      const X=z.x+240; if(X<cam.x-300 || X>cam.x+VW+300) continue;
-      // Felsturm: von oben nach unten, jeder Block verdeckt die flache Unterkante des oberen; in der Welt verankert, ohne Kachelkanten
-      for(let n=Math.floor((cam.y-100)/160); n*160<cam.y+VH+640; n++) { const i=((n%4)+4)%4; put(c,'kfet',X+[-30,34,-8,22][i],n*160,[1,0,2,0][i],1.12,i%2?-1:1); if(i===1) put(c,'kmacc',X-70,n*160-340,2,.55); }
-    }
-    if(Math.abs(h.x-cam.x-VW/2)<VW+600) { // rechte Laibung des Tors: dasselbe Bild an derselben Stelle, nur vor den Figuren
-      const p=new Path2D(); p.ellipse(h.x,h.y,230,215,0,-Math.PI/2,Math.PI/2); p.ellipse(h.x,h.y,142,150,0,Math.PI/2,-Math.PI/2,true); p.closePath();
-      c.save(); c.beginPath(); c.rect(h.x,h.y-260,260,260+L.raw(h.x+150)-h.y); c.clip(); c.clip(p); put(c,'ktrou',h.x,h.y); c.restore();
+    const h=L.kor.loch, u=(G.t-h.durch)/1.35;
+    if(u>=0 && u<1) {
+      c.save(); c.globalAlpha=.6*(1-u);
+      c.strokeStyle='#fff8bb'; c.lineWidth=7*(1-u); c.stroke(el(h.x,h.y,45+195*ease(u)));
+      c.restore();
     }
   }
 
   // ---------- Bepflanzung: gemalte Bäume, Felsen und Kleinteile, abhängig von der Landschaft ----------
   const GRUEN = {
-    strand: [['kpin0','kpin1','kmacc2','kpin2','kbaum0','kpin3','kmacc2'], ['kmacc0','krosm0','kschief0','kholz0','kmacc1','kholz1','kreis0']],
-    wald: [['klari0','kschw0','klari1','ktann0','kschw1','kmacc2','klari0','kfels0','ktann0','ktot0'], ['kmacc0','karnika0','kzapf0','kmark0','kfinger0','kreis0','kfels4','kmacc1']],
-    hoch: [['kschw1','ktot0','kbonsai0','klari0','kschw0','kfels0','kbonsai0'], ['kmann0','kechse0','karnika0','kmark0','kfels4','kmacc0','kreis0']],
-    tal: [['klari0','kblock2','kschw1','ktann0','kblock5','kmacc2'], ['kschilf0','kstamm0','kfels5','kreis0','kechse0','kschilf0']],
-    bucht: [['kmacc2','kbaum0','kmacc2','kpin1','kmacc2'], ['kschief0','krosm0','kholz1','kmacc0']],
-    kueste: [['kpin1','kblock2','kpin2','kmacc2','kbaum0','kstein0'], ['krosm0','kmann0','kmacc1','kmacc0','kreis0','kechse0']]
+    strand: [['kpin0','kpin1','kmacc2','kpin2','kpin2','kpin3','kmacc2'], ['kmacc0','krosm0','kschief0','kholz0','kmacc1','kholz1','kreis0']],
+    wald: [['kschw0','kschw1','kpin0','kschw1','kmacc2','kschw0','kfels0','kpin3'], ['kmacc0','karnika0','kzapf0','kmark0','kfinger0','kreis0','kfels4','kmacc1']],
+    hoch: [['kschw1','kschw0','kpin3','kschw0','kfels0','kpin2'], ['kmann0','kzapf0','karnika0','kmark0','kfels4','kmacc0','kreis0']],
+    tal: [['kschw0','kblock2','kschw1','kpin3','kblock5','kmacc2'], ['kschilf0','kstamm0','kfels5','kreis0','karnika0','kschilf0']],
+    bucht: [['kmacc2','kpin0','kmacc2','kpin1','kmacc2'], ['kschief0','krosm0','kholz1','kmacc0']],
+    kueste: [['kpin1','kblock2','kpin2','kmacc2','kpin0','kstein0'], ['krosm0','kmann0','kmacc1','kmacc0','kreis0','karnika0']]
   };
   const GROSS = { kblock: .95, kbonsai: 1.25, kfels: 1.25, kstein: .7 };
   const setz = (c,q) => { const m=q.n.length-1; put(c,q.n.slice(0,m),q.x,q.y,+q.n[m],q.s,q.f); };
@@ -207,12 +319,17 @@ const Korsika = (() => {
   function pflanzen(b) {
     const k=b.kor, H=x=>b.H[Math.round(x/10)];
     for(const q of k.teile) {
-      if(['rutsche','strom','becken','bogen','insel','kugel','kuppel','watt'].includes(q.art)) continue;
+      if(['rutsche','strom','becken','bogen','insel','kugel','kuppel','watt','flussstein','tor'].includes(q.art)) continue;
       const ort=q.x<k.berg?'strand':q.x<k.bavella?'wald':q.x<k.fluss?'hoch':q.x<k.meer?'tal':q.x<k.bonif?'bucht':'kueste', [gross,klein]=GRUEN[ort];
       let n=0; const frei=x=>Math.abs(x-k.loch.x)>640 && Math.abs(x-b.goalX)>760;
       for(let x=q.x+70+hash(q.x)*60; x<q.x+q.w-60; x+=ort==='wald'?170+hash(x)*150:260+hash(x)*250) {
         const v=gross[Math.floor(hash(x+3)*gross.length)], g=GROSS[v.slice(0,-1)]||1;
-        if(frei(x) && (q.w>300 || hash(x+5)<.4)) setzAuf(k,q,H,v==='klari1'?'klari0':v,x,g*(.78+hash(x+1)*.42),hash(x+2)<.5?-1:1,{g:1,o:n++});
+        if(!frei(x) || q.w<300 && hash(x+5)>.4) continue;
+        const baum=v.startsWith('kpin') || v.startsWith('kschw');
+        if(baum) {
+          const X=clamp(x,q.x+48,q.x+q.w-48);
+          k.wald.push({n:v,x:X,y:H(X)+10,s:(.90+hash(x+1)*.12)*(v.startsWith('kschw') ? .88 : 1),f:hash(x)<.5?-1:1,g:1,o:n++});
+        } else setzAuf(k,q,H,v,x,g*(.78+hash(x+1)*.42),hash(x+2)<.5?-1:1,{g:1,o:n++});
       }
       for(let x=q.x+58+hash(q.x+4)*80; x<q.x+q.w-50; x+=150+hash(x+9)*210) {
         const v=klein[Math.floor(hash(x+3)*klein.length)];
@@ -223,10 +340,9 @@ const Korsika = (() => {
     const nah=(x,n,s,f=1,y=806)=>k.wald.push({n,x,y,s,f,g:2});
     nah(k.steil+560,'kberg0',1.25,1,760);                                                            // Felsmassiv am Meer
     { const x=k.bavella+900, y=H(x); if(y===y) nah(x,'kdom1',1.9,1,y+640); }                        // Nadeln und Felsdom von Bavella
-    for(const [d,n,g,f] of [[500,'kbonif0',1.3,1],[1250,'kbonif1',1.25,1],[2300,'kbonif0',1.05,-1],[3050,'kbonif1',1.1,-1]]) if(k.bonif+d<k.granit-200) nah(k.bonif+d,n,g,f);
     for(let i=0,x=k.granit+650;x<b.goalX-1100;x+=1150,i++) nah(x,i%2?'kgiul1':'kgiul0',i%2?1.5:1.55,i%4>1?-1:1);
     // Ufer unter den Brücken und das Bett aus runden Flusssteinen
-    for(const q of k.bruecken) if(!q.hinten) { const y=q.y+262; for(const [d,n,g] of [[185,'kmacc2',1.05],[225,'kschilf0',.8],[320,'klari0',.52],[400,'kmacc2',.8],[455,'ktann0',.72],[530,'kmacc2',1.1],[570,'kschilf0',.95]]) k.wald.push({n,x:q.x+d,y,s:g,f:d%4?1:-1,g:1,o:d}); }
+    for(const q of k.bruecken) if(!q.hinten) { const y=q.y+262; for(const [d,n,g] of [[185,'kmacc2',1.05],[225,'kschilf0',.8],[327,'kmacc2',.7],[388,'kschilf0',.6],[455,'kmacc2',.6],[530,'kmacc2',1.1],[570,'kschilf0',.95]]) k.wald.push({n,x:q.x+d,y,s:g,f:d%4?1:-1,g:1,o:d}); }
     for(const q of k.wasser) if(q.bach && !q.unter) nah(q.x+q.w/2,'kbett0',q.w/845,1,q.y+105);
     k.wald.sort((p,q)=>(q.g||0)-(p.g||0));
   }
@@ -243,8 +359,9 @@ const Korsika = (() => {
     }
     return H;
   }
-  const FELSIG=['insel','kugel','kuppel','fels','platte'];
-  const form=(k,q)=>q.art==='kuppel'?'kkup':q.x<k.berg?'kmass':q.x<k.fluss?'kfet':q.x<k.meer?(q.w>300?'kkup':'krund'):q.x<k.bonif?'kschi':q.x<k.granit?'kkalk':'kblk';      // jeder Ort hat sein Gestein
+  const FELSIG=['insel','kugel','kuppel','fels','platte','flussstein'];
+  const bild=q=>q.art==='bogen' || FELSIG.includes(q.art) && q.w<600;
+  const form=(k,q)=>q.art==='kuppel'||q.art==='insel'?'kkup':q.art==='flussstein'?'krund':q.x<k.berg?'kmass':q.x<k.fluss?'kfet':q.x<k.meer?(q.w>300?'kkup':'krund'):'kblk';      // jeder Ort hat sein Gestein
   // Fels bis zum Grund; reicht das Bild nicht so tief, liegt ein breiterer Block darunter
   function stapel(c,n,v,x,w,lauf,mx,h) {
     const N=PROPZAHL[n], [pa,pb]=PROFIL[n+v%N], {s,p}=prop(n,v%N), H=s[6]*w/(pb-pa)/p.w;
@@ -253,38 +370,70 @@ const Korsika = (() => {
   }
   const PROPZAHL={kkup:4,kmass:3,krund:3,kschi:3,kkalk:3,kblk:3,kfet:3};
   let bilder = new Map(), bilderL = null;
+  // Vom Wasser geschliffene Kuppen. Der flache Scheitel ist dieselbe Kurve wie unter den Füßen.
+  function rundstein(c,x,w,lauf,meer) {
+    const y=lauf(x), h=meer?Math.max(156,793-y):181;
+    const k=hash(x), p=new Path2D(), ruecken=new Path2D();
+    for(let i=0;i<=w;i+=5) ruecken.lineTo(x+i,lauf(x+i));
+    p.addPath(ruecken);
+    p.bezierCurveTo(x+w*1.13,y+16,x+w*1.19,y+h*.67,x+w*.92,y+h*.85);
+    p.bezierCurveTo(x+w*.72,y+h,x+w*.17,y+h,x-w*.06,y+h*.8);
+    p.bezierCurveTo(x-w*.18,y+h*.68,x-w*.18,y+28,x,y);p.closePath();
+    c.save();c.clip(p);
+    c.fillStyle=pattern(c,'granit');c.fill(p);
+    c.fillStyle=lg(c,x+w*.43,y-w*.18,x+w*.59,y+95,...(meer?
+      ['#f2d89ebd','#b379499c','#745241df','#4c4145fa']:
+      ['#ffe9cbb5','#cea98e81','#948487ac','#344159de']));
+    c.fill(p);
+    // Schmale Sonnenkante, eine verwitterte Flanke und Einschlüsse im Granit.
+    c.strokeStyle=meer?'#ffebbcaf':'#fff6dcc7';c.lineWidth=12;c.stroke(ruecken);
+    c.fillStyle='#25214444';c.beginPath();c.moveTo(x+w*.84,y-10);
+    c.quadraticCurveTo(x+w*.88,y+23,x+w*.43,y+55);c.lineTo(x+w*1.4,y+h);
+    c.lineTo(x+w*1.4,y-15);c.fill();
+    c.fillStyle=lg(c,x,y+12,x,y+100,'#b17f5600','#47383485','#2c2d4177'); c.fill(p);
+    for(let j=0;j<w*.68;j++){
+      const X=x+w*(hash(x+j)*1.24-.12), Y=lauf(X)+hash(x+311+j)**1.5*88;
+      c.fillStyle=j%3?'#44314855':'#ffedbd80';
+      dot(c,X,Y,1+hash(j+3)*2.1,1+hash(j),k-.58);
+    }
+    c.restore(); c.lineJoin='round'; c.strokeStyle=INK;c.lineWidth=4;c.stroke(p);
+  }
   function gemalt(L,q,pts,mn,mx) {
     const {x,w,art:a}=q, k=L.kor, lauf=X=>{const u=clamp((X-x)/10,0,pts.length/2-1), i=Math.min(pts.length/2-2,Math.floor(u)); return pts[2*i+1]+(pts[2*i+3]-pts[2*i+1])*(u-i)-3;};
-    const meer=x<k.berg||x>=k.meer, tal=x>=k.fluss&&x<k.meer, h=a==='bogen'?w*.52:meer?Math.max(150,(a==='kuppel'?752:812)-mn):tal?330:w*1.75, r=w*.6+40;
+    const meer=x<k.berg||x>=k.meer, tal=x>=k.fluss&&x<k.meer, h=a==='bogen'?w*.52:a==='insel'?Math.max(256,912-mn):meer?Math.max(150,(a==='kuppel'?752:812)-mn):tal?330:w*1.75, r=w*.6+40;
     const cv=mk((w+2*r)*RS,(mx-mn+h+80)*RS), c=cv.getContext('2d'), top=mn-40, bot=mx+h+40; c.scale(RS,RS); c.translate(r-x,-top);
     const v=Math.floor(hash(x)*3);
     if(a==='bogen') felsbild(c,'kbruecke',0,x,w,lauf,h);
+    else if(a==='insel' || a==='flussstein') rundstein(c,x,w,lauf,a==='insel');
     else if(!meer&&!tal) felsbild(c,'kfet',v,x,w,lauf,h);
     else stapel(c,form(k,q),v,x,w,lauf,mx,h);
+    // Die Füße der gemalten Blöcke gehen in darunterliegende Felsen oder Sand über.
+    c.globalCompositeOperation='destination-in';
+    c.fillStyle=lg(c,0,bot-82,0,bot,'#000','#0009','#0000');
+    c.fillRect(x-r,top,w+2*r,bot-top);
     return {cv,top,x:x-r,w:w+2*r,h:bot-top,bot,rand:null,tief:null};
   }
   function malen(L,q) {
     const {x,y,w,art:a}=q, S=L.S; let alt=y;
     const boden=i=>{const h=S[Math.round((x+i)/10)]; return alt=h===h && h!==undefined && Math.abs(h-alt)<60 ? h : alt;};
     const pts=[]; for(let i=0;i<=w;i+=10) pts.push(x+i,boden(i));
-    const ys=pts.filter((_,i)=>i&1), mn=Math.min(...ys), mx=Math.max(...ys), mat=GRUND[a], rund=FELSIG.includes(a) && w<600;
-    if(rund||a==='bogen') return gemalt(L,q,pts,mn,mx);
+    const ys=pts.filter((_,i)=>i&1), mn=Math.min(...ys), mx=Math.max(...ys), mat=GRUND[a];
+    if(bild(q)) return gemalt(L,q,pts,mn,mx);
     const top=mn-70, bot=mx+560, R=200;
     const cv=mk((w+2*R)*RS,(bot-top)*RS), c=cv.getContext('2d'); c.scale(RS,RS); c.translate(R-x,-top);
     const rand=new Path2D(); for(let i=0;i<pts.length;i+=2) rand.lineTo(pts[i],pts[i+1]);
     const p=new Path2D(rand), gy=X=>{const g=L.sicht(X); return g===Infinity||X<0?null:g;};
     if(mat) {
-      const ye=pts[pts.length-1], nachbar=X=>L.kor.teile.find(t=>X>=t.x && X<t.x+t.w), ufer=(X,Y)=>mat==='sand' && GRUND[nachbar(X)?.art]!=='sand' && Math.abs(Y-616)<190, li=ufer(x-14,y), re=ufer(x+w+14,ye);
-      const P=new Path2D(), bank=new Path2D(); P.moveTo(li?x-180:x,bot+40);
-      if(li) { P.lineTo(x-180,y+250); P.bezierCurveTo(x-110,y+170,x-80,y+4,x,y); bank.moveTo(x-180,y+250); bank.bezierCurveTo(x-110,y+170,x-80,y+4,x,y); }
-      for(let i=0;i<pts.length;i+=2) P.lineTo(pts[i],pts[i+1]);
-      if(re) { P.bezierCurveTo(x+w+80,ye+4,x+w+110,ye+170,x+w+180,ye+250); bank.moveTo(x+w,ye); bank.bezierCurveTo(x+w+80,ye+4,x+w+110,ye+170,x+w+180,ye+250); }
-      P.lineTo(re?x+w+180:x+w,bot+40); P.closePath();
-      const sm=[]; for(let X=x-80;X<=x+w+80;X+=40) { let s=0,n=0; for(let d=-260;d<=260;d+=40) {const h=S[clamp(Math.round((X+d)/10),0,S.length-1)]; if(h===h && Math.abs(h-y)<400) {s+=h;n++;}} sm.push(X,n?s/n:y); }
-      ground(c,mat,P,rand,pts,bot,x,w,X=>li&&X<x?y:re&&X>x+w?ye:gy(X),sm);
-      c.strokeStyle=INK; c.lineWidth=5; c.lineCap='round'; c.stroke(bank); c.save(); c.translate(0,8); c.strokeStyle='rgba(255,240,200,.75)'; c.lineWidth=9; c.stroke(bank); c.restore();
+      const P=new Path2D(rand); P.lineTo(x+w+1,bot+40); P.lineTo(x-1,bot+40); P.closePath();
+      const sm=[];
+      for(let X=Math.floor(x/40)*40-120;X<=x+w+160;X+=40) {
+        let s=0,n=0;
+        for(let d=-260;d<=260;d+=40) {const h=S[clamp(Math.round((X+d)/10),0,S.length-1)]; if(h===h && Math.abs(h-y)<400) {s+=h;n++;}}
+        sm.push(X,n?s/n:y);
+      }
+      ground(c,mat,P,rand,pts,bot,x,w,gy,sm);
     } else {
-      const ye=pts[pts.length-1], links=gy(x-14)!==null, rechts=gy(x+w+14)!==null;
+      const ye=pts[pts.length-1];
       p.lineTo(x+w+1.5,ye); p.lineTo(x+w+1.5,bot+40); p.lineTo(x-1.5,bot+40); p.lineTo(x-1.5,pts[1]); p.closePath();      // etwas Überstand, sonst blitzt zwischen zwei Stücken der Hintergrund durch
       const nass=['rutsche','strom','becken'].includes(a), tex='grau';
       c.lineJoin='round';
@@ -293,8 +442,9 @@ const Korsika = (() => {
       c.fillStyle='rgba(44,28,74,.085)'; for(let d=70;d<520;d+=50) { const b=new Path2D(); for(let i=0;i<pts.length;i+=2) b.lineTo(pts[i],pts[i+1]+d+9*Math.sin(pts[i]/83+d)); const g=9*Math.sin(x/83+d), h=9*Math.sin((x+w)/83+d); b.lineTo(x+w+2,ye+d+h); b.lineTo(x+w+2,bot+40); b.lineTo(x-2,bot+40); b.lineTo(x-2,pts[1]+d+g); c.fill(b); }
       c.strokeStyle='rgba(255,236,212,.55)'; c.lineWidth=30; c.stroke(rand); c.strokeStyle='#fff0d4'; c.lineWidth=11; c.stroke(rand);
       c.restore();
-      c.strokeStyle=INK; c.lineWidth=5; c.lineCap='round'; const k=new Path2D(rand);
-      if(!links) {k.moveTo(x,y);k.lineTo(x,bot);} if(!rechts) {k.moveTo(x+w,ye);k.lineTo(x+w,bot);} c.stroke(k);
+      c.strokeStyle=INK; c.lineWidth=5; c.lineCap='round'; c.stroke(rand);
+      c.fillStyle=lg(c,0,bot-180,0,bot-2,'#33305a00','#33305a');
+      c.fill(p);
       if(!nass && a!=='insel') { // einzelne Grasbüschel auf dem Fels
         const I=new Path2D(), U=GRAS.map(()=>new Path2D());
         for(let i=0;i*70<w-40;i++) { const X=x+30+i*70+hash(i+x)*34; if(X>x+w-24 || hash(i*3+x)<.45) continue; const Y=pts[2*Math.round((X-x)/10)+1]+5;
@@ -304,19 +454,110 @@ const Korsika = (() => {
     }
     return {cv,top,x:x-R,w:w+2*R,h:bot-top,bot,rand,tief:mat?MAT[mat].deep:'#33305a'};
   }
-  function stein(c,L,q,t) {
+  function stein(c,L,q) {
     if(bilderL!==L) { bilder.clear(); bilderL=L; }
     let b=bilder.get(q); if(b) bilder.delete(q); else b=malen(L,q);
     bilder.set(q,b); if(bilder.size>9) bilder.delete(bilder.keys().next().value);
     c.drawImage(b.cv,b.x,b.top,b.w,b.h);
-    if(b.tief && b.bot<G.cam.y+VH) { c.fillStyle=b.tief; c.fillRect(q.x,b.bot-2,q.w+.5,G.cam.y+VH-b.bot+20); }
-    if(q.art==='rutsche'||q.art==='strom') { // Wasserfilm, der über den Fels schießt
-      c.save(); c.lineCap='butt'; c.lineJoin='round'; c.translate(0,9);
-      for(const [col,w] of [['rgba(24,120,150,.35)',66],['rgba(46,170,186,.75)',38],['#6fdcd8',25],['#c9f7ec',11]]) {c.strokeStyle=col;c.lineWidth=w;c.stroke(b.rand);}
-      c.translate(0,-9); c.lineCap='round'; c.strokeStyle='#fff'; c.lineWidth=6; c.setLineDash([46,38,14,30,70,24]); c.lineDashOffset=-t*430; c.stroke(b.rand);
-      c.translate(0,13); c.strokeStyle='rgba(255,255,255,.75)'; c.lineWidth=3.4; c.setLineDash([18,74,40,51]); c.lineDashOffset=-t*330; c.stroke(b.rand);
-      c.translate(0,13); c.strokeStyle='rgba(255,255,255,.4)'; c.lineWidth=3; c.setLineDash([30,96,12,60]); c.lineDashOffset=-t*250; c.stroke(b.rand); c.setLineDash([]); c.restore();
+    if(b.tief && b.bot<G.cam.y+VH) {
+      c.fillStyle=b.tief; c.fillRect(q.x-.5,b.bot-2,q.w+1,G.cam.y+VH-b.bot+20);
     }
+  }
+
+  // Hangschutt und gegeneinander versetzte Granitblöcke verbinden gemalte und texturierte Flächen.
+  function saum(c,L,q,t) {
+    const {x,y,d,m,breite}=q;
+    if(!q.block) {
+      const meer=m==='sand' && Math.abs(y-616)<150;
+      Ufer.kante(c,x,y,d,meer?Math.min(520,breite*6):breite,m,meer?'see':0,t);
+      return;
+    }
+    // Sanft auslaufende Felspartien, mit eigener Schattierung in der Tiefe.
+    if(!saeume.has(q)) {
+      const cv=mk(440,840), ctx=cv.getContext('2d');
+      ctx.translate(220,0);
+      const legen=(n,v,X,Y,w,f)=>{
+        const p=prop(n,v).p, s=w/p.w; put(ctx,n,X,Y+p.oy*s,v,s,f);
+        return p.oy*s;
+      };
+      const tal=x>=L.kor.fluss && x<L.kor.meer;
+      for(let i=0,Y=4;Y<840 && i<10;i++) {
+        const w=i ? 275+hash(x+i)*132 : 193+hash(x)*57;
+        const n=tal?'krund':i%3===2?'kmass':'kblock', v=Math.floor(hash(x+12+i)*(n==='kblock'?6:3));
+        const X=d*((i%2?-1:1)*27+43*hash(x+i+7)-12);
+        Y+=legen(n,v,X,Y,w,i%2?d:-d)*.6;
+      }
+      legen('kkup',Math.floor(hash(x)*4),d*7,1,125+61*hash(x),d);
+      ctx.globalCompositeOperation='source-atop';
+      ctx.fillStyle=lg(ctx,0,20,0,650,'#25193500','#281f4455','#231636ae'); ctx.fillRect(-220,0,440,840);
+      ctx.globalCompositeOperation='destination-in';
+      ctx.fillStyle=lg(ctx,-166*d,0,194*d,0,'#0000','#0002','#000a','#000','#000','#000b','#0003','#0000'); ctx.fillRect(-220,0,440,840);
+      ctx.fillStyle=lg(ctx,0,630,0,840,'#000','#0000'); ctx.fillRect(-220,0,440,840);
+      saeume.set(q,cv);
+      if(saeume.size>5) saeume.delete(saeume.keys().next().value);
+    }
+    c.drawImage(saeume.get(q),x-220,y);
+  }
+  const saeume=new Map();
+
+  // Eine warme Lichtkante und kleine Wegmarken folgen der echten Oberfläche der Tritte.
+  function tritt(c,L,q) {
+    const k=L.kor;
+    if(q.x<k.steil || q.x>=k.fluss || !['fels','wurzel','tor'].includes(q.art)) return;
+    if(!q.tritt){
+      const p=new Path2D();
+      for(let i=0;i<=q.w;i+=ST) p.lineTo(q.x+i,L.S[(q.x+i)/ST]+1);
+      q.tritt=p;
+    }
+    c.save(); c.lineJoin=c.lineCap='round';
+    c.strokeStyle=INK;c.lineWidth=8;c.stroke(q.tritt);
+    c.translate(0,3);c.strokeStyle='#ffdc99';c.lineWidth=6;c.stroke(q.tritt);
+    c.strokeStyle='#fff5cf';c.lineWidth=3;c.stroke(q.tritt);
+    if(q.art==='fels' && q.w<=340 && hash(q.x)>.52){
+      const X=q.x+36, Y=L.S[(q.x+40)/ST]+24;
+      c.translate(X,Y);c.rotate(-.16);
+      toon(c,[[rr(-14,-7,28,15,3),'#fff4dc']],1.6);
+      c.fillStyle='#ca493e';c.fillRect(-13,0,26,7);
+    }
+    c.restore();
+  }
+
+  function wasserfilm(c,L,q,t) {
+    // Der Auslauf des Beckens trägt den Film bis über den Scheitel der nächsten Rinne.
+    const strom=q.art==='strom', a=q.x-(strom?160:0), b=q.x+q.w;
+    const lauf=X=>L.S[Math.round(X/ST)];
+    if(!q.film) {
+      const r=new Path2D(), f=new Path2D(), punkte=[], bahnen=[];
+      for(let X=a;X<=b+9;X+=10) {
+        const x=Math.min(X,b), y=lauf(x), dicke=ease(sat((x-a)/(strom?95:66)))*ease(sat((b-x)/(strom?64:36)));
+        punkte.push({x,y,dicke});
+      }
+      for(const [oben,unten,col] of [[-8,43,'#18789668'],[-6,31,'#34b4c6cf'],[-4,19,'#6fdcd8'],[-3,7,'#c9f7ec']]) {
+        const p=new Path2D();
+        for(const {x,y,dicke} of punkte) p.lineTo(x,y+oben*dicke);
+        for(let i=punkte.length-1;i>=0;i--) {
+          const {x,y,dicke}=punkte[i]; p.lineTo(x,y+unten*dicke);
+        }
+        bahnen.push({col,p});
+      }
+      for(const {x,y,dicke} of punkte) { r.lineTo(x,y); f.lineTo(x,y+14*dicke); }
+      q.film={r,f,bahnen};
+    }
+    c.save(); c.lineJoin=c.lineCap='round';
+    const {r,f,bahnen}=q.film;
+    for(const {col,p} of bahnen){c.fillStyle=col;c.fill(p);}
+    c.strokeStyle='#fff'; c.lineWidth=5; c.setLineDash([46,38,14,30,70,24]); c.lineDashOffset=-t*430; c.stroke(r);
+    c.strokeStyle='rgba(255,255,255,.7)'; c.lineWidth=3.4; c.setLineDash([18,74,40,51]); c.lineDashOffset=-t*330; c.stroke(f);
+    c.setLineDash([]);
+    for(let j=0;j<2;j++) {
+      const ort=j?b-18:a+17;
+      for(let i=0;i<12;i++) {
+        const u=(t*1.6+i/12)%1, X=ort+u*52-20;
+        c.fillStyle=i%3?'#d4fffc':'#ffffff'; c.globalAlpha=1-u;
+        dot(c,X,lauf(clamp(X,a,b))-Math.sin(u*Math.PI)*(5+hash(i)*9),4+hash(i+2)*8,3+hash(i)*4);
+      }
+    }
+    c.restore();
   }
 
   function boden(c,L,x0,x1,t) {
@@ -326,44 +567,128 @@ const Korsika = (() => {
       c.fillStyle=lg(c,0,q.y,0,q.y+240,...(q.bach?['#6fb7b4','#2f7f92','#1b5470']:['#9df0e0','#4bd6cf','#2bb7c4'])); c.fillRect(q.x,q.y+5,q.w,700);
       if(!q.bach) { const g=new Path2D(); for(let x=Math.max(q.x,x0-20);x<=Math.min(q.x+q.w,x1+20);x+=20) g.lineTo(x,q.y+176-62*sat((k.steil-200-x)/500)+14*Math.sin(x/170)+7*Math.sin(x/61)); g.lineTo(Math.min(q.x+q.w,x1+20),q.y+900); g.lineTo(Math.max(q.x,x0-20),q.y+900); c.fillStyle=pattern(c,'sand'); c.fill(g); }
     }
-    for(const q of k.teile) if(FELSIG.includes(q.art) && q.x>=k.berg && q.x<k.meer && da(q,200)) {
-      const n=Math.ceil(q.w/250), b=q.w/n, s=b*1.5/245, hoch=420*s;      // breite Stücke bekommen mehrere Säulen statt einer riesigen
-      for(let j=0;j<n;j++) { const m=q.x+b*(j+.5);
-        for(let y=L.raw(m)+hoch*.95, i=0; y-hoch<G.cam.y+VH && i<8; y+=hoch*.55, i++) put(c,'kfet',m+(i%2?-1:1)*b*.06,y,(Math.floor(hash(q.x+j)*3)+i)%3,s*(1+i*.05),i%2?-1:1);
+    // Abstand zur Spielfläche halten. Die hintere Felswand beginnt unterhalb der Kante.
+    for(const q of k.teile) if(q.art==='fels' && q.x>=k.berg && q.x<k.fluss && da(q,230)) {
+      const n=Math.ceil(q.w/250), b=q.w/n, s=b*1.35/245;
+      for(let j=0;j<n;j++) {
+        const m=q.x+b*(j+.5);
+        c.save(); c.globalAlpha=.76;
+        for(let y=L.raw(m)+610*s+48,i=0; y-600*s<G.cam.y+VH && i<7; y+=320*s,i++)
+          put(c,'kfet',m+(i%2?-1:1)*b*.06,y,(Math.floor(hash(q.x+j)*3)+i)%3,s,i%2?-1:1);
+        c.restore();
       }
     }
-    if(h.x>x0-1000 && h.x<x1+1000) { put(c,'ktrou',h.x,h.y); put(c,'kfet',h.x-548,h.y+215,1,.9); }      // vor den Stützfelsen, damit die Öffnung frei bleibt
-    for(const q of k.wald) if(q.x>x0-560 && q.x<x1+560) setz(c,q);
+    if(h.x>x0-1000 && h.x<x1+1000) {
+      // Schattige Tiefe unter dem Durchsprung.
+      c.fillStyle=lg(c,0,h.y+176,0,h.y+510,'#394065','#191a35','#121531');
+      c.fillRect(h.x-114,h.y+174,228,1230);
+      gipfel(c,h,t);
+      c.fillStyle=lg(c,0,h.y+174,0,h.y+445,'#22183182','#14142c');
+      c.fillRect(h.x-112,h.y+174,224,940);
+    }
+    for(const q of k.wald) if(q.x>x0-1100 && q.x<x1+1100) {
+      c.save();
+      if(q.g===2) c.globalAlpha=.69;
+      if(q.n.startsWith('kbet')) c.globalAlpha=.56;
+      setz(c,q); c.restore();
+    }
     for(const q of k.bruecken) if(q.hinten && da(q,20)) { const s=q.w/760; put(c,'kbruecke',q.x+q.w/2,q.y+520*s,0,s); }
     for(const q of G.near) if(q.granit) {
       const s=(q.w+14)/284; c.save(); c.translate(q.x+q.w/2,q.y+q.sl*q.w/2); c.rotate(Math.atan(q.sl)); put(c,'kblock',0,156*s,5,s); c.restore();
     }
-    for(const q of k.teile) if(da(q,80)) stein(c,L,q,t);
+    for(const q of k.teile) if(da(q,200) && !bild(q)) stein(c,L,q);
+    for(const q of k.raender) if(!q.block && q.x>x0-160 && q.x<x1+160) saum(c,L,q,t);
+    for(const q of k.teile) if(da(q,Math.max(250,q.w*.6)) && bild(q)) stein(c,L,q);
+    for(const q of k.raender) if(q.block && q.x>x0-230 && q.x<x1+230) saum(c,L,q,t);
+    for(const q of k.teile) if(da(q,20)) tritt(c,L,q);
+    for(const q of k.teile) if(da(q,170) && (q.art==='rutsche'||q.art==='strom')) wasserfilm(c,L,q,t);
     if(G.fr%5===0) { const q=k.teile.find(q=>q.x>x1+80 && q.x<x1+760 && !bilder.has(q)); if(q) bilder.set(q,malen(L,q)); }      // nächstes Stück vorab malen, damit nichts ruckelt
   }
   function wasser(c,L,t) {
     for(const q of L.kor.wasser) {
       const {x,y,w,fall}=q; if(x-400>G.cam.x+VW || x+w+400<G.cam.x) continue;
-      if(q.hell) continue;      // gemalt im Bild des Einstiegs
+      if(q.hell) {
+        const welleY=y+13, p=new Path2D();
+        for(let i=0;i<=w+28;i+=3) p.lineTo(x+i-14,welleY+2*Math.sin(i/13+t*3));
+        c.save(); c.strokeStyle='#c9fffe'; c.lineWidth=3; c.stroke(p);
+        p.lineTo(x+w+14,y+102);p.lineTo(x-14,y+102);
+        c.fillStyle=lg(c,0,y,0,y+100,'#69ecd9a6','#057889b8','#097ca400'); c.fill(p);
+        for (const v of [...G.P,G.buddy?.o]) if(v && v.x>x && v.x<x+w && v.y>welleY) {
+          c.strokeStyle='#edffffb5'; c.lineWidth=2;
+          c.stroke(el(v.x,welleY+1,28+5*Math.sin(t*5),5));
+        }
+        c.restore(); continue;
+      }
       if(q.pool) { becken(c,L,q,t); if(!fall) continue; }
       if(q.meer) { flut(c,q,Math.max(x,G.cam.x-30),Math.min(x+w,G.cam.x+VW+30),t); continue; }
       if(fall) { // Wasserfall ins tiefe Becken
-        const o=y-fall+58, H=y+10-o, rand=v=>x+30+46*Math.sqrt(sat(v/70))+26*v/H+5*Math.sin(v/19-t*13)+3*Math.sin(v/7-t*21);
-        const r=new Path2D(); r.moveTo(x-30,o-1); for(let v=0;v<=H;v+=8) r.lineTo(rand(v),o+v); const p=new Path2D(r); p.lineTo(x-8,y+10); p.lineTo(x-8,o+6); p.closePath();
-        c.fillStyle=lg(c,0,o,0,y,'#58cfd0','#a9ece6','#e9fffb'); c.fill(p); c.save(); c.clip(p);
-        for(let i=0;i<30;i++) { const l=60+hash(i)*120, v=(t*(480+hash(i+5)*260)+i*173)%(H+l)-l, u=.04+hash(i+9)*.92, X=a=>x-6+(rand(Math.max(0,a))-x+6)*u; c.strokeStyle=i%4?'rgba(255,255,255,.85)':'rgba(24,140,170,.55)'; c.lineWidth=2.5+hash(i+2)*5; c.lineCap='round'; c.beginPath(); c.moveTo(X(v),o+v); c.quadraticCurveTo(X(v+l*.4),o+v+l*.5,X(v+l),o+v+l); c.stroke(); }
-        c.restore(); c.strokeStyle=INK; c.lineWidth=3.5; c.lineJoin='round'; c.stroke(r);
-        for(const [col,z] of [[INK,3.5],['#fff',0]]) { c.fillStyle=col; for(let i=0;i<9;i++) dot(c,x-4+i*17,y+6-10*Math.sin((i+.5)/9*Math.PI)+Math.sin(t*7+i*2)*4,17+4*Math.sin(t*5+i)+z,14+z); }
-        for(let i=0;i<8;i++) { const u=(t*1.3+i/8)%1; c.globalAlpha=(1-u)*.8; c.fillStyle='#fff'; dot(c,x+50+(hash(i)-.3)*190*u,y-20-90*u*(1-u)*(1+hash(i+3)),6-3*u,6-3*u); } c.globalAlpha=1;
+        const o=y-fall+55, H=y+10-o;
+        // Über die Kuppe kippt ein freier Strahl. Beide Kanten schwingen, die Gischt läuft in der Gumpe aus.
+        const rand=v=>x+5+5.7*Math.sqrt(v)+4*Math.sin(v/27-t*6)+2*Math.cos(v/9-t*12);
+        const innen=v=>x-26+3.1*Math.sqrt(v)+4*Math.sin(v/22-t*7);
+        const p=new Path2D(); p.moveTo(x-162,o+71);
+        p.bezierCurveTo(x-102,o+69,x-96,o-9,x+5,o-6);
+        for(let v=0;v<=H;v+=5) p.lineTo(rand(v),o+v);
+        for(let v=H;v>20;v-=5) p.lineTo(innen(v),o+v);
+        p.bezierCurveTo(x-22,o-4,x-101,o+105,x-162,o+71);p.closePath();
+        c.save(); c.clip(p);
+        c.fillStyle=lg(c,0,o-4,0,y+8,'#49cdc9','#73deda','#a0e9ed','#e9fffb');c.fill(p);
+        c.lineCap=c.lineJoin='round';
+        for(let i=0;i<18;i++) {
+          const u=hash(i+8), v=(t*(420+hash(i)*210)+i*131)%(H+108)-108;
+          const path=new Path2D();
+          for(let j=0;j<=96;j+=4){
+            const h=v+j;
+            if(h<0) path.lineTo(x+h*1.5-13,o+Math.min(74,.009*h*h)+u*8);
+            else path.lineTo(lerp(innen(h),rand(h),u),o+h);
+          }
+          c.strokeStyle=i%4?'#ffffffba':'#0d95b67a'; c.lineWidth=2+u*4;c.stroke(path);
+        }
+        c.restore();
+        c.fillStyle='#5bdbd9a1'; dot(c,x+81,y+5,126,14);
+        for(let i=0;i<18;i++) {
+          const u=(t*1.4+i/18)%1, X=x+65+(hash(i+4)-.45)*180;
+          c.fillStyle=i%2?'#ecfffe':'#adf4f2';
+          dot(c,X,y-3-Math.sin(u*Math.PI)*9,11+6*u,5+8*u);
+        }
+        for(let i=0;i<22;i++) {
+          const u=(t*1.25+i/22)%1; c.globalAlpha=1-u; c.fillStyle='#fff';
+          dot(c,x+67+(hash(i)-.41)*290*u,y-18-175*u*(1-u)*(1+hash(i+3)),6-3*u);
+        }
+        c.globalAlpha=1;
       }
     }
   }
   const welle=(y,t)=>i=>y+4*Math.sin(t*2.6+i/24)+2*Math.cos(t*3.4-i/11);
   function glitzern(c,a,e,y,h,t) { for(let i=Math.floor(a/64);i*64<e;i++) { const X=i*64+hash(i)*40, W=9+9*Math.sin(t*1.8+i); if(X-W<a || X+W>e) continue; c.fillStyle='rgba(255,255,255,.6)'; dot(c,X,y+16+hash(i+2)*h,W,2); } }
+  const wassertiefe=(c,y,bach)=>lg(c,0,y,0,y+(bach?330:560),...(bach?
+    ['rgba(150,220,214,.45)','rgba(38,112,134,.72)','rgba(16,60,86,.98)']:
+    ['rgba(170,246,232,.42)','rgba(60,210,206,.52)','rgba(24,160,184,.8)','rgba(14,112,150,.99)']));
+  const wasserRand=new Map();
+  function saumWasser(bach) {
+    if(wasserRand.has(bach)) return wasserRand.get(bach);
+    const cv=mk(170,910), c=cv.getContext('2d');
+    c.fillStyle=wassertiefe(c,10,bach); c.fillRect(0,0,170,910);
+    c.globalCompositeOperation='destination-in';
+    c.fillStyle=lg(c,0,0,165,0,'#0000','#0005','#000c','#000'); c.fillRect(0,0,170,910);
+    wasserRand.set(bach,cv); return cv;
+  }
   function flut(c,q,a,e,t) { // klares, flaches Meer oder dunkler Bach vor den Felsen
     if(a>=e) return; const l=welle(q.y,t), p=new Path2D(); for(let i=a;i<=e+7;i+=8) p.lineTo(Math.min(i,e),l(Math.min(i,e)));
     const f=new Path2D(p); f.lineTo(e,q.y+900); f.lineTo(a,q.y+900); f.closePath();
-    c.fillStyle=lg(c,0,q.y,0,q.y+(q.bach?330:620),...(q.bach?['rgba(150,220,214,.45)','rgba(38,112,134,.72)','rgba(16,60,86,.94)']:['rgba(170,246,232,.42)','rgba(60,210,206,.52)','rgba(24,160,184,.7)','rgba(14,112,150,.9)'])); c.fill(f);
+    // Die Wasserfarbe verläuft am Ufer auf den Steinen. Im offenen Wasser reicht eine durchgehende Fläche.
+    const breite=Math.min(q.bach?108:168,q.w*.3);
+    const m=c.getTransform(), px=X=>(Math.round(X*m.a+m.e)-m.e)/m.a;
+    const links=px(q.x+breite), rechts=px(q.x+q.w-breite);
+    c.save(); c.clip(f);
+    c.fillStyle=wassertiefe(c,q.y,q.bach);
+    c.fillRect(links,q.y-10,Math.max(0,rechts-links),910);
+    if(a<links || e>rechts) {
+      const cv=saumWasser(!!q.bach);
+      if(a<links) c.drawImage(cv,q.x,q.y-10,links-q.x,910);
+      if(e>rechts) { c.save(); c.translate(q.x+q.w,0); c.scale(-1,1); c.drawImage(cv,0,q.y-10,q.x+q.w-rechts,910); c.restore(); }
+    }
+    c.restore();
     if(q.unter!==undefined) { c.save(); c.clip(f); c.globalAlpha=.2; c.translate(q.unter+380,2*q.y); c.scale(1,-1); put(c,'kbruecke',0,q.y-22,0,1); c.restore(); }
     c.strokeStyle='rgba(255,255,255,.95)'; c.lineWidth=4.5; c.stroke(p); glitzern(c,a,e,q.y,80,t);
   }
@@ -381,7 +706,7 @@ const Korsika = (() => {
   function karte(c,Q) {
     Q({who:'piet',x:402,y:596,an:'top'},1.45); Q({who:'matti',x:628,y:600,an:'run'},1.5);
   }
-  return {bauen,rutschen,fels,ton,zoom,hintergrund,vorn,himmel,boden,wasser,karte};
+  return {bauen,imWasser,rutschen,fels,ton,zoom,hintergrund,vorn,himmel,boden,wasser,karte};
 })();
 LEVELS.kor={name:'Korsika',sub:'Vom Meer ins Gebirge und zurück',gem:2,song:'atl',item:'kastanie',itemName:'Kastanien',build:Korsika.bauen};
 E.spalte={
@@ -392,7 +717,16 @@ E.spalte={
     }
   },
   d(c,e,t) {
-    c.save(); c.beginPath(); c.rect(e.x-600,e.y-400,1200,617-e.y+400); c.clip(); put(c,'keinst',e.x,e.y-94); c.restore(); if(e.zu) return;
+    // Der überspülte Fels schließt ohne abgeschnittenen Bildrand an die Bucht an.
+    if(!e.bild) {
+      const cv=mk(960,430), q=cv.getContext('2d');
+      put(q,'keinst',480,6);
+      q.globalCompositeOperation='destination-in';
+      q.fillStyle=lg(q,0,295,0,421,'#000','#000a','#0000');q.fillRect(0,0,960,430);
+      q.fillStyle=lg(q,0,0,960,0,'#0000','#000','#000','#000','#000','#000','#0000');q.fillRect(0,0,960,430);
+      e.bild=cv;
+    }
+    c.drawImage(e.bild,e.x-480,e.y-100); if(e.zu) return;
     for(let i=0;i<7;i++) {const u=(t*.5+i/7)%1; c.globalAlpha=(1-u)*.9; c.strokeStyle='#fff'; c.lineWidth=2.6; c.stroke(el(e.x+Math.sin(i*2+t)*34,e.y+150-u*150,3+i%4));} c.globalAlpha=1;
     if(G.P.some(p=>Math.abs(p.x-e.x)<185)) schrift(c,'↓ Tauchen',e.x,e.y-174,32,'#fff');
   }
@@ -401,14 +735,14 @@ E.spalte={
 // Eine Bache mit zwei Frischlingen flieht in die Macchia.
 E.rotte={
   u(e,dt) {
-    if(!e.flucht && G.P.some(p=>!p.bub && Math.abs(e.x-p.x)<350)) e.flucht=true;
+    if(!e.flucht && G.P.some(p=>!p.bub && Math.abs(e.x-p.x)<460)) e.flucht=true;
     if(!e.flucht) return;
-    e.ft=(e.ft||0)+dt; if(e.ft<.32) return;      // erst aufschrecken, dann rennen
-    e.x+=dt*421; e.y=G.L.raw(e.x);
+    e.ft=(e.ft||0)+dt; if(e.ft<.115) return;      // erst aufschrecken, dann rennen
+    e.x+=dt*Math.max(705,...G.P.map(p=>p.vx+95)); e.y=G.L.raw(e.x);
     if(e.x>e.busch) e.dead=1;
   },
   d(c,e,t) {
-    const f=e.flucht, schreck=f && e.ft<.32;
+    const f=e.flucht, schreck=f && e.ft<.115;
     c.save(); c.globalAlpha=sat((e.busch-e.x)/70);
     for(let i=2;i>=0;i--) {
       const x=e.x-i*104, y=G.L.raw(x); if(y===Infinity) continue;
@@ -418,4 +752,81 @@ E.rotte={
     }
     c.restore();
   }
+};
+
+// Mauereidechsen sonnen sich, huschen dann mit kurzen Schritten unter die Steine.
+E.echse = {
+  u(e,dt) {
+    if(!e.los && G.P.some(p=>!p.ko && !p.bub && Math.abs(e.x-p.x)<253 && Math.abs(e.y-p.y)<220)) e.los=true;
+    if(!e.los) return;
+    e.x+=dt*(484+92*Math.sin(G.t*22));
+    if(e.x>=e.ende) e.dead=true;
+    else e.y=G.L.raw(e.x);
+  },
+  d(c,e,t) {
+    c.save(); c.globalAlpha=sat((e.ende-e.x)/70);
+    const a=e.los?Math.sin(t*35):0, hang=(G.L.raw(e.x+18)-G.L.raw(e.x-18))/36;
+    c.translate(e.x,e.y-3*Math.abs(a));c.rotate(Math.atan(hang)+a*.045);
+    c.scale(1+a*.08,1-a*.08);
+    put(c,'kechse',0,2,0,.78); c.restore();
+  }
+};
+
+// Kiesel späht hinter dem Granit hervor. Das Ziel steht schon beim Ausholen fest.
+WESEN.kiesel={b:'r',stern:7,einzeln:true};
+E.kiesel={
+  u(e,dt) {
+    if(G.st!=='play') return;
+    const spieler=G.P.filter(p=>!p.ko && !p.bub && Math.abs(p.x-e.x)<560 && Math.abs(p.y-e.y)<300);
+    const p=spieler.sort((a,b)=>Math.abs(a.x-e.x)-Math.abs(b.x-e.x))[0];
+    e.frei=Math.max(0,(e.frei||0)-dt);
+    const phase=(n,d)=>{e.phase=n;e.zeit=d;};
+    if(e.getroffen) {e.getroffen=false;phase('versteckt',1.45);}
+    const oben=e.phase!=='versteckt';
+    e.h=lerp(e.h||0,oben && (p||e.phase!=='wacht') ? 1:0,1-Math.exp(-11*dt));
+    if(e.h>.56) foe(e,43,125);
+    if(e.getroffen || e.dead) return;
+    if(!p && e.phase==='wacht') return;
+    e.zeit-=dt;
+    if(e.zeit>0) return;
+    if(e.phase==='wacht') {
+      e.f=p.x>e.x?1:-1; e.ziel=clamp(p.x+clamp(p.vx*.48,-158,158),e.x-510,e.x+250);
+      e.gy=G.L.raw(e.ziel);
+      phase('wurf',.68);
+    } else if(e.phase==='wurf') {
+      G.L.ents.push({type:'wurfstein',x:e.x,y:e.y-150,x0:e.x,y0:e.y-150,ziel:e.ziel,gy:e.gy,t:0});
+      phase('pause',.72); Sound.play('throw');
+    } else if(e.phase==='pause') phase('versteckt',1.55);
+    else phase('wacht',.48);
+  },
+  d(c,e,t) {
+    const h=e.h||0;
+    c.save();c.beginPath();c.rect(e.x-118,e.y-210,236,212);c.clip();
+    c.translate(e.x,e.y+67-114*h);c.scale(e.f||-1,1);
+    gspr(c,'wz_r'+(e.phase==='wurf'?1:e.phase==='pause'?2:0),0,0,.91);
+    if(e.phase==='wurf') put(c,'krund',3,-91+Math.sin(t*16)*3,1,.155);
+    c.restore();
+    put(c,'krund',e.x,e.y+8,1,.36);
+    if(e.phase==='wurf') {
+      c.save(); c.strokeStyle='#e65428';c.lineWidth=4;c.stroke(el(e.ziel,e.gy-6,32,8));
+      c.fillStyle='#ffcb59aa';dot(c,e.ziel,e.gy-6,31,7); c.restore();
+    }
+    if(h>.6) for(let j=0;j<2;j++) toon(c,[[el(e.x-10+20*j,e.y-194,7),j<e.hp?'#ff5362':'#fffb']],2);
+  }
+};
+E.wurfstein={
+  u(e,dt) {
+    const u=e.t=Math.min(1,e.t+dt/.84);
+    e.x=lerp(e.x0,e.ziel,u); e.y=lerp(e.y0,e.gy-14,u)-575*u*(1-u);
+    for(const p of G.P) if(!p.ko && !p.bub) {
+      if(drauf(p,e.x,e.y,18)) {e.dead=true;break;}
+      if(Math.abs(e.x-p.x)<33 && Math.abs(e.y-p.y+44)<56) {
+        hurt(p,Math.sign(e.ziel-e.x0)||1,KLEIN);e.dead=true;break;
+      }
+    }
+    if(u>=1 || e.dead) {
+      e.dead=true;burst(e.x,e.y,6,['#f6d9a8','#a0907c'],{v:118,k:'dot',g:700});
+    }
+  },
+  d(c,e) {c.save(); c.translate(e.x,e.y); c.rotate(9*e.t); put(c,'krund',0,19,1,.155); c.restore();}
 };

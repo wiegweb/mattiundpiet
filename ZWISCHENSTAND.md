@@ -1,23 +1,35 @@
 # Übergabe · Matti & Piet
 
-Der aktuelle Stand mit Korsika und der überarbeiteten Atlantikküste liegt auf `main`. GitHub Pages veröffentlicht diesen Zweig. Für weitere Arbeiten von diesem Stand ausgehen.
+GitHub Pages veröffentlicht [das Spiel](https://wiegweb.github.io/mattiundpiet/) aus `main`.
 
 ## Start und Prüfung
 
-Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123/ öffnen. In der Konsole lädt `UI.load('kor')` ein Level, `UI.load('kor',1)` das Bonuslevel dazu (ost, dus, atl, kor, lan, tha, boss). Nach jeder Änderung die Kennung hinter `?v=` in index.html überall erhöhen und zuletzt `python3 offline.py` ausführen. `python3 -B tests/korsika.py` prüft Freischaltung, Levelstarts, Eingaben, Luft, Haupt- und Tauchstrecke.
+Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123/ öffnen. Die Konsole lädt mit `UI.load('kor')` die Hauptstrecke und mit `UI.load('kor',1)` den Bonus. Die Level heißen `ost`, `dus`, `atl`, `kor`, `lan`, `tha` und `boss`.
 
-## Stand
+- `python3 -B tests/atlantik.py` prüft unter anderem die Extras, die Sichtbarkeit der Stege, Zapfi, den Sprung vom Pickup zur Wache, beide Bunkerwege, die Stranddächer und die Jetski-Fahrt.
+- `python3 -B tests/korsika.py` prüft Freischaltung, Eingaben, Rutschen, Wasserlinie, Kiesel, Hauptstrecke, Luftvorrat, Treffer und Rückkehr aus dem Tauchbonus. Beide Tests verwenden Python mit Playwright und Chromium.
+- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `ufer1`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
 
-- **Campingplatz** im Atlantiklevel mit Sand, Nadeln und kleinen Büschen im Panorama `bg/atl3_0.webp`. Die Pinien im Vorder- und Hintergrund und Zapfis sieben Posen liegen in `fig/p_atl_8.webp`. Die Griffpunkte für seine Sprünge stehen in `pinien.js`. Die rote Markierung kündigt seine Landung an. Nach der Landung bleiben 1,85 Sekunden für einen Gegensprung. Zwei Treffer machen Zapfi freundlich.
-- **Strand** mit sieben federnden Schirmen und fünf Windzelten. Beim Stern vor dem ersten Windzelt springen und rechts halten. Die Sprungflächen stehen in `STRANDDACH` in `weg.js`. Der junge Chichi-Verkäufer und der dunkelgrüne Pickup liegen in `fig/p_atl_7.webp`. Die Jetski-Strecke beginnt am Ufer und hat eine Speicherboje in der ruhigen Bucht. `python3 -B tests/atlantik.py` prüft die Extras, Sichtbarkeit der Stege, Zapfi allein und zu zweit, Stranddächer und die Fahrt bis zum Ausstieg.
-- **Alle Level** sind länger und haben eine hohe Stelle mit Aufzug, Schwingseil, Schaukel oder Klippe (`weg.js`). `b.neu(...)` in `levels.js` fügt Abschnitte ein und verschiebt die festen Fahnen mit.
-- **Kristall** steht auf einer bewachten Empore. Turbo-Sprint und Croc-Wurf laden drei Sekunden (`KRAFTZEIT`). „Zweites Extra“ steht für 2.500 Sterne am Ende der Extras (`Save.d.slot2`, `spez2`). Bonuslevel starten nur noch über ihr Versteck im Level.
-- **Atlantik**: Düne mit Holzsteg, Rettungswache, Strand mit Chichi-Verkäufer, zweiter Wasserteil mit Jetski (`jet: 1` an der Zone). Es gibt keine rollenden Wellen: Die Dünung des Wassers (`sea(Länge, Höhe)`) ist selbst die Welle, mit Schaumkronen ab Höhe 55.
-- **Korsika** ist gemalt. Panoramen `bg/kor1` bis `kor4`, Kulissenwald `kor2_1`, Bodentexturen `t_granit`, `t_grau`, `t_kalk`, `t_ksand`, `t_kfels`, Bögen `fig/p_kor*.webp`. `korsika.js` malt jedes Bodenstück einmal und behält es als Bild (`malen`). Die Bepflanzung entsteht aus den Listen `GRUEN` je Landschaft. Kollision und Strecke kommen unverändert aus `bauen`.
-- Einzelne Felsen und die Brücke sind gemalte Bilder: `felsbild` verschiebt sie spaltenweise, bis die Oberkante auf der Lauflinie liegt. `PROFIL` enthält die gemessenen Oberkanten und muss nach jedem Neupacken der Bögen neu gemessen werden. Das Meer liegt überall auf Höhe `NN`.
-- Jeder Ort hat seine Felsform (`form`): Palombaggia flache Kuppeln, Aufstieg rotbraunes Massiv, Bavella Türme, Solenzara runde Flusssteine, Porto-Vecchio Schiefer, Bonifacio Kalk, Santa Giulia Riesenblöcke. Große Wahrzeichen stehen in `pflanzen` (`nah`). Panoramen `kor5` (Bucht) und `kor6` (Bonifacio). Das Bonusportal `E.spalte` öffnet sich mit ↓ im Becken von Santa Giulia. In der Tauchgrotte malt `decke` den Fels rund um die Luftkammer.
-- **Tauchen**: 20 Bilder je Bruder (`tm0`–`tm19`, `tp0`–`tp19`), Zuordnung über `haltung`, Bezugspunkt ist die Kopfmitte. Acht Sekunden Luft, 2,5 Sekunden zum Füllen. Muränen (`art: 'mur'`) schnappen im festen Takt.
+## Gemeinsame Spielwelt
 
-## Stil
+- `ufer.js` zeichnet die Übergänge zwischen Bodenarten, die Felswände an Schluchten und die auslaufenden Ufer. Die Sprungkante bleibt an der Kollisionsgrenze. `world.js` mischt überlappende Texturen beim Vorberechnen der Bodenstücke. `game.js` zeichnet die Ränder an den Lücken. Die gemalten Granitstücke auf Korsika haben zusätzliche Übergänge in `korsika.js`.
+- Hohe Wege und Schaukeln stehen in `weg.js`. Die Methode `b.neu(...)` in `levels.js` fügt Abschnitte ein und verschiebt die festen Fahnen mit. Die Sichtprüfung der Kristallempore berücksichtigt ihre volle Breite.
+- Turbo-Sprint und Croc-Wurf laden drei Sekunden (`KRAFTZEIT`). „Zweites Extra“ steht für 2.500 Sterne am Ende der Extras (`Save.d.slot2`, `spez2`). Bonuslevel erreicht man im Spiel über ihr Versteck.
 
-Gemalte Comicbilder mit dicker dunkelblauer Kontur (#191e3f), weicher Zellschattierung und Licht von links oben. Keine Fotos, kein 3D, keine Pixelgrafik. Neue Dinge kommen als Bild in den Bogen ihres Levels (`props.js`, `useSets`), nicht als gezeichneter Code. Echte Fotos gehören weder ins Repository noch zu einer Bild-KI.
+## Atlantik
+
+- Auf dem Campingplatz gibt es zwei Zapfis mit getrennten Baumgruppen (`e.gebiet` in `pinien.js`). Jeder braucht zwei Treffer. Nach der Landung bleiben 1,85 Sekunden für den Gegensprung. Die vorderen Pinien bleiben blickdicht. Zwischen den Gruppen führen drei Schaukeln und zwei bewegliche Holzplattformen durch die Bäume. Die erste Fahne steht hinter dem Van von Anne und Martin.
+- Der obere Bunkergang führt geradeaus weiter. Am Bodenpfeil mit ↓ ins Untergeschoss steigen, links die Spraydose holen und unter „Psssst!“ wieder ↓ drücken. `versteck.js` verwaltet den Schacht und die Geheimklappe getrennt.
+- Vom Pickup führt ein Sprung nach links zu den Sternen auf der Rettungswache. Am Strand beim Stern vor dem ersten Windzelt springen und rechts halten. Die Sprungflächen der sieben Schirme und fünf Windzelte stehen in `STRANDDACH` in `weg.js`. Das Jetski startet am Ufer mit einer Speicherboje in der ruhigen Bucht. Die Geschwindigkeit steht in `stepRide` in `game.js`.
+
+## Korsika
+
+- `bauen` in `korsika.js` erzeugt Strecke und Kollisionen. `tritt` zeichnet die hellen begehbaren Kanten. Die Brücke liegt früh im Aufstieg. `k.loch` ist der Mittelpunkt des Kanonenlochs. Der Sprung durch das Felsenfenster löst den Lichtkranz aus.
+- `E.rotte` und `E.echse` flüchten bei Annäherung. `E.kiesel` fixiert beim Ausholen sein Ziel, wirft einen Stein (`E.wurfstein`) und geht hinter dem Granit in Deckung.
+- `Korsika.rutschen` verbindet zwölf Abfahrten in neun Abschnitten über die Beckenkanten hinweg. Drei Wasserfälle bleiben freie Sprünge ins tiefe Becken. An vier Rinnenenden trägt der Schwung bis zum ersten Flussstein. Die Wasserhöhe für Stürze steht in `g.see`. `imWasser` unterdrückt Sand und Schatten im Wasser.
+- Die runden Fluss- und Küstensteine in `rundstein` folgen der begehbaren Kontur. Bei den übrigen gemalten Felsen und der Brücke legt `felsbild` die Oberkante auf die Lauflinie. Nach dem Neupacken der Bildbögen die gemessenen Konturen in `PROFIL` prüfen.
+- Der Zugang zur Tauchgrotte öffnet sich mit ↓ im Becken von Santa Giulia. `tauchen.js` steuert den Flossenschlag, das Gleiten und die Trefferbereiche. Acht Sekunden Luft, 2,5 Sekunden zum Füllen. Muränen schnellen bei Annäherung aus Felslöchern. Ein ungeschützter Treffer kostet ein halbes Herz und bis zu drei Sterne aus dem laufenden Tauchgang.
+
+## Grafik
+
+Gemalte Comicbilder mit dunkelblauer Kontur (#191e3f), weicher Zellschattierung und Licht von links oben. Die Bildbögen sind in `props.js` und `useSets` zugeordnet. Übergänge, Äste und fließendes Wasser werden am tatsächlichen Verlauf der Spielwelt im Canvas gezeichnet. Echte Fotos gehören weder ins Repository noch zu einer Bild-KI.

@@ -6,7 +6,9 @@ Object.assign(Bau.prototype, {
   // Aufzug: 200 breit, fährt an einer Wolke hängend zwischen den Höhen h0 und h1
   hebe(dx, h0, h1, T = 5.4, ph = -.25) { return this.mov(dx, h0, 200, 'hebe', 0, h1 - h0, T, ph); },
   // Schwingseil mit Holzscheibe; ohne o.frei hängt es an einer Wolke
-  schwing(dx, h, r = 240, o = {}) { this.schaukel(dx, h + r, r, { a: .6, T: takt(3.3), w: 110, ...o }); this.plats[this.plats.length - 1].kind = 'teller'; return o.frei ? this : this.d('wolkh', dx, 0, { fy: this.y - h - r - 6 }); },
+  schwing(dx, h, r = 240, o = {}) { this.schaukel(dx, h + r, r, { a: .6, T: takt(3.3), w: 110, ...o }); const p=this.plats.at(-1); p.kind='teller';
+    if (this.id==='atl') { p.pend.pinie={f:o.ph ? -1 : 1, h:h+r}; return this; }
+    return o.frei ? this : this.d('wolkh', dx, 0, { fy: this.y - h - r - 6 }); },
   // Wahlweg nach oben über ebenem Boden: Aufzug, Schwingseil, fahrende Plattform, Schwingseil, Stufen hinunter. F feste, M fahrende Plattform [Art, Breite]
   hochweg([f, w], [m, mw], o = {}) {
     let x = 300; const q = 240 * Math.sin(.6) + 55, fest = h => { this.plat(x, h, w, f).row(x + 30, h + 62, 3, (w - 60) / 2); x += w; }, seil = (h, ph) => { x += 42 + q; this.schwing(x, h, 240, { ph }).arc(x - 130, h + 90, 260, -40, 5); x += q + 42; };
@@ -27,7 +29,13 @@ function hebeBild(c, p) {
   const x = p.x + 100, o = p.y0 - (p.ay || 0) - 205; put(c, 'wolkh', x, o - 8, 0, 1.12); put(c, 'hebk', x, o + 24); c.save(); c.beginPath(); c.rect(p.x - 20, o + 24, 240, p.y - o - 40); c.clip(); const h = G.id === 'ost' || G.id === 'dus' || G.id === 'atl' || G.id === 'kor' ? 66 : 82; for (let y = p.y - 22; y > o - h; y -= h) put(c, 'hebs', x, y - h); c.restore(); put(c, 'hebe', x, p.y);
 }
 function tellerBild(c, p) {
-  const e = p.pend, a = Math.atan2(p.x + p.w / 2 - e.x, p.y - e.y); c.save(); c.translate(e.x, e.y); c.rotate(-a); c.beginPath(); c.rect(-20, 0, 40, e.r - 12); c.save(); c.clip(); for (let y = e.r - 170; y > -170; y -= 157) put(c, 'tseil', 0, y); c.restore(); c.translate(0, e.r); c.rotate(a * .7); put(c, 'teller', 0, 0); c.restore();
+  const e = p.pend, a = Math.atan2(p.x + p.w / 2 - e.x, p.y - e.y); c.save(); c.translate(e.x, e.y); c.rotate(-a); c.beginPath(); c.rect(-20, -3, 40, e.r + 1); c.save(); c.clip(); for (let y = e.r - 170; y > -170; y -= 157) put(c, 'tseil', 0, y); c.restore(); c.translate(0, e.r); c.rotate(a * .7); put(c, 'teller', 0, 0);
+  // Zwei gekreuzte Schläge und die kleine Schlinge um den Sitz.
+  for (const [w,col] of [[13,INK],[8,'#da8422'],[3,'#ffdf68']]) {
+    ln(c,col,w,-9,-8,-4,4,0,9,7,5,10,-10);
+    ln(c,col,w,-10,-14,9,-21); ln(c,col,w,-10,-22,9,-15);
+  }
+  c.restore();
 }
 // Holzsteg, der auf dem Sand liegt und dem Boden folgt (dx0, dx1: von bis)
 Bau.prototype.sandsteg = function (von, bis) { return this.ent('sandsteg', (von + bis) / 2, undefined, { a: this.x + von, z: this.x + bis, gross: 1, bw: bis - von }); };

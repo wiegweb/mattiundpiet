@@ -11,12 +11,13 @@ Object.assign(Bau.prototype, {
   // Bunkerkeller: Luke im Boden, darunter drei Etagen; das Tor steht ganz unten
   keller() {
     const X = this.x, y = this.y, v = this.hohl('keller', 600, y + 886, () => y), O = y + 24, L = [430, 124]; Object.assign(v, { yo: y, haus: this.ents.filter(e => e.type === 'bunker').pop(), luke: { x: X + L[0], w: L[1] }, }); const o = (x0, x1) => this.plats.push({ x: X + x0, y, w: x1 - x0, kind: 'unsichtbar', haut: v });
+    // Die obere Ebene ist durchgängig. Über der abgenutzten Bohle kann man hinuntersteigen.
+    this.plats.push(v.schacht={ x:X+292, y:y-191, w:194, kind:'unsichtbar' });
     o(-22, L[0]); o(L[0] + L[1], 622); this.plats.push(v.klappe = { x: X + L[0] - 6, y, w: L[1] + 12, kind: 'unsichtbar', haut: v });
     for (const [q, a, b] of [[295, 248, 350], [583, 478, 588]]) { this.rein(v, -10, O + q, a + 10, 'unsichtbar').rein(v, b, O + q, 610 - b, 'unsichtbar'); v.decken.push([X, X + a, O + q + 18], [X + b, X + 600, O + q + 18]); }
     v.decken.push([X, X + L[0], y + 26], [X + L[0] + L[1], X + 600, y + 26]);
     this.rein(v, 392, O + 145, 190, 'holz').rein(v, 204, O + 440, 190, 'holz').rein(v, 392, O + 730, 190, 'holz');
-    this.wink([X + 492, y - 204], [X + 492, y - 138], [X + 492, y - 72]);
-    return this.drinsterne(v, [492, y + 70], [492, y + 120], [410, O + 245], [330, O + 245], [299, O + 330], [299, O + 385], [380, O + 535], [450, O + 535], [533, O + 620], [533, O + 675], [440, O + 815], [370, O + 815], [300, O + 815]).tor(v, 130, y + 886, [X + 660, y]);
+    return this.drinsterne(v, [492, y + 70], [492, y + 120], [410, O + 245], [330, O + 245], [299, O + 330], [299, O + 385], [380, O + 535], [450, O + 535], [533, O + 620], [533, O + 675], [440, O + 815], [370, O + 815], [300, O + 815]).tor(v, 130, y + 886, [X + 660, y-191]);
   },
   // Lagune mit Wasserfall: Felsen stehen im Becken, oben geht es von Säule zu Säule, unten watet man durch das Wasser in die Höhle
   wasserfall() {
@@ -71,8 +72,13 @@ function versteckSchritt(dt) {
       }
     }
     v.a = lerp(v.a, da ? 0 : 1, 1 - Math.exp(-(da ? 11 : 6) * dt)); if (da && !v.da) { v.da = 1; Sound.play('trick'); Sound.play('item'); const p = G.P.find(q => q.innen === v); pop(p.x, p.y - 150, 'Geheimversteck!', '#8ff0ff', 34); }
+    if(v.schacht) for(const p of G.P) {
+      if(p.on===v.schacht && p.pad.d && p.x>v.x0+370 && p.x<v.x0+470) {
+        p.gr=false; p.on=null; p.y+=10; p.vx=0; p.drop=.22;
+        Sound.play('land');
+      }
+    }
     if (v.luke && !v.offen) for (const p of G.P) if (p.on === v.klappe && v.haus && v.haus.mal < .9 && p.pad.d) { if (!(v.zu > G.t)) { v.zu = G.t + 2; Sound.play('hurt'); pop(v.luke.x + 62, v.yo - 150, 'Zu! Erst sprühen!', '#fff', 30); } } else if (p.on === v.klappe && (p.pad.d && (Math.abs(p.vx) < 170 || p.slide < .15) || p.st)) { v.offen = 1; v.klappe.gone = 1; p.on = null; p.gr = false; p.vx *= .15; p.st = 0; p.slide = 0; Sound.play('crate'); Sound.play('check'); shake(5); burst(v.luke.x + 62, v.yo, 18, ['#ffe14a', '#fff', '#ffb01f'], { k: 'star', v: 340 }); }
-    if (v.luke && !v.offen && v.haus.a < .4 && Math.random() < dt * 9) part({ x: v.luke.x + rand(6, v.luke.w - 6), y: v.yo - 8, vy: rand(-90, -30), l: .8, r: rand(3, 5), c: '#ffe14a', k: 'star' });
     if (v.art === 'vulkan' && Math.random() < dt * 16) { const X = (v.x0 + v.x1) / 2, n = Math.random() < .2; part({ x: X + rand(-70, 70), y: v.rand + rand(20, 120), vx: rand(-16, 16), vy: rand(-170, -80), l: rand(.8, 1.7), r: n ? rand(9, 15) : rand(4, 7), c: n ? '#e8dfe6' : pick(['#ffe14a', '#fff', '#8ff0ff', '#ffb0e0']), k: n ? 'puff' : 'star' }); }
     if (v.fall && Math.random() < dt * 7) { const h = rand(260, 400); part({ x: v.fall + rand(-80, 50), y: v.yw - 6, vx: rand(-150, 60), vy: -h, g: 900, l: h / 450, r: rand(3, 6), c: pick(['#fff', '#bdf3ff', '#5fd9f0']), k: 'spray' }); }
   }
@@ -119,7 +125,29 @@ function versteckMitte(c, t) {
     if (v.art === 'keller') {
       if (a > .015) { c.globalAlpha = a; c.fillStyle = '#3f3f78'; c.fillRect(v.luke.x, v.yo + 1, v.luke.w, 30); put(c, 'vkeller', v.x0, v.yo + 24); const R = new Path2D(); R.moveTo(v.x0 - 8, v.yo + 26); R.lineTo(v.x0 - 8, v.yo + 929); R.lineTo(v.x1 + 8, v.yo + 929); R.lineTo(v.x1 + 8, v.yo + 26); c.lineJoin = 'round'; for (const [w, q] of [[28, INK], [19, '#8e8cc4'], [7, '#a9a7dc']]) { c.lineWidth = w; c.strokeStyle = q; c.stroke(R); }      // Betonwand rundum
         for (const s of [0, 1]) ln(c, INK, 4, v.luke.x + s * v.luke.w, v.yo + 2, v.luke.x + s * v.luke.w, v.yo + 26); c.globalAlpha = 1; }
-      const X = v.luke.x + v.luke.w / 2; c.globalAlpha = sat(1.1 - v.haus.a * 1.1); if (v.haus.a > .97); else if (v.offen) put(c, 'luke', X, v.yo + 6, 1); else { glow(c, X, v.yo - 10, 100, '#ffd23e', .5 + .25 * Math.sin(t * 4)); put(c, 'luke', X, v.yo + 6); const y = v.yo - 62 + Math.sin(t * 5) * 7; toon(c, [[pa(`M${X - 13} ${y - 26} H${X + 13} V${y - 4} H${X + 28} L${X} ${y + 24} L${X - 28} ${y - 4} H${X - 13}Z`), '#ffc928']], 5); } c.globalAlpha = 1;
+      if (v.haus.a < .99) {
+        // Der Hinweis im Obergeschoss ist erst beim Betreten des Bunkers sichtbar.
+        c.save(); c.globalAlpha=1-v.haus.a;
+        c.translate(v.x0+421,v.yo-191);
+        toon(c,[[rr(-64,-4,128,14,4),'#957d70']],2.5);
+        ln(c,'#f3d9a1',3,-57,0,56,0);
+        ln(c,'#ffc471',4,-12,-44,0,-31,12,-44);
+        c.restore();
+        const X = v.luke.x + v.luke.w/2;
+        c.save(); c.globalAlpha = 1-v.haus.a;
+        if (v.offen) put(c,'luke',X,v.yo+6,1);
+        else {
+          c.globalAlpha *= .56; put(c,'luke',X,v.yo+7);
+          c.globalAlpha = .9*(1-v.haus.a);
+          c.translate(X-165,v.yo-90); c.rotate(-.16);
+          c.font='italic 800 43px "Barlow Condensed", sans-serif';
+          c.lineJoin='round'; c.lineWidth=7; c.strokeStyle=INK; c.strokeText('Psssst!',0,0);
+          c.fillStyle='#ffce5b'; c.fillText('Psssst!',0,0);
+          const p=pa('M96 -14 Q137 -11 145 59 M124 45 L146 62 L156 38');
+          for(const [w,col] of [[11,INK],[5,'#ffce5b']]){c.lineWidth=w;c.strokeStyle=col;c.stroke(p);}
+        }
+        c.restore();
+      }
     }
     if (v.art === 'hoehle' && a > .015) { c.globalAlpha = a; put(c, 'vhoehle', v.x0, v.yo); hoehlenfall(c, v.x0, v.yo, t); c.globalAlpha = 1; }
     if (v.fall) for (const f of v.felsen) { put(c, 'vsaeule', f.x, f.y, f.n); put(c, 'vring', f.x, v.yw + 2, Math.floor(t * 2.6 + f.ph * 4) % 4, [1, 1, .84, .7][f.n]); }

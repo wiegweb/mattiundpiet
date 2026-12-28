@@ -21,7 +21,7 @@ addEventListener('resize', resize); addEventListener('orientationchange', () => 
 // ---------- Partikel ----------
 function part(o) { if (G.parts.length > 420) G.parts.shift(); G.parts.push({ vx: 0, vy: 0, g: 0, t: 0, l: .6, r: 5, c: '#fff', k: 'dot', a: 0, w: 0, ...o }); }
 const burst = (x, y, n, cols, o = {}) => { for (let i = 0; i < n; i++) { const a = rand(0, TAU), v = rand(.3, 1) * (o.v || 260); part({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (o.up || 0), g: o.g ?? 500, l: rand(.4, .9) * (o.l || 1), r: rand(3, 7) * (o.s || 1), c: pick(cols), k: o.k || 'star', w: rand(-9, 9), a: rand(0, 6) }); } };
-const dust = (x, y, n = 4, d = 0) => { if (imBecken(x, y)) return; const m = G.L.M[clamp(Math.round(x / ST), 0, G.L.M.length - 1)], col = { grass: '#c9e8a0', mud: '#d9cbb2', sand: '#ffeec2', asche: '#8d9098', steg: '#e0c49a', lava: '#8a8284', bogen: '#ffe9ff', cloud: '#ffffff', sea: '#ffffff' }[G.L.raw(x) - y > 24 ? 'steg' : m] || '#dcd9d6'; n = Math.ceil(n * .6); if (m === 'sea') { for (let i = 0; i < n; i++) part({ x: x + rand(-20, 20), y: y - 4, vx: rand(-130, 130) - d * 90, vy: rand(-280, -120), g: 900, l: .5, r: rand(4, 7), c: G.L.lavasee ? '#ffd25e' : '#fff', k: 'spray' }); return; } for (let i = 0; i < n; i++) part({ x: x + rand(-10, 10), y: y - rand(0, 6), vx: rand(-50, 50) - d * 90, vy: rand(-70, -10), g: -40, l: rand(.3, .6), r: rand(5, 11), c: col, k: 'puff', land: m !== 'sea' }); };
+const dust = (x, y, n = 4, d = 0) => { if (imBecken(x, y) || G.L.kor && Korsika.imWasser(x,y+7)) return; const m = G.L.M[clamp(Math.round(x / ST), 0, G.L.M.length - 1)], col = { grass: '#c9e8a0', mud: '#d9cbb2', sand: '#ffeec2', asche: '#8d9098', steg: '#e0c49a', lava: '#8a8284', bogen: '#ffe9ff', cloud: '#ffffff', sea: '#ffffff' }[G.L.raw(x) - y > 24 ? 'steg' : m] || '#dcd9d6'; n = Math.ceil(n * .6); if (m === 'sea') { for (let i = 0; i < n; i++) part({ x: x + rand(-20, 20), y: y - 4, vx: rand(-130, 130) - d * 90, vy: rand(-280, -120), g: 900, l: .5, r: rand(4, 7), c: G.L.lavasee ? '#ffd25e' : '#fff', k: 'spray' }); return; } for (let i = 0; i < n; i++) part({ x: x + rand(-10, 10), y: y - rand(0, 6), vx: rand(-50, 50) - d * 90, vy: rand(-70, -10), g: -40, l: rand(.3, .6), r: rand(5, 11), c: col, k: 'puff', land: m !== 'sea' }); };
 // Untergrund an der Stelle x → gemalte Fontäne dazu
 const fahneArt = x => { const L = G.L; if (L.isSea(x)) return L.lavasee ? 'lavag' : 'gischt'; if (L.raw(x) === Infinity) return null; return { grass: 'grasw', sand: 'sandw', asche: 'aschw' }[L.M[clamp(Math.round(x / ST), 0, L.M.length - 1)]] || null; };
 const platsch = (x, y, art, r = .8) => { if (art) part({ x, y, art, r, k: 'platsch', l: .42, v: Math.floor(Math.random() * 4) }); };
@@ -33,7 +33,7 @@ const heiss = q => q.length === 7 && parseInt(q.slice(1, 3), 16) > 190 && parseI
 const TON = ['#ffffff', '#cfeaa2', '#ffdf9c', '#dcbf9a', '#9da0aa', '#8a90a8', '#cdd6ee', '#ffe184', '#9a96c6'].map(hex), tonC = {}, ton = q => tonC[q] ??= TON.map((t, i) => [hex(q.length < 7 ? '#' + [...q.slice(1)].map(z => z + z).join('') : q).reduce((a, w, k) => a + (w - t[k]) ** 2, 0), i]).sort((a, b) => a[0] - b[0])[0][1];
 const TROPF = [2.7, 2.45, 2.45];      // Flugrichtung der gemalten Tropfen: der Kopf zeigt nach links unten
 // Gras, Erde und Sand gibt es nur über festem Boden
-const ueberWasser = p => G.L.isSea(p.x) || (p.k === 'gras' && G.L.raw(p.x) === Infinity);
+const ueberWasser = p => G.L.isSea(p.x) || (G.L.kor && Korsika.imWasser(p.x,p.y)) || (p.k === 'gras' && G.L.raw(p.x) === Infinity);
 function flug(c, p) { // gemalte Tropfen, Körner, Grasbüschel
   c.globalAlpha = Math.min(1, (1 - p.t / p.l) * 4);
   if (p.k === 'gras') put(c, 'grasf', p.x, p.y, p.v, p.r, 1, p.a); else if (p.k === 'korn') put(c, p.asche ? 'akorn' : 'korn', p.x, p.y, p.v, p.r, 1, p.a);
@@ -63,7 +63,7 @@ function drawParts(c, dt) {
 const HPM = p => GR(p.who).herz + ORDER.filter(k => Save.d.done[k]).length / 2 + (kraft(p.who, 'herz') ? 1 : 0);
 const zuFuss = p => ['foot', 'boss'].includes(p.mode), kann = (p, k) => !G.bonus && zuFuss(p) && kraft(p.who, k), extra = (p, id) => zuFuss(p) && hat(p, id);      // auf Brett, Tier und Drachen sind Kostümkräfte und Sprung-Extras aus
 const flott = p => kann(p, 'flink') || kann(p, 'sprung') ? 1.15 : 1, hoch = p => Math.sqrt(kann(p, 'sprung') ? 1.5 : kann(p, 'hops') ? 1.2 : flott(p));      // Ninja, Superheld und Batman: Tempo und Sprunghöhe
-const ZAEH = new Set(['zapfi', 'wisp', 'knuff', 'spuck', 'hover', 'flitz', 'wirbel', 'wache', 'rumpel', 'hopsi', 'kuller', 'bolt', 'kugel', 'woge', 'bombs']);      // Gegner und Geschosse: laufen beim Ninja 15 % langsamer (eigene Uhr G.ft)
+const ZAEH = new Set(['zapfi', 'kiesel', 'wurfstein', 'wisp', 'knuff', 'spuck', 'hover', 'flitz', 'wirbel', 'wache', 'rumpel', 'hopsi', 'kuller', 'bolt', 'kugel', 'woge', 'bombs']);      // Gegner und Geschosse: laufen beim Ninja 15 % langsamer (eigene Uhr G.ft)
 class Player {
   constructor(who, i) { Object.assign(this, { who, i, x: 160 - i * 70, y: 560, vx: 0, vy: 0, f: 1, w: 17, h: 96, gr: false, on: null, coy: 0, flug: 0, dj: true, ph: 0, rot: 0, rv: 0, hp: HPM({ who }), inv: 0, hurt: 0, ko: 0, dash: 0, dcd: 0, croc: null, land: 0, sq: 0, slide: 0, duck: 0, br: 0, nach: 0, wir: 0, bub: null, safe: { x: 160, y: 560 }, tilt: 0, k: 0, mode: 'foot', trail: [], idle: 0, trick: 0, thr: 0, air: 0, grind: 0, kx: 0, ky: 0, tj: false, st: 0, dl: 1, schirm: 0, stark: 0, blase: 1, lade: 0 }); }
   get pad() { return Input.pads[this.i]; }
@@ -93,7 +93,10 @@ function fellIn(p, g) {
   const wet = g.kind === 'water'; Sound.play(wet ? 'splash' : g.kind === 'lava' ? 'boom' : 'hurt'); if (g.kind !== 'void') burst(p.x, g.yb + g.sp, 24, wet ? ['#fff', '#8fe6f5', '#4fc0e8'] : ['#ffd25e', '#ff7a28', '#fff'], { up: 420, v: 220, g: 1100, k: wet ? 'spray' : 'glow' });
   const lag = p.ko > 0; p.inv = 0; p.dash = 0; p.tr = null; if (!(p.stark > 0) && !G.bonus && !lag) p.hp -= .5;      // hineinfallen kostet nur ein halbes Herz
   UI.hud(); const aus = p.hp <= 0; if (aus && !lag) ruhig(); p.inv = 2.6; const ride = !['foot', 'boss'].includes(zoneAt(p.x).mode), x = ride ? weiter(g) : p.safe.x;
-  bubble(p, x, ride ? G.L.ground(x, G.t) - 60 : p.safe.y - 50, { w: .9, d: 2.5, h: .5, ko: aus ? 3.4 : 0 });      // in Ruhe wieder herausfischen
+  // Bei einem tiefen Sturz kann der untere Kamerarand noch oberhalb der Wasserlinie liegen.
+  bubble(p, x, ride ? G.L.ground(x, G.t) - 60 : p.safe.y - 50, {
+    w: .9, d: 2.5, h: .5, ko: aus ? 3.4 : 0, ...(G.L.kor && wet ? {sy:p.y} : {})
+  });
 }
 function respawn(p) { // Herzen leer: zu zweit holt der Bruder einen zurück, sonst rettet jede erreichte Fahne genau einmal
   if (G.tausch && !G.bonus) { wechseln(p); return; }
@@ -109,7 +112,7 @@ function zurFahne(k) { // an der letzten Fahne sanft in einer Blase herunterschw
 function gameOver() { if (G.st !== 'play' || ['sad', 'friend'].includes(G.boss?.st)) return; G.st = 'aus'; let weit = 0; for (const q of G.P) { if (!q.gr || !q.on) { const x = q.x, y = q.y; if (G.L.ground(q.x, G.t) === Infinity) q.x = q.safe.x; q.y = obenauf(q.x, q.y); if (Math.hypot(q.x - x, q.y - y) > 160) weit = 1; } q.vx = q.vy = 0; q.bub = q.on = q.croc = null; q.mode = 'foot'; q.rot = q.rv = q.sq = 0; q.inv = 0; } if (weit) camSnap(); Sound.loop(0, 500); const n = G.halb = Math.floor(G.stars / 2); Save.d.bank += n; Save.put(); [[67, 0], [64, .2], [60, .4], [55, .62]].forEach(([m, d]) => { Sound.tone({ f: hz(m), t: .5, v: .16, type: 'square', lp: 1600, d }); Sound.tone({ f: hz(m - 12), t: .5, v: .14, type: 'triangle', d }); }); UI.aus(); }
 const near = (p, e, rx, ry, oy = 0) => Math.abs(p.x - e.x) < rx + p.w && p.y > e.y - ry - oy && p.y - (p.duck ? 56 : p.h) < e.y + oy;
 const MAGNET = 120;                                                 // so weit zieht der Sternenmagnet
-const STAMPFBAR = ['wisp', 'knuff', 'wirbel', 'flitz', 'hover', 'wache', 'spuck', 'rumpel', 'hopsi', 'kuller'];
+const STAMPFBAR = ['kiesel', 'wisp', 'knuff', 'wirbel', 'flitz', 'hover', 'wache', 'spuck', 'rumpel', 'hopsi', 'kuller'];
 // zwei Bodenwellen, nach links und rechts; stehen sie auf einer Plattform, bleiben sie dort
 const WOGE = { grass: 'grass', mud: 'sand', sand: 'sand', asche: 'asche', lava: 'asche', pflaster: 'stein', promenade: 'stein', cloud: 'wolke', bogen: 'wolke', steg: 'holz' }, PLWOGE = { basalt: 'asche', fels: 'stein', balkon: 'stein', wolke: 'wolke', puff: 'wolke' };   // Bodenwelle passend zum Untergrund
 function wogen(x, y, weit, v, gut) { const pl = G.near.find(q => !q.gone && !q.T && x > q.x && x < q.x + q.w && Math.abs(oben(q, x) - y) < 14) || null; if (!pl && Math.abs(G.L.raw(x) - y) > 30) return; for (const f of [-1, 1]) G.L.ents.push({ type: 'woge', x: x + f * 26, y, x0: x, y0: y, f, v, weit, pl, gut, hit: new Set() }); }
@@ -190,7 +193,7 @@ function stepFoot(p, dt) {
   const altX = p.x, nx = p.x + p.vx * dt, d = Math.sign(p.vx); let ok = !wandStopp(p, nx); if (d && ok) { const gy = L.ground(nx + d * p.w, t); if (gy < p.y - 32) { ok = false; } else for (const e of G.solid) if (!e.dead && Math.abs(nx - e.x) < 28 + p.w && p.y > e.y - 50 && p.y - 88 < e.y - 2 && Math.abs(p.x - e.x) > Math.abs(nx - e.x)) { if (p.dash > 0) breakCrate(e, p); else ok = false; } } if (ok) p.x = nx; else { p.vx = 0; }
   if (p.x < 30) { p.x = 30; p.vx = 0; } if (G.wallL && p.x < G.wallL) { p.x = G.wallL; p.vx = Math.max(0, p.vx); } if (G.wallR && p.x > G.wallR) { p.x = G.wallR; p.vx = Math.min(0, p.vx); }
   vertical(p, dt, true);
-  if (L.kor) Korsika.fels(p);
+  if (L.kor && !Korsika.rutschen(p, 0)) Korsika.fels(p);
 }
 // Boden unter den Füßen: am Abgrund zählt der ganze Fuß, nicht nur die Körpermitte
 function boden(p, py, t) { const L = G.L, g = L.ground(p.x, t); if (g < 1e8) return g; for (const s of [-1, 1]) { const x = p.x + s * FUSS, x2 = p.x + s * 27; let k = L.ground(x, t); if (k === Infinity && L.M[clamp(Math.round(x2 / ST), 0, L.M.length - 1)] === 'cloud') k = L.ground(x2, t); if (k < 1e8 && py <= k + 14) return k; } return Infinity; }
@@ -205,13 +208,16 @@ function vertical(p, dt, snap) { // Fallen, Landen, Mitfahren
     if (p.gr) { if (p.st) stampfen(p); else if (!wasGr && vy0 > 260) { p.sq = clamp(vy0 / 2600, .1, .34); p.land = .09; Sound.play('land'); dust(p.x, p.y, 6); if (p.on && p.on.kind === 'broesel') p.on.br = .55; } if (p.on && p.on.kind === 'broesel' && !p.on.br) p.on.br = .55; p.vy = 0; p.dj = true; p.rot = 0; p.rv = 0; if (!p.on && gy < 1e8) { p.sf = (p.sf || 0) + dt; if (p.sf > .15 && !unterWand(p.x, p.y, 60) && L.ground(p.x - 50, t) < 1e8 && L.ground(p.x + 50, t) < 1e8 && !L.isSea(p.x)) { p.safe = { x: p.x, y: p.y }; p.sf = 0; } } }
   } else for (const e of G.solid) if (!e.dead && Math.abs(p.x - e.x) < 30 && p.y - 104 < e.y - 2 && py - 104 >= e.y - 12) { p.vy = 120; breakCrate(e, p); }
   if (p.vy < 0 && ['foot', 'boss'].includes(p.mode) && gy < 1e8 && unterWand(p.x, p.y)) { p.y = gy; p.vy = 0; p.gr = true; }
-  if (gy === Infinity) { const g = L.gaps.find(q => p.x >= q.x0 - 2 && p.x <= q.x1 + 2); if (g && p.y > g.yb + (g.kind === 'void' ? 330 : 74)) fellIn(p, g); } else if (p.y > gy + 90) p.y = gy;
+  if (gy === Infinity) { const g = L.gaps.find(q => p.x >= q.x0 - 2 && p.x <= q.x1 + 2); if (g) {
+    const grenze=L.kor && g.kind==='water' ? g.see+61 : g.yb+(g.kind==='void' ? 330 : 74);
+    if(p.y>grenze) fellIn(p,g);
+  } } else if (p.y > gy + 90) p.y = gy;
 }
 function stepRide(p, dt, m) { // Skateboard, Surfbrett, Dromedar, Sandboard; im Bonuslevel schneller und mit höheren Sprüngen
   if (p.loop) return loopFahrt(p, dt); const B = G.bonus;
   untergrund(p, dt, m);
   const L = G.L, t = G.t, pad = p.pad, lead = G.P[0], jet = m === 'surf' && zoneAt(p.x).jet;
-  const base = (jet ? 660 : m === 'camel' ? 560 : m === 'surf' ? 500 : 520) * (portrait && !B ? .88 : 1) * (B ? B.tempo : GR().tempo * flott(p)), hh = hoch(p) * (jet ? 1.16 : 1);
+  const base = (jet ? 835 : m === 'camel' ? 560 : m === 'surf' ? 500 : 520) * (portrait && !B ? .88 : 1) * (B ? B.tempo : GR().tempo * flott(p)), hh = hoch(p) * (jet ? 1.16 : 1);
   let want = base + pad.r * 110 - pad.l * 130; if (p !== lead) want += clamp((lead.x - 110 - p.x) * 1.4, -220, 260);
   special(p, dt); if (p.dash > 0) { p.dash -= dt; want = Math.max(1000, p.vx); p.vx = lerp(p.vx, want, 1 - Math.exp(-14 * dt)); if (Math.random() < .6) p.ghost = 1; } p.boost = Math.max(0, (p.boost || 0) - dt); const zug = B?.zug || 1; if (p.boost > 0) want += B ? 330 * zug : 240;
   p.duck = pad.d && p.gr; if (p.gr) { const s = p.slope || 0; want += B ? clamp(s * 520 * zug, -70, 430 * zug) : clamp(s * 260, -90, 200); if (p.duck) want += B ? 120 : 60; p.dl = pad.d; p.schirm = 0; } p.vx = lerp(p.vx, want, 1 - Math.exp(-(p.gr ? 2.6 : 1.2) * dt)); p.f = 1; p.coy = p.gr ? .13 : p.coy - dt;
@@ -280,7 +286,7 @@ function stepPlayer(p, dt) {
   if (p.bub) { const b = p.bub; b.t += dt / (b.d || 1.15); const e = ease(sat(b.t)); p.x = lerp(b.sx, b.tx, e); p.y = lerp(b.sy, b.ty, e) - Math.sin(e * Math.PI) * 120 + (b.w || b.h ? Math.sin(G.t * 3.2) * 7 : 0); if (b.t >= 1 + (b.h || 0) / (b.d || 1.15)) { p.bub = null; p.inv = Math.max(p.inv, b.h ? 2.4 : 1.4); p.ko = b.ko || 0; p.mode = zoneAt(p.x).mode; p.gr = false; p.vx = ['foot', 'boss'].includes(p.mode) || p.ko ? 0 : 420; Sound.play('pop'); burst(p.x, p.y - 50, 10, ['#fff', '#bfeaff'], { v: 200, k: 'spray' }); } return; }
   if (G.st === 'win') { p.br = p.wir = p.flug = 0; p.vx = lerp(p.vx, 0, 1 - Math.exp(-6 * dt)); if (G.L.raw(p.x + p.vx * dt * 8) < 1e8 && Math.abs(G.L.raw(p.x + p.vx * dt * 4) - G.L.raw(p.x)) < 20) p.x += p.vx * dt; if (p.gr) p.ph += Math.abs(p.vx) * dt / 128 / SIZE[p.who]; p.mode = 'foot'; p.dash = 0; vertical(p, dt, true); if (!p.gr) p.vy += 2300 * dt; else if (G.winT > .5 + p.i * .25) { p.vy = -560; p.gr = false; p.on = null; } return; }
   const m = zoneAt(p.x).mode; if (m !== p.mode) { enterMode(p, m); p.mode = m; } if (p.lade > 0 && (p.lade -= dt) <= 0) { p.blase = 1; Sound.play('bubble'); part({ x: p.x, y: p.y - 55, k: 'ring', r: 20, w: 5, l: .4, c: '#bfeaff' }); }
-  if (m === 'foot' || m === 'boss') { p.tilt = lerp(p.tilt, 0, .2); stepFoot(p, dt); if (p.gr && Math.abs(p.vx) > 30) { p.ph += Math.abs(p.vx) * dt / (Math.abs(p.vx) > 170 ? 128 : 88) / SIZE[p.who]; const h = Math.floor(p.ph * 2); if (h !== p.lh && Math.abs(p.vx) > 280) dust(p.x - p.f * 12, p.y, 1, p.f); p.lh = h; } p.idle = p.gr && Math.abs(p.vx) < 20 ? p.idle + dt : 0; }
+  if (m === 'foot' || m === 'boss') { p.tilt = lerp(p.tilt, 0, .2); stepFoot(p, dt); if (!p.bach && p.gr && Math.abs(p.vx) > 30) { p.ph += Math.abs(p.vx) * dt / (Math.abs(p.vx) > 170 ? 128 : 88) / SIZE[p.who]; const h = Math.floor(p.ph * 2); if (h !== p.lh && Math.abs(p.vx) > 280) dust(p.x - p.f * 12, p.y, 1, p.f); p.lh = h; } p.idle = p.gr && Math.abs(p.vx) < 20 ? p.idle + dt : 0; }
   else if (m === 'kite') stepKite(p, dt); else stepRide(p, dt, m);
 }
 function enterMode(p, m) {
@@ -288,7 +294,7 @@ function enterMode(p, m) {
   if (m === 'foot' || m === 'boss') { if (p.mode === 'kite') p.vy = -200; if (!zuFuss(p)) { burst(p.x, p.y - 40, 18, ['#ffe14a', '#fff', '#8ff0ff'], { k: 'star', v: 320 }); for (let i = 0; i < 6; i++) part({ x: p.x + rand(-50, 50), y: p.y - rand(10, 60), vx: rand(-60, 60), vy: rand(-70, -10), l: .5, r: rand(9, 16), c: '#fff', k: 'puff' }); Sound.play('trick'); } return; }
   if (m === 'surf' && zoneAt(p.x).jet) {
     // Am Ufer direkt aufs Wasser gleiten. Beim Hineinspringen bleibt die Flugbahn erhalten.
-    p.vx = Math.max(500, p.vx); p.gvy = p.slope = p.tilt = 0;
+    p.vx = Math.max(650, p.vx); p.gvy = p.slope = p.tilt = 0;
     if (p.gr) { p.vy = 0; p.y = G.L.ground(p.x, G.t); Sound.play('splash'); }
     return;
   }
@@ -299,7 +305,7 @@ function addStars(p, n) { G.stars += n; UI.hud(); }
 function poseOf(p) {
   const o = { ele: p.mode === 'camel' && G.id === 'tha', who: p.who, x: p.x, y: p.y, f: p.f, ph: p.ph, rot: p.rot, tilt: p.tilt, k: p.k, sx: 1 + p.sq * .6, sy: 1 - p.sq, t: G.t + p.i, cv: ['foot', 'boss'].includes(p.mode) ? Math.abs(p.vx) / 380 : .95, cvy: p.gr ? 0 : p.vy / 900, m: p.mode === 'surf' || p.mode === 'sand' ? (p.nass || zoneAt(p.x).jet ? 'surf' : 'sand') : p.mode, jet: p.mode === 'surf' && zoneAt(p.x).jet, wade: p.mode === 'camel' ? p.wade || 0 : 0, sch: p.schirm, cape: kraft(p.who, 'segel'), gr: p.gr && !p.on, tr: p.tr && p.tr.t < p.tr.d ? { a: p.tr.a, u: p.tr.t / p.tr.d } : null, gz: p.mode === 'skate' && p.on?.kind === 'rail' ? p.gz : '', kx: p.kx - p.x, ky: p.ky - p.y, an: 'idle', lu: !p.gr && !p.on, du: !!p.duck, la: p.land > 0 };
   if (G.st === 'aus') o.an = 'ko'; else if (p.ko > 0) o.an = p.gr ? 'ko' : 'hurt'; else if (p.bub) { o.an = 'land'; o.bub = 1; o.m = 'foot'; o.tilt = Math.sin(G.t * 3) * .1; } else if (p.mode === 'kite') o.an = 'kite'; else if (p.mode === 'skate' || p.mode === 'surf' || p.mode === 'sand') { o.an = p.rv ? 'salto' : p.hurt > 0 ? 'hurt' : 'board'; if (!p.gr && !p.on) o.k = .75; } else if (p.mode === 'camel') { o.an = 'ride'; }
-  else if (G.st === 'win') o.an = p.gr ? Math.abs(p.vx) > 90 ? 'run' : 'idle' : 'win'; else if (p.hurt > 0) o.an = 'hurt'; else if (p.flug) { o.an = 'flug'; o.fl = p.flug; } else if (p.wir && p.dash > 0) { o.an = 'wirbel'; o.wir = 1; } else if (p.dash > 0) o.an = 'dash'; else if (p.br && p.br < 1.3) { o.an = 'brems'; o.br = p.br; } else if (p.st) o.an = 'duck'; else if (p.schirm > .3) o.an = o.cape ? 'segel' : 'gleit'; else if (!p.gr) o.an = p.rv ? 'salto' : p.vy < -180 ? 'up' : p.vy < 180 ? 'top' : 'down'; else if (p.duck) o.an = p.slide > 0 && Math.abs(p.vx) > 60 ? 'slide' : 'duck'; else if (p.thr > 0) o.an = 'throw'; else if (Math.abs(p.vx) > 170) o.an = 'run'; else if (Math.abs(p.vx) > 24) o.an = 'walk'; else if (p.land > 0) o.an = 'land';
+  else if (G.st === 'win') o.an = p.gr ? Math.abs(p.vx) > 90 ? 'run' : 'idle' : 'win'; else if (p.bach) o.an = 'slide'; else if (p.hurt > 0) o.an = 'hurt'; else if (p.flug) { o.an = 'flug'; o.fl = p.flug; } else if (p.wir && p.dash > 0) { o.an = 'wirbel'; o.wir = 1; } else if (p.dash > 0) o.an = 'dash'; else if (p.br && p.br < 1.3) { o.an = 'brems'; o.br = p.br; } else if (p.st) o.an = 'duck'; else if (p.schirm > .3) o.an = o.cape ? 'segel' : 'gleit'; else if (!p.gr) o.an = p.rv ? 'salto' : p.vy < -180 ? 'up' : p.vy < 180 ? 'top' : 'down'; else if (p.duck) o.an = p.slide > 0 && Math.abs(p.vx) > 60 ? 'slide' : 'duck'; else if (p.thr > 0) o.an = 'throw'; else if (Math.abs(p.vx) > 170) o.an = 'run'; else if (Math.abs(p.vx) > 24) o.an = 'walk'; else if (p.land > 0) o.an = 'land';
   return o;
 }
 function drawActor(c, o, a = 1) {
@@ -329,7 +335,7 @@ function drawActor(c, o, a = 1) {
   if (o.bub) { const r = 74 + Math.sin(o.t * 6) * 3; c.globalAlpha = 1; c.fillStyle = 'rgba(190,235,255,.28)'; c.fill(el(0, -44, r)); c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 4; c.stroke(el(0, -44, r)); c.fillStyle = 'rgba(255,255,255,.85)'; c.fill(el(-r * .42, -44 - r * .5, 13, 7, -.7)); }
   c.restore();
 }
-function shadow(c, x, y, r = 34, max = 380) { const g = G.L.ground(x, G.t); let sy = g; for (const q of G.near) if (!q.gone && x > q.x - rd(q) && x < q.x + q.w + rd(q) && oben(q, x) >= y - 6 && oben(q, x) < sy) sy = oben(q, x); if (sy > 1e8 || G.L.isSea(x)) return; const d = sat(1 - (sy - y) / max); c.fillStyle = `rgba(18,16,48,${.3 * d})`; dot(c, x, sy + 3, r * (.5 + .5 * d), 6 * (.5 + .5 * d)); }
+function shadow(c, x, y, r = 34, max = 380) { const g = G.L.ground(x, G.t); let sy = g; for (const q of G.near) if (!q.gone && x > q.x - rd(q) && x < q.x + q.w + rd(q) && oben(q, x) >= y - 6 && oben(q, x) < sy) sy = oben(q, x); if (sy > 1e8 || G.L.isSea(x) || G.L.kor && Korsika.imWasser(x,sy)) return; const d = sat(1 - (sy - y) / max); c.fillStyle = `rgba(18,16,48,${.3 * d})`; dot(c, x, sy + 3, r * (.5 + .5 * d), 6 * (.5 + .5 * d)); }
 
 // ---------- Der Bruder läuft im Einzelspiel mit ----------
 // Höhe zum Stehen an der Stelle x, wenn sie ungefähr auf Höhe y liegt, sonst null
@@ -367,7 +373,7 @@ function eigen(o, who) { // geliehene Haltung ohne geliehene Kraft
 function drawBuddy(c) {
   const b = G.buddy; if (!b || !b.o || (b.a ?? 1) < .03) return; const s = b.o, o = { ...s, who: b.who, t: G.t + 1.7, x: s.x, y: s.y }; if (s.bub || s.an === 'hurt' || s.an === 'ko') { o.an = 'up'; o.bub = 0; } if (o.an === 'dash') o.an = 'run';
   { const k = Math.exp(-14 * (b.idle || 0)); o.sx = 1 + (o.sx - 1) * k; o.sy = 1 + (o.sy - 1) * k; }      // steht er, federt er selbst wieder hoch
-  const g = G.L.ground(o.x, G.t); if (s.gr && (g < 1e8)) o.y = g; if (b.idle > .08 && ['foot', 'boss'].includes(o.m)) { o.an = G.st === 'win' ? (Math.sin(G.t * 7) > 0 ? 'win' : 'idle') : unterWand(o.x, o.y) ? 'duck' : 'idle'; o.f = Math.sign(G.P[0].x - o.x) || o.f; if (G.st === 'win') o.y -= Math.max(0, Math.sin(G.t * 7)) * 40; } o.ph = s.ph; eigen(o, b.who); if (s.cape && !o.cape) o.sch = 0;
+  const g = G.L.ground(o.x, G.t); if (s.gr && (g < 1e8)) o.y = g; if (o.an !== 'slide' && b.idle > .08 && ['foot', 'boss'].includes(o.m)) { o.an = G.st === 'win' ? (Math.sin(G.t * 7) > 0 ? 'win' : 'idle') : unterWand(o.x, o.y) ? 'duck' : 'idle'; o.f = Math.sign(G.P[0].x - o.x) || o.f; if (G.st === 'win') o.y -= Math.max(0, Math.sin(G.t * 7)) * 40; } o.ph = s.ph; eigen(o, b.who); if (s.cape && !o.cape) o.sch = 0;
   const p = G.P[0], k = b.halt || 0; if (k > .02 && b.wo) { // Griff sitzt an den Füßen, der Körper schwingt nach
     const z = SIZE[p.who], [kx, ky, kr] = KLAMMER[b.wo], e = ease(k); o.x = lerp(o.x, p.x + p.f * kx * z, e); o.y = lerp(o.y + (k < 1 ? -118 * e * (1 - e) : 0), p.y + ky * z, e); o.f = p.f; o.sch = 0; o.rot = 0; o.tilt = k > .45 ? p.f * kr + Math.sin(G.t * 5) * .09 - clamp(p.vx, -300, 300) * .00035 * (b.wo === 'segel') + (b.wo === 'flug' ? 0 : p.f * .06) : 0; o.an = k > .45 ? 'haengt' : 'up'; o.m = 'foot'; o.gr = false; if (k <= .45) o.y = Math.min(o.y, p.y + 40); }
   else shadow(c, o.x, o.y, 28);
@@ -550,8 +556,8 @@ function camera(dt) {
 let vig; function vignette(c, col, a) { if (!vig || vig.k !== col + portrait) { vig = mk(256, 144); vig.k = col + portrait; const q = vig.getContext('2d'), [R, Gc, B] = hex(col); const g = q.createRadialGradient(128, 62, 50, 128, 72, 168); g.addColorStop(0, 'rgba(10,14,34,0)'); g.addColorStop(1, 'rgba(10,14,34,.30)'); q.fillStyle = g; q.fillRect(0, 0, 256, 144); q.fillStyle = lg(q, 0, 0, 0, 90, `rgba(${R},${Gc},${B},${a * 1.8})`, `rgba(${R},${Gc},${B},0)`); q.fillRect(0, 0, 256, 144); } c.drawImage(vig, 0, 0, VW, VH); }
 // Neuer Hintergrund schiebt sich mit weichem Verlauf von rechts herein (kein doppeltes Bild wie beim Überblenden)
 let wischCv;
-function hereinschieben(c, T, zeig) {
-  const cv = c.canvas, fw = VW * .3, x = VW - T * (VW + fw); if (!wischCv || wischCv.width !== cv.width || wischCv.height !== cv.height) wischCv = mk(cv.width, cv.height);
+function hereinschieben(c, T, zeig, fw = VW * .3) {
+  const cv = c.canvas, x = VW - T * (VW + fw); if (!wischCv || wischCv.width !== cv.width || wischCv.height !== cv.height) wischCv = mk(cv.width, cv.height);
   const q = wischCv.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-over'; q.globalAlpha = 1; q.clearRect(0, 0, cv.width, cv.height); q.setTransform(S, 0, 0, S, 0, 0); zeig(q);
   q.globalCompositeOperation = 'destination-in'; q.globalAlpha = 1; q.fillStyle = lg(q, x, 0, x + fw, 0, 'rgba(0,0,0,0)', '#000'); q.fillRect(0, 0, VW + 2, VH + 2); q.globalCompositeOperation = 'source-over';
   c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.drawImage(wischCv, 0, 0); c.restore();
@@ -567,19 +573,32 @@ function render(dt) {
   const dy = cam.gy - (L.mittel ? L.mittel(cam.x + VW * .4) : 600), zeig = (n, a, z = c) => { const r = G.rng[n] || [0, L.len]; drawBG(z, n, VW, VH, GY, cam.x + sx, (cam.x - r[0]) / Math.max(1, r[1] - r[0] - VW * .5), dy, t, a); };
   if (L.kor) Korsika.hintergrund(c, zeig, cam); else if (G.bgT < 1) { zeig(G.bgA, 1); hereinschieben(c, ease(G.bgT), q => zeig(G.bgB, 1, q)); } else zeig(G.bgB, 1); if (L.kor) Korsika.himmel(c, cam, VW, VH, t); voegel(c, t, cam.x, VH * GL, 1); falter(c, t);
   c.save(); c.translate(-cam.x + sx, -cam.y + sy); const x0 = cam.x - 60, x1 = cam.x + VW + 60;
-  if (L.pinien) pinienBild(c, L.pinien, false, x0, x1);
+  if (L.pinien) {
+    pinienBild(c, L.pinien, false, x0, x1);
+    for(const q of L.plats) if(q.pend?.pinie && q.pend.x>x0-730 && q.pend.x<x1+730) windpinie(c,q.pend);
+  }
   for (const d of L.deco) if (d.x > x0 - (d.lang || 380) && d.x < x1 + (d.lang || 380)) { c.globalAlpha = 1; if (d.n === 'seil') seil(c, d); else if (d.sockel) { toon(c, [[rr(d.x - 91, d.y - 6, 190, d.sockel + 6, 4), '#8d8791']], 4); c.fillStyle = 'rgba(30,24,44,.16)'; for (let y = 14, n = 0; y < d.sockel; y += 17, n++) { c.fillRect(d.x - 89, d.y + y, 186, 2.4); for (let x = -70 + (n & 1) * 19; x < 88; x += 38) c.fillRect(d.x + x, d.y + y, 2.4, 17); } put(c, d.n, d.x, d.y, d.v, d.s, d.f); } else if (d.watt) put(c, d.n, d.x, d.y, d.v, d.s, d.f, d.f * .14); else if (d.n === 'kutter' || d.n === 'yacht') put(c, d.n, d.x, d.y + Math.sin(t * 1.9 + d.x) * 1.8, d.v, d.s, d.f, Math.sin(t * 1.4 + d.x * .01) * .028); else put(c, d.n, d.x, d.y, d.v, d.s, d.f); if (d.n === 'leucht' || d.n === 'cordouan') glow(c, d.x, d.y - (d.n === 'leucht' ? 790 : 452) * d.s, 80 + Math.sin(t * 3) * 14, '#fff2b0', .8); }
   const back = G.act || []; for (const e of back) if (!e.dead && HINTEN[e.type]) E[e.type].d(c, e, t);
   if (L.verst.length) versteckHinten(c, t);
   if (L.kor) Korsika.boden(c, L, x0, x1, t); else {
-  for (const g of L.gaps) if (g.x1 > x0 && g.x0 < x1) drawGap(c, g, cam, VH, t);
-  for (let k = Math.floor((cam.x - 20) / CW); k * CW < cam.x + VW + 20; k++) { const q = chunk(L, k); if (!q.cv) continue; c.drawImage(q.cv, k * CW - 1, q.top, CW + 2, q.h); if (q.bot < cam.y + VH) { const X = clamp(k * CW + CW / 2, 0, L.len - 10); const m = L.M[Math.round(X / ST)]; c.fillStyle = m === 'sea' ? MAT.sand.deep : MAT[m].deep; if (m !== 'sea' || (L.id === 'atl' && !L.D.bonus)) c.fillRect(k * CW - 1, q.bot - 2, CW + 2, cam.y + VH - q.bot + 20); for (const g of L.gaps) if (g.kind === 'void' && g.x1 > k * CW && g.x0 < k * CW + CW) { const a = Math.max(g.x0, k * CW), b = Math.min(g.x1, k * CW + CW); c.fillStyle = '#100e22'; c.fillRect(a, q.bot - 4, b - a, cam.y + VH - q.bot + 24); } } } const next = Math.floor((cam.x + VW) / CW) + 1; if (G.fr % 12 === 0 && next * CW < L.len) chunk(L, next);
+  const spalten = L.gaps.filter(g => g.x1 > x0 - 110 && g.x0 < x1 + 110);
+  for (const g of spalten) drawGap(c, g, cam, VH, t);
+  for (let k = Math.floor((cam.x - 20) / CW); k * CW < cam.x + VW + 20; k++) {
+    const q = chunk(L,k); if (!q.cv) continue;
+    const x = k*CW-1;
+    c.drawImage(q.cv,x,q.top,CW+2,q.h);
+    // Auch ganz unten im Hochformat den Materialverlauf und offene Spalten erhalten.
+    if (q.bot < cam.y + VH) c.drawImage(q.cv,0,q.cv.height-5,q.cv.width,3,x,q.bot-2,CW+2,cam.y+VH-q.bot+20);
+  }
+  const next = Math.floor((cam.x + VW) / CW) + 1;
+  if (G.fr % 12 === 0 && next * CW < L.len) chunk(L, next);
+  for (const g of spalten) Ufer.spalte(c,L,g,t);
   tufts(c, L, x0, x1, t); if (L.verst.length) versteckMitte(c, t);
   }
   for (const q of G.near) drawPlat(c, q, t);
   for (const k of L.checks) if (k.x > x0 && k.x < x1) { const see = L.isSea(k.x); if (see) { k.y = L.ground(k.x, t) - 12; const n = Math.sin(t * 1.7 + k.x) * .05; c.save(); c.translate(k.x, k.y); c.rotate(n); toon(c, [[rr(-44, -7, 88, 27, 12), '#e8323c'], [rr(-15, -7, 30, 27, 1), '#fff']], 4.4); c.fillStyle = 'rgba(20,14,50,.2)'; c.fill(rr(-44, 9, 88, 11, 6)); c.restore(); }      // auf dem Meer steht die Fahne auf einer Boje
   const an = k.on && !k.weg, u = an ? sat((t - k.on) * 2.4) : 0; if (k.weg) c.globalAlpha = .55; put(c, 'flag', k.x, k.y + 2, an ? 1 + (Math.floor(t * 8) % 3) : 0, 1 + Math.sin(u * Math.PI) * .22); c.globalAlpha = 1; }
-  if (L.goalX < 1e8 && L.goalX > x0 - 100 && L.goalX < x1 + 100) drawGoal(c, t); if (G.st === 'win' && G.boss) { const w = G.winT, x = G.goal.x, y = G.goal.y - ease(sat(w / 1.6)) * 60 + 20, s = ease(sat(w * 2)) * 1.5; if (s > .05) { glow(c, x, y, 260, GEM[4][0], .9); rays(c, x, y, 230, t * 14, .95); put(c, 'gem', x, y, 4, s, 1, Math.sin(t * 1.5) * .08); } }
+  if (L.goalX < 1e8 && L.goalX > x0 - 630 && L.goalX < x1 + 630) drawGoal(c, t); if (G.st === 'win' && G.boss) { const w = G.winT, x = G.goal.x, y = G.goal.y - ease(sat(w / 1.6)) * 60 + 20, s = ease(sat(w * 2)) * 1.5; if (s > .05) { glow(c, x, y, 260, GEM[4][0], .9); rays(c, x, y, 230, t * 14, .95); put(c, 'gem', x, y, 4, s, 1, Math.sin(t * 1.5) * .08); } }
   L.items.forEach((k, i) => { if (!G.items[i] && k.x > x0 && k.x < x1) { const y = k.y + Math.sin(t * 2.4 + i) * 7; glow(c, k.x, y, 90, '#ffe9a0', .9); rays(c, k.x, y, 74, t * 12, .8); put(c, L.D.item, k.x, y, 0, 1.15, 1, Math.sin(t * 2) * .12); } });
   for (const s of G.nstars) if (!s.got && s.x > x0 && s.x < x1) { if (s.nur) { if (s.nur.a > .98) continue; c.globalAlpha = 1 - s.nur.a; } put(c, 'star', s.x, s.yy ?? s.y, Math.floor(t * 11 + s.x * .023) % 12); c.globalAlpha = 1; }
   for (const e of back) if (!e.dead && !HINTEN[e.type] && e.type !== 'sperre' && !(e.nur && e.nur.a > .98)) { if (e.nur) c.globalAlpha = 1 - e.nur.a; E[e.type].d(c, e, t); if (e.nur) c.globalAlpha = 1; }

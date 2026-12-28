@@ -88,8 +88,8 @@ const BONUS = {
       b.zone({ mode: 'sand', bg: 'atl1', hot: 1 }); b.d('ganiv', 60, 0).turbo(200).flat(360).spur(3400, 12).turbo(500).turbo(1700).slope(3400, -2300).turbo(100).flat(500).kick(280, 150).tief(300).flug(11).gap(1000, 'void').roll(1800, 520);
       b.spur(3000, 9).roll(3000, 700, 150, 4).kick(240, 120).tief(200).flug(9).slope(1500, -520).wurf(150, 1300, 1).ent('ring', 640, 400).flat(900).roll(1700, 330, 60, 2);
       // ausgleiten über das Wasser
-      b.zone({ mode: 'sand', bg: 'atl2', hot: 1 }); b.turbo(60).slope(700, -110).spur(2400, 9).ent('whale', 900, undefined, { sea: 1 }).sea(2400, 16); b.mat = 'sand'; b.kick(260, 110).flug(8).d('zelt', 500, 0).d('zelt', 660, 1).ent('parasol', 860, undefined, { v: 0 }).flat(1100);
-      b.zone({ mode: 'foot', bg: 'atl2', hot: 1 }); b.goal(90).d('cordouan', 780, 0).d('zelt', 120, 2).d('ganiv', 560, 1).flat(1500);
+      b.zone({ mode: 'sand', bg: 'atl2', hot: 1 }); b.turbo(60).slope(700, -110).spur(2400, 9).ent('whale', 900, undefined, { sea: 1 }).sea(2400, 16); b.mat = 'sand'; b.kick(260, 110).flug(8).d('ganiv', 550, 0).ent('parasol', 860, undefined, { v: 0 }).flat(1100);
+      b.zone({ mode: 'foot', bg: 'atl2', hot: 1 }); b.goal(90).d('ganiv', 560, 1).flat(1500);
     }
   },
   lan: {

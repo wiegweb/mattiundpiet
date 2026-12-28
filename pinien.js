@@ -3,11 +3,12 @@ Bau.prototype.pinienwald = function () {
   const x = this.x, y = this.y, hinten = [], vorn = [], staemme = [];
   const baum = (reihe, dx, v, s, f = 1) => reihe.push({ x: x + dx, y, v, s, f });
   // Die ersten Pinien stehen schon hinter den Zelten und Wohnwagen vor der Lichtung.
-  for (const [i, dx] of [-4490, -4220, -3820, -3500, -3290, -2980, -2590, -2360, -2140,
-    -1890, -1550, -1260, -1010, -730, -480, -250, 20, 1560, 1740, 2050, 2390, 2650, 2860].entries()) {
+  const zweite = !!this.pinien;
+  for (const [i, dx] of [ ...(zweite ? [-2350, -1840, -1250, -380] : [-4490, -4220, -3820, -3500, -3290, -2980, -2590, -2360, -2140,
+    -1890, -1550, -1260, -1010, -730, -480, -250]), 20, 1560, 1740, 2050, 2390, 2650, 2860].entries()) {
     baum(hinten, dx, i % 3, .71 + .42 * hash(i + 8), i % 2 ? -1 : 1);
   }
-  for (const [i, dx] of [-4320, -3330, -2430, -1540, -910, -210, 439, 1165, 1760, 2550].entries()) {
+  for (const [i, dx] of [...(zweite ? [-2030,-1280,-530] : [-4320,-3330,-2430,-1540,-910,-210]), 439,1165,1760,...(zweite ? [2690] : [])].entries()) {
     baum(vorn, dx, (i + 1) % 3, 1.06 + .24 * hash(40 + i), i % 2 ? 1 : -1);
   }
   // Griffpunkte auf der Rinde der vier Pinien, abhängig von der Neigung des gezeichneten Stamms.
@@ -15,9 +16,11 @@ Bau.prototype.pinienwald = function () {
     baum(hinten, dx, v, s);
     staemme.push({ x: x + dx + (v === 0 ? 4 : -2), y: y - h });
   }
-  this.pinien = { hinten, vorn, staemme, von: x, bis: x + 1720 };
+  const gebiet = { staemme, von:x, bis:x+1720 };
+  if (!zweite) this.pinien = { hinten, vorn, ...gebiet };
+  else { this.pinien.hinten.push(...hinten); this.pinien.vorn.push(...vorn); }
   // Auch am schmalen Handy darf die Verfolgung über mehrere Stämme nicht am Bildrand einfrieren.
-  this.ents.push({ type: 'zapfi', ...griff(staemme[0], 1), bw: 1720, stamm: 0, z: 'baum', zeit: .4, hp: 2, f: 1 });
+  this.ents.push({ type: 'zapfi', gebiet, ...griff(staemme[0], 1), bw: 1720, stamm: 0, z: 'baum', zeit: .4, hp: 2, f: 1 });
   this.d('ganiv', 40, 0).d('ganiv', 830, 1).d('ganiv', 1510, 0);
   return this.row(68, 66, 4, 53).arc(480, 70, 260, 72, 6).row(940, 62, 4, 52).arc(1260, 68, 270, 75, 6).flat(1720);
 };
@@ -29,20 +32,40 @@ function pinienBild(c, wald, vorn, x0, x1) {
     // Die vier Sprungziele stehen fest. Die vordere Reihe zieht etwas schneller am Bild vorbei.
     const x = vorn ? b.x + (b.x - mitte) * .08 : b.x;
     if (x + 285 * b.s < x0 || x - 285 * b.s > x1) continue;
-    if (vorn) {
-      let frei = 1;
-      const abstand = q => {
-        if (!q) return;
-        const r = q.y < b.y - 235 ? 190 : 55;
-        frei = Math.min(frei, sat((Math.abs(q.x - x) - r) / 100));
-      };
-      for (const p of G.P) abstand(p);
-      abstand(G.buddy?.o);
-      for (const e of G.act) if (!e.dead && (e.type === 'zapfi' || e.type === 'sbrett' || STAMPFBAR.includes(e.type))) abstand(e);
-      c.globalAlpha = .17 + .83 * ease(frei);
-    } else c.globalAlpha = .89;
+    c.globalAlpha = vorn ? 1 : .89;
     put(c, 'pinie', x, b.y + (vorn ? 21 : 8), b.v, b.s, b.f);
   }
+  c.restore();
+}
+
+// Der Aufhängepunkt bleibt unabhängig vom Pendelwinkel auf dem festen Ast.
+function windpinie(c,e) {
+  const {f,h}=e.pinie;
+  c.save(); c.translate(e.x,e.y); c.scale(f,1);
+  // Die Krone wächst mit dem Wind. Der geschwungene Stamm wurzelt am Rand der Düne.
+  c.save(); c.translate(-201,92); c.rotate(.39);
+  c.beginPath(); c.rect(-220,-620,540,423); c.clip();
+  put(c,'pinie',0,0,1,.94); c.restore();
+  const stamm = pa(`M-404 ${h+10} Q-368 ${h-5} -361 ${h-40}
+    C-347 ${h*.43} -295 44 -185 -30 Q-146 -56 -83 -145
+    L-70 -135 Q-109 -82 -137 -34 Q-146 -18 -124 -19
+    C-92 -18 -83 3 43 -18 L48 -7 Q-44 25 -109 7
+    C-239 -14 -294 ${h*.47} -313 ${h-46} Q-311 ${h-9} -266 ${h+12}Z`);
+  toon(c,[[stamm,lg(c,-370,0,-128,72,'#633726','#ac5930','#d68542','#874028')]],5);
+  c.save(); c.clip(stamm);
+  for(let i=0;i<10;i++){
+    c.strokeStyle=i%3?'#5c322b91':'#fac16e99'; c.lineWidth=3+i%3;
+    c.stroke(pa(`M${-373+i*7} ${h+2} Q${-345+i*4} ${h*.15} ${-165+i*4} ${-43+i*7}`));
+  }
+  for(let i=0;i<5;i++){
+    c.strokeStyle=i%2?'#733623':'#e19957';c.lineWidth=2+i%3;
+    c.stroke(pa(`M${-232+i*13} ${33-i*5} Q${-134+i*4} -52 ${-83+i*3} -143`));
+  }
+  c.strokeStyle='#72331c'; c.lineWidth=3;
+  c.stroke(pa('M-196 14 Q-161 -19 -114 -7 T32 -9 M-158 -19 L-135 -26 M-78 3 L-42 6'));
+  ln(c,'#eeaa5e',4,-212,18,-176,-6,-123,-13,-81,-3,-9,-6,38,-13);
+  c.restore();
+  for(let i=-1;i<=1;i++) for(const [w,col] of [[13,INK],[8,'#ffbc32']]) ln(c,col,w,i*9-4,-12,i*9+2,9);
   c.restore();
 }
 
@@ -55,11 +78,11 @@ E.zapfi = {
   u(e, dt) {
     if (G.st !== 'play') return;
     let p, dist = Infinity;
-    for (const q of G.P) if (!q.ko && !q.bub && Math.abs(q.x - e.x) < dist) {
+    for (const q of G.P) if (!q.ko && !q.bub && q.x > e.gebiet.von-240 && q.x < e.gebiet.bis+150 && Math.abs(q.x - e.x) < dist) {
       p = q; dist = Math.abs(q.x - e.x);
     }
-    if (!p) return;
-    const { von, bis, staemme } = G.L.pinien, aktiv = p.x > von - 170 && p.x < bis + 80;
+    if (!p && e.z === 'baum') return;
+    const { von, bis, staemme } = e.gebiet, aktiv = p && p.x > von - 170 && p.x < bis + 80;
     if (e.z === 'baum' && !aktiv) return;
     e.zeit -= dt;
     e.frei = Math.max(0, (e.frei || 0) - dt);

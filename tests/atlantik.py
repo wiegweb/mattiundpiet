@@ -31,6 +31,8 @@ ev("""async () => {
     await loadImg('vor', 'fig/vorschau.webp');
     UI.hs = true; Save.d.bank = 2499; UI.hut('matti');
 }""")
+# Der pulsierende Kaufknopf bewegt sich sonst auch bei der Stabilitätsprüfung.
+p.add_style_tag(content='#k-ja { animation: none !important }')
 extra = p.locator('#hutliste button').last
 assert extra.locator('span').text_content() == 'Zweites Extra'
 assert extra.locator('em').get_attribute('aria-label') == '2500 Sterne'
@@ -76,7 +78,48 @@ assert ev("""() => {
   return true;
 }""")
 
+# Zwei unabhängige Reviere, keine Campingfahrzeuge am Strand.
+assert ev("""()=>{
+  const L=G.L,z=L.ents.filter(e=>e.type==='zapfi'), paar=L.ents.find(e=>e.type==='paar');
+  const ende=L.zones.find(q=>q.x>paar.x).x;
+  return z.length===2 && z[0].gebiet.bis<z[1].gebiet.von &&
+    L.plats.filter(q=>q.pend?.pinie).length===5 &&
+    L.checks.some(q=>q.x-paar.x===205) &&
+    !L.deco.some(q=>q.n==='cordouan'||q.n==='zelt' && q.x>ende) &&
+    !L.ents.some(e=>['iglu','camp'].includes(e.type) && e.x>ende);
+}""")
+
 for who in ('matti', 'piet'):
+    # Vom Pickup mit einem einzigen Sprung auf das Dach der Wache.
+    assert ev("""who=>{
+      const p=atlStart(who,'none',L=>L.deco.find(d=>d.n==='pickup').x-44);
+      const wagen=G.L.plats.find(q=>q.x<=p.x && q.x+q.w>p.x && q.y===p.y-178);
+      p.on=wagen; p.y=wagen.y; p.pad.l=1; atlJump(p);
+      for(let i=0;i<130;i++) { atlTick(p); if(p.gr && p.on!==wagen) break; }
+      return !!p.on && p.y===wagen.y-84;
+    }""",who),who
+    # Erst über den oberen Gang laufen, danach in den Schacht, Spraydose und Luke ausprobieren.
+    bunker = ev("""who=>{
+      let p=atlStart(who,'none',L=>L.verst[0].x0-85),v=G.L.verst[0];
+      p.pad.r=1;
+      for(let i=0;i<350 && p.x<v.x1+40;i++) atlTick(p);
+      if(p.x<v.x1 || v.offen || v.haus.malt || p.y>v.yo-180) throw Error('Obergeschoss '+[p.x-v.x0,p.y-v.yo]);
+      p=atlStart(who,'none',L=>L.verst[0].x0-80);v=G.L.verst[0];
+      const wait=(test,n=450)=>{
+        for(let i=0;i<n&&!test();i++) atlTick(p);
+        if(!test())throw Error(test+' '+[p.x-v.x0,p.y-v.yo,p.gr,p.on===v.schacht,p.on===v.klappe]);
+      };
+      p.pad.r=1; wait(()=>p.x>v.x0+409);
+      p.pad.r=0; p.pad.d=1; wait(()=>p.y>v.yo-144); p.pad.d=0;
+      wait(()=>p.gr && p.y>v.yo-3);
+      p.pad.l=1; wait(()=>v.haus.malt);
+      p.pad.l=0; wait(()=>v.haus.mal===1);render(0);
+      p.pad.r=1;wait(()=>p.x>v.x0+478);
+      p.pad.r=0;p.pad.d=1;wait(()=>v.offen);p.pad.d=0;
+      wait(()=>p.innen===v && p.y>v.yo+110);render(0);
+      return true;
+    }""",who)
+    assert bunker,who
     fight = ev("""who => {
       const p = atlStart(who, 'none', L => L.pinien.von + 400);
       const e = G.L.ents.find(v => v.type === 'zapfi'), hp = p.hp;

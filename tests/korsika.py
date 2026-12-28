@@ -84,6 +84,57 @@ assert ev("""()=>{
  Tauchen.aufraeumen();return true;
 }""")
 print('Luft, Schaden und Pause bei 20/30/60/120 Hz OK')
+# Über die Beckenkuppe gleiten, auch bei Gegensteuerung, Sprung oder Turbo.
+assert ev("""()=>{
+  for(const who of ['matti','piet']){
+    Save.d.hero=who;startLevel('kor');G.st='play';G.skip=true; UI.hudInit();UI.hud();
+    const L=G.L,p=G.P[0], k=L.kor, rinnen=k.teile.filter(t=>['rutsche','strom'].includes(t.art));
+    if(rinnen.length!==12 || k.bruecken.some(q=>!q.hinten && q.x>=k.bavella)) return false;
+    for(const q of rinnen) for(const luft of [false,true]) {
+      const x=q.x-(q.art==='strom' && !luft?120:0)+1;
+      Object.assign(p,{x,y:L.raw(x)-(luft?120:0),gr:!luft,vx:0,vy:luft?-500:0,
+          on:null,bach:false,bub:null,inv:0,slide:0,dash:luft ? .2 : 0});
+      G.zone=zoneAt(x);camSnap();
+      let boden=false;
+      for(let i=0;i<800 && p.x<q.x+q.w;i++) {
+        const alt=p.x;Object.assign(p.pad,{l:+luft,r:0,j:+luft,jp:luft?0:9,sp:luft?0:9});
+        G.fr++;sim(1/120);
+        if(p.x<=alt || p.bub || !Number.isFinite(p.y)) throw Error('Rinne '+q.x);
+        if(p.x>=q.x+q.w) break;
+        if(!p.bach || poseOf(p).an!=='slide' || p.gr && Math.abs(L.raw(p.x)-p.y)>1)
+          throw Error('Haltung '+[q.x,p.x,p.y,L.raw(p.x),poseOf(p).an]);
+        boden ||= p.gr;
+      }
+      if(!boden || p.x<q.x+q.w) return false;
+    }
+    const g=L.gaps.find(g=>g.x0>k.meer && g.kind==='water');
+    p.x=(g.x0+g.x1)/2; p.y=g.see-3; p.gr=false; p.vy=160;p.on=null;
+    vertical(p,1/120,true); if(p.bub) return false;
+    G.cam.y=g.see-VH-200;
+    p.y=g.see+64;vertical(p,1/120,true); if(!p.bub || p.bub.sy<g.see) return false;
+    const watt=k.teile.find(q=>q.art==='watt');
+    G.parts.length=0;dust(watt.x+150,watt.y);if(G.parts.length) return false;
+  }
+  Input.clear();return true;
+}""")
+print('12 Rinnen pro Figur, Landungen aus der Luft, Wasser und Rettungsblase OK')
+
+# Kiesel visiert einen festen Punkt an und zieht sich nach dem Wurf hinter den Stein zurück.
+assert ev("""()=>{
+  startLevel('kor'); G.st='play'; G.skip=true; UI.hudInit(); UI.hud();
+  const p=G.P[0], e=G.L.ents.find(q=>q.type==='kiesel'), hp=p.hp, x=e.x-230;
+  Object.assign(p,{x,y:G.L.raw(x),gr:true,inv:0});
+  camSnap();
+  const lauf=n=>{for(let i=0;i<n;i++){G.fr++;sim(1/120);}render(0);};
+  lauf(80);
+  if(e.phase!=='wurf' || Math.abs(e.ziel-x)>1) return false;
+  lauf(100);
+  if(!G.L.ents.some(q=>q.type==='wurfstein' && !q.dead)) return false;
+  lauf(120);
+  return p.hp===hp-.5 && e.phase==='versteckt' && e.h<.1;
+}""")
+print('Kiesel, Wurfziel, Treffer und Deckung OK')
+
 lauf=(ev("""()=>['matti','piet'].map(w=>{
 Save.d.hero=w;startLevel('kor');G.st='play';G.skip=true; UI.hudInit();UI.hud();
 const L=G.L,p=G.P[0], log=[];let sprung=-500,stuck=0,last=0;
@@ -99,17 +150,41 @@ for(let i=0;i<38000 && G.st==='play';i++){
   if(p.bub) { log.push([Math.round(p.x),Math.round(p.y),p.safe.x]); if(log.length>6)break; }
   if(i%400===0)render(.1);
 }
+if(!p.gipfel) throw Error('Felsenfenster übersprungen');
 return [w,p.x,p.y,p.hp,p.gr,G.time,G.st,G.items,log,L.gaps.filter(g=>Math.abs(g.x0-p.x)<330)]
 })"""))
 print('Hauptstrecke',lauf)
 assert all(row[6]=='win' and row[7][1] and not row[8] for row in lauf)
+assert ev("""()=>{
+  for(const who of ['matti','piet']){
+    Save.d.hero=who; startLevel('kor');G.st='play';G.skip=true;UI.hudInit();UI.hud();
+    bonusRein(null);
+    const p=G.P[0],L=G.L;
+    p.pad.r=1;for(let i=0;i<40;i++) sim(1/120);
+    const v=p.vx;p.pad.r=0;for(let i=0;i<20;i++)sim(1/120);
+    if(!(p.vx>0 && p.vx<v && p.vx>v*.4)) return false;
+    const tiere=L.tiere;
+    for(const art of ['fisch','igel','mur']){
+      const o=tiere.find(o=>o.art===art);
+      L.stars=[];G.stars=5;L.tiere=[o];p.inv=0;p.hurt=0;
+      if(art==='mur') o.angriff=.85;
+      p.x=art==='mur'?o.wx-128:o.x; p.y=art==='mur'?o.wy-16:o.y+(o.a?o.a*Math.sin((G.time+1/120)*2+o.x):0);
+      G.cam.x=p.x-214;const hp=p.hp;
+      sim(1/120);sim(1/120);render(0);
+      if(p.hp!==hp-.5 || G.stars!==2)throw Error(art+' '+[p.hp,hp,G.stars,p.x,p.y,o.x,o.y,o.dy]);
+    }
+    Tauchen.aufraeumen();
+  }
+  return true;
+}""")
+print('Gleiten, Fisch, Seeigel, Muräne, Sterne und Trefferpause OK')
 tauch=(ev("""()=>['matti','piet'].map(w=>{
 Save.d.hero=w;startLevel('kor');G.st='play';G.skip=true; UI.hudInit();UI.hud();
 const L=G.L,p=G.P[0], log=[],tor=L.ents.find(o=>o.type==='spalte');bonusRein(tor);
 let hp=p.hp,m=8;
 for(let i=0;i<11000 && G.st==='play';i++){
   let x=p.x;
-  let y= x>11155&&x<12120? (x<11530?375:x<11810?456:364):
+  let y= x>2390&&x<2870?543:x>11155&&x<12120? (x<11530?375:x<11810?456:364):
     x>9560&&x<10450?(x<9970?360:x<10170?438:356):
     x>4000&&x<4580?381:x>5340&&x<6000?380:x>6800&&x<7580?355:x>7980&&x<8500?364:120;
   p.pad.j=+(p.y+p.vy*.09>y+3); p.pad.d=+(p.y+p.vy*.09<y-3);

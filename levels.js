@@ -161,24 +161,42 @@ const LEVELS = {
       b.ent('parasol', 130, undefined, { v: 0 }).plat(280, 300, 190, 'holz').row(300, 350, 4).ent('parasol', 560, undefined, { v: 1 }).arc(520, 260, 90, 120, 5).ent('knuff', 400).ent('wisp', 700).flat(860).item(-150, 520).plat(-230, 470, 160, 'wolke');
       b.turm(230).row(130, 200, 2, 200).row(182, 385, 3).crate(228, 293).bunker(560, 'piet', { grau: 1, dose: [230, 30] }).d('ganiv', 470, 0).ent('wisp', 1080).crate(1200).crate(1256, 0, 2).flat(1400);
       b.ent('sbrett', 300, undefined, { v: 0 }).arc(210, 80, 180, 80, 5).camp(620, 1).row(550, 182, 4, 46).ent('iglu', 880, undefined, { v: 0 }).arc(840, 240, 80, 110, 4).camp(1140, 0).row(1070, 182, 4, 46).ent('sbrett', 1430, undefined, { v: 1 }).arc(1330, 90, 200, 80, 5).ent('iglu', 1720, undefined, { v: 1 }).d('kiefer', 1860, 1).flat(1900);
-      b.neu(b => b.pinienwald());
+      b.neu(b => {
+        b.pinienwald();
+        // Oberhalb der Zelte über eine Hängebrücke aus beweglichen Brettern und Seilen.
+        b.d('zelt', 150, 2).ent('iglu', 380, 0, {v:2}).camp(880, 0).d('zelt', 1320, 3)
+          .camp(1870, 1).d('zelt', 2400, 1).d('ganiv', 2640, 1);
+        b.plat(50,130,190).plat(310,255,190).row(330,320,3)
+          .schwing(720,260,235).arc(602,365,236,-40,5)
+          .mov(1060,295,190,'holz',105,0,takt(4.5)).row(1070,365,4)
+          .schwing(1510,270,240,{ph:.5}).arc(1380,370,260,-35,5)
+          .plat(1740,292,190).row(1760,355,4)
+          .schwing(2150,265,230).arc(2035,350,230,-36,5)
+          .mov(2450,160,190,'holz',90,0,takt(4)).row(2480,228,3).flat(2820);
+        b.pinienwald();
+      });
       // Anne und Martin winken vor ihrem Wagen, daneben die erste Fahne
-      b.neu(b => { b.ent('paar', 520, 0).d('ganiv', 60, 1).fahne(960, 1).row(200, 60, 5).flat(1200); });
+      b.neu(b => { b.ent('paar', 520, 0).d('ganiv', 60, 1).fahne(725, 1).row(200, 60, 5).flat(1200); });
       b.zone({ mode: 'foot', bg: 'atl1' });
       b.gap(190).arc(-210, 100, 220, 70, 6).flat(300);
       b.d('ganiv', 210, 0).d('kiefer', 340, 1).d('bush', 460).hug(20, 50, 14).slope(760, 210).turm(210, { wache: 1 }).row(150, 345, 3).d('kiefer', 372, 2).flat(520);
       b.plat(120, 150, 150, 'ast').plat(350, 270, 150, 'ast').row(365, 320, 3).plat(580, 390, 150, 'ast').item(655, 480).arc(740, 380, 300, 40, 7).d('kiefer', 200, 1).d('ganiv', 330, 1).d('kiefer', 430, 2, { s: 1.3 }).d('ganiv', 560, 0).d('kiefer', 660, 3, { s: 1.4 }).d('bush', 860).ent('flitz', 500, 200).ent('knuff', 780).flat(1050);
       b.gap(160, 'void').flat(230).gap(160, 'void').arc(-560, 100, 570, 70, 10);
-      b.d('ganiv', 70, 1).flat(150).bunker(236, 'grummel', { grau: 1, dose: [110, -150], gruss: 'Grummels Versteck!' }).keller().flat(180);                       // Luke im Bunker: drei Etagen tief liegt das Bonuslevel
+      // Über die obere Etage geht es weiter. Nur wer durch den Schacht ins Untergeschoss
+      // steigt, findet dort Spraydose und Geheimklappe.
+      b.d('ganiv', 70, 1).flat(150);
+      b.neu(b => b.flat(180));
+      b.step(-191).bunker(-175, 'doppel', { grau: 1, dose: [360, 55] })
+        .row(135,445,5,58).keller().step(191).flat(180);
       // Dünenklippe mit Aufzug
       b.neu(b => { b.d('ganiv', 60, 1).d('kiefer', 170, 0).klippe(['wolke', 160]); });
       b.tipp(20, 'ducken').d('kiefer', 80, 0).sperre(470).d('ganiv', 640, 0).tipp(700, 'spuck').spuck(1230).crate(1000).d('kiefer', 1330, 2).sperre(1540).flat(1720);
       b.hug(20, 50, 16).slope(860, 250).turm(200, { wache: 1 }).row(140, 345, 3).d('sign', 380).flat(460);                      // Gipfel der Düne
       b.hug(30, 50, 24, 56).slope(1400, -290).flat(200);
       b.step(-190).bunker(0, 'hang', { grau: 1, dose: [170, 40], gruss: 'Im Haifischbauch!' }).row(130, 242, 4).crate(235).row(470, 52, 8, 42).ent('wisp', 740).crate(870).ent('knuff', 1190).step(190).flat(90).step(-190).flat(1310);          // oben hinein, unten hinaus
-      b.gap(190).arc(-210, 100, 220, 70, 6).flat(270).gap(190).arc(-200, 100, 210, 70, 6).d('zelt', 120, 1).ent('wisp', 260).sperre(520).turm(960).spuck(1040, 151).row(890, 345, 3).ent('knuff', 1200).flat(1350);
-      b.d('kiefer', 60, 2).ent('iglu', 220, undefined, { v: 2 }).camp(480, 0).row(410, 182, 4, 46).ent('sbrett', 760, undefined, { v: 2 }).arc(680, 90, 170, 80, 5).ent('knuff', 960).camp(1250, 1).row(1180, 182, 4, 46).ent('sbrett', 1480, undefined, { v: 0 }).flat(1600);
-      b.ent('parasol', 150, undefined, { v: 2 }).arc(110, 280, 90, 120, 5).bunker(360, 'salut', { grau: 1, dose: [210, 34] }).d('zelt', 900, 2).d('zelt', 960, 3).d('ganiv', 1050, 1).flat(1200);
+      b.gap(190).arc(-210, 100, 220, 70, 6).flat(270).gap(190).arc(-200, 100, 210, 70, 6).d('ganiv', 120, 1).ent('wisp', 260).sperre(520).turm(960).spuck(1040, 151).row(890, 345, 3).ent('knuff', 1200).flat(1350);
+      b.d('kiefer', 60, 2).d('ganiv', 220, 1).plat(380,132,190).row(410, 182, 4, 46).ent('sbrett', 760, undefined, { v: 2 }).arc(680, 90, 170, 80, 5).ent('knuff', 960).plat(1150,132,190).row(1180, 182, 4, 46).ent('sbrett', 1480, undefined, { v: 0 }).flat(1600);
+      b.ent('parasol', 150, undefined, { v: 2 }).arc(110, 280, 90, 120, 5).bunker(360, 'salut', { grau: 1, dose: [210, 34] }).d('sign', 910).d('ganiv', 1050, 1).flat(1200);
       b.hug(80, 50, 12).flat(420).slope(200, -30);
       b.zone({ mode: 'surf', bg: 'atl2', hot: 1, karte: 'surf' });
       b.bunker(330, 'surf', { rampe: 1, tief: 174, grau: 1, dose: [270, 40] }).arc(350, 90, 300, 60, 6).arc(820, 200, 510, 155, 12).sea(900, 26);
@@ -193,7 +211,7 @@ const LEVELS = {
       b.badeturm(420).row(360, 170, 3).hug(700, 60, 16, 60).ent('hover', 860, 225).ent('buoy', 1180, undefined, { sea: 1 }).badeturm(1640).row(1580, 170, 3).sea(2100, 75);
       b.mat = 'sand'; b.zone({ mode: 'foot', bg: 'atl2', hot: 1 }); b.slope(300, 40).bunker(170, 'yeah', { grau: 1, dose: [180, 34] }).hug(60, 215, 10, 46).d('ganiv', 640, 1).fahne(860, 1).flat(1000);
       // lange Düne: Holzsteg hinauf zur Rettungswache mit grünem Wagen und wieder hinunter
-      b.sandsteg(40, 1700).hug(60, 60, 26, 60).ent('wisp', 700, undefined).slope(1700, 390).d('rstation', 420).d('pickup', 960).plat(270, 262, 300, 'unsichtbar').row(330, 330, 4, 56).plat(890, 178, 110, 'unsichtbar').ent('knuff', 1250).flat(1400).sandsteg(0, 1660).hug(40, 60, 25, 60).ent('flitz', 900, 200).slope(1700, -400);
+      b.sandsteg(40, 1700).hug(60, 60, 26, 60).ent('wisp', 700, undefined).slope(1700, 390).d('rstation', 420).d('pickup', 770).plat(270, 262, 300, 'unsichtbar').row(330, 330, 4, 56).plat(704, 178, 115, 'unsichtbar').star(755,240).ent('knuff', 1250).flat(1400).sandsteg(0, 1660).hug(40, 60, 25, 60).ent('flitz', 900, 200).slope(1700, -400);
       // Vom niedrigen Windzelt aus reicht ein Sprung und dann Rechts halten.
       b.star(-45, 62);
       const daecher = [['smuschel'], ['sch', 0], ['sch', 2], ['ssegel'], ['sch', 3], ['smuschel'],
@@ -223,12 +241,12 @@ const LEVELS = {
       w(420, 1250).ent('ring', 880, 260).sea(2000, 150);
       w(350, 1150, 1910).ent('ballon', 700, 260).sea(2300, 165);
       w(500, 1350).ent('ring', 820, 330).sea(2100, 140);
-      // Kurze ruhige Bucht mit Speicherboje, dann eine zweite Wellenfolge mit höheren Kämmen bis zum Leuchtturm.
+      // Kurze ruhige Bucht mit Speicherboje, dann eine zweite Wellenfolge mit höheren Kämmen bis zum Strand.
       b.hug(100, 58, 12, 65).fahne(910).hug(1100, 64, 15, 65).ent('ring', 1630, 100).sea(2200, 45);
       w(520, 1580).ent('ring', 440, 265).ent('ballon', 1980, 275).sea(2250, 165);
       b.hug(90, 60, 9, 60).arc(780, 130, 840, 240, 11).ent('ring', 1200, 365).ent('ring', 1830, 200).sea(2200, 185);
       w(390, 1330).hug(1650, 60, 8, 52).sea(2100, 105);
-      b.mat = 'sand'; b.zone({ mode: 'foot', bg: 'atl2', hot: 1 }); b.slope(300, 40).d('ganiv', 260, 0).d('cordouan', 1900, 0).stranddach(520, 'sch', 1).d('zelt', 760, 1).row(60, 50, 6).goal(1350).flat(2100);
+      b.mat = 'sand'; b.zone({ mode: 'foot', bg: 'atl2', hot: 1 }); b.slope(300, 40).d('ganiv', 260, 0).stranddach(520, 'sch', 1).row(60, 50, 6).goal(1350).flat(2100);
     }
   },
   lan: {
@@ -346,12 +364,16 @@ function gegnerStaffeln(L) {
   L.ents = L.ents.filter(e => e.type !== 'tipp' || !(e.txt in AB) || darf(L.id, e.txt)); for (const e of L.ents) if (!darf(L.id, e.type)) { if (e.type === 'wirbel' || e.luft || e.sea) { if (e.type !== 'wirbel') e.y = e.y0 = e.y - 60; e.type = 'hover'; } else e.type = 'wisp'; e.v = undefined; }
 }
 const GEGNER = ['wisp', 'knuff', 'spuck', 'hover', 'flitz', 'wirbel', 'wache'];
+function freihalten(L,x) {
+  return L.pinien && L.ents.some(e=>e.type==='zapfi' && x>e.gebiet.von && x<e.gebiet.bis)
+    || L.kor && (Math.abs(x-L.kor.loch.x)<880 || x>=L.kor.fluss && x<L.kor.meer);
+}
 function gegnerAnpassen(L, anteil, fahnen) {
   const alle = L.ents.filter(e => GEGNER.includes(e.type)); if (anteil === 1) return;
   if (anteil < 1) { const n = {}; L.ents = L.ents.filter(e => !GEGNER.includes(e.type) || (n[e.type] = (n[e.type] || 0) + 1, Math.floor(n[e.type] * anteil + .5) > Math.floor((n[e.type] - 1) * anteil + .5))); return; }
   const modus = x => L.zones.reduce((a, z) => x >= z.x ? z : a).mode, ende = Math.min(L.goalX, L.bossX ?? 1e9) - 700, frei = [], breit = { bunker: 330, turm: 200, badeturm: 260, sperre: 250 };
   for (let x = 1500; x < ende; x += 40) {
-    if (L.pinien && x > L.pinien.von && x < L.pinien.bis) continue;
+    if (freihalten(L,x)) continue;
     if (L.verst.some(v => x > v.x0 - 260 && x < v.x1 + 260)) continue;
     const m = modus(x), fuss = m === 'foot', luft = m === 'kite' || m === 'surf', g = L.raw(x), abst = fuss ? 260 : 340; if (g === Infinity || m === 'boss' || modus(x - 500) !== m || modus(x + 400) !== m || (frei.length && x - frei[frei.length - 1].x < 520)) continue;
     if (!luft && [-160, -120, -80, -40, 40, 80, 120, 160].some(d => Math.abs(L.raw(x + d) - g) > 14)) continue;
@@ -366,7 +388,7 @@ function gegnerAnpassen(L, anteil, fahnen) {
 function wesenSetzen(L, zahl, fahnen) {
   const modus = x => L.zones.reduce((a, z) => x >= z.x ? z : a).mode, ende = Math.min(L.goalX, L.bossX ?? 1e9) - 700, frei = [], breit = { bunker: 330, turm: 260, badeturm: 320, sperre: 330, camp: 340 }, egal = ['tipp', 'dove', 'affe', 'mill', 'wisp', 'knuff', 'flitz', 'ring'];
   for (let x = 2300; x < ende; x += 40) {
-    if (L.pinien && x > L.pinien.von && x < L.pinien.bis) continue;
+    if (freihalten(L,x)) continue;
     if (L.verst.some(v => x > v.x0 - 320 && x < v.x1 + 320) || L.ents.some(e => e.type === 'portal' && Math.abs((e.raus?.[0] ?? e.x) - x) < 720)) continue;
     const g = L.raw(x); if (g === Infinity || modus(x) !== 'foot' || modus(x - 500) !== 'foot' || modus(x + 500) !== 'foot') continue;
     if ([-240, -200, -160, -120, -80, -40, 40, 80, 120, 160, 200, 240].some(d => Math.abs(L.raw(x + d) - g) > 14) || L.gaps.some(q => x > q.x0 - 300 && x < q.x1 + 330) || fahnen.some(f => Math.abs(f - x) < 520)) continue;
