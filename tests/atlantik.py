@@ -25,6 +25,8 @@ p.on('response', lambda r: errors.append(r.url) if r.status >= 400 else None)
 p.goto('http://127.0.0.1:%s' % server.server_port)
 p.wait_for_timeout(450)
 ev = p.evaluate
+p.locator('#b-startbild').click()
+p.wait_for_function("UI.cur==='title'")
 
 # Einkauf per Touch für beide Kinder und über einen Neustart hinweg.
 ev("""async () => {
@@ -96,15 +98,21 @@ for who in ('matti', 'piet'):
       const wagen=G.L.plats.find(q=>q.x<=p.x && q.x+q.w>p.x && q.y===p.y-178);
       p.on=wagen; p.y=wagen.y; p.pad.l=1; atlJump(p);
       for(let i=0;i<130;i++) { atlTick(p); if(p.gr && p.on!==wagen) break; }
-      return !!p.on && p.y===wagen.y-84;
+      const haus=G.L.deco.find(d=>d.n==='rstation');
+      // Die Oberkante des Streifendachs liegt im Bild 252 Einheiten über der Basis.
+      const dach=haus.y-252*haus.s;
+      return !!p.on && p.on!==wagen && Math.abs(haus.x-p.x)<146*haus.s && Math.abs(p.y-dach)<=4;
     }""",who),who
-    # Erst über den oberen Gang laufen, danach in den Schacht, Spraydose und Luke ausprobieren.
+    # Ohne Dose geht es oben weiter. Mit der Dose draußen gelangt man durch die Luke.
     bunker = ev("""who=>{
       let p=atlStart(who,'none',L=>L.verst[0].x0-85),v=G.L.verst[0];
       p.pad.r=1;
       for(let i=0;i<350 && p.x<v.x1+40;i++) atlTick(p);
       if(p.x<v.x1 || v.offen || v.haus.malt || p.y>v.yo-180) throw Error('Obergeschoss '+[p.x-v.x0,p.y-v.yo]);
-      p=atlStart(who,'none',L=>L.verst[0].x0-80);v=G.L.verst[0];
+      const dose=G.L.ents.find(e=>e.type==='dose'&&e.b===v.haus);
+      if(!dose || dose.x>=v.haus.ox-50 || G.L.ents.some(e=>e.type==='dose' &&
+          e.x>e.b.ox-45 && e.x<e.b.ox+e.b.bw+45))throw Error('Dose im Bunker');
+      p=atlStart(who,'none',()=>dose.x-128);v=G.L.verst[0];
       const wait=(test,n=450)=>{
         for(let i=0;i<n&&!test();i++) atlTick(p);
         if(!test())throw Error(test+' '+[p.x-v.x0,p.y-v.yo,p.gr,p.on===v.schacht,p.on===v.klappe]);
@@ -112,8 +120,8 @@ for who in ('matti', 'piet'):
       p.pad.r=1; wait(()=>p.x>v.x0+409);
       p.pad.r=0; p.pad.d=1; wait(()=>p.y>v.yo-144); p.pad.d=0;
       wait(()=>p.gr && p.y>v.yo-3);
-      p.pad.l=1; wait(()=>v.haus.malt);
-      p.pad.l=0; wait(()=>v.haus.mal===1);render(0);
+      if(!v.haus.malt)throw Error('Äußere Dose verfehlt');
+      wait(()=>v.haus.mal===1);render(0);
       p.pad.r=1;wait(()=>p.x>v.x0+478);
       p.pad.r=0;p.pad.d=1;wait(()=>v.offen);p.pad.d=0;
       wait(()=>p.innen===v && p.y>v.yo+110);render(0);

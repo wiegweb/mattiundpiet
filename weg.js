@@ -3,12 +3,26 @@ Object.assign(Bau.prototype, {
   // Später eingefügtes Stück: die festen Fahnen aus levels.js dahinter rücken von selbst mit
   neu(f) { const a = this.x; f(this); this.ein.push([a - this.einSumme, this.x - a]); this.einSumme += this.x - a; return this; },
   fahne(dx, immer = 0) { this.fah.push([this.x + dx, immer]); return this; },      // immer: auch in der schwersten Stufe
-  // Aufzug: 200 breit, fährt an einer Wolke hängend zwischen den Höhen h0 und h1
-  hebe(dx, h0, h1, T = 5.4, ph = -.25) { return this.mov(dx, h0, 200, 'hebe', 0, h1 - h0, T, ph); },
-  // Schwingseil mit Holzscheibe; ohne o.frei hängt es an einer Wolke
-  schwing(dx, h, r = 240, o = {}) { this.schaukel(dx, h + r, r, { a: .6, T: takt(3.3), w: 110, ...o }); const p=this.plats.at(-1); p.kind='teller';
-    if (this.id==='atl') { p.pend.pinie={f:o.ph ? -1 : 1, h:h+r}; return this; }
-    return o.frei ? this : this.d('wolkh', dx, 0, { fy: this.y - h - r - 6 }); },
+  // Festes Widerlager für beide Seile des Aufzugs, unabhängig von seiner Hubhöhe.
+  hebe(dx, h0, h1, T = 5.4, ph = -.25) {
+    this.mov(dx, h0, 200, 'hebe', 0, h1 - h0, T, ph);
+    const p = this.plats.at(-1), h = h1 + 205;
+    p.halt = { x: p.x + 100, y: this.y - h, h, f: 1, lift: true };
+    if (this.id === 'atl' || this.id === 'lan') p.halt.pinie = { f: 1, h };
+    return this;
+  },
+  // Eine Palme bringt den Ast schon als Teil der Kulisse mit.
+  schwing(dx, h, r = 240, o = {}) {
+    this.schaukel(dx, h + r, r, { a: .6, T: takt(3.3), w: 110, ...o });
+    const p = this.plats.at(-1);
+    p.kind = 'teller';
+    if (!o.frei) {
+      const f = o.ph ? -1 : 1;
+      p.halt = { x: p.pend.x, y: p.pend.y, h: h + r, f };
+      if (['atl', 'lan', 'ost'].includes(this.id)) p.pend.pinie = p.halt.pinie = { f, h: h + r };
+    }
+    return this;
+  },
   // Wahlweg nach oben über ebenem Boden: Aufzug, Schwingseil, fahrende Plattform, Schwingseil, Stufen hinunter. F feste, M fahrende Plattform [Art, Breite]
   hochweg([f, w], [m, mw], o = {}) {
     let x = 300; const q = 240 * Math.sin(.6) + 55, fest = h => { this.plat(x, h, w, f).row(x + 30, h + 62, 3, (w - 60) / 2); x += w; }, seil = (h, ph) => { x += 42 + q; this.schwing(x, h, 240, { ph }).arc(x - 130, h + 90, 260, -40, 5); x += q + 42; };
@@ -25,15 +39,69 @@ Object.assign(Bau.prototype, {
     for (const [x, ph] of [[320, 0], [970, .5]]) this.schaukel(x, 386, 312, { a: .8, T: takt(3.7), w: 150, ph, ...o }).arc(x - 180, 150, 360, -50, 6); return this.gap(w); },
   liegpalme(dx) { this.d('liegpalme', dx, 0, { fy: this.y + 6 }); const X = this.x + dx, Y = this.y + 6; for (const [x, w, h, sl] of [[-10, 90, 24, -.5], [80, 150, 65, -.08], [230, 230, 77, -.05], [460, 90, 92, -.42], [505, 130, 252, 0]]) this.plats.push({ x: X + x, w, y: Y - h, sl, kind: 'unsichtbar' }); return this; }
 });
-function hebeBild(c, p) {
-  const x = p.x + 100, o = p.y0 - (p.ay || 0) - 205; put(c, 'wolkh', x, o - 8, 0, 1.12); put(c, 'hebk', x, o + 24); c.save(); c.beginPath(); c.rect(p.x - 20, o + 24, 240, p.y - o - 40); c.clip(); const h = G.id === 'ost' || G.id === 'dus' || G.id === 'atl' || G.id === 'kor' ? 66 : 82; for (let y = p.y - 22; y > o - h; y -= h) put(c, 'hebs', x, y - h); c.restore(); put(c, 'hebe', x, p.y);
+// Lastenkran am Rhein, Balken im Wald und ein Ausleger an der Burg.
+function tragwerk(c, e) {
+  if (e.pinie) return windpinie(c, e);
+  const burg = G.id === 'boss', stahl = G.id === 'dus', bambus = G.id === 'tha';
+  const [rand, mitte, licht] = burg ? ['#423363','#725590','#ba9ace'] : stahl ?
+    ['#41496b','#677fa0','#b3ccdf'] : bambus ? ['#795321','#c79731','#ffdf77'] :
+    ['#603422','#af6333','#ecae62'];
+  const X = e.lift ? -144 : -183, w = e.lift ? 122 : 36;
+  c.save(); c.translate(e.x, e.y); c.scale(e.f, 1);
+  function balken(x, y, x1, y1, b) {
+    ln(c, INK,b+6,x,y,x1,y1); ln(c,rand,b,x,y,x1,y1);
+    ln(c,mitte,b*.76,x-1,y-2,x1-1,y1-2); ln(c,licht,b*.16,x-4,y-5,x1-4,y1-5);
+  }
+  balken(X, 150, e.lift ? -32 : -47, -11, 14);
+  balken(X, e.h + 6, X, -41, 28);
+  if (burg) {
+    toon(c, [[pl(X-28,-40,X,-106,X+28,-40),'#633c92'],[pl(X-25,-43,X,-98,X-8,-43),'#bb84df']],4);
+    toon(c, [[el(X,-105,8),'#ffce60']],3);
+  }
+  balken(X-21, -13, w, -13, 26);
+  for (const [x,y] of [[X,-13],[X,150],[e.lift?-32:-47,-13]]) {
+    if (stahl || burg) toon(c, [[el(x,y,7),'#f4b948'],[el(x-1,y-2,3),'#fff2b0']], 2.8);
+    else for (let i=-1;i<=1;i++) ln(c,'#f8d078',4,x-12,y+6*i+3,x+12,y+6*i-3);
+  }
+  for(const y of [e.h-16,e.h-30]) toon(c,[[rr(X-18,y,36,9,3),rand]],2);
+  if (!e.lift) {
+    toon(c,[[rr(-10,-24,20,29,6),rand],[el(0,-12,6),'#ffcf55']],3);
+    c.strokeStyle=INK;c.lineWidth=8;c.stroke(el(0,4,8,9));
+    c.strokeStyle='#edb24d';c.lineWidth=3.5;c.stroke(el(0,4,8,9));
+  }
+  c.restore();
 }
+function hebeBild(c, p) {
+  const x = p.x + 100, o = p.halt.y;
+  put(c, 'hebk', x, o + 22);
+  c.save(); c.beginPath(); c.rect(p.x - 20, o + 21, 240, p.y - o - 37); c.clip();
+  const h = prop('hebs').p.h - 1.6;
+  for (let y = p.y - 22; y > o; y -= h) put(c, 'hebs', x, y - h);
+  c.restore(); put(c, 'hebe', x, p.y);
+}
+
 function tellerBild(c, p) {
-  const e = p.pend, a = Math.atan2(p.x + p.w / 2 - e.x, p.y - e.y); c.save(); c.translate(e.x, e.y); c.rotate(-a); c.beginPath(); c.rect(-20, -3, 40, e.r + 1); c.save(); c.clip(); for (let y = e.r - 170; y > -170; y -= 157) put(c, 'tseil', 0, y); c.restore(); c.translate(0, e.r); c.rotate(a * .7); put(c, 'teller', 0, 0);
-  // Zwei gekreuzte Schläge und die kleine Schlinge um den Sitz.
-  for (const [w,col] of [[13,INK],[8,'#da8422'],[3,'#ffdf68']]) {
-    ln(c,col,w,-9,-8,-4,4,0,9,7,5,10,-10);
-    ln(c,col,w,-10,-14,9,-21); ln(c,col,w,-10,-22,9,-15);
+  const e = p.pend, x = p.x + p.w/2;
+  const a = Math.atan2(x - e.x, p.y - e.y);
+  // Den Sitz um sein Seilloch drehen. Der Knoten unter dem Brett gehört zum Bild.
+  c.save(); c.translate(x, p.y); c.rotate(-a*.14);
+  put(c, 'teller', 0, 0);
+  c.restore();
+
+  // Das letzte Stück Seil und die Wicklungen laufen in Seilrichtung direkt in die Bohrung.
+  c.save(); c.translate(e.x, e.y); c.rotate(-a);
+  c.save(); c.beginPath(); c.rect(-14, 0, 28, e.r - 10); c.clip();
+  for(let y=e.r-165; y>-161; y-=158) put(c,'tseil',0,y);
+  c.restore();
+  c.translate(0,e.r);
+  // Die Befestigung bleibt auch bei maximalem Ausschlag über dem kurzen Seilstummel.
+  c.rotate(a*.55);
+  const bund = pa('M-7 -26 Q1 -30 8 -25 Q13 -20 9 -15 Q11 -8 5 -5 Q-2 -2 -8 -7 Q-13 -10 -10 -16 Q-13 -21 -7 -26Z');
+  toon(c, [[bund, '#a35119']], 2.6);
+  for (const y of [-23,-17,-11]) {
+    const wicklung=pa(`M-8 ${y+2} Q-2 ${y-1} 7 ${y-2}`);
+    c.strokeStyle='#ffae19';c.lineWidth=5;c.stroke(wicklung);
+    c.strokeStyle='#ffeb80';c.lineWidth=2;c.stroke(wicklung);
   }
   c.restore();
 }
@@ -85,7 +153,18 @@ Object.assign(E, {
     d(c, e) { shadow(c, e.x, e.y - 2, 44); put(c, 'chichi', e.x, e.y + 4, e.sq ? 3 : e.steht || !e.gang ? 0 : 1 + (Math.floor(e.gang * 5) & 1), 1, e.f < 0 ? 1 : -1); }
   },
   // Anne und Martin vor ihrem Wagen: beim Vorbeilaufen fliegen Herzen
-  paar: { u(e) { if (!e.gr && G.P[0].x > e.x - 120) { e.gr = 1; Sound.play('heart'); burst(e.x + 32, e.y - 176, 12, ['#ff7d92', '#ffe14a', '#fff'], { k: 'star', v: 190 }); } }, d(c, e) { shadow(c, e.x, e.y - 2, 160); put(c, 'paar', e.x, e.y + 6, 0, .57); } }
+  paar: {
+    u(e) {
+      if (e.gr || !G.P.some(p => p.x > e.x - 120)) return;
+      e.gr = 1; Sound.play('heart');
+      burst(e.x + 6, e.y - 232, 12, ['#ff7d92', '#ffe14a', '#fff'], { k: 'star', v: 190 });
+    },
+    d(c, e) {
+      // Der Wagen und die beiden sind ein gemeinsames Bild. Das Heck bleibt vor dem Mast.
+      shadow(c, e.x - 38, e.y - 2, 206);
+      put(c, 'paar', e.x - 38, e.y + 6, 0, .741);
+    }
+  }
 });
 HINTEN.paar = HINTEN.chichi = HINTEN.stranddach = HINTEN.jetstart = 1;
 // Jetski statt Surfbrett (Zone mit jet: 1)

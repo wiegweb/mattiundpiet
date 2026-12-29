@@ -27,7 +27,9 @@ function chunk(L, k) {
   if (!runs.length) { q = { cv: null, runs: [] }; chunks.set(k, q); return q; }
   // geglättete Höhe: Bezug für die dunkler werdenden Erdschichten
   const sm = []; for (let x = x0 - 200; x <= x0 + CW + 200; x += 40) { let s = 0, n = 0; for (let d = -260; d <= 260; d += 40) { const h = L.S[clamp(Math.round((x + d) / ST), 0, L.H.length - 1)]; if (h === h) { s += h; n++; } } sm.push(x, n ? s / n : (sm[sm.length - 1] ?? mx)); mx = Math.max(mx, sm[sm.length - 1] - 60); }
-  const top = mn - 80, bot = Math.max(mx + 60, ...sm.filter((_, i) => i & 1)) + 470, cv = mk((CW + 2) * RS, (bot - top) * RS), c = cv.getContext('2d'); c.scale(RS, RS); c.translate(-(x0 - 1), -top);
+  // Die Wolkentextur muss im gemeinsamen Hochformat bis unter die Arena reichen.
+  const tiefe = runs.some(r=>r.m==='cloud') ? 1570 : 470;
+  const top = mn - 80, bot = Math.max(mx + 60, ...sm.filter((_, i) => i & 1)) + tiefe, cv = mk((CW + 2) * RS, (bot - top) * RS), c = cv.getContext('2d'); c.scale(RS, RS); c.translate(-(x0 - 1), -top);
   // Gleiche Höhenkurve für beide Materialien, auch an Kachelgrenzen.
   const gy = x => L.sicht(x);
   for (const r of runs) if (r.links) {

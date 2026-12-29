@@ -34,7 +34,11 @@ Object.assign(Bau.prototype, {
     const o = (x, w, y0, sl) => this.plats.push({ x: X + x, y: y0, w, kind: 'unsichtbar', haut: v, sl }); o(-4, 164, R + 164 * k, -k); o(160, 142, R); o(488, 142, R); o(630, 166, R, k);
     for (const [x, h, w] of [[150, 140, 160], [470, 270, 160], [170, 395, 160], [420, 510, 130]]) h === 270 || h === 510 ? this.rein(v, x + (w - 120) / 2, v.yu - h, 120, 'broesel') : this.rein(v, x, v.yu - h, w, 'basalt');
     this.wink([X + 395, R - 96], [X + 395, R + 10], [X + 395, R + 116], [X + 395, R + 210]);
-    return this.drinsterne(v, [395, R + 280], [395, R + 346], [395, R + 412], [395, R + 478], [400, R + 544], [470, v.yu - 60], [540, v.yu - 60], [600, v.yu - 60]).tor(v, 660, v.yu, [X + 1230, y]);
+    // Die tiefste Stelle bleibt begehbar. Der Sternbogen weist zurück zur Grotte im linken Sims.
+    return this.drinsterne(v, [395, R + 280], [395, R + 346], [395, R + 412], [395, R + 478],
+      [395, R + 544], [470, v.yu - 60], [540, v.yu - 60], [600, v.yu - 60],
+      [524, R + 321], [445, R + 290], [365, R + 316], [330, R + 375])
+      .tor(v, 230, v.yu - 140, [X + 1230, y]);
   },
   // Leuchtturm: durch die offene Tür springen, dann innen Absatz für Absatz hinauf ins Lampenzimmer
   leuchtturm(dx) {
@@ -78,7 +82,7 @@ function versteckSchritt(dt) {
         Sound.play('land');
       }
     }
-    if (v.luke && !v.offen) for (const p of G.P) if (p.on === v.klappe && v.haus && v.haus.mal < .9 && p.pad.d) { if (!(v.zu > G.t)) { v.zu = G.t + 2; Sound.play('hurt'); pop(v.luke.x + 62, v.yo - 150, 'Zu! Erst sprühen!', '#fff', 30); } } else if (p.on === v.klappe && (p.pad.d && (Math.abs(p.vx) < 170 || p.slide < .15) || p.st)) { v.offen = 1; v.klappe.gone = 1; p.on = null; p.gr = false; p.vx *= .15; p.st = 0; p.slide = 0; Sound.play('crate'); Sound.play('check'); shake(5); burst(v.luke.x + 62, v.yo, 18, ['#ffe14a', '#fff', '#ffb01f'], { k: 'star', v: 340 }); }
+    if (v.luke && !v.offen) for (const p of G.P) if (p.on === v.klappe && v.haus && v.haus.mal < .9 && p.pad.d) { if (!(v.zu > G.t)) { v.zu = G.t + 2; Sound.play('hurt'); pop(v.luke.x + 62, v.yo - 150, 'Erst sprühen!', '#fff', 30, 1.8, 'dose'); } } else if (p.on === v.klappe && (p.pad.d && (Math.abs(p.vx) < 170 || p.slide < .15) || p.st)) { v.offen = 1; v.klappe.gone = 1; p.on = null; p.gr = false; p.vx *= .15; p.st = 0; p.slide = 0; Sound.play('crate'); Sound.play('check'); shake(5); burst(v.luke.x + 62, v.yo, 18, ['#ffe14a', '#fff', '#ffb01f'], { k: 'star', v: 340 }); }
     if (v.art === 'vulkan' && Math.random() < dt * 16) { const X = (v.x0 + v.x1) / 2, n = Math.random() < .2; part({ x: X + rand(-70, 70), y: v.rand + rand(20, 120), vx: rand(-16, 16), vy: rand(-170, -80), l: rand(.8, 1.7), r: n ? rand(9, 15) : rand(4, 7), c: n ? '#e8dfe6' : pick(['#ffe14a', '#fff', '#8ff0ff', '#ffb0e0']), k: n ? 'puff' : 'star' }); }
     if (v.fall && Math.random() < dt * 7) { const h = rand(260, 400); part({ x: v.fall + rand(-80, 50), y: v.yw - 6, vx: rand(-150, 60), vy: -h, g: 900, l: h / 450, r: rand(3, 6), c: pick(['#fff', '#bdf3ff', '#5fd9f0']), k: 'spray' }); }
   }

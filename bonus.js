@@ -9,12 +9,12 @@ Object.assign(Bau.prototype, {
   flug(n) { this.bahnen.push({ x: this.x, n }); return this; },                                              // n Sterne auf der Flugbahn hinter einer Schanze (probefahrt)
   spur(w, n = 8, h = 50) { return this.hug(80, h, n, (w - 160) / Math.max(1, n - 1)); },                     // n Sterne auf den nächsten w Einheiten
   turbo(dx) { return this.ent('turbo', dx); },
-  looping(dx, R = 165) { this.ent('looping', dx, undefined, { R }); for (let i = 1; i < 8; i++) { const a = i * TAU / 8; this.star(dx + Math.sin(a) * (R - 52), R + Math.cos(a) * -(R - 52)); } return this; },
+  looping(dx, R = 165) { this.ent('looping', dx, undefined, { R }); for (let i = 1; i < 6; i++) { const a = i * TAU / 6; this.star(dx + Math.sin(a) * (R - 52), R + Math.cos(a) * -(R - 52)); } return this; },
   wurf(dx, up = 1250, v = 0) { this.bahnen.push({ x: this.x + dx, n: 8 }); return this.ent('katapult', dx, undefined, { up, v }); },
   spritzer(up) { this.tief(150).bahnen.push({ x: this.x + 190, n: 9 }); return this.ent('katapult', 190, undefined, { up, v: 5 }); },      // hinter einer Schanze steht tiefer ein Elefant; sein Strahl trägt einen hoch über ihn hinweg
   uprail(dx, w, sl, h = 34) { return this.plat(dx, h, w, 'rail', { sl: -sl }); },               // Stange, die in Fahrtrichtung ansteigt und oben einfach aufhört
   treppe(n, b, h) { // Stufenset mit Handlauf: n Stufen, b breit, h hoch
-const v = x => 74 - (x / b - 1) * h; this.plat(b - 60, v(b - 60), (n - 1) * b + 50, 'rail', { sl: h / b }); for (let x = b - 20; x < n * b - 40; x += 62) this.star(x, v(x) + 38); for (let i = 0; i < n; i++) this.flat(b).tief(h); return this; },
+const v = x => 74 - (x / b - 1) * h; this.plat(b - 60, v(b - 60), (n - 1) * b + 50, 'rail', { sl: h / b }); for (let x = b - 20; x < n * b - 40; x += 2 * b) this.star(x, v(x) + 38); for (let i = 0; i < n; i++) this.flat(b).tief(h); return this; },
   gelaender(dx, w, sl, h = 74) { return this.plat(dx, h - sl * dx, w, 'rail', { sl }); }      // sl = Gefälle des Bodens darunter, h = Höhe über dem Boden
 });
 
@@ -22,7 +22,7 @@ const BONUS = {
   ost: {
     name: 'Inselflug', sub: 'Mit dem Drachen über Watt und Inseln', tempo: 1.88,
     build(b) {
-      let nr = 0; const ringe = (x, ...h) => { h.forEach((q, i) => b.ent('ring', x + i * 430, q)); return b; };
+      let nr = 0; const ringe = (x, ...h) => { h.forEach((q, i) => b.ent('ring', x + i * 430, q, { wert: 2 })); return b; };
       const watt = w => { b.mat = 'mud'; return b.flat(w); }, see = w => b.sea(w, 16);
       const insel = (name, w, h, fn) => { nr++; b.mat = 'sand'; b.slope(320, h * .55); b.mat = 'grass'; b.slope(260, h * .45); b.ent('insel', 90, undefined, { name, nr }); fn(w); b.flat(w); b.slope(260, -h * .45); b.mat = 'sand'; b.slope(340, -h * .55); };
       b.mat = 'grass'; b.zone({ mode: 'kite', bg: 'ost2', hot: 1 });
@@ -48,35 +48,38 @@ const BONUS = {
   dus: {
     name: 'Skatepark am Rhein', sub: 'Halfpipes, Loopings und Downhill', tempo: 1.22, zug: .6,
     build(b) {
+      // Bei hohem Tempo zeigen einzelne Sterne jeden Handlauf und jede Flugbahn.
+      b.sternAbstand = 250;
       b.mat = 'promenade'; b.zone({ mode: 'skate', bg: 'dus1', hot: 1 });
       b.d('laterne', 120).d('baum', 330, 0).turbo(420).flat(640).spur(520, 6).slope(520, -330).turbo(120).flat(420);
       for (let i = 0; i < 3; i++) b.spur(900, 6).mulde(900, 170).flat(130);                                   // Halfpipes
-      b.d('laterne', 100).kick(200, 90).flug(7).flat(900).gelaender(60, 1700, 0).row(90, 112, 25, 66).d('baum', 500, 1).d('laterne', 1100).flat(2100);
+      b.d('laterne', 100).kick(200, 90).flug(5).flat(900).gelaender(60, 1700, 0).row(90, 112, 25, 66).d('baum', 500, 1).d('laterne', 1100).flat(2100);
       b.turbo(140).looping(620).d('laterne', 1000).flat(1250);
       b.turbo(60).uprail(330, 1000, .27).row(370, 84, 16, 58, .27).arc(1400, 330, 520, 60, 7).d('laterne', 200).d('baum', 1500, 0).flat(2150);      // Uprail: bergauf grinden, oben fliegt man ab
-      b.slope(260, 110).flat(260).slope(260, -110).flat(200).spur(800, 6).mulde(1000, 210).flat(140).kick(220, 110).flug(8).gap(420, 'void').flat(500);
+      b.slope(260, 110).flat(260).slope(260, -110).flat(200).spur(800, 6).mulde(1000, 210).flat(140).kick(220, 110).flug(5).gap(420, 'void').flat(500);
       b.turbo(80).looping(520).looping(1080).flat(1400);                                                    // Doppel-Looping
       b.plat(0, 74, 1500, 'rail').plat(1580, 150, 1500, 'rail').plat(3160, 226, 1700, 'rail').row(30, 112, 22, 66).row(1610, 188, 22, 66).row(3190, 264, 25, 66).ent('ballon', 5200, 180).flat(5400);
       b.turbo(100).spur(460, 5).flat(460).treppe(18, 118, 48).turbo(120).flat(900);                          // riesiges Stufenset mit Handlauf
       for (let i = 0; i < 2; i++) b.spur(800, 5).mulde(800, 190).flat(90);
-      b.kick(220, 110).flug(8).flat(700);
+      b.kick(220, 110).flug(5).flat(700);
       // Downhill durch die Altstadt
       b.mat = 'pflaster'; b.zone({ mode: 'skate', bg: 'dus1', hot: 1 });
       const gasse = (w, v) => { for (let x = 100; x < w - 100; x += 178) b.d('haus', x, (v + Math.round(x / 178)) % 11, { gasse: 1 }); };
       b.turbo(100).flat(300); gasse(2600, 0); b.spur(2600, 9).roll(2600, 780, 60, 3);
-      b.kick(200, 100).tief(120).flug(8).roll(1500, 420).turbo(100); b.gelaender(120, 1500, .28).row(140, 90, 22, 62, -.28).roll(2000, 560); gasse(1900, 5); b.spur(1900, 7).roll(1900, 800, 70, 2);
-      b.kick(240, 130).tief(260).flug(9).gap(420, 'void').roll(1400, 420).flat(300).turbo(60).looping(520, 190).flat(1000);
-      gasse(3000, 3); b.spur(3000, 9).roll(3000, 1080, 110, 4).kick(240, 120).tief(200).flug(9).roll(1600, 520).flat(500);
+      b.kick(200, 100).tief(120).flug(5).roll(1500, 420).turbo(100); b.gelaender(120, 1500, .28).row(140, 90, 22, 62, -.28).roll(2000, 560); gasse(1900, 5); b.spur(1900, 7).roll(1900, 800, 70, 2);
+      b.kick(240, 130).tief(260).flug(5).gap(420, 'void').roll(1400, 420).flat(300).turbo(60).looping(520, 190).flat(1000);
+      gasse(3000, 3); b.spur(3000, 9).roll(3000, 1080, 110, 4).kick(240, 120).tief(200).flug(5).roll(1600, 520).flat(500);
       // Medienhafen
       b.mat = 'promenade'; b.zone({ mode: 'skate', bg: 'dus2', hot: 1 });
       b.d('baum', 200, 0).d('laterne', 420).turbo(500).flat(700).kick(200, 100).flug(5).gap(1900).plat(-1450, 0, 400, 'schiff', { ax: 0, ay: 10, T: 3 }).plat(-700, 10, 400, 'schiff', { ax: 0, ay: 10, T: 3, ph: .4 }).row(-1400, 56, 4, 80).arc(-980, 90, 260, 70, 5).row(-640, 66, 4, 80).flat(400);
-      b.wurf(300, 1300, 0).ent('ring', 760, 330).flat(1700).mulde(900, 180).flat(120).turbo(200).looping(700).looping(1220, 190).flat(1700).kick(240, 130).flug(9).flat(900);
+      b.wurf(300, 1300, 0).ent('ring', 760, 330).flat(1700).mulde(900, 180).flat(120).turbo(200).looping(700).looping(1220, 190).flat(1700).kick(240, 130).flug(5).flat(900);
       b.zone({ mode: 'foot', bg: 'dus2', hot: 1 }); b.goal(90).d('baum', 400, 0).d('laterne', 640).d('baum', 980, 1).flat(1500);
     }
   },
   atl: {
     name: 'Dune du Pilat', sub: 'Mit dem Sandboard die Riesendüne hinunter', tempo: 1.69,
     build(b) {
+      b.sternAbstand = 175;
       b.mat = 'sand'; b.zone({ mode: 'sand', bg: 'atl1', hot: 1 });
       b.d('ganiv', 130, 0).d('sign', 470).d('ganiv', 330, 1).flat(560).spur(1500, 7).slope(1500, -520).turbo(120).spur(2400, 8).roll(2400, 620, 90, 3);
       b.kick(240, 110).tief(170).flug(8).slope(1700, -560).flat(160).turbo(60).slope(520, 170).kick(200, 90).tief(280).flug(9).gap(760, 'void').slope(1500, -480);
@@ -85,7 +88,7 @@ const BONUS = {
       for (let i = 0; i < 3; i++) b.spur(900, 5).mulde(900, 180).tief(90).turbo(60).flat(140);
       b.wurf(120, 1350, 1).ent('ring', 640, 420).ent('ring', 1060, 300).tief(0).flat(400).roll(1700, 420).kick(220, 100).tief(140).flug(8).roll(900, 260);
       // der Steilhang
-      b.zone({ mode: 'sand', bg: 'atl1', hot: 1 }); b.d('ganiv', 60, 0).turbo(200).flat(360).spur(3400, 12).turbo(500).turbo(1700).slope(3400, -2300).turbo(100).flat(500).kick(280, 150).tief(300).flug(11).gap(1000, 'void').roll(1800, 520);
+      b.zone({ mode: 'sand', bg: 'atl1', hot: 1 }); b.d('ganiv', 60, 0).turbo(200).flat(360).spur(3400, 16).turbo(500).turbo(1700).slope(3400, -2300).turbo(100).flat(500).kick(280, 150).tief(300).flug(11).gap(1000, 'void').roll(1800, 520);
       b.spur(3000, 9).roll(3000, 700, 150, 4).kick(240, 120).tief(200).flug(9).slope(1500, -520).wurf(150, 1300, 1).ent('ring', 640, 400).flat(900).roll(1700, 330, 60, 2);
       // ausgleiten über das Wasser
       b.zone({ mode: 'sand', bg: 'atl2', hot: 1 }); b.turbo(60).slope(700, -110).spur(2400, 9).ent('whale', 900, undefined, { sea: 1 }).sea(2400, 16); b.mat = 'sand'; b.kick(260, 110).flug(8).d('ganiv', 550, 0).ent('parasol', 860, undefined, { v: 0 }).flat(1100);
@@ -207,7 +210,8 @@ function umzug(o) { // Bühne leeren und neu besetzen
 }
 const hinstellen = (p, x, y) => Object.assign(p, { x, y, vx: 0, vy: 0, f: 1, gr: false, on: null, croc: null, dash: 0, loop: null, tr: null, trick: 0, rot: 0, rv: 0, tilt: 0, st: 0, schirm: 0, duck: 0, bub: null, ko: 0, hurt: 0, boost: 0, spr: 0, gvy: 0, slope: 0, air: 0, mode: 'foot', trail: [], ghosts: [], innen: null, hp: Math.max(1, p.hp) });
 function bonusRein(tor) { // tor: das Tor im Hauptlevel, oder null beim Start von der Levelauswahl
-  if (tor) { G.haupt = { tor, P: G.P.map(p => ({ safe: p.safe, stark: p.stark, ...(G.id === 'kor' ? {hp:p.hp,blase:p.blase,lade:p.lade} : {}) })) }; for (const k of MERKEN) G.haupt[k] = G[k]; }
+  if (tor) { G.haupt = { tor, P: G.P.map(p => ({ safe: p.safe, stark: p.stark, hp: p.hp, ko: p.ko || p.bub?.ko || 0,
+    blase: p.blase, lade: p.lade })) }; for (const k of MERKEN) G.haupt[k] = G[k]; }
   const f = Save.d.bonus[G.id]; if (!f) { Save.d.bonus[G.id] = { s: 0, v: 0 }; Save.put(); } bonusNeu();
 }
 // Probefahrt mit halb gedrücktem Rechts über die ganze Strecke, unsichtbar beim Start: Wo sie abhebt, liegen die Sterne genau auf der Flugbahn, passend zum Tempo des Levels
@@ -228,7 +232,20 @@ function probefahrt(L) {
     if (neu) return probefahrt(L);
   }
   for (const s of L.stars) if (s.hug) { const w = W[bei(s.x)]; if (Math.abs(w.x - s.x) < 40 && w.luft && L.ground(s.x, 0) - w.y > 24) Object.assign(s, { y: hoch(s.x) - 52, hug: 0, fl: 0, bahn: 1 }); }
-  for (const b of L.bahnen) { let i = bei(b.x); while (i < W.length && !W[i].luft && W[i].x < b.x + 200) i++; let j = i; while (j < W.length - 1 && W[j].luft) j++; const a = W[i].x + 70, z = W[j].x - 50, n = Math.min(b.n, Math.floor((z - a) / 76) + 1); for (let k = 0; k < n; k++) { const x = lerp(a, z, n > 1 ? k / (n - 1) : .5); if (L.raw(x) - hoch(x) + 52 < 58) continue; L.stars.push({ x, y: hoch(x) - 52, bahn: 1 }); } }
+  for (const b of L.bahnen) {
+    let i = bei(b.x);
+    while (i < W.length && !W[i].luft && W[i].x < b.x + 200) i++;
+    if (i >= W.length) continue;
+    let j = i;
+    while (j < W.length - 1 && W[j].luft) j++;
+    const a = W[i].x + 70, z = W[j].x - 50, n = Math.min(b.n, Math.floor((z - a) / 76) + 1);
+    for (let k = 0; k < n; k++) {
+      const x = lerp(a, z, n > 1 ? k / (n - 1) : .5), y = hoch(x) - 52;
+      // Eine bereits auf die Flugbahn gerückte Bodenspur hat Vorrang.
+      if (L.raw(x) - y < 58 || L.stars.some(s => Math.hypot(s.x - x, s.y - y) < 34)) continue;
+      L.stars.push({ x, y, bahn: 1 });
+    }
+  }
 }
 // Beim Abheben gleiten die Sterne der Flugbahn sanft auf die Bahn, die man wirklich fliegt (schneller, gebremst oder mit Absprung)
 function flugsterne(p, dt) {

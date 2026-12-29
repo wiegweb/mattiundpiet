@@ -46,13 +46,26 @@ const Tauchen = (() => {
       const x=460+i*343+52*j;
       L.schwarm.push({x,y:lerp(Math.max(208,dach(x)+30),grund(x)-59,.23+.5*hash(i))+(j%3-1)*21,f:i%2?1:-1,v:18});
     }
-    for(let x=420;x<L.goalX;x+=114) {
-      const y=clamp(347+143*Math.sin(x/290),Math.max(201,dach(x)+63),grund(x)-95);
-      if(!L.tiere.some(o=>Math.abs(x-o.x)<86)) L.stars.push({x,y});
-    }
-    // Sternbogen unter dem ersten Drachenkopf zeigt den freien Weg.
-    L.stars=L.stars.filter(s=>s.x<2420 || s.x>3050);
-    for(let i=0;i<7;i++) L.stars.push({x:2440+96*i,y:367+177*Math.sin(Math.PI*i/6)});
+    // Nach der ersten Welle weisen die Sterne durch die Lücken im Riff.
+    // Die flachen Bögen sind vom Wasserspiegel aus beim Luftholen erreichbar.
+    for(const [x,y] of [
+      [420,403],[595,454],[770,373],[920,235],[1070,178],[1250,179],
+      [1420,254],[1590,232],[1770,179],[1960,173],[2160,179],
+      [2300,281],[2440,372],[2540,453],[2632,531],[2730,565],[2828,552],[2930,468],[3040,300],
+      [3160,178],[3440,172],[3740,179],
+      [3900,294],[4050,420],[4200,459],[4330,435],[4480,391],[4610,290],
+      [4770,179],[4980,173],[5220,179],
+      [5350,293],[5480,380],[5630,419],[5770,461],[5920,435],[6050,383],[6170,241],
+      [6280,179],[6520,173],[6750,179],
+      [6900,327],[7060,377],[7200,419],[7330,429],[7470,396],[7600,329],
+      [7730,178],[7980,178],
+      [8100,318],[8230,386],[8400,362],[8520,430],[8650,548],[8800,475],
+      [8910,283],[9010,179],[9230,173],[9470,179],
+      [9640,307],[9810,363],[9940,384],[10070,453],[10200,413],[10350,355],[10480,292],
+      [10580,179],[10850,173],[11130,179],
+      [11240,317],[11400,371],[11550,401],[11695,456],[11820,428],[11960,363],[12095,329],
+      [12220,179],[12480,173]
+    ]) L.stars.push({x,y});
     G.P.forEach((p,i)=>{
       hinstellen(p,223-72*i,260+104*i);
       Object.assign(p,{mode:'dive',hp:HPM(p),stark:0,inv:0,ko:0});
@@ -74,7 +87,7 @@ const Tauchen = (() => {
   }
   function atmen(p,dt) {
     const q=p.tauch;
-    const vor=q.oben; q.oben=p.y-29*SIZE[p.who] < welle(p.x,G.t); if(q.oben!==vor) q.seit=G.t;
+    const vor=q.oben; q.oben=p.y-29*SIZE[p.who] < welle(p.x,G.t)+(vor?7:0); if(q.oben!==vor) q.seit=G.t;
     if(q.oben) {
       q.luft=Math.min(maxLuft,q.luft+dt*maxLuft/fuellzeit);
       if(q.luft>maxLuft-1e-8) q.luft=maxLuft;
@@ -131,6 +144,13 @@ const Tauchen = (() => {
     if(t) o.angriff+=dt;
     if(t>1.6) {o.angriff=0;o.ruhe=1.35;}
   }
+  // Ein kurzer Tipp ist ein kleiner Flossenschlag, Halten baut Schub auf.
+  // Gegensteuern bremst schneller als Loslassen. Alle Zeiten gelten in Sekunden.
+  function flosse(v,ziel,dt) {
+    if(!ziel) return Math.abs(v)<1 ? 0 : v*Math.exp(-3.35*dt);
+    const rate=v*ziel<0 ? 9 : 4.85;
+    return lerp(v,ziel,1-Math.exp(-rate*dt));
+  }
   function schritt(dt) {
     G.t+=dt;
     if(G.st==='win') {
@@ -151,18 +171,17 @@ const Tauchen = (() => {
       s.x+=dt*s.f*s.v; s.v=lerp(s.v,18,dt*1.6);
     }
     for(const p of G.P) {
-      const q=p.tauch, a=p.pad, dx=a.r-a.l, dy=a.d-a.j, v=365/Math.max(1,Math.hypot(dx,dy));
+      const q=p.tauch, a=p.pad, dx=a.r-a.l, dy=a.d-a.j;
+      schildLaden(p,dt);
       p.inv-=dt; p.hurt=Math.max(0,p.hurt-dt);
-      q.zug+=dt*(q.luft===0?3:dx||dy?13:6);
-      // Kräftiger erster Flossenschlag, langes Ausgleiten, kurzes Gegensteuern zum Abbremsen.
-      const zug=(alt,richtung)=>{
-        const reaktion=!richtung?3.9:alt*richtung<0?8.6:5.7;
-        return lerp(alt,v*richtung,1-Math.exp(-reaktion*dt));
-      };
-      p.vx=zug(p.vx,dx); p.vy=zug(p.vy,dy);
-      const x=p.x+(tempo+p.vx)*dt;
-      p.x=clamp(x,cx+130,cx+VW-55);
-      if(p.x!==x) p.vx=0;
+      q.schub=dx||dy ? Math.min(1,(q.schub||0)+dt/.16) : 0;
+      const v=365*(.55+.45*q.schub)/Math.max(1,Math.hypot(dx,dy));
+      p.vx=flosse(p.vx,v*dx,dt); p.vy=flosse(p.vy,v*dy,dt);
+      q.zug+=dt*(q.luft===0?3:5+8*Math.hypot(p.vx,p.vy)/365);
+      // Vor dem Bildrand ausgleiten. Auch auf dem Handy bleibt Zeit zum Ausweichen.
+      const links=cx+124,rechts=cx+VW-Math.min(270,VW*.30),x=p.x+tempo*dt;
+      p.vx=clamp(p.vx,Math.min(0,(links-x)*6),Math.max(0,(rechts-x)*6));
+      p.x=clamp(x+p.vx*dt,links,rechts);
       // Strömung führt am gewölbten Fels entlang, ohne am linken Bildrand festzustecken.
       const oben=Math.max(spiegel-7,decke(p.x)+36,decke(p.x-68)+24,decke(p.x+21)+26);
       const unten=Math.min(grund(p.x)-38,grund(p.x-73)-35,grund(p.x+18)-30);
@@ -172,7 +191,8 @@ const Tauchen = (() => {
       atmen(p,dt);
       for(const o of L.tiere) kontakt(p,o);
       for(const s of L.stars) if(!s.got && Math.hypot(s.x-p.x,s.y-p.y)<51) {
-        s.got=true; addStars(p,1); Sound.play('star');
+        s.got=true; addStars(p,2); Sound.play('star');
+        q.fund={x:s.x,y:s.y,t:G.t};
       }
     }
     if(!L.hinweis && G.P.some(p=>p.x>8730)) { L.hinweis=true; UI.hint('Jetzt tief Luft holen!'); }
@@ -205,6 +225,13 @@ const Tauchen = (() => {
     c.save(); if(p.inv>0 && Math.floor(G.t*10)%2) c.globalAlpha=.54;
     put(c,p.who==='matti'?'tm':'tp',p.x,p.y+(q.oben?4*Math.sin(G.t*3.2+p.x*.01):0),n,SIZE[p.who]*.98,1,n<8?clamp(p.vy/900,-.12,.12):0);
     c.restore();
+    if(q.fund && G.t-q.fund.t<.55) {
+      const f=(G.t-q.fund.t)/.55, {x,y}=q.fund;
+      c.save(); c.globalAlpha=1-f*f;
+      glow(c,x,y,43*(1+f),'#ffe75c',.75);
+      schrift(c,'+2',x,Math.max(134,y-35-42*f),30,'#ffe14a');
+      c.restore();
+    }
     const u=(G.t-q.treffer)/1.08;
     if(u>=0 && u<1) {
       c.save(); c.globalAlpha=1-u*u;

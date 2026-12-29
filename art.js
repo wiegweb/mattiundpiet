@@ -41,13 +41,13 @@ function glow(c, x, y, r, col, a = 1) {
 // ---------- Matti & Piet ----------
 const CS = .556;                    // Sprite-Pixel → Welteinheiten
 const OUTFITS = [   // kraft: herz = ein Herz mehr, flink = 15 % schneller und 15 % höher, sprung = 15 % schneller und 50 % höher, hops = 20 % höher, zeit = Gegner und Geschosse 15 % langsamer, wirbel = Säbeltornado (Krafttaste zweimal schnell), segel = mit dem Umhang gleiten (Springen halten), start = Heldenflug (dreimal springen)
-  { id: 'none', n: 'Alltag', cost: 0 }, { id: 'pirate', n: 'Pirat', cost: 360, kraft: ['wirbel'] },
-  { id: 'knight', n: 'Ritter', cost: 500, kraft: ['herz'] }, { id: 'hero', n: 'Superheld', cost: 720, kraft: ['flink', 'start'] }, { id: 'ninja', n: 'Ninja', cost: 1080, kraft: ['sprung', 'zeit'] }, { id: 'batman', n: 'Batman', cost: 1080, kraft: ['herz', 'hops', 'segel'] }
+  { id: 'none', n: 'Alltag', cost: 0 }, { id: 'pirate', n: 'Pirat', cost: 350, kraft: ['wirbel'] },
+  { id: 'knight', n: 'Ritter', cost: 500, kraft: ['herz'] }, { id: 'hero', n: 'Superheld', cost: 700, kraft: ['flink', 'start'] }, { id: 'ninja', n: 'Ninja', cost: 1000, kraft: ['sprung', 'zeit'] }, { id: 'batman', n: 'Batman', cost: 1000, kraft: ['herz', 'hops', 'segel'] }
 ];
 const SPEZ = [   // Extras aus dem Kleiderschrank, zusätzlich zu Turbo-Sprint und Croc-Wurf; nach Preis sortiert
-  { id: 'gleit', n: 'Gleitschirm', t: 'Springen halten', cost: 180 }, { id: 'drei', n: 'Dreifachsprung', t: 'Dreimal springen', cost: 220 },
-  { id: 'stampf', n: 'Donnerstampfer', t: 'Im Sprung ▼ drücken', cost: 290 }, { id: 'magnet', n: 'Sternenmagnet', t: 'Zieht Sterne an', cost: 330 },
-  { id: 'schild', n: 'Schutzblase', t: 'Hält einen Treffer ab', cost: 430 }
+  { id: 'gleit', n: 'Gleitschirm', t: 'Springen halten', cost: 150 }, { id: 'drei', n: 'Dreifachsprung', t: 'Dreimal springen', cost: 200 },
+  { id: 'stampf', n: 'Donnerstampfer', t: 'Im Sprung ▼ drücken', cost: 250 }, { id: 'magnet', n: 'Sternenmagnet', t: 'Zieht Sterne an', cost: 300 },
+  { id: 'schild', n: 'Schutzblase', t: 'Hält einen Treffer ab', cost: 400 }
 ];
 const WEIT = {   // einmal gekauft, für immer dabei; braucht keinen Platz
   matti: { id: 'weitm', n: 'Langer Sprint', t: 'Sprintet viel weiter', cost: 300 }, piet: { id: 'weitp', n: 'Weitwurf', t: 'Croc fliegt viel weiter', cost: 300 }

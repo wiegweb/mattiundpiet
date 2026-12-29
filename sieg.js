@@ -52,11 +52,29 @@
     ende(); Sound.play('pop');
   }
   Object.assign(UI, {
-    siegLaden() { for (const d of [`kristall_${G.L.D.gem}`, 'halbherz']) new Image().src = bild(d); },      // schon beim Zieleinlauf holen
+    // Sechs Reisewelten, sechs Kristalle. In der Burg feiern wir alle zusammen.
+    sonnenkreis(c, x, y, s, t = 0) {
+      put(c, 'ypokal', x, y, 0, 1.95 * s);
+      for (let i = 0; i < GEM.length; i++) {
+        const a = i * TAU / GEM.length + t, X = x + s * 122 * Math.cos(a), Y = y + s * 122 * Math.sin(a);
+        glow(c, X, Y, s * 59, GEM[i][0], .85);
+        put(c, 'gem', X, Y, i, 1.04 * s);
+      }
+    },
+    siegLaden() {
+      if (G.id !== 'boss') new Image().src = bild(`kristall_${G.L.D.gem}`);
+      new Image().src = bild('halbherz');
+    },      // schon beim Zieleinlauf holen
     result() {
-      const D = G.L.D, it = G.items.filter(Boolean).length, md = MEDAL[G.med]; $('e-gb').src = bild(`kristall_${D.gem}`); $('e-h').src = bild('halbherz'); $('hud').classList.remove('sieg'); $('e-si').replaceChildren(this.sternBild(160)); $('e-ui').replaceChildren(this.sym('yuhr', 0, 90)); $('e-m').replaceChildren(this.sym('ymed', G.med, 150)); $('e-pi').replaceChildren(this.sym('ypokal', 0, 80)); $('e-pz').textContent = zahl(G.punkte);
+      const D = G.L.D, it = G.items.filter(Boolean).length, md = MEDAL[G.med];
+      if (G.id === 'boss') {
+        const cv = mk(512, 448);
+        this.sonnenkreis(cv.getContext('2d'), 256, 224, 1.5);
+        $('e-gb').src = cv.toDataURL();
+      } else $('e-gb').src = bild(`kristall_${D.gem}`);
+      $('e-h').src = bild('halbherz'); $('hud').classList.remove('sieg'); $('e-si').replaceChildren(this.sternBild(160)); $('e-ui').replaceChildren(this.sym('yuhr', 0, 90)); $('e-m').replaceChildren(this.sym('ymed', G.med, 150)); $('e-pi').replaceChildren(this.sym('ypokal', 0, 80)); $('e-pz').textContent = zahl(G.punkte);
       $('e-d').replaceChildren(...[0, 1, 2].map(i => { const s = this.sym(D.item, 0, 90); s.className = 'pop' + (G.items[i] ? ' hat' : ''); return s; })); $('e-wer').replaceChildren(...(G.tausch ? [this.gesicht(G.P[0].who)] : []));
-      $('e-h').hidden = true; $('e-p').hidden = G.platz !== 1; $('e-t').textContent = `${G.tausch ? NAMES[G.P[0].who] + ': ' : ''}Kristall gerettet! ${G.stars} Sterne, ${it} von 3 ${D.itemName}, Zeit ${zeit(G.time)}, ${md[0]}medaille, ${zahl(G.punkte)} Punkte${G.neuHerz ? ', ein halbes Herz mehr für immer' : ''}`;
+      $('e-h').hidden = true; $('e-p').hidden = G.platz !== 1; $('e-t').textContent = `${G.tausch ? NAMES[G.P[0].who] + ': ' : ''}${G.id === 'boss' ? 'Grummel besiegt!' : 'Kristall gerettet!'} ${G.stars} Sterne, ${it} von 3 ${D.itemName}, Zeit ${zeit(G.time)}, ${md[0]}medaille, ${zahl(G.punkte)} Punkte${G.neuHerz ? ', ein halbes Herz mehr für immer' : ''}`;
       E.classList.remove('tafelda', 'knoepfe'); for (const e of E.querySelectorAll('.pop')) e.classList.remove('da'); T = []; this.ergZeigen(1); ruhig() ? ende() : feier();
     },
     ergZeigen(neuesBild) { $('e-ki').replaceChildren(this.sternBild(110)); kaufZahl(); this.show('erg'); if (!F.an) { F.an = 1; F.zeit = 0; requestAnimationFrame(malen); } if (!neuesBild) ende(); },

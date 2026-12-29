@@ -8,7 +8,7 @@ Bau.prototype.pinienwald = function () {
     -1890, -1550, -1260, -1010, -730, -480, -250]), 20, 1560, 1740, 2050, 2390, 2650, 2860].entries()) {
     baum(hinten, dx, i % 3, .71 + .42 * hash(i + 8), i % 2 ? -1 : 1);
   }
-  for (const [i, dx] of [...(zweite ? [-2030,-1280,-530] : [-4320,-3330,-2430,-1540,-910,-210]), 439,1165,1760,...(zweite ? [2690] : [])].entries()) {
+  for (const [i, dx] of [...(zweite ? [-2450,-1080,-130] : [-4320,-3330,-2430,-1540,-910,-210]), 439,1165,1760,...(zweite ? [2690] : [])].entries()) {
     baum(vorn, dx, (i + 1) % 3, 1.06 + .24 * hash(40 + i), i % 2 ? 1 : -1);
   }
   // Griffpunkte auf der Rinde der vier Pinien, abhängig von der Neigung des gezeichneten Stamms.
@@ -38,34 +38,83 @@ function pinienBild(c, wald, vorn, x0, x1) {
   c.restore();
 }
 
+// Die Schuppen der Pinienborke folgen der Krümmung und werden zur Krone hin kleiner.
+// Satz aus vier Farbflächen pro Baumhöhe. Beim Schwingen wird nichts neu ausgewürfelt.
+const rindenBilder = new Map();
+function rindenBild(h) {
+  if (rindenBilder.has(h)) return rindenBilder.get(h);
+  const schichten = ['#763620','#d67a3b','#592c21','#fbb664'].map(farbe=>[new Path2D(),farbe]);
+  let k=Math.round(h*27);
+  const zufall=()=>hash(++k);
+  function borke(a,b,reihen,laenge) {
+    function punkt(t,u) {
+      const r=1-t, f=(q,i)=>r*r*r*q[i]+3*r*r*t*q[i+2]+3*r*t*t*q[i+4]+t*t*t*q[i+6];
+      return [lerp(f(a,0),f(b,0),u),lerp(f(a,1),f(b,1),u)];
+    }
+    for(let i=0;i<reihen;i++) {
+      let t=-zufall()*laenge;
+      while(t<1) {
+        const l=laenge*(.5+zufall()), u=(i+.28+zufall()*.45)/reihen, d=(.37+zufall()*.13)/reihen;
+        const P=(x,y)=>punkt(t+l*x,u+d*y);
+        const fleck=schichten[+(zufall()>.2+u*.72)][0];
+        fleck.moveTo(...P(0,-.8)); fleck.lineTo(...P(.4,-1)); fleck.lineTo(...P(.5,-.6));
+        fleck.lineTo(...P(.97,-.9)); fleck.lineTo(...P(.8,.7)); fleck.lineTo(...P(.3,.94));
+        fleck.lineTo(...P(.34,.3)); fleck.closePath();
+        const riss=schichten[2][0];
+        riss.moveTo(...P(.18,.7)); riss.lineTo(...P(.4,.55)); riss.lineTo(...P(.84,.9));
+        riss.lineTo(...P(.49,.08)); riss.closePath();
+        if(zufall()>u*.68+.2) {
+          const licht=schichten[3][0];
+          licht.moveTo(...P(.14,-.7)); licht.lineTo(...P(.46,-.91));
+          licht.lineTo(...P(.74,-.55)); licht.lineTo(...P(.48,-.38)); licht.closePath();
+        }
+        t+=l*.88;
+      }
+    }
+  }
+  borke([-401,h+3,-370,h-12,-362,h-22,-357,h-58],[-275,h+4,-303,h-12,-312,h-26,-311,h-58],9,.44);
+  borke([-361,h-40,-347,h*.43,-295,44,-185,-30],[-313,h-46,-294,h*.47,-239,-14,-109,7],6,36/(h+155));
+  borke([-211,-11,-173,-36,-134,-58,-103,-114],[-167,20,-158,-22,-136,-44,-91,-105],3,.2);
+  borke([-146,-21,-92,-19,-83,3,44,-17],[-146,6,-85,9,-44,25,48,-7],3,.18);
+  rindenBilder.set(h,schichten);
+  return schichten;
+}
+
 // Der Aufhängepunkt bleibt unabhängig vom Pendelwinkel auf dem festen Ast.
 function windpinie(c,e) {
   const {f,h}=e.pinie;
   c.save(); c.translate(e.x,e.y); c.scale(f,1);
   // Die Krone wächst mit dem Wind. Der geschwungene Stamm wurzelt am Rand der Düne.
-  c.save(); c.translate(-201,92); c.rotate(.39);
-  c.beginPath(); c.rect(-220,-620,540,423); c.clip();
+  c.save(); c.translate(-198,92); c.rotate(.39);
+  c.beginPath(); c.rect(-220,-620,540,400); c.clip();
   put(c,'pinie',0,0,1,.94); c.restore();
-  const stamm = pa(`M-404 ${h+10} Q-368 ${h-5} -361 ${h-40}
-    C-347 ${h*.43} -295 44 -185 -30 Q-146 -56 -83 -145
-    L-70 -135 Q-109 -82 -137 -34 Q-146 -18 -124 -19
-    C-92 -18 -83 3 43 -18 L48 -7 Q-44 25 -109 7
-    C-239 -14 -294 ${h*.47} -313 ${h-46} Q-311 ${h-9} -266 ${h+12}Z`);
-  toon(c,[[stamm,lg(c,-370,0,-128,72,'#633726','#ac5930','#d68542','#874028')]],5);
+  // Offene Kontur an der Gabelung, damit keine Schnittkante durch den Kronenansatz läuft.
+  const stamm = pa(`M-89 -107 Q-109 -82 -137 -34 Q-146 -18 -124 -19
+    C-92 -18 -77 3 43 -18 Q50 -12 47 -6 Q-44 25 -109 7
+    C-239 -14 -294 ${h*.47} -313 ${h-46}
+    Q-311 ${h-15} -274 ${h+1} L-311 ${h-2} Q-325 ${h-8} -330 ${h-14}
+    L-317 ${h+6} L-359 ${h+7} L-348 ${h-16} Q-371 ${h+4} -404 ${h+7}
+    Q-370 ${h-9} -361 ${h-40}
+    C-347 ${h*.43} -295 44 -185 -30 Q-147 -56 -104 -114`);
+  toon(c,[[stamm,lg(c,-370,0,-128,72,'#6e3826','#b45c2f','#bc6931','#8d4625')]],4);
   c.save(); c.clip(stamm);
-  for(let i=0;i<10;i++){
-    c.strokeStyle=i%3?'#5c322b91':'#fac16e99'; c.lineWidth=3+i%3;
-    c.stroke(pa(`M${-373+i*7} ${h+2} Q${-345+i*4} ${h*.15} ${-165+i*4} ${-43+i*7}`));
-  }
-  for(let i=0;i<5;i++){
-    c.strokeStyle=i%2?'#733623':'#e19957';c.lineWidth=2+i%3;
-    c.stroke(pa(`M${-232+i*13} ${33-i*5} Q${-134+i*4} -52 ${-83+i*3} -143`));
-  }
-  c.strokeStyle='#72331c'; c.lineWidth=3;
-  c.stroke(pa('M-196 14 Q-161 -19 -114 -7 T32 -9 M-158 -19 L-135 -26 M-78 3 L-42 6'));
-  ln(c,'#eeaa5e',4,-212,18,-176,-6,-123,-13,-81,-3,-9,-6,38,-13);
+  for(const [pfad,farbe] of rindenBild(h)) { c.fillStyle=farbe; c.fill(pfad); }
+  c.fillStyle='#ffbc6a91';
+  c.fill(pa(`M-384 ${h+2} Q-350 ${h-28} -351 ${h-59} Q-353 ${h-20} -368 ${h-5}Z
+    M-343 ${h+4} Q-331 ${h-23} -330 ${h-75} Q-320 ${h-17} -332 ${h+2}Z
+    M-138 -19 Q-109 -17 -90 -10 L-121 -10Z`));
+  c.fillStyle='#44252b8a';
+  c.fill(pa(`M-315 ${h-56} C-294 ${h*.47} -239 -14 -109 7 Q-44 25 48 -7 L55 -16
+    Q-42 10 -109 -1 C-236 -29 -315 ${h*.44} -315 ${h-56}Z`));
+  toon(c,[[el(-181,-6,10,5,-.6),'#b3622b'],[el(-182,-6,5,2,-.6),'#56241e']],1.6);
   c.restore();
-  for(let i=-1;i<=1;i++) for(const [w,col] of [[13,INK],[8,'#ffbc32']]) ln(c,col,w,i*9-4,-12,i*9+2,9);
+  if (e.lift) {
+    toon(c,[[rr(-122,-17,244,20,5),'#8f4324']],3);
+    ln(c,'#f5b960',5,-116,-12,116,-12);
+    for(const x of [-62,62]) for(let i=-1;i<=1;i++) {
+      toon(c,[[rr(x+i*7-4,-20,8,27,4),'#f5b441']],2);
+    }
+  } else for(let i=-1;i<=1;i++) for(const [w,col] of [[13,INK],[8,'#ffbc32']]) ln(c,col,w,i*9-4,-12,i*9+2,9);
   c.restore();
 }
 
@@ -73,6 +122,7 @@ function windpinie(c,e) {
 function griff(stamm, richtung) { return { x: stamm.x - richtung * 43, y: stamm.y }; }
 
 // Zwei Treffer, einer je Landung. Der Zapfenhut bleibt auch beim freundlichen Abschied auf.
+const ZAPFI_ZIEL = .48, ZAPFI_FLUG = .56;
 WESEN.zapfi = { b: 'z', stern: 6, einzeln: true };
 E.zapfi = {
   u(e, dt) {
@@ -96,9 +146,12 @@ E.zapfi = {
       if (e.zeit > 0) return;
       if (e.gehuepft && dist < 460) {
         // Das Ziel steht vor dem Absprung fest. Wer ausweicht, kann gleich zurückspringen.
-        e.zx = clamp(p.x + clamp(p.vx * .8, -305, 305), von + 80, bis - 80);
+        // Vorwarnung und Flug dauern zusammen länger als eine Sekunde.
+        // Der Ninja verlangsamt Zapfi. Das Kind läuft dabei ungebremst weiter.
+        const vorlauf = (ZAPFI_ZIEL + ZAPFI_FLUG) / (G.zl || 1);
+        e.zx = clamp(p.x + clamp(p.vx * vorlauf, -510, 510), von + 55, bis - 55);
         e.zy = G.L.raw(e.zx);
-        phase('ziel', .48); Sound.tone({ f: 280, f2: 720, t: .38, v: .07, type: 'triangle' });
+        phase('ziel', ZAPFI_ZIEL); Sound.tone({ f: 280, f2: 720, t: .38, v: .07, type: 'triangle' });
       } else {
         const d = Math.sign(p.x - e.x) || e.f;
         e.stamm += staemme[e.stamm + d] ? d : -d;
@@ -107,7 +160,7 @@ E.zapfi = {
         Sound.play('jump');
       }
     } else if (e.z === 'ziel') {
-      if (e.zeit <= 0) sprung('sturz', { x: e.zx, y: e.zy }, .56, 83);
+      if (e.zeit <= 0) sprung('sturz', { x: e.zx, y: e.zy }, ZAPFI_FLUG, 83);
     } else if (e.z === 'taumel' || e.z === 'au') {
       if (e.z === 'taumel') {
         bounceOn(e, 40, 84, 750, q => {
