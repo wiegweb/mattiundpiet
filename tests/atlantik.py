@@ -31,17 +31,17 @@ p.wait_for_function("UI.cur==='title'")
 # Einkauf per Touch für beide Kinder und über einen Neustart hinweg.
 ev("""async () => {
     await loadImg('vor', 'fig/vorschau.webp');
-    UI.hs = true; Save.d.bank = 2499; UI.hut('matti');
+    UI.hs = true; Save.d.bank = 1199; UI.hut('matti');
 }""")
 # Der pulsierende Kaufknopf bewegt sich sonst auch bei der Stabilitätsprüfung.
 p.add_style_tag(content='#k-ja { animation: none !important }')
 extra = p.locator('#hutliste button').last
 assert extra.locator('span').text_content() == 'Zweites Extra'
-assert extra.locator('em').get_attribute('aria-label') == '2500 Sterne'
+assert extra.locator('em').get_attribute('aria-label') == '1200 Sterne'
 extra.tap(timeout=3000)
 assert p.locator('#k-ja').is_disabled()
 p.locator('#k-nein').tap()
-ev("Save.d.bank = 2500; UI.hut('piet')")
+ev("Save.d.bank = 1200; UI.hut('piet')")
 extra.tap()
 p.locator('#k-ja').tap()
 assert ev("Save.load(); Save.d.slot2 && Save.d.bank === 0")

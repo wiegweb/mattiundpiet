@@ -1,11 +1,18 @@
-# Matti & Piet · Abnahme der Fassung `pruef1`
+# Matti & Piet · Abnahme der Fassung `abenteuer2`
 
-Diese Prüfung vergleicht den Spielstand im Repository mit [5605446](https://github.com/wiegweb/mattiundpiet/commit/5605446170d917c807de5d6813d40d0e42366df9). Zuerst haben die Fachrollen für Physik, Gameplay, Leveldesign, Art Direction, Umgebung und 2D/UI die Spielwege überarbeitet. Danach haben unabhängige Prüfer Bild, Spielphysik und Bedienung kontrolliert.
+Vergleich mit [84c6f63](https://github.com/wiegweb/mattiundpiet/commit/84c6f631ff9c99ef6b3603dc3f9d5a20e3992969). Die erste Prüfrunde übersah unter anderem die fehlenden Wolkenbilder und die fehlenden Gegnerkarten. Im zweiten Durchgang fanden die Prüfer zusätzlich ein zu breites Bambusfloß in Thailand und verspätete Hinweise im Koop. Die neuen Tests kontrollieren deshalb auch die gezeichneten Pixel und lassen den zweiten Bruder vorauslaufen.
 
 ## Wo lohnt sich ein Probespiel?
 
 | Stelle | Erwartetes Verhalten |
 |---|---|
+| Gewitterburg | Im ersten Kampf auf Grummel springen, sobald ihm schwindelig ist. Mit einem Herz flieht er über die Wolken. Im Finale hat er wieder volle Herzen. Bodenwellen überspringen, dann auf den großen Stern springen. Zwei gleichzeitige Treffer kosten ihn ein Herz. |
+| Düsseldorf | Die drei zuvor unsichtbaren Wolken tragen bis zum Rand. Das Skateboard fährt 30 % schneller. Im Medienhafen kurz vor dem Ende beider Fähren springen. |
+| Korsika, Wahlwege | Im Wald unten durchlaufen oder über die Stege zum Ring springen. Über Kiesel liegt eine Kiste. Am Meer führt der obere Weg zum Ring über der Sandbank. Die zwölf Eidechsen flüchten ohne Stein. |
+| Verstecke | Im Leuchtturm den unteren und den bewegten Tritt aktivieren. In der Höhle hinter dem Wasserfall beide Glühwürmchen berühren. Die Hauptwege bleiben offen. |
+| Thailand | Alle neun Affen rennen bei Annäherung los und verschwinden in einer Palme. Die Bambusplattformen enden an der sichtbaren Kante. |
+| Infokarten | Das Intro zeigt die sechs Gegner. Vor Hopsi, Zapfi und Kiesel erscheint je eine Karte, auch wenn der zweite Bruder vorausläuft. Nach dem Lesen bleibt sie gespeichert. |
+| Schaukeln | Teller und Bretter sind einschließlich ihrer Standfläche um 30 % verbreitert. |
 | Erster Aufruf | Die Illustration zeigt die Drehung ins Querformat. Das × oben rechts schließt sie sofort. Ohne Eingabe verschwindet sie nach fünf Sekunden. |
 | Atlantik, Campingplatz | Auf der oberen Route zwischen den Pinien schwingen. Seil und Sitz bleiben beim Richtungswechsel verbunden. Jeder der beiden Zapfis zielt auf die voraussichtliche Landestelle. Nach der Markierung kann man ausweichen und beim Taumeln kontern. |
 | Atlantik, Geheimbunker | Ohne Farbe geht es oben weiter. Unten zeigt der Hinweis die fehlende Spraydose. Die Dose vor dem Bunker holen und am Pfeil sowie bei „Psssst!“ jeweils ↓ drücken. |
@@ -18,19 +25,19 @@ Diese Prüfung vergleicht den Spielstand im Repository mit [5605446](https://git
 
 ## Sterne und Preise
 
-Die Tabelle zählt die festen Sternplätze der Hauptstrecke und den Wert ihrer Ringe. Sie enthält weder Gegnerbelohnungen noch Bonussterne. Die Gewitterburg ist als kurzer Endkampf separat bewertet.
+Die Tabelle zählt die festen Sternplätze der Hauptstrecke und den Wert ihrer Ringe. Sie enthält weder Gegnerbelohnungen noch Bonussterne. Die Gewitterburg ist mit ihren beiden Kämpfen separat bewertet.
 
 | Welt | Bisher mit Ringen | Jetzt feste Sterne | Jetzt mit Ringen | Speicherpunkte auf Mittel |
 |---|---:|---:|---:|---:|
-| Ostfriesland | 329 | 334 | 367 | 2 |
-| Düsseldorf | 352 | 355 | 358 | 2 |
-| Atlantikküste | 647 | 349 | 382 | 4 |
-| Korsika | 351 | 355 | 355 | 5 |
-| Lanzarote | 257 | 345 | 354 | 2 |
-| Thailand | 437 | 345 | 357 | 2 |
+| Ostfriesland | 367 | 334 | 367 | 2 |
+| Düsseldorf | 358 | 353 | 356 | 2 |
+| Atlantikküste | 382 | 349 | 382 | 4 |
+| Korsika | 355 | 368 | 377 | 5 |
+| Lanzarote | 354 | 345 | 354 | 2 |
+| Thailand | 357 | 345 | 357 | 2 |
 | Gewitterburg | 100 | 100 | 100 | 2 |
 
-Die Spanne zwischen den sechs Reiseleveln liegt damit bei 28 Sternen. Die Hälfte der festen Sterne einer Reise reicht für den Gleitschirm für 150 Sterne. Der Dreifachsprung kostet 200, der Donnerstampfer 250, der Magnet 300 und die Schutzblase 400. „Zweites Extra“ steht als langfristiges Ziel für 2.500 Sterne ganz unten. Die Tauchroute umfasst 78 Sterne mit doppeltem Wert.
+Die Spanne zwischen den sechs Reiseleveln liegt damit bei 28 Sternen. Die Hälfte der festen Sterne einer Reise reicht für den Gleitschirm für 150 Sterne. Der Dreifachsprung kostet 200, der Donnerstampfer 250, der Magnet 300 und die Schutzblase 400. „Zweites Extra“ kostet jetzt 1.200 Sterne. Wer je Reise etwa 200 Sterne mitnimmt, kann es nach sechs Reisen kaufen. Bestehende Käufe und Guthaben bleiben unverändert. Die Tauchroute umfasst 78 Sterne mit doppeltem Wert.
 
 ## Prüfungen wiederholen
 
@@ -38,6 +45,9 @@ Im Projektverzeichnis mit Python, Playwright und Chromium ausführen. Die Skript
 
 | Befehl | Schwerpunkte |
 |---|---|
+| `python3 -B tests/wege.py` | Monsterkarten im Koop, sichtbare Plattformen, Lichträtsel mit beiden Kindern, Fluchttiere, Hafen und sechs Loopings |
+| `python3 -B tests/physik.py` | Plattformränder, Mitfahrt, Sprungfenster und Durchfallen bei 20, 30, 60, 120 und 144 Hz |
+| `python3 -B tests/grummel.py` | Erste Arena, Verfolgung, Fahnen, Koop und Wechsel mit gezielt hergestellten Situationen. Im Finale nach dem Eintritt nur noch Lauf- und Sprungeingaben auf allen vier Stufen. |
 | `python3 -B tests/abnahme.py` | Start, Schutz des Spielstands, 13 Kaufgrenzen, sieben Welten auf vier Stufen, 23 Schaukeln, sechs Aufzüge, Fundkisten, Zielwertung, Koop, Zapfis Sprung und Tauchroute |
 | `python3 -B tests/atlantik.py` | Extras, Stege, Zapfi, Dach, Bunker, Schirme, Windzelte und Jetski |
 | `python3 -B tests/korsika.py` | Eingabe, Hauptstrecke mit beiden Kindern, Rinnen, Wasser, Kiesel, Treffer, Luft und Bonusrückkehr |
@@ -46,9 +56,9 @@ Bei der zusätzlichen Sichtprüfung reichten die Querformatfenster von 1024 × 6
 
 ### Zusätzliche Gegenproben vor der Veröffentlichung
 
-- In acht Koop-Versuchen trug jeweils nur eines der Kinder die Schutzblase. Beim Kontakt mit Fisch und Seeigel funktionierten Trefferpause, Sternabzug und Wiederaufladung für beide Rollen.
-- Auf Korsika gelang der Lauf auf Superschwer mit beiden Kindern. Vor der ersten Fahne liegen 57 Lücken. Wer den Gegnern gar nicht ausweicht, kommt bei regulärem Fortschritt im Test mit einem halben Herz an. Diesen Abschnitt beim Spielen mit Kindern besonders beobachten.
-- Die ältere Fassung `ufer1` blieb bis zur Rückkehr aus den Einstellungen aktiv. Nach dem Wechsel zu `pruef1` waren Guthaben, Freischaltung, Sammelobjekte und zweiter Extraplatz im Testprofil erhalten. Der Offline-Speicher umfasste 216 Dateien. Beide Küstenlevel starteten ohne Verbindung.
+- Auf Korsika kamen beide Kinder auf allen vier Stufen mit zwei unterschiedlichen Absprungzeitpunkten ans Ziel. Auf Superschwer liegen bis zur ersten Fahne 31 Lücken. Die Gegenprobe setzt drei bereits abgeschlossene Reisen voraus.
+- Im Hafen kamen die Figuren in 120 gezielten Versuchen über das Wasser. Bei hohem Tempo und sehr spätem, gehaltenem Sprung gelang in vier Fällen die direkte Landung am Ufer. Im Skatepark gelangen alle sechs Loopings ohne Rettungsblase.
+- Die ältere Fassung `pruef1` blieb bis zur Rückkehr aus den Einstellungen aktiv. Nach dem Wechsel zu `abenteuer2` blieben Guthaben, Freischaltung, Sammelobjekte und zweiter Extraplatz im Testprofil erhalten. Der Offline-Speicher umfasst 216 Dateien. Beide Küstenlevel starteten ohne Verbindung.
 
 ## Grenzen der Prüfung
 

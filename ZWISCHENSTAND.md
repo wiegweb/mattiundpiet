@@ -10,14 +10,24 @@ Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123
 
 - `python3 -B tests/abnahme.py` prüft den Start, gespeicherte Spielstände, Shop, 28 Levelvarianten, Sterne, Fundkisten, Aufhängungen, Zapfis Ziel, Koop und die Tauchroute.
 - `python3 -B tests/atlantik.py` prüft unter anderem die Extras, die Sichtbarkeit der Stege, Zapfi, den Sprung vom Pickup zur Wache, beide Bunkerwege, die Stranddächer und die Jetski-Fahrt.
-- `python3 -B tests/korsika.py` prüft Freischaltung, Eingaben, Rutschen, Wasserlinie, Kiesel, Hauptstrecke, Luftvorrat, Treffer und Rückkehr aus dem Tauchbonus. Alle drei Tests verwenden Python mit Playwright und Chromium.
-- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `pruef1`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
+- `python3 -B tests/korsika.py` prüft Freischaltung, Eingaben, Rutschen, Wasserlinie, Kiesel, Hauptstrecke, Luftvorrat, Treffer und Rückkehr aus dem Tauchbonus. Alle Tests verwenden Python mit Playwright und Chromium.
+- `python3 -B tests/wege.py` prüft die Monsterkarten im Koop, die gezeichneten Plattformen, die beiden Lichträtsel, Tiere, Fähren und den Skatepark.
+- `python3 -B tests/physik.py` prüft stehende und bewegte Plattformen, späte Sprünge und das Durchfallen bei fünf Schrittweiten.
+- `python3 -B tests/grummel.py` prüft beide Kämpfe, den Phasenwechsel, Spielwechsel, Koop und die vier Schwierigkeitsstufen.
+- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `abenteuer2`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
 
 ## Gemeinsame Spielwelt
 
 - `ufer.js` zeichnet die Übergänge zwischen Bodenarten, die Felswände an Schluchten und die auslaufenden Ufer. Die Sprungkante bleibt an der Kollisionsgrenze. `world.js` mischt überlappende Texturen beim Vorberechnen der Bodenstücke. `game.js` zeichnet die Ränder an den Lücken. Die gemalten Granitstücke auf Korsika haben zusätzliche Übergänge in `korsika.js`.
 - Hohe Wege und Schaukeln stehen in `weg.js`. Die Methode `b.neu(...)` in `levels.js` fügt Abschnitte ein und verschiebt die festen Fahnen mit. Die Sichtprüfung der Kristallempore berücksichtigt ihre volle Breite. `tragwerk` zeichnet die Aufhängungen für Schaukeln und Aufzüge. Zweige, Seilwicklungen und Knoten müssen in jeder Pendelphase übereinstimmen.
-- Turbo-Sprint und Croc-Wurf laden drei Sekunden (`KRAFTZEIT`). „Zweites Extra“ steht für 2.500 Sterne am Ende der Extras (`Save.d.slot2`, `spez2`). Bonuslevel erreicht man im Spiel über ihr Versteck.
+- Turbo-Sprint und Croc-Wurf laden drei Sekunden (`KRAFTZEIT`). „Zweites Extra“ steht für 1.200 Sterne am Ende der Extras (`Save.d.slot2`, `spez2`). Bonuslevel erreicht man im Spiel über ihr Versteck.
+
+## Verfolgung, Hochwege und Verstecke
+
+- Die erste Arena in `levels.js` gibt nach der Flucht den Weg frei. `feinde.js` hält die verbleibenden Herzen je Arena fest. Die zweite beginnt mit vollen Herzen. Bei Änderungen auch Wechselspiel, Fahnen und den gleichzeitigen Sprung beider Kinder auf einen Stern prüfen.
+- In `korsika.js` tragen die mit `granit` markierten Plattformen den oberen Weg. `sims` zeichnet Stege oder Granit an der realen Schräge. Die untere Route bleibt durchgängig. Die Kamera zeigt die Berge ohne mitgezogene Wolken.
+- In `versteck.js` aktivieren beide Kinder gemeinsam die Lichter im Leuchtturm und in der Grotte. `bonus.js` prüft, wer tatsächlich im Versteck steht. Die Aufgaben sind auch allein lösbar.
+- Die Geschwindigkeit des Skateboards steht in `stepRide`. Der Hafen nutzt gezielte Absprünge, der Bonus zusätzlich die automatische Probefahrt für die Sternspuren. `bildbreite` in `world.js` dient der Bildauswahl beim Laden und Zeichnen.
 
 ## Atlantik
 

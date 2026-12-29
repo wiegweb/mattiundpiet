@@ -30,7 +30,7 @@ Menüs: Pfeiltasten und Enter, Esc = zurück. Auf Touch-Geräten erscheinen Tast
 
 ## Kräfte
 
-Matti hat seinen Turbo-Sprint, Piet seinen Croc-Wurf. Beide können ein gekauftes Extra mitnehmen. „Zweites Extra“ am Ende der Liste schaltet für 2.500 Sterne einen weiteren Platz frei. Ein Fund aus einer Kiste bleibt zusätzlich bis zum Levelende dabei. Gelbe Plätze neben den Herzen zeigen die mitgebrachten Extras, der blaue Platz zeigt den Fund. Kurze Unverwundbarkeit braucht keinen Platz.
+Matti hat seinen Turbo-Sprint, Piet seinen Croc-Wurf. Beide können ein gekauftes Extra mitnehmen. „Zweites Extra“ am Ende der Liste schaltet für 1.200 Sterne einen weiteren Platz frei. Ein Fund aus einer Kiste bleibt zusätzlich bis zum Levelende dabei. Gelbe Plätze neben den Herzen zeigen die mitgebrachten Extras, der blaue Platz zeigt den Fund. Kurze Unverwundbarkeit braucht keinen Platz.
 
 Der Gleitschirm kostet 150 Sterne, der Dreifachsprung 200, der Donnerstampfer 250, der Magnet 300 und die Schutzblase 400. Ein Ring ist drei Sterne wert. Im Inselflug bringen die vielen dicht aufeinanderfolgenden Ringe jeweils zwei. Tauchsterne zählen doppelt.
 
@@ -67,9 +67,10 @@ Einstellbar in den Einstellungen und bei der Figurenwahl. Die Werte stehen in `c
 | Extras in den Kisten | viele | normal | wenige | kaum |
 | Superkraft „Unverwundbar“ | 10 s, häufiger | 8 s | 6 s, selten | 5 s, sehr selten |
 | Gegner | etwa halb so viele | etwas weniger | etwas mehr | viele |
-| Captain Grummel: nötige Treffer | 5 | 5 | 5 | 6 |
-| Captain Grummel: Wolken | 2 feste | 2 bewegte | 1 bewegte | 1 bewegte |
-| Captain Grummel: Kisten | 3 | 2 | 2 | 1 |
+| Grummel im ersten Kampf, Treffer bis zur Flucht | 4 | 4 | 4 | 5 |
+| Grummel im Finale, nötige Sternkonter | 5 | 5 | 5 | 6 |
+| Wolken im ersten Kampf | 2 feste | 2 bewegte | 1 bewegte | 1 bewegte |
+| Kisten bis zur Flucht | 2 | 1 | 1 | 1 |
 | Punkte | × 1 | × 1,5 | × 2 | × 3 |
 
 Die Zahlen enthalten die festen Speicherpunkte hinter dem Van von Anne und Martin und an der Boje während der Jetski-Fahrt.
@@ -77,6 +78,8 @@ Die Zahlen enthalten die festen Speicherpunkte hinter dem Van von Anne und Marti
 Jedes zum ersten Mal geschaffte Level gibt beiden dauerhaft ein halbes Herz dazu (`HPM` in `game.js`). Gegner, Bodenwellen, Blitze, die Lavawalze und Captain Grummel kosten ein ganzes Herz. Hindernisse, Kugeln, Lavabrocken, Kokosnüsse und ein Sturz in ein Loch kosten ein halbes.
 
 Matti und Piet haben je eine eigene Stufe. Spielen beide gleichzeitig, gilt für das gemeinsame Level die leichtere der beiden, Herzen und Kisteninhalt richten sich nach der Person.
+
+Grummel flieht mit seinem letzten Herz. Folgt ihm über die Wolken bis in die zweite Arena. Dort hat er wieder alle Herzen. Springt über die Bodenwellen und landet auf dem großen goldenen Stern, um ihn zurückzuschicken. Wenn ihr eine Fahne neu ansteuert, behält Grummel die verbleibenden Herzen des laufenden Kampfs.
 
 Jede der sechs Reisen hat einen eigenen Sonnenkristall. Beim Sieg in der Gewitterburg leuchten alle sechs um den Pokal.
 
@@ -97,12 +100,12 @@ Jede der sieben Welten hat einen verborgenen Abzweig. Kleine Sternspuren, Graffi
 
 | Welt | Bonuslevel | Das Tor steht |
 |---|---|---|
-| Ostfriesland | Inselflug: mit dem Drachen von Borkum bis Wangerooge | oben im Leuchtturm |
+| Ostfriesland | Inselflug: mit dem Drachen von Borkum bis Wangerooge | oben im Leuchtturm, nachdem ihr die beiden leuchtenden Tritte berührt habt |
 | Düsseldorf | Skatepark am Rhein: Halfpipes, Loopings, Downhill | hinter dem Rücksprung von der fahrenden Wolke über den Balkonen |
 | Atlantikküste | Dune du Pilat: Sandboarden | draußen die Dose einsammeln, im Bunker mit ↓ ins Untergeschoss und unter „Psssst!“ wieder ↓ drücken |
 | Korsika | Tauchen | am Strand von Santa Giulia zu den Blasen im flachen Wasser laufen und ↓ drücken |
 | Lanzarote | Lavasurfen den Vulkan hinunter | am linken Sims der Magmakammer |
-| Thailand | Dschungelrutsche: vom Wasserfall bis ans Meer | in der Höhle hinter dem Wasserfall |
+| Thailand | Dschungelrutsche: vom Wasserfall bis ans Meer | in der Höhle hinter dem Wasserfall, sobald ihr beide Glühwürmchen berührt habt |
 | Gewitterburg | Regenbogenbahn | in der Riesenwolke |
 
 Wer den Tauchgang auslassen möchte, springt vom flachen Wasser auf die Felsstufe rechts. Mit ↑ oder der Sprungtaste holst du oben Luft, mit ↓ tauchst du ab. Links und rechts lassen sich mit beiden Richtungen kombinieren. Die Luft hält acht Sekunden und ist nach 2,5 Sekunden an der Oberfläche wieder voll. Bei leerer Anzeige kostet jede weitere Sekunde ein halbes Herz. Im großen Tunnel gibt es eine helle Luftkammer. Beim Tauchen gelten eigene Herzen. Die Sterne gibt es bei Erfolg. Nach dem Tauchgang geht es mit den bisherigen Herzen am rechten Ufer weiter. Ein Treffer kostet bis zu drei Tauchsterne. Beim Loslassen gleitet die Figur aus, durch Gegensteuern bremst sie schneller.

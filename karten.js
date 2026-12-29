@@ -1,7 +1,10 @@
 // ============ Infokarten: ein großes Bild, wenige Wörter. Das Spiel steht, ein Balken gibt die Lesezeit vor, dann geht es mit X weiter ============
 const LESEZEIT = 4000;      // so lange (ms) füllt sich der Balken, erst danach geht das X
-// Zu jeder Karte gehört ein gemaltes Bild karten/<level>_<karte>.webp; k = Knöpfe darauf: [x, y, Zeichen, wie oft drücken (0: gedrückt halten), wie viel später], gemessen auf 480 × 290
+// Karten ohne eigene Zeichenfunktion haben ein gemaltes Bild karten/<level>_<karte>.webp; k = Knöpfe darauf: [x, y, Zeichen, wie oft drücken (0: gedrückt halten), wie viel später], gemessen auf 480 × 290
 const KARTEN = {
+  hopsi: { fund: 1, bild: monsterBild, t: 'Hopsi', s: 'Wenn er landet, spring drauf!', k: [[427, 235, 'j']] },
+  zapfi: { fund: 1, bild: monsterBild, t: 'Zapfi', s: 'Ausweichen! Dann draufspringen!' },
+  kiesel: { fund: 1, bild: monsterBild, t: 'Kiesel', s: 'Stein im Anflug! Raus aus dem Kreis!' },
   salto: { t: 'Salto!', s: 'Zweimal springen.', k: [[412, 236, 'j', 2]] },
   ducken: { t: 'Ducken!', s: 'Runter drücken.', k: [[430, 238, 'd']] },
   spuck: { t: 'Aufpassen!', s: 'Ducken oder springen.', k: [[338, 238, 'd'], [430, 238, 'j']] },
@@ -25,14 +28,88 @@ const KARTEN = {
   schild: { fund: 1, t: 'Schutzblase', s: 'Hält einen Treffer ab.' },
   stark: { fund: 1, t: 'Superkraft', s: 'Nichts haut dich um!' }
 };
+// Monsterkarten verwenden die Figuren, das Kostüm und die Kulisse des laufenden Levels.
+// Nur einmal malen, auch wenn die eingeblendete Taste danach weiter pulsiert.
+function monsterBild(k) {
+  const cv = mk(1440, 870), c = cv.getContext('2d');
+  c.scale(3, 3);
+  c.save();
+  // Die Laterne am Rheinufer soll neben Hopsi stehen.
+  if (G.id === 'dus') { c.translate(480, 0); c.scale(-1, 1); }
+  c.drawImage(IMG['post_' + G.id], -20, -35, 510, 340);
+  c.restore();
+  c.fillStyle = '#fff6';
+  c.fillRect(0, 0, 480, 290);
+  if (k === 'zapfi') {
+    put(c, 'pinie', 33, 263, 2, .63, -1);
+    put(c, 'pinie', 426, 264, 0, .76);
+  }
+  const boden = pa('M-3 238 Q120 225 248 237 T483 235 V293 H-3Z');
+  toon(c, [[boden, lg(c, 0, 228, 0, 290, '#fff3aa', '#f7be68', '#dc8249')]], 3);
+  for (let i = 0; i < 38; i++) {
+    c.fillStyle = i % 2 ? '#a64b2444' : '#fff3aeaa';
+    dot(c, hash(i) * 480, 249 + hash(i + 70) * 41, 1 + i % 5, 1.4);
+  }
+  const schatten = (x, r) => { c.fillStyle = '#391c4566'; dot(c, x, 239, r, 8); };
+  const kind = (x, y, an, f = 1) => {
+    schatten(x, 47);
+    c.save(); c.translate(x, y); c.scale(1.38, 1.38);
+    drawActor(c, { who: G.P[0].who, x: 0, y: 0, f, t: 1, ph: .02, cv: .9, m: 'foot', an });
+    c.restore();
+  };
+  const bahn = d => {
+    c.save(); c.lineCap = 'round'; c.setLineDash([3, 14]);
+    for (const [farbe, w] of [[INK, 8], ['#ffe54e', 4.5]]) {
+      c.lineWidth = w; c.strokeStyle = farbe; c.stroke(pa(d));
+    }
+    c.restore();
+  };
+  if (k === 'hopsi') {
+    kind(146, 196, 'down');
+    schatten(292, 69);
+    bahn('M184 65 Q247 18 287 79');
+    toon(c, [[pl(273, 87, 300, 75, 299, 105), '#ffe54e']], 3);
+    c.save(); c.translate(293, 240); c.scale(-1, 1);
+    gspr(c, 'wz_h3', 0, 0, 1.03); c.restore();
+  } else {
+    const zapfi = k === 'zapfi';
+    const x = zapfi ? 234 : 202;
+    toon(c, [[el(x, 238, 56, 12), '#ff5225']], 3);
+    c.fillStyle = '#ffc56c'; dot(c, x, 238, 50, 7);
+    toon(c, [[pl(x - 15, 202, x + 15, 202, x, 222), '#ff6432']], 3);
+    kind(97, 238, 'run', -1);
+    if (zapfi) {
+      bahn('M335 68 Q255 43 235 185');
+      c.save(); c.translate(339, 158); c.scale(-1, 1);
+      gspr(c, 'wz_z6', 0, 0, 1.3); c.restore();
+    } else {
+      schatten(365, 85);
+      bahn('M344 82 Q233 -47 202 186');
+      E.wurfstein.d(c, { x: 230, y: 79, t: .65 });
+      c.save(); c.translate(362, 182); c.scale(-1, 1);
+      gspr(c, 'wz_r2', 0, 0, 1.13); c.restore();
+      put(c, 'krund', 362, 249, 1, .47);
+    }
+  }
+  return cv;
+}
 Object.assign(UI, {
-  // Jede Karte kommt in jedem Level nur, bis sie einmal gelesen ist; Funde aus den Kisten gelten für alle Level
+  // Jede Karte kommt in jedem Level nur, bis sie einmal gelesen ist; Funde und Monster gelten für alle Level
   karteOrt: k => KARTEN[k].fund ? 'fund' : G.id,
   karteNeu(k) { return !!KARTEN[k] && !(Save.d.karten[this.karteOrt(k)] || []).includes(k); },
-  karteBild(k) { const n = `ka_${this.karteOrt(k)}_${k}`; return IMG[n] ? Promise.resolve(IMG[n]) : loadImg(n, `karten/${this.karteOrt(k)}_${k}.webp`).then(() => IMG[n]); },
+  async karteBild(k) {
+    if (KARTEN[k].bild) return KARTEN[k].bild(k);
+    const n = `ka_${this.karteOrt(k)}_${k}`; await loadImg(n, `karten/${this.karteOrt(k)}_${k}.webp`);
+    return IMG[n];
+  },
   karteZeigen(k, warte = 0) { if (!this.karteNeu(k) || G.skip || G.bonus || G.st !== 'play' || G.kq.some(q => q.k === k)) return false; const q = { k, ab: G.t + warte }; G.kq.push(q); this.karteBild(k).catch(() => null).then(b => { q.bild = b; q.da = true; }); return true; },
   karteDran() { // erst, wenn die Füße auf dem Boden sind: sonst fiele man danach in den Graben
-    const q = G.kq[0]; if (!q || this.cur || G.t < q.ab || G.bonus || G.blende) return; if (!G.P.every(p => (p.gr || p.mode === 'kite') && !p.ko && !p.bub) && G.t < q.ab + 5) return; if (!q.da && G.t < q.ab + 4) return; G.kq.shift(); this.karteAuf(q.k, q.bild);
+    const q = G.kq[0]; if (!q || this.cur || G.t < q.ab || G.bonus || G.blende) return;
+    // In der Rettungsblase kann man nicht landen. Der Partner braucht
+    // den Hinweis schon vor dem ersten Angriff.
+    const aktiv = G.P.filter(p => !p.ko && !p.bub);
+    if (!aktiv.length || (!aktiv.every(p => p.gr || p.mode === 'kite') && G.t < q.ab + 5)) return;
+    if (!q.da && G.t < q.ab + 4) return; G.kq.shift(); this.karteAuf(q.k, q.bild);
   },
   karteAuf(k, bild) { // ohne Bild (Netz weg) bleibt die Postkarte des Levels stehen
     const K = KARTEN[k], cv = $('tk-b'), c = cv.getContext('2d'), Z = cv.width / 480, P = bild || IMG['post_' + G.id], ph = P && P.width * cv.height / cv.width; this.tkK = K.k || []; this.tkN = k;

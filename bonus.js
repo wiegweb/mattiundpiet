@@ -56,7 +56,7 @@ const BONUS = {
       b.d('laterne', 100).kick(200, 90).flug(5).flat(900).gelaender(60, 1700, 0).row(90, 112, 25, 66).d('baum', 500, 1).d('laterne', 1100).flat(2100);
       b.turbo(140).looping(620).d('laterne', 1000).flat(1250);
       b.turbo(60).uprail(330, 1000, .27).row(370, 84, 16, 58, .27).arc(1400, 330, 520, 60, 7).d('laterne', 200).d('baum', 1500, 0).flat(2150);      // Uprail: bergauf grinden, oben fliegt man ab
-      b.slope(260, 110).flat(260).slope(260, -110).flat(200).spur(800, 6).mulde(1000, 210).flat(140).kick(220, 110).flug(5).gap(420, 'void').flat(500);
+      b.slope(260, 110).flat(260).slope(260, -110).flat(200).spur(800, 6).mulde(1000, 210).flat(620).kick(220, 110).flug(5).gap(420, 'void').flat(500);
       b.turbo(80).looping(520).looping(1080).flat(1400);                                                    // Doppel-Looping
       b.plat(0, 74, 1500, 'rail').plat(1580, 150, 1500, 'rail').plat(3160, 226, 1700, 'rail').row(30, 112, 22, 66).row(1610, 188, 22, 66).row(3190, 264, 25, 66).ent('ballon', 5200, 180).flat(5400);
       b.turbo(100).spur(460, 5).flat(460).treppe(18, 118, 48).turbo(120).flat(900);                          // riesiges Stufenset mit Handlauf
@@ -71,7 +71,7 @@ const BONUS = {
       gasse(3000, 3); b.spur(3000, 9).roll(3000, 1080, 110, 4).kick(240, 120).tief(200).flug(5).roll(1600, 520).flat(500);
       // Medienhafen
       b.mat = 'promenade'; b.zone({ mode: 'skate', bg: 'dus2', hot: 1 });
-      b.d('baum', 200, 0).d('laterne', 420).turbo(500).flat(700).kick(200, 100).flug(5).gap(1900).plat(-1450, 0, 400, 'schiff', { ax: 0, ay: 10, T: 3 }).plat(-700, 10, 400, 'schiff', { ax: 0, ay: 10, T: 3, ph: .4 }).row(-1400, 56, 4, 80).arc(-980, 90, 260, 70, 5).row(-640, 66, 4, 80).flat(400);
+      b.d('baum', 200, 0).d('laterne', 420).turbo(500).flat(700).kick(200, 100).flug(5).gap(2130).plat(-1360, 0, 400, 'schiff', { ax: 0, ay: 10, T: 3 }).plat(-550, 10, 400, 'schiff', { ax: 0, ay: 10, T: 3, ph: .4 }).row(-1290, 56, 4, 80).arc(-910, 92, 495, 98, 5).row(-350, 66, 3, 70).flat(400);
       b.wurf(300, 1300, 0).ent('ring', 760, 330).flat(1700).mulde(900, 180).flat(120).turbo(200).looping(700).looping(1220, 190).flat(1700).kick(240, 130).flug(5).flat(900);
       b.zone({ mode: 'foot', bg: 'dus2', hot: 1 }); b.goal(90).d('baum', 400, 0).d('laterne', 640).d('baum', 980, 1).flat(1500);
     }
@@ -149,8 +149,19 @@ const bonusStoffe = id => ({ ost: ['sand'], dus: ['promenade'], atl: [], kor: []
 // ---------- Tor, Schilder, Turbo, Looping, Katapult, Aufwind ----------
 Object.assign(E, {
   portal: {
-    u(e) { if (e.zu || G.blende || G.st !== 'play') return; if (e.nur && e.nur.a > .5) return; for (const p of G.P) if (!p.bub && !p.ko && Math.abs(p.x - e.x) < 46 && p.y > e.y - 90 && p.y < e.y + 14) { e.zu = 1; blende(e.x, e.y - 74, () => bonusRein(e)); return; } if (Math.random() < .3) part({ x: e.x + rand(-60, 60), y: e.y - rand(10, 150), vy: rand(-70, -20), l: .8, r: rand(3, 6), c: pick(FARBEN), k: 'star' }); },
+    u(e) {
+      if (e.zu || G.blende || G.st !== 'play') return;
+      if (e.nur?.lichter && !lichtProbe(e)) return;
+      if (e.nur && e.nur.a > .5) return;
+      for (const p of G.P) if (!p.bub && !p.ko && (!e.nur || p.innen===e.nur)
+        && Math.abs(p.x - e.x) < 46 && p.y > e.y - 90 && p.y < e.y + 14) {
+        e.zu = 1;
+        blende(e.x, e.y - 74, () => bonusRein(e)); return;
+      }
+      if (Math.random() < .3) part({ x: e.x + rand(-60, 60), y: e.y - rand(10, 150), vy: rand(-70, -20), l: .8, r: rand(3, 6), c: pick(FARBEN), k: 'star' });
+    },
     d(c, e, t) {
+      if (e.nur?.lichter && !lichtBild(c,e,t)) return;
       const y = e.y - 76; if (e.zu) { c.globalAlpha = .75; froh(c, e.x, e.y - 40 + Math.sin(t * 2) * 4, .8); c.globalAlpha = 1; return; }
       glow(c, e.x, y, 210, '#fff2b0', .8); rays(c, e.x, y, 170, t * 14, .9); toon(c, [[el(e.x, y, 62, 74), '#fff']], 5);
       c.save(); c.translate(e.x, y); c.scale(1, 1.2); for (let i = 0; i < 6; i++) { c.fillStyle = FARBEN[i]; const r = 60 - i * 9; c.beginPath(); for (let a = 0; a <= TAU + .01; a += TAU / 84) c.lineTo(Math.cos(a) * r * (1 + .05 * Math.sin(a * 5 + t * 4 + i)), Math.sin(a) * r * (1 + .05 * Math.sin(a * 5 + t * 4 + i))); c.fill(); } c.restore();

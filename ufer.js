@@ -4,7 +4,8 @@ const Ufer = (() => {
     sand: ['#ffedbe','#e9b879','#ae6b43','#663f36'], mud: ['#e5d6b8','#ad957a','#7f6a54','#483946'],
     grass: ['#ebbf89','#ba8157','#834c38','#432639'], steg: ['#f5cb91','#bf8754','#764933','#412b30'],
     asche: ['#b2aba9','#69636b','#423e4c','#221d31'], lava: ['#ffae5d','#77605b','#48343b','#261c2b'],
-    pflaster: ['#e6d6bc','#a99583','#766359','#433843'], grau: ['#fff0ce','#d3ac94','#887181','#463956']
+    pflaster: ['#e6d6bc','#a99583','#766359','#433843'], grau: ['#fff0ce','#d3ac94','#887181','#463956'],
+    bogen: ['#fff','#e4d8ff','#b5a4ea','#8f7dd0']
   };
   farben.promenade = farben.pflaster;
 
@@ -121,12 +122,47 @@ const Ufer = (() => {
     c.restore();
   }
 
+  // Kurze, helle Randstücke folgen auch schrägen Absprungrampen bis zum letzten Bodenpunkt.
+  function lippe(c,L,x,y,d,m) {
+    const p=new Path2D(), ton=m==='bogen'?'#ddd5ff':m==='lava'||m==='asche'?'#ff9b35':'#ffdc99';
+    for(let i=4; i>0; i--) {
+      const X=x-d*i*ST, Y=L.sicht(X);
+      if(Number.isFinite(Y) && Math.abs(Y-y)<i*ST) p.lineTo(X,Y);
+    }
+    p.lineTo(x-3*d,y); p.quadraticCurveTo(x+2*d,y,x+2*d,y+6); p.lineTo(x+d,y+16);
+    c.save(); c.lineJoin=c.lineCap='round';
+    for(const [col,w] of [[INK,9],[ton,5],['#fff9e2',2]]) {
+      c.strokeStyle=col; c.lineWidth=w; c.stroke(p);
+    }
+    c.restore();
+  }
   function spalte(c,L,g,t) {
     const w=g.x1-g.x0;
-    for (const [x,d] of [[g.x0,1],[g.x1,-1]]) {
-      const i=Math.round(x/ST), m=L.M[i-d], y=L.S[i];
-      if (m==='cloud' || m==='bogen') continue;
+    for (const [rand,d] of [[g.x0,1],[g.x1,-1]]) {
+      const i=Math.round(rand/ST), x=i*ST, m=L.M[i-d], y=L.S[i];
+      if (m==='cloud') continue; // eigener gewölbter Abschluss in wolken()
       kante(c,x,y,d,w,m,g.kind==='water'?Math.max(3,g.yb+g.sp-y):0,t);
+      lippe(c,L,x,y,d,m);
+    }
+  }
+  // Senkrechte Absätze sind Teil des durchgehenden Profils und haben keinen Lückeneintrag.
+  // Wie in hoehe() und chunk() liegt ihre Wand genau zwischen zwei Höhenwerten.
+  function stufen(c,L,x0,x1,t) {
+    if(!L.stufen) {
+      L.stufen=[];
+      for(let i=1;i<L.S.length;i++) {
+        const a=L.S[i-1], b=L.S[i], h=Math.abs(a-b);
+        if(!(h>24) || L.M[i]==='sea' || L.M[i-1]==='sea') continue;
+        const x=(i-.5)*ST;
+        if(L.raum.some(r=>x>r.ox && x<r.ox+r.bw)) continue; // Innenwände gehören zum Bunkerbild.
+        L.stufen.push({x,y:Math.min(a,b),d:a<b?1:-1,m:L.M[a<b?i-1:i],h});
+      }
+    }
+    for(const {x,y,d,m,h} of L.stufen) if(x>x0-112 && x<x1+112) {
+      c.save(); c.beginPath(); c.rect(x-112,y-6,224,h+6); c.clip();
+      kante(c,x,y,d,Math.min(96,h*.55),m,0,t);
+      c.restore();
+      lippe(c,L,x,y,d,m);
     }
   }
   function kueste(c,L,x0,x1,t) {
@@ -141,7 +177,8 @@ const Ufer = (() => {
     }
     for (const q of L.ufer) if(q.x>x0-160 && q.x<x1+160) {
       kante(c,q.x,q.y,q.d,550,q.m,L.lavasee?0:'see',t);
+      lippe(c,L,q.x,q.y,q.d,q.m);
     }
   }
-  return { mischen, streuen, kante, spalte, kueste };
+  return { mischen, streuen, kante, lippe, spalte, stufen, kueste };
 })();

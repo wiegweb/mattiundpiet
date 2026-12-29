@@ -119,7 +119,7 @@ prices = ev("""async()=>{
   const geprueft={};
   for(const [w,extras] of [['matti',false],['matti',true],['piet',true]]){
     UI.hs=extras;
-    const auswahl=extras ? [WEIT[w],...SPEZ,{id:'slot2',cost:2500,n:'Zweites Extra'}] : OUTFITS;
+    const auswahl=extras ? [WEIT[w],...SPEZ,{id:'slot2',cost:1200,n:'Zweites Extra'}] : OUTFITS;
     for(const [i,o] of auswahl.entries()){
       if(!o.cost || o.id in geprueft)continue;
       const waehle=n=>{
@@ -144,7 +144,7 @@ prices = ev("""async()=>{
   Save.d=Save.neu();Save.put();return geprueft;
 }""")
 print('Shop',prices)
-assert len(prices)==13 and prices['slot2']==2500
+assert len(prices)==13 and prices['slot2']==1200
 load('ost')
 ev("""()=>{
   window.neu=(id,two=false,grade=1)=>{

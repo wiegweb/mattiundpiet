@@ -85,7 +85,7 @@ function tellerBild(c, p) {
   const a = Math.atan2(x - e.x, p.y - e.y);
   // Den Sitz um sein Seilloch drehen. Der Knoten unter dem Brett gehört zum Bild.
   c.save(); c.translate(x, p.y); c.rotate(-a*.14);
-  put(c, 'teller', 0, 0);
+  put(c, 'teller', 0, 0, 0, 1, p.w / p.bildW);
   c.restore();
 
   // Das letzte Stück Seil und die Wicklungen laufen in Seilrichtung direkt in die Bohrung.

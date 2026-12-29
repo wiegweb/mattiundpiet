@@ -24,7 +24,12 @@ Object.assign(Bau.prototype, {
     this.d('schiefp', dx); const X = this.x + dx, Y = this.y; for (const [x, w, h, sl] of [[0, 60, 55, -.66], [60, 155, 95, -.42], [215, 65, 160, -1.08], [235, 165, 385, 0]]) this.plats.push({ x: X + x, w, y: Y - h, sl, kind: 'unsichtbar' }); return this; },
   huette(dx) { this.d('huette', dx); return this.plat(dx - 90, 304, 180, 'unsichtbar').plat(dx - 176, 186, 60, 'unsichtbar').plat(dx + 116, 186, 60, 'unsichtbar'); },
   // Schaukel: Aufhängung bei [dx, h], Seillänge r, Ausschlag a
-  schaukel(dx, h, r, o = {}) { const w = o.w || 110, q = { x: this.x + dx - w / 2, y: this.y - h + r, w, kind: 'schaukel', pend: { x: this.x + dx, y: this.y - h, r, a: .66, T: 3.4, ph: 0, ...o } }; this.plats.push(q); return this; },
+  schaukel(dx, h, r, o = {}) {
+    const bildW = o.w || 110, w = Math.round(bildW * 1.3);
+    this.plats.push({ x: this.x + dx - w / 2, y: this.y - h + r, w, bildW, kind: 'schaukel',
+      pend: { x: this.x + dx, y: this.y - h, r, a: .66, T: 3.4, ph: 0, ...o } });
+    return this;
+  },
   // Riesenschaukel: Bambusstange zwischen zwei Surfbrettern, genau über der nächsten Strecke der Breite w (Lücke oder mit o.land Boden)
   brettschaukel(w, o = {}) {
     const s = w / 2 + 78, n = Math.max(1, Math.round(2 * s / 264)), q = 2 * s / (n * 264), X = this.x + w / 2, fy = this.y + 3;

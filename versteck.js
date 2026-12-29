@@ -24,6 +24,8 @@ Object.assign(Bau.prototype, {
     const y = this.y, T = 300, W = 710, G0 = this.x; this.y = y + T; this._p(W - 10, () => this.y); const v = this.hohl('hoehle', 800, y + T, () => y, { yo: y }), X = v.x0; Object.assign(v, { fall: X - 84, g0: G0, yw: y + T - 42 }); v.decken.push([X, X + 800, y + 26]); this.plats.push({ x: X - 4, y, w: 826, kind: 'unsichtbar', haut: v });
     v.felsen = [[82, 146, 2, 0], [226, -4, 0, 0], [474, -4, 1, 0], [350, 226, 3, .4]].map(([x, h, n, ph]) => ({ x: G0 + x, y: y + h, n, ph }));      // Mitte, Oberkante, Bild, Takt der Schaumringe
     for (const f of v.felsen) { const w = [140, 140, 112, 92][f.n]; this.plats.push({ x: f.x - w / 2, y: f.y, w, kind: 'unsichtbar' }); }
+    // Zwei Glühwürmchen unter der Höhlendecke, hoch genug für einen Sprung.
+    v.lichter = [195, 484].map((dx,i) => ({x:X+dx,y:v.yu-182,phase:i*Math.PI}));
     this.wink([G0 + 82, y + 78], [G0 + 350, y + 156], [G0 + 520, y + 214]);
     return this.drinsterne(v, [60, y + 240], [130, y + 240], [200, y + 240], [270, y + 240], [340, y + 215], [410, y + 200], [480, y + 215], [550, y + 240]).tor(v, 690, y + T, [X + 860, y]);
   },
@@ -44,6 +46,10 @@ Object.assign(Bau.prototype, {
   leuchtturm(dx) {
     const c = this.x + dx, y = this.y, v = { art: 'turm', x0: c - 200, x1: c + 200, c, yu: y, yo: y - 960, a: 1, decken: [] }; this.verst.push(v);
     for (const [x, h, o] of [[45, 134], [230, 264], [130, 394, { ax: 66, ay: 0, T: 4.6 }], [205, 524]]) this.rein(v, x - (o ? 5 : 0), y - h, 130, 'holz', o); this.rein(v, 84, y - 654, 232, 'unsichtbar');
+    // Der Schalter fährt direkt mit dem Brett. Ein Sprung quer durch den
+    // Leuchtturm reicht nicht aus, zum Einschalten muss man wirklich landen.
+    v.lichter = this.plats.filter(q=>q.nur===v && q.kind==='holz' && (q.T || q.y===y-134))
+      .map(brett=>({brett}));
     this.wink([c, y - 104], [c, y - 170]);
     return this.drinsterne(v, [110, y - 190], [285, y - 320], [122, y - 450], [270, y - 580]).tor(v, 200, y - 654, [c + 260, y]);
   },
@@ -177,4 +183,75 @@ function versteckVorn(c, t) { // das Wasser fällt vor den Figuren herunter
     for (const p of G.P) if (!p.bub && imBecken(p.x, p.y)) put(c, 'vring', p.x, v.yw + 2, Math.floor(t * (Math.abs(p.vx) > 60 ? 9 : 3)) % 4, .52);
     for (const oben of [1, 0]) { c.save(); c.beginPath(); c.rect(v.g0 - 20, v.yw - 60, 740, oben ? 58 : 0); if (!oben) c.rect(v.g0 - 20, v.yw - 2, 740, 200); else c.globalAlpha = v.a; c.clip(); put(c, 'vbecken', v.g0, v.yw); c.restore(); } for (const [q, b, d] of [['rgba(20,120,170,.55)', 3, 3], ['rgba(255,255,255,.9)', 3.4, 0]]) { c.strokeStyle = q; c.lineWidth = b; c.lineCap = 'round'; c.beginPath(); for (let x = 74; x <= 630; x += 8) c.lineTo(v.g0 + x, v.yw + d + Math.sin(x * .035 + t * 2.4) * 2.2 + Math.sin(x * .09 - t * 1.7) * 1.1); c.stroke(); }      // gewellte Wasserlinie; steht jemand in der Höhle, ist die Mauer nur noch eine Schwelle
   }
+}
+
+// Der Schaltzustand gehört dem Versteck und bleibt beim Verlassen erhalten.
+// Im Koop kann jeder der beiden ein Licht wecken.
+function lichtOrt(l,t) {
+  const b=l.brett;
+  if (b) return [b.x+b.w/2,b.y-8];
+  const a=2.2*t+l.phase;
+  return [l.x+Math.sin(a)*31,l.y+Math.cos(a*1.5)*22];
+}
+function lichtProbe(e) {
+  const v=e.nur;
+  if (v.hell) return true;
+  const turm=v.art==='turm';
+  for (const p of G.P) {
+    if (p.ko || p.bub || p.innen!==v) continue;
+    for (const l of v.lichter) {
+      if (l.an) continue;
+      const [x,y]=lichtOrt(l,G.t);
+      if (turm ? !p.gr || p.on!==l.brett : Math.hypot(p.x-x,p.y-55-y)>57) continue;
+      l.an=true;
+      burst(x,y,10,['#fff9ce','#fecc45','#7dffdc'],{k:'star',v:130});
+      v.hell=v.lichter.every(a=>a.an);
+      Sound.play(v.hell?'check':'item');
+      if (v.hell) {
+        burst(e.x,e.y-74,18,FARBEN,{k:'star',v:170});
+        return true;
+      }
+    }
+    if (p.y<e.y+165 && Math.abs(p.x-e.x)<120 && !(v.erinnert>G.t)) {
+      v.erinnert=G.t+5;
+      pop(e.x,e.y-148,turm?'Auf die Lichtbretter!':'Fang die Glühwürmchen!','#fff2a1',27);
+    }
+  }
+  return false;
+}
+function lichtBild(c,e,t) {
+  const v=e.nur;
+  c.save();
+  for (const l of v.lichter) {
+    const [x,y]=lichtOrt(l,t);
+    if (l.brett) {
+      const col=l.an?'#84ffd1':'#ffce44';
+      glow(c,x,y,70,col,.55+.25*Math.sin(t*5));
+      toon(c,[[rr(x-43,y+1,86,10,5),l.an?'#2ba385':'#c1792b'],
+              [rr(x-37,y-3,74,8,4),col]],2.6);
+      if (!l.an) {
+        const h=y-21+4*Math.sin(t*5);
+        ln(c,INK,9,x-10,h-8,x,h,x+10,h-8);
+        ln(c,'#fff8a0',4.5,x-10,h-8,x,h,x+10,h-8);
+      }
+    } else if (!l.an) {
+      glow(c,x,y,82,'#e1fd6a',.6+.2*Math.cos(t*6));
+      const a=.65+.5*Math.sin(20*t);
+      toon(c,[[el(x-11,y-8,8,14,-a),'#9dfff3'],[el(x+11,y-8,8,14,a),'#cbfff4'],
+              [el(x,y+5,11,13),'#ffdf40'],[el(x,y-7,8),'#264064']],2.4);
+      c.fillStyle='#fffee3'; dot(c,x-3,y+4,4);
+    }
+  }
+  if (!v.hell) {
+    const x=e.x,y=e.y-62;
+    toon(c,[[rr(x-58,y-56,116,118,53),'#44506a'],[rr(x-46,y-44,92,106,42),'#202640'],
+            [rr(x-65,y+52,130,13,5),'#d09345']],3.5);
+    v.lichter.forEach((l,i)=>{
+      const X=x+(i?20:-20);
+      toon(c,[[el(X,y,17),'#ffc565'],[el(X,y,13),l.an?'#74ffce':'#485479']],2.5);
+      if(l.an){glow(c,X,y,40,'#76ffc1',.8);c.fillStyle='#fff';dot(c,X-3,y-3,5);}
+    });
+  }
+  c.restore();
+  return v.hell;
 }
