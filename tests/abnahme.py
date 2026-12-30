@@ -210,7 +210,7 @@ bonus = ev("""()=>ORDER.map(id=>{
 print('Bonuswerte',bonus)
 assert min(bonus)>=140 and max(bonus)<=195
 # Lanzarote hat statt der Klippe (zwei Schwingseile, ein Aufzug) den Aufstieg an der Famara.
-assert counts['lan'][:2] == [0,0]
+assert counts['lan'][:2] == [0,0] and counts['dus'][:2] == [0,0]      # Düsseldorf: Wäscheleinen und Riesenrad statt Hochweg
 assert sum(x[0] for x in counts.values()) >= 12 and sum(x[1] for x in counts.values()) >= 3   # die Burg zeigt statt Schaukeln den Erinnerungssturm
 assert ev("""()=>{
   const p=neu('ost'); setze(p,G.L.goalX-43);
