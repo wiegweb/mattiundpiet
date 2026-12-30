@@ -50,7 +50,8 @@ Object.assign(Bau.prototype, {
     // Leuchtturm reicht nicht aus, zum Einschalten muss man wirklich landen.
     v.lichter = this.plats.filter(q=>q.nur===v && q.kind==='holz' && (q.T || q.y===y-134))
       .map(brett=>({brett}));
-    this.wink([c, y - 104], [c, y - 170]);
+    // Beim Vorbeilaufen bleibt der Stern über der Tür als Sprunghinweis stehen.
+    this.wink([c, y - 170]);
     return this.drinsterne(v, [110, y - 190], [285, y - 320], [122, y - 450], [270, y - 580]).tor(v, 200, y - 654, [c + 260, y]);
   },
   // Riesenwolke: von unten durch die kleine Öffnung hineinspringen

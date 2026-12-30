@@ -9,7 +9,7 @@ const KARTEN = {
   ducken: { t: 'Ducken!', s: 'Runter drücken.', k: [[430, 238, 'd']] },
   spuck: { t: 'Aufpassen!', s: 'Ducken oder springen.', k: [[338, 238, 'd'], [430, 238, 'j']] },
   kokos: { t: 'Vorsicht!', s: 'Roter Kreis? Schnell weg!' },
-  drachen: { t: 'Fliegen!', s: 'Halten: hoch!', k: [[430, 238, 'j', 0]] },
+  drachen: { t: 'Fliegen!', s: 'Halten zum Steigen, loslassen zum Sinken.', k: [[430, 238, 'j', 0]] },
   skate: { t: 'Skaten!', s: 'Spring drüber!', k: [[412, 236, 'j', 2]] },
   surf: { t: 'Surfen!', s: 'Spring drüber!', k: [[412, 236, 'j', 2]] },
   reiten: { t: 'Reiten!', s: 'Zweimal springen.', k: [[412, 236, 'j', 2]] },

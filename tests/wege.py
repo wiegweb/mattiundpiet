@@ -80,6 +80,20 @@ for welt in ['dus','ost','tha']:
 for welt in ['ost','tha']:
     level(welt)
     for wer in ['piet','matti']:
+        if welt=='ost':
+            hinweis=ev("""w=>[false,true].map(springen=>{
+              const p=neuerWeg('ost',w), L=G.L, v=L.verst[0];
+              const stern=L.stars.find(s=>!s.nur&&s.x===v.c);
+              Object.assign(p,{x:v.c-220,y:v.yu,gr:true});camSnap();
+              p.pad.r=1;
+              for(let i=0;i<180&&p.x<v.c+120;i++){
+                if(springen&&!p.pad.j&&p.x>=v.c-60){p.pad.j=1;p.pad.jp=0}
+                taktSchritt(p);
+              }
+              return [!!stern.got,!!v.da];
+            })""",wer)
+            print('Türstern im Laufen und Springen',wer,hinweis)
+            assert hinweis==[[False,False],[True,True]]
         ergebnis=ev("""([id,w])=>{
           const p=neuerWeg(id,w), L=G.L, v=L.verst[0], e=L.ents.find(o=>o.type==='portal');
           const startX=v.c||v.x0-82;
@@ -175,5 +189,88 @@ for schub in [0,.5,1]:
     }""",schub)
     print('Skatepark',schub,result)
     assert result[:3]==[True,6,False] and result[3]>=125
+# Fahrten mit und ohne Sprung, jeweils vom Bonusstart bis zur Wertung.
+# Die Zielringe müssen auf der hohen Spur liegen, die untere bleibt frei.
+for welt in ['atl','lan','tha']:
+    level(welt)
+    for wer,gas in [('matti',0),('piet',1)]:
+        daten=ev("""([id,wer,gas])=>['unten','halten','dauer','pfeil','kurz'].map(stil=>{
+          const springen=stil==='pfeil'||stil==='kurz';
+          const p=neuerWeg(id,wer);
+          G.t=springen?81:13;
+          bonusRein(null);
+          const L=G.L, marker=L.ents.filter(e=>e.type==='sprungpfeil');
+          let i=0, ab=-1000, salto=false, sturz=false;
+          G.paused=false;
+          for(let t=0;t<7200 && G.st==='play';t++){
+            if(springen && i<marker.length && p.x>=marker[i].x){
+              salto=marker[i++].doppelt;ab=t;
+            }
+            const n=t-ab;
+            const kurz=n<18 || (salto && n>=38 && n<56);
+            const lang=n<115 && !(salto && n>=42 && n<46);
+            Input.touch[0]={r:gas,j:stil==='halten'||(stil==='dauer' && t%40<18)||
+                                   (springen && (stil==='kurz'?kurz:lang))};
+            tick(1/120);
+            if(p.bub)sturz=true;
+          }
+          G.paused=true;
+          return [G.st,sturz,L.sprungringe.filter(r=>r.done).length,L.stars.length,
+                  L.stars.filter(s=>s.sprung&&s.got).length,Save.d.bonus[id].v, G.stars, L.jubel!=null];
+        })""",[welt,wer,gas])
+        unten,halten,dauer,oben,kurz=daten
+        print(welt,wer,'ohne Sprung, halten, Dauertippen, gezielt lang und kurz',daten)
+        assert unten[:3]==halten[:3]==['win',False,0] and dauer[0]=='win'
+        assert all(not probe[7] and probe[2]<3 for probe in (unten,halten,dauer))
+        for probe in (oben,kurz):
+            assert probe[:3]==['win',False,3] and probe[7] and probe[6]>=unten[6]+20
+            assert probe[3]==unten[3] and min(probe[5],unten[5])>0
+        assert oben[4]>=10
+
+# Beide treffen denselben Ring. Die Serie zählt für das Team, jeder Ring nur einmal.
+assert ev("""()=>{
+  Save.d=Save.neu(); Save.d.two=true; startLevel('tha'); bonusRein(null);
+  const L=G.L;
+  for(const r of L.sprungringe){
+    for(const p of G.P) Object.assign(p,{x:r.x,y:r.y+60});
+    E.ring.u(r,1/120); E.ring.u(r,1/120);
+  }
+  const komplett=G.stars===3*3+10 && L.jubel!=null;
+  bonusNeu();
+  return komplett && G.stars===0 && G.L.jubel==null && G.L.sprungringe.every(e=>!e.done);
+}""")
+
+# Einen Fund im Bonus erzwingen. Auch nach einem Neustart im Bonus müssen
+# beide Kinder am Ausgang genau ihre ursprüngliche Ausrüstung zurückhaben.
+assert ev("""()=>{
+  Save.d=Save.neu();Save.d.two=true; startLevel('tha');
+  G.st='play';G.skip=G.paused=true;Input.clear();UI.hudInit();UI.hud();
+  const [p,q]=G.P,L=G.L,tor=L.ents.find(e=>e.type==='portal');
+  Object.assign(p,{sz:'magnet',hp:2,dcd:1.75});
+  Object.assign(q,{sz:'schild',blase:0,lade:3.25,hp:3});
+  G.stars=17;G.time=87;
+  bonusRein(tor);
+  const fund=()=>{for(const r of G.P)fundNehmen({was:'spez',id:r===p?'schild':'magnet',x:r.x,y:r.y},r)};
+  fund();
+  if(p.sz!=='schild'||q.sz!=='magnet') return false;
+  bonusNeu();
+  if(p.sz!=='magnet'||q.sz!=='schild')return false;
+  fund();
+  let rekord=0;
+  q.pad.r=1;
+  for(let i=0;i<7200 && G.st==='play';i++){
+    taktSchritt(p);
+    for(const r of G.P) if(!r.bub&&!r.ko)rekord=Math.max(rekord,r.vx);
+  }
+  const bank=Save.d.bank;
+  if(G.st!=='win'||!bank||bank!==G.stars||Save.d.bonus.tha.v!==kmh(rekord))return false;
+  for(let i=0;i<600 && (G.bonus||G.blende);i++){
+    if(G.blende)blendeSchritt(1/120);else taktSchritt(p);
+  }
+  return !G.blende&&!G.bonus&&G.L===L&&G.stars===17&&G.time===87&&Save.d.bank===bank
+    &&p.sz==='magnet'&&q.sz==='schild'&&p.hp===2&&q.hp===3&&p.dcd===1.75
+    &&!q.blase&&q.lade===3.25;
+}""")
+print('Bonus, Neustart, gemeinsames Höchsttempo und Rückkehr im Koop OK')
 assert not errors,errors
 b.close();a.stop();server.shutdown()

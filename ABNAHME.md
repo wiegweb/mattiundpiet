@@ -1,6 +1,35 @@
-# Matti & Piet · Abnahme der Fassung `abenteuer2`
+# Matti & Piet · Spieltest der Fassung `sprung3`
 
-Vergleich mit [84c6f63](https://github.com/wiegweb/mattiundpiet/commit/84c6f631ff9c99ef6b3603dc3f9d5a20e3992969). Die erste Prüfrunde übersah unter anderem die fehlenden Wolkenbilder und die fehlenden Gegnerkarten. Im zweiten Durchgang fanden die Prüfer zusätzlich ein zu breites Bambusfloß in Thailand und verspätete Hinweise im Koop. Die neuen Tests kontrollieren deshalb auch die gezeichneten Pixel und lassen den zweiten Bruder vorauslaufen.
+Vergleich mit [abenteuer2](https://github.com/wiegweb/mattiundpiet/commit/01a37318050a8a912b9fcabac32732c50fb83647). Die Tester haben in Chromium verschiedene Spielweisen simuliert und die Bilder im Querformat geprüft. Die Einschätzung zum Spielspaß ist eine Designkritik. Wie Kinder die Stellen beim ersten Versuch erleben, bleibt offen.
+
+## Wo lohnt sich eigenes Timing?
+
+| Stelle | Beobachtung | Änderung und Gegenprobe |
+|---|---|---|
+| Drachenflug über dem Watt | Wer die Sprungtaste hielt, flog rund 22 Sekunden ohne einen Stern über die gesamte Strecke. | Der erste Bogen führt von der Flugdecke zu drei Ringen. Oben gibt es einen Abzweig zur Teetasse. Ab „Schwer“ kündigt eine sinkende Sternspur die hohe Wolke an. |
+| Leuchtturm | Der einzige Hinweisstern verschwand beim Vorbeilaufen, noch bevor die Tür entdeckt wurde. | Der Stern bleibt über der Tür stehen. Beide Kinder erreichen ihn mit dem Sprung ins Versteck. |
+| Korsika | Einige obere Simse waren selbst mit Salto außer Reichweite. Viele Sterne lagen auf automatischen Abfahrten. | Zwei Holzstege quer über die Furt, fünf Stufen vor Santa Giulia und ein Weg mit einem Sprung auf den Wisp hinter dem Tauchzugang. Alle drei Varianten gelangen ohne Extra in 48 von 48 Versuchen ohne Schaden oder Rettungsblase. |
+| Bonusfahrten | Auf Sand, Lava und Wasser lohnte sich aktives Springen zu wenig. | Pro Strecke zwei einfache Sprünge und ein Salto. Die kleinen Sterne über den Ringen zeigen die gemeinsame Serie. Für alle drei gibt es einmalig zehn Sterne pro Fahrt und einen Sternenschweif. |
+| Grummel | In der ersten Arena musste man lange auf die erste Gelegenheit warten. Zu zweit konnte die Verstärkung direkt beim zweiten Kind auftauchen. | Kürzerer Auftakt, wechselnde Ziele, sichere Platzierung und ein Warnsignal vor der zweiten Bodenwelle. Beide Arenen lassen sich auf allen Stufen mit Laufen und Springen gewinnen. |
+
+### Fünf Spielweisen auf drei Bonusstrecken
+
+Die Tabelle zeigt die Zahl der getroffenen Sprungringe in jeweils einer Fahrt. Matti fuhr ohne zusätzliches Gas, Piet mit Vollgas. Beide hatten die Grundausrüstung. Das Dauertippen wiederholt sich alle 333 Millisekunden. Bei den gezielten Sprüngen wird am Pfeil kurz oder lang gedrückt und am Doppelpfeil ein zweites Mal gesprungen.
+
+| Fahrt | Ohne Sprung | Halten | Dauertippen | Gezielt lang | Gezielt kurz |
+|---|---:|---:|---:|---:|---:|
+| Dune du Pilat · Matti | 0 | 0 | 1 | 3 | 3 |
+| Dune du Pilat · Piet | 0 | 0 | 1 | 3 | 3 |
+| Lavasurfen · Matti | 0 | 0 | 2 | 3 | 3 |
+| Lavasurfen · Piet | 0 | 0 | 1 | 3 | 3 |
+| Dschungelrutsche · Matti | 0 | 0 | 1 | 3 | 3 |
+| Dschungelrutsche · Piet | 0 | 0 | 0 | 3 | 3 |
+
+Alle 30 Fahrten kamen ans Ziel. Dreimal half beim Dauertippen die Rettungsblase. Die zwölf gezielten Fahrten gelangen ohne Rettung. Bei den sechs Fahrten mit langen Sprüngen gab es einschließlich Tricks und Serienbonus zwischen 35 und 45 Sterne mehr als ohne Sprung. Die automatische Fahrt bleibt eine sichere Möglichkeit zum Kennenlernen. Beim zweiten Versuch stellen alle drei Fahrten eine ähnliche Aufgabe. Ob sich das auf Dauer wiederholt anfühlt, sollte ein Spieltest mit Kindern klären.
+
+### Was bewusst knifflig bleibt
+
+Im Düsseldorfer Versteck reicht es selten, sofort von Wolkenmitte zu Wolkenmitte zu springen. Die Fahrt der Wolken beobachten und den Rücksprung abpassen. In Thailand bleibt der Gegner hinter der letzten Schaukel. Wer den Salto bis zur Landung abpasst, kann vor ihm aufsetzen. Auf Korsika führt der untere Weg auch dann weiter, wenn man einen oberen Vorsprung verfehlt.
 
 ## Wo lohnt sich ein Probespiel?
 
@@ -30,9 +59,9 @@ Die Tabelle zählt die festen Sternplätze der Hauptstrecke und den Wert ihrer R
 | Welt | Bisher mit Ringen | Jetzt feste Sterne | Jetzt mit Ringen | Speicherpunkte auf Mittel |
 |---|---:|---:|---:|---:|
 | Ostfriesland | 367 | 334 | 367 | 2 |
-| Düsseldorf | 358 | 353 | 356 | 2 |
+| Düsseldorf | 356 | 353 | 356 | 2 |
 | Atlantikküste | 382 | 349 | 382 | 4 |
-| Korsika | 355 | 368 | 377 | 5 |
+| Korsika | 377 | 362 | 377 | 5 |
 | Lanzarote | 354 | 345 | 354 | 2 |
 | Thailand | 357 | 345 | 357 | 2 |
 | Gewitterburg | 100 | 100 | 100 | 2 |
@@ -45,20 +74,24 @@ Im Projektverzeichnis mit Python, Playwright und Chromium ausführen. Die Skript
 
 | Befehl | Schwerpunkte |
 |---|---|
-| `python3 -B tests/wege.py` | Monsterkarten im Koop, sichtbare Plattformen, Lichträtsel mit beiden Kindern, Fluchttiere, Hafen und sechs Loopings |
-| `python3 -B tests/physik.py` | Plattformränder, Mitfahrt, Sprungfenster und Durchfallen bei 20, 30, 60, 120 und 144 Hz |
-| `python3 -B tests/grummel.py` | Erste Arena, Verfolgung, Fahnen, Koop und Wechsel mit gezielt hergestellten Situationen. Im Finale nach dem Eintritt nur noch Lauf- und Sprungeingaben auf allen vier Stufen. |
+| `python3 -B tests/wege.py` | Monsterkarten im Koop, sichtbare Plattformen, Lichträtsel mit beiden Kindern, Fluchttiere, Hafen, sechs Loopings, 30 Bonusfahrten, Serienbonus und Rückkehr mit Ausrüstung |
+| `python3 -B tests/drachen.py` | Flugdecke, Ringfolge, Teetasse und Ausweichen ab Schwer |
+| `python3 -B tests/kletterwege.py` | Drei Wege, zwei Kinder, vier Stufen und zwei Absprungstellen je Weg |
+| `python3 -B tests/physik.py` | Plattformränder, Mitfahrt, Turbo an der Kante, Dachwechsel, Sprungfenster und Durchfallen bei 20, 30, 60, 120 und 144 Hz |
+| `python3 -B tests/grummel.py` | Erste Arena, Verfolgung, Fahnen, Koop und Wechsel mit gezielt hergestellten Situationen. In beiden Arenen nach dem Eintritt nur noch Lauf- und Sprungeingaben auf allen vier Stufen. |
 | `python3 -B tests/abnahme.py` | Start, Schutz des Spielstands, 13 Kaufgrenzen, sieben Welten auf vier Stufen, 23 Schaukeln, sechs Aufzüge, Fundkisten, Zielwertung, Koop, Zapfis Sprung und Tauchroute |
 | `python3 -B tests/atlantik.py` | Extras, Stege, Zapfi, Dach, Bunker, Schirme, Windzelte und Jetski |
 | `python3 -B tests/korsika.py` | Eingabe, Hauptstrecke mit beiden Kindern, Rinnen, Wasser, Kiesel, Treffer, Luft und Bonusrückkehr |
 
 Bei der zusätzlichen Sichtprüfung reichten die Querformatfenster von 1024 × 640 bis 1366 × 1024. Die Tests simulieren Touch und Gamepads in Chromium. Die Tauchroute läuft mit beiden Figuren bei 20, 30, 60 und 120 Simulationsschritten pro Sekunde. Diese Werte messen keine Geräteleistung.
 
-### Zusätzliche Gegenproben vor der Veröffentlichung
+### Frühere Gegenproben mit `abenteuer2`
 
 - Auf Korsika kamen beide Kinder auf allen vier Stufen mit zwei unterschiedlichen Absprungzeitpunkten ans Ziel. Auf Superschwer liegen bis zur ersten Fahne 31 Lücken. Die Gegenprobe setzt drei bereits abgeschlossene Reisen voraus.
 - Im Hafen kamen die Figuren in 120 gezielten Versuchen über das Wasser. Bei hohem Tempo und sehr spätem, gehaltenem Sprung gelang in vier Fällen die direkte Landung am Ufer. Im Skatepark gelangen alle sechs Loopings ohne Rettungsblase.
-- Die ältere Fassung `pruef1` blieb bis zur Rückkehr aus den Einstellungen aktiv. Nach dem Wechsel zu `abenteuer2` blieben Guthaben, Freischaltung, Sammelobjekte und zweiter Extraplatz im Testprofil erhalten. Der Offline-Speicher umfasst 216 Dateien. Beide Küstenlevel starteten ohne Verbindung.
+### Aktualisierung und Offlinebetrieb
+
+- Die ältere Fassung `abenteuer2` blieb bis zur Rückkehr aus den Einstellungen aktiv. Nach dem Wechsel zu `sprung3` blieben Guthaben, Freischaltung, Sammelobjekte und zweiter Extraplatz im Testprofil erhalten. Der Offline-Speicher umfasst 216 Dateien. Beide Küstenlevel starteten ohne Verbindung.
 
 ## Grenzen der Prüfung
 

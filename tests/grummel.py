@@ -108,9 +108,75 @@ ev("""()=>{
   pruefe(G.P[0]===p && G.boss.st==='flucht','Eigene Verfolgung');
   wechseln(p); ticks(100);
   pruefe(G.P[0]===q && G.boss.hp===3 && !G.boss.finale,'Eigene Arena');
+  // Nun im Finale über echte K.-o.-Pausen abwechseln.
+  wechseln(q); ticks(100);
+  setze(p,G.L.bossX+90); ticks(); G.boss.hp=2;
+  const aus=k=>{k.hp=1; k.inv=0; hurt(k); bis(()=>G.P[0]!==k); ticks(100)};
+  aus(p); pruefe(G.P[0]===q && !G.boss.finale && G.boss.hp===3,'Zurück im Vorkampf');
+  aus(q); pruefe(G.P[0]===p && G.boss.finale && G.boss.hp===2,'Zurück im Finale');
   neu(); pruefe(!G.L.flucht && !G.wallL && !G.boss,'Neustart');
 }""")
 print('Fahnen, Wechsel und Neustart OK')
+ev("""()=>{
+  const p=neu(1,true), q=G.P[1], a=vorkampf(p), b=G.boss;
+  ticks(160); setze(p,G.wallL+150); setze(q,G.wallR-150);
+  p.inv=q.inv=0;
+  Object.assign(b,{hp:b.max-2,st:'ouch',t:1.199});
+  ticks(10);
+  const w=G.L.ents.find(e=>e.verstaerkung);
+  pruefe(w && G.P.every(k=>k.hp===HPM(k) && Math.abs(k.x-w.x)>200),'Verstärkung mit Abstand');
+  // Der zweite Bruder springt im selben Schritt auf den Angreifer.
+  setze(p,w.x); setze(q,w.x); q.gr=false; q.y=w.y-60; q.vy=220;
+  ticks();
+  pruefe(w.dead && p.hp===HPM(p) && q.vy<0,'Gemeinsame Gegnerabwehr');
+  for(const k of G.P){k.hp=1; k.inv=0; hurt(k)}
+  G.stars=10;
+  Object.assign(b,{st:'mag',t:.28,c:0}); ticks(130);
+  pruefe(G.stars===10 && !b.beute,'Kein Sternverlust während der K.-o.-Pause');
+}""")
+ev("""()=>{
+  const p=neu(1,true), q=G.P[1], x=G.L.bossX;
+  setze(p,x+180); setze(q,x+1150); ticks();
+  const b=G.boss;
+  bis(()=>b.st==='stern'); pruefe(b.f===-1,'Ziel links');
+  bis(()=>b.st==='laden'); b.hp=2;
+  bis(()=>b.nachwelle);
+  pruefe(b.f===1 && b.wellen.length===1,'Ziel rechts und Warnung');
+  render(0);
+  bis(()=>b.wellen.length===2); pruefe(!b.nachwelle,'Zweite Welle');
+}""")
+print('Koop-Abwehr, K.-o.-Pause und Wellenwechsel OK')
+for grade in range(4):
+    ev("""grade=>{
+      const p=neu(grade), a=vorkampf(p), b=G.boss, mitte=a.x+650;
+      // Reproduzierbare Streuung der Steine. Ab hier nur noch gehen und springen.
+      const zufall=Math.random;
+      let seed=12345, letzte='', dir=1;
+      Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+      G.ft=0;
+      try {
+        for(let f=0;f<120*75 && b.st!=='flucht' && !p.ko;f++){
+          let d=0;
+          if(b.st==='zap' && b.z) d=b.z.x+(b.z.x<mitte?185:-185)-p.x;
+          if(b.st==='aim' && letzte!==b.st) dir=p.x<mitte?1:-1;
+          if(b.st==='aim' || b.st==='slam') d=b.x+dir*235-p.x;
+          if(b.st==='dizzy') d=b.x-p.x;
+          if(b.st==='mag' && letzte!==b.st) dir=p.x<mitte?-1:1;
+          if(b.st==='mag') d=mitte+dir*(b.t<1.38?510:-510)-p.x;
+          if(b.st==='wirbel') d=mitte-p.x;
+          p.pad.r=+(d>25); p.pad.l=+(d< -25);
+          const abstand=(p.x-b.x)*b.dir;
+          const wirbel=b.st==='wirbel' && b.t>1.2 && abstand>0 && abstand<115+grade*18;
+          const stein=G.hail.some(h=>Math.abs(p.x-h.x)<72 && p.y-h.y<140 && h.vy>0);
+          const wisp=G.act.some(e=>!e.dead && e.type==='wisp' && Math.abs(p.x-e.x)<185);
+          if(p.gr && (b.st==='dizzy' && Math.abs(d)<165 || wirbel || stein || wisp)) springe(p);
+          letzte=b.st; ticks();
+          if(f===1200) pruefe(b.hp<b.max,'Erster Konter vor zehn Sekunden');
+        }
+        pruefe(b.st==='flucht' && b.hp===1,'Vorkampf Stufe '+grade);
+      } finally { Math.random=zufall }
+    }""", grade)
+print('Vorkampf mit Lauf- und Sprungeingaben auf allen Stufen OK')
 for grade in range(4):
     ev("""grade=>{
       const p=neu(grade);

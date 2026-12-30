@@ -8,6 +8,11 @@ Object.assign(Bau.prototype, {
   tief(d) { this.y += d; return this; },                                                                     // Absatz nach unten
   flug(n) { this.bahnen.push({ x: this.x, n }); return this; },                                              // n Sterne auf der Flugbahn hinter einer Schanze (probefahrt)
   spur(w, n = 8, h = 50) { return this.hug(80, h, n, (w - 160) / Math.max(1, n - 1)); },                     // n Sterne auf den nächsten w Einheiten
+  // Der Pfeil steckt im Boden. Die Sterne und der Ring liegen auf einer
+  // festen Sprungbahn, unabhängig von der automatischen Fahrt darunter.
+  sprungspur(dx,weite,doppelt=false) {
+    return this.ent('sprungpfeil',dx,undefined,{weite,doppelt});
+  },
   turbo(dx) { return this.ent('turbo', dx); },
   looping(dx, R = 165) { this.ent('looping', dx, undefined, { R }); for (let i = 1; i < 6; i++) { const a = i * TAU / 6; this.star(dx + Math.sin(a) * (R - 52), R + Math.cos(a) * -(R - 52)); } return this; },
   wurf(dx, up = 1250, v = 0) { this.bahnen.push({ x: this.x + dx, n: 8 }); return this.ent('katapult', dx, undefined, { up, v }); },
@@ -81,17 +86,17 @@ const BONUS = {
     build(b) {
       b.sternAbstand = 175;
       b.mat = 'sand'; b.zone({ mode: 'sand', bg: 'atl1', hot: 1 });
-      b.d('ganiv', 130, 0).d('sign', 470).d('ganiv', 330, 1).flat(560).spur(1500, 7).slope(1500, -520).turbo(120).spur(2400, 8).roll(2400, 620, 90, 3);
+      b.d('ganiv', 130, 0).d('sign', 470).d('ganiv', 330, 1).flat(560).spur(1500, 7).slope(1500, -520).turbo(120).sprungspur(1080,620).spur(2400, 8).roll(2400, 620, 90, 3);
       b.kick(240, 110).tief(170).flug(8).slope(1700, -560).flat(160).turbo(60).slope(520, 170).kick(200, 90).tief(280).flug(9).gap(760, 'void').slope(1500, -480);
       // durch den Kiefernwald
-      for (let x = 160; x < 2900; x += 230) b.d('kiefer', x, Math.round(x / 230), { dy: 40, s: 1 + (x % 5) * .08 }); b.spur(3000, 9).roll(3000, 760, 130, 3).ent('ballon', 420, 150);
+      for (let x = 160; x < 2900; x += 230) b.d('kiefer', x, Math.round(x / 230), { dy: 40, s: 1 + (x % 5) * .08 }); b.sprungspur(500,475).spur(3000, 9).roll(3000, 760, 130, 3).ent('ballon', 420, 150);
       for (let i = 0; i < 3; i++) b.spur(900, 5).mulde(900, 180).tief(90).turbo(60).flat(140);
       b.wurf(120, 1350, 1).ent('ring', 640, 420).ent('ring', 1060, 300).tief(0).flat(400).roll(1700, 420).kick(220, 100).tief(140).flug(8).roll(900, 260);
       // der Steilhang
       b.zone({ mode: 'sand', bg: 'atl1', hot: 1 }); b.d('ganiv', 60, 0).turbo(200).flat(360).spur(3400, 16).turbo(500).turbo(1700).slope(3400, -2300).turbo(100).flat(500).kick(280, 150).tief(300).flug(11).gap(1000, 'void').roll(1800, 520);
       b.spur(3000, 9).roll(3000, 700, 150, 4).kick(240, 120).tief(200).flug(9).slope(1500, -520).wurf(150, 1300, 1).ent('ring', 640, 400).flat(900).roll(1700, 330, 60, 2);
       // ausgleiten über das Wasser
-      b.zone({ mode: 'sand', bg: 'atl2', hot: 1 }); b.turbo(60).slope(700, -110).spur(2400, 9).ent('whale', 900, undefined, { sea: 1 }).sea(2400, 16); b.mat = 'sand'; b.kick(260, 110).flug(8).d('ganiv', 550, 0).ent('parasol', 860, undefined, { v: 0 }).flat(1100);
+      b.zone({ mode: 'sand', bg: 'atl2', hot: 1 }); b.sprungspur(80,930,true).turbo(60).slope(700, -110).spur(2400, 9).ent('whale', 900, undefined, { sea: 1 }).sea(2400, 16); b.mat = 'sand'; b.kick(260, 110).flug(8).d('ganiv', 550, 0).ent('parasol', 860, undefined, { v: 0 }).flat(1100);
       b.zone({ mode: 'foot', bg: 'atl2', hot: 1 }); b.goal(90).d('ganiv', 560, 1).flat(1500);
     }
   },
@@ -100,13 +105,13 @@ const BONUS = {
     build(b) {
       const strom = (w, drop, amp, n = 8) => { b.spur(w, n, 60); b.mat = 'sea'; const y = b.y; b._p(w, t => y + drop * t, t => amp * sat(t * 10) * sat((1 - t) * 10)); b.y = y + drop; b.mat = 'asche'; return b; };
       b.mat = 'asche'; b.zone({ mode: 'surf', bg: 'lan2', hot: 1 });
-      b.d('lavastein', 220, 0).d('sign', 420).flat(560).slope(500, -160); strom(2600, 420, 40);
+      b.d('lavastein', 220, 0).d('sign', 420).flat(560).slope(500, -160); b.sprungspur(1330,500); strom(2600, 420, 40);
       b.kick(240, 110).tief(120).flug(8).slope(700, -160).turbo(80); strom(2300, 640, 50); b.flat(120).wurf(80, 1300, 2).ent('ring', 620, 390).tief(60).flat(500).slope(600, -140);
       strom(3000, 700, 80, 9); b.kick(260, 130).tief(260).flug(9).gap(720, 'lava').slope(900, -240).turbo(100).flat(300);
-      strom(2200, 900, 40); for (let i = 0; i < 3; i++) b.flat(100).wurf(60, 1000, 2).tief(120).flat(700).slope(700, -160);
+      b.sprungspur(50,600); strom(2200, 900, 40); for (let i = 0; i < 3; i++) b.flat(100).wurf(60, 1000, 2).tief(120).flat(700).slope(700, -160);
       b.ent('ballon', 900, 240); strom(3400, 760, 95, 10); b.kick(240, 120).tief(200).flug(9).slope(1100, -420).turbo(80);
       b.zone({ mode: 'surf', bg: 'lan2', hot: 1 }); strom(3200, 1900, 30, 11); b.flat(160).kick(280, 150).tief(320).flug(11).gap(700, 'lava').slope(900, -300).ent('ring', -300, 300);
-      strom(3000, 520, 90, 9); b.flat(120).wurf(80, 1350, 2).ent('ring', 560, 420).ent('ring', 980, 340).flat(1300).slope(700, -200); strom(3200, 620, 60, 9);
+      strom(3000, 520, 90, 9); b.flat(120).wurf(80, 1350, 2).ent('ring', 560, 420).ent('ring', 980, 340).flat(1300).slope(700, -200); b.sprungspur(-30,875,true); strom(3200, 620, 60, 9);
       b.zone({ mode: 'surf', bg: 'lan3', hot: 1 }); b.kick(260, 130).tief(120).flug(9).slope(1000, -260).d('palme', 500, 0).d('casa', 900, 1).flat(1100);
       b.zone({ mode: 'foot', bg: 'lan3', hot: 1 }); b.goal(90).d('palme', 640, 0).d('palme', 820, 1).d('casa', 1080, 0).flat(1500);
     }
@@ -118,11 +123,11 @@ const BONUS = {
       const wald = w => { for (let x = 120; x < w - 80; x += 330) b.d(['banane', 'kopalme', 'farn', 'brocken'][Math.round(x / 330) % 4], x, Math.round(x / 330) % 2, { dy: 14 }); return b.affe(190, 290); };
       b.mat = 'grass'; b.zone({ mode: 'surf', bg: 'tha2', hot: 1 });
       b.ent('wasserfall', 140, 0, { w: 220, h: 480 }).d('farn', 420, 1).flat(600).slope(500, -160); bach(2500, 460, 36);
-      b.kick(240, 110).tief(140).flug(8); wald(500).slope(500, -120).turbo(80); bach(2300, 700, 45); b.flat(140).kick(280, 150).spritzer(1300).ent('ring', 830, 765).flat(560).slope(400, -90);
+      b.kick(240, 110).tief(140).flug(8); wald(500).slope(500, -120).turbo(80); b.sprungspur(1040,580); bach(2300, 700, 45); b.flat(140).kick(280, 150).spritzer(1300).ent('ring', 830, 765).flat(560).slope(400, -90);
       bach(3000, 720, 70, 9); b.kick(260, 130).tief(260).flug(9).gap(720).ent('wasserfall', -360, -60, { w: 260, h: 420 }); wald(500).slope(500, -140).turbo(100);
-      b.zone({ mode: 'surf', bg: 'tha2', hot: 1 }); bach(3200, 1900, 30, 11); b.flat(120).kick(280, 150).tief(320).flug(11).gap(700).slope(500, -160).ent('ring', -300, 300);
+      b.zone({ mode: 'surf', bg: 'tha2', hot: 1 }); b.sprungspur(330,630); bach(3200, 1900, 30, 11); b.flat(120).kick(280, 150).tief(320).flug(11).gap(700).slope(500, -160).ent('ring', -300, 300);
       for (let i = 0; i < 3; i++) { if (i === 1) b.flat(80).kick(260, 140).spritzer(1150).flat(560).slope(360, -70); else b.flat(120).wurf(220, 1050, 4).tief(0).flat(260).slope(360, -70); bach(1150, 260, 30, 5); }
-      b.ent('ballon', 900, 240); bach(3200, 640, 85, 10); b.kick(240, 120).tief(200).flug(9); wald(500).slope(500, -170).turbo(80); bach(2400, 820, 40);
+      b.ent('ballon', 900, 240); b.sprungspur(1610,845,true); bach(3200, 640, 85, 10); b.kick(240, 120).tief(200).flug(9); wald(500).slope(500, -170).turbo(80); bach(2400, 820, 40);
       b.mat = 'sand'; b.zone({ mode: 'surf', bg: 'tha3', hot: 1 }); b.kick(260, 130).tief(160).flug(9).slope(900, -200).turbo(100).flat(200); b.ent('ring', 700, 320).ent('ring', 1100, 240).ent('ballon', 1700, 260); bach(3000, 60, 100, 10); b.kick(260, 120).flug(8).d('kopalme', 520, 0).d('huette', 820).flat(1200);
       b.zone({ mode: 'foot', bg: 'tha3', hot: 1 }); b.goal(90).d('kopalme', 620, 1).flat(760).brettschaukel(360, { land: 1 }).d('kopalme', 240, 2).flat(500);
     }
@@ -148,6 +153,24 @@ const bonusStoffe = id => ({ ost: ['sand'], dus: ['promenade'], atl: [], kor: []
 
 // ---------- Tor, Schilder, Turbo, Looping, Katapult, Aufwind ----------
 Object.assign(E, {
+  sprungpfeil: {
+    u() {},
+    d(c,e,t) {
+      // Gleicher Pfeil wie auf der Sprungtaste, zweimal für den Salto.
+      const y=G.L.ground(e.x,t);
+      c.save(); c.translate(e.x,y);
+      const p=new Path2D();
+      p.moveTo(-26,-25);p.lineTo(0,-50);p.lineTo(26,-25);
+      p.lineTo(11,-25);p.lineTo(11,-10);p.lineTo(-11,-10);p.lineTo(-11,-25);p.closePath();
+      c.lineJoin='round';
+      for(let i=0;i<(e.doppelt?2:1);i++){
+        c.lineWidth=9;c.strokeStyle=INK;c.stroke(p);
+        c.lineWidth=4;c.strokeStyle='#ffae22';c.stroke(p);
+        c.fillStyle='#fffade';c.fill(p);c.translate(0,-43);
+      }
+      c.restore();
+    }
+  },
   portal: {
     u(e) {
       if (e.zu || G.blende || G.st !== 'play') return;
@@ -214,7 +237,7 @@ function loopFahrt(p, dt) { // einmal innen im Kreis herum
 }
 
 // ---------- Hinein und wieder heraus ----------
-const MERKEN = ['L', 'rng', 'stars', 'items', 'time', 'check', 'zone', 'bgA', 'bgB', 'bgT', 'millA', 'lava', 'malZeit'];
+const MERKEN = ['L', 'rng', 't', 'ft', 'kq', 'stars', 'items', 'time', 'check', 'zone', 'bgA', 'bgB', 'bgT', 'millA', 'lava', 'malZeit'];
 function umzug(o) { // Bühne leeren und neu besetzen
   Object.assign(G, { st: 'play', parts: [], pops: [], shots: [], hail: [], act: [], solid: [], sper: [], near: [], nstars: [], boss: null, wallL: 0, wallR: 0, goal: null, winT: 0, shown: 0, stop: 0, ...o }); chunks.clear(); if (G.buddy) Object.assign(G.buddy, { i: 0, o: null });
   document.body.classList.toggle('bonus', !!G.bonus); Input.clear();
@@ -222,19 +245,21 @@ function umzug(o) { // Bühne leeren und neu besetzen
 const hinstellen = (p, x, y) => Object.assign(p, { x, y, vx: 0, vy: 0, f: 1, gr: false, on: null, croc: null, dash: 0, loop: null, tr: null, trick: 0, rot: 0, rv: 0, tilt: 0, st: 0, schirm: 0, duck: 0, bub: null, ko: 0, hurt: 0, boost: 0, spr: 0, gvy: 0, slope: 0, air: 0, mode: 'foot', trail: [], ghosts: [], innen: null, hp: Math.max(1, p.hp) });
 function bonusRein(tor) { // tor: das Tor im Hauptlevel, oder null beim Start von der Levelauswahl
   if (tor) { G.haupt = { tor, P: G.P.map(p => ({ safe: p.safe, stark: p.stark, hp: p.hp, ko: p.ko || p.bub?.ko || 0,
-    blase: p.blase, lade: p.lade })) }; for (const k of MERKEN) G.haupt[k] = G[k]; }
+    sz: p.sz, blase: p.blase, lade: p.lade, dcd: p.dcd, starkM: p.starkM })) }; for (const k of MERKEN) G.haupt[k] = G[k]; }
   const f = Save.d.bonus[G.id]; if (!f) { Save.d.bonus[G.id] = { s: 0, v: 0 }; Save.put(); } bonusNeu();
 }
 // Probefahrt mit halb gedrücktem Rechts über die ganze Strecke, unsichtbar beim Start: Wo sie abhebt, liegen die Sterne genau auf der Flugbahn, passend zum Tempo des Levels
 function probefahrt(L) {
-  const p = G.P[0], W = [], { play, loop } = Sound, u = e => E[e.type].u(e, 1 / 60), B = L.ents.filter(e => ['turbo', 'looping', 'katapult'].includes(e.type)), x1 = Math.min(L.goalX, L.len - 200); Sound.play = Sound.loop = () => { };
+  // Die Probefahrt darf weder den Spieler noch die Abklingzeit seiner Kraft ändern.
+  const team=G.P, p=new Player(team[0].who,0), W = [], { play, loop } = Sound, u = e => E[e.type].u(e, 1 / 60), B = L.ents.filter(e => ['turbo', 'looping', 'katapult'].includes(e.type)), x1 = Math.min(L.goalX, L.len - 200); Sound.play = Sound.loop = () => { };
   try {
+    G.P=[p];
     hinstellen(p, 200, L.ground(200, 0)); p.pad.r = .5; for (let i = 0; i < 9000 && p.x < x1; i++) {
       const m = zoneAt(p.x).mode; if (m === 'kite' || m === 'foot') { p.x += 20; p.y = L.ground(p.x, 0); p.gr = true; p.vy = 0; continue; }
       p.mode = m; p.inv = 9; G.near = L.plats.filter(q => q.x < p.x + 300 && q.x + q.w > p.x - 300); stepRide(p, 1 / 60, m); if (p.bub) { p.bub = null; const g = L.gaps.find(g => g.x1 > p.x - 200 && g.x0 < p.x + 200); p.x = (g ? g.x1 : p.x) + 60; p.y = L.ground(p.x, 0); p.gr = true; }
       for (const e of B) if (Math.abs(e.x - p.x) < 200) u(e); W.push({ x: p.x, y: p.y, luft: !p.gr && !p.on && !p.loop && !p.bub });
     }
-  } finally { p.pad.r = 0; Object.assign(Sound, { play, loop }); }
+  } finally { G.P=team; p.pad.r = 0; Object.assign(Sound, { play, loop }); }
   for (const e of B) { e.n = null; e.sq = 0; }
   const bei = x => { let a = 0, b = W.length - 1; while (a < b) { const m = (a + b) >> 1; W[m].x < x ? a = m + 1 : b = m; } return a; }, hoch = x => { const i = bei(x), a = W[Math.max(0, i - 1)], b = W[i]; return b.x > a.x ? lerp(a.y, b.y, sat((x - a.x) / (b.x - a.x))) : b.y; };
   if (!W.length) return;
@@ -263,17 +288,74 @@ function flugsterne(p, dt) {
   if (p.gr || p.on || p.loop || p.bub) { p.fs = 0; p.fy = p.y; return; } p.fs = (p.fs || 0) + dt; if (p.fs < .5 && G.nstars.some(s => s.bahn && s.x > p.x)) { let x = p.x, y = p.y, v = p.vy, T = 0; const S = G.nstars.filter(s => s.bahn && !s.got && s.x > x).sort((a, b) => a.x - b.x); while (T < 1.9 && S.length) { T += 1 / 60; v += (v < 0 && p.pad.j ? 1750 : 2300) / 60; x += p.vx / 60; y += v / 60; const g = G.L.ground(x, G.t); if (y > (g === Infinity ? p.fy + 40 : g) || (v > 0 && G.near.some(q => !q.gone && x > q.x && x < q.x + q.w && y >= oben(q, x) && y - v / 60 <= oben(q, x) + 4))) break; while (S.length && S[0].x <= x) { const s = S.shift(); if (G.bonus || Math.abs(s.y - y + 52) < 260) s.zy = y - 52; } } }
   for (const s of G.nstars) if (s.zy !== undefined && !s.mag) s.y = lerp(s.y, s.zy, 1 - Math.exp(-11 * dt));
 }
+function sprungsterne(L) {
+  // Abstand als Anteil der Strecke zum Ring, Höhe über dem Absprung.
+  // Die Lücke am Scheitel lässt den Ring frei.
+  const einfach=[[.25,143],[.5,205],[.72,244],[1.27,220],[1.50,168],[1.72,96]];
+  const salto=[[.18,150],[.38,225],[.57,290],[.78,370],[1.22,354],[1.40,250],[1.58,115]];
+  L.sprungringe = [];
+  for(const a of L.ents.filter(e=>e.type==='sprungpfeil')){
+    const y=a.y-L.seaAmp(a.x)*.2;
+    const x=a.x+a.weite, h=y-(a.doppelt?398:248);
+    const ring = {type:'ring',x,x0:x,y:h,y0:h,sprungring:true};
+    L.sprungringe.push(ring);
+    L.ents.push(ring);
+    // Die Bodenspur setzt hinter der Landung wieder ein.
+    L.stars=L.stars.filter(s=>s.x<a.x-114||s.x>a.x+1.86*a.weite);
+    for(const [f,z] of a.doppelt?salto:einfach)
+      L.stars.push({x:a.x+f*a.weite,y:y-z,sprung:true});
+  }
+}
+// Die drei kleinen Sterne über dem Reifen zeigen das gemeinsame Ziel.
+// Nur diese markierten Ringe zählen, auch wenn man einen gewöhnlichen Ring trifft.
+function ringKrone(c,e) {
+  const ringe=G.L.sprungringe;
+  c.save();
+  c.lineJoin='round';
+  for(let i=0;i<ringe.length;i++){
+    const x=e.x+(i-1)*25, y=e.y-(i===1?101:94);
+    const stern=starPath(12,6,5,x,y);
+    c.lineWidth=4; c.strokeStyle=INK; c.stroke(stern);
+    c.fillStyle=ringe[i].done?'#ffda26':'#cffbff'; c.fill(stern);
+  }
+  c.restore();
+}
+function sprungTreffer(e,p,wert) {
+  const L=G.L, n=L.sprungringe.filter(r=>r.done).length;
+  const voll=n===L.sprungringe.length;
+  if(voll){
+    L.jubel=G.time;
+    addStars(p,10);
+    Sound.play('item');
+  }
+  pop(e.x+90,e.y-92,n+'/3  +'+(wert+(voll?10:0)),voll?'#ffe14a':'#8ff0ff',38,1);
+}
+function sternenschweif(dt) {
+  const farben=G.id==='lan'?['#ff6530','#ffcf33']:G.id==='tha'?['#65ffcb','#f68aff']:['#8ff0ff','#ffe14a'];
+  for(const p of G.P) if(!p.bub && !p.ko && Math.random()<dt*52)
+    part({x:p.x-30,y:p.y-rand(6,42),vx:p.vx*.48,vy:rand(-165,35),g:240,l:.48,
+          k:'star',w:6,r:rand(3,8),c:pick(farben)});
+}
 function bonusNeu() {
+  // Auch ein Neustart im Pausenmenü beginnt mit der Ausrüstung vom Eingang.
+  if (G.haupt) G.P.forEach((p,i) => Object.assign(p,G.haupt.P[i]));
   if (G.id === 'kor') return Tauchen.start();
   const D = BONUS[G.id], L = buildLevel(G.id, D); L.lavasee = D.lava; L.mittel = mittelHoehe(L);
-  umzug({ bonus: D, L, rng: strecken(L), stars: 0, items: [0, 0, 0], time: 0, check: null, zone: null, lava: null, bgA: null, bgB: null, spitze: 0, titel: 0 });
+  umzug({ bonus: D, L, t: 0, kq: [], rng: strecken(L), stars: 0, items: [0, 0, 0], time: 0, check: null, zone: null, lava: null, bgA: null, bgB: null, spitze: 0 });
   for (const e of L.ents) if (e.type === 'mill') for (let k = 0; k < 4; k++) L.plats.push({ kind: 'fluegel', w: 116, x: e.x, y: e.y, x0: e.x, y0: e.y, dx: 0, dy: 0, rot: { x: e.x, y: e.y + 62, r: 232 * e.s * .92 - 8, a: k * TAU / 4 } });
-  probefahrt(L); Object.assign(G, { stars: 0, parts: [], pops: [] }); G.cam.sh = 0; for (const p of G.P) hinstellen(p, 200 - p.i * 70, L.ground(200 - p.i * 70, 0)); for (const p of G.P) { p.mode = zoneAt(p.x).mode; p.gr = true; p.nass = L.isSea(p.x); } if (G.buddy) Object.assign(G.buddy, { i: 0, o: null, ab: 0, a: 1 }); setBG(L.zones[0].bg); G.zone = null; camera(0); camSnap(); for (let i = 0; i < 60; i++) camera(1 / 30); G.nstars = G.near = G.solid = []; buddyStep(0); Music.play('bonus'); UI.hudInit(); UI.hud();
+  probefahrt(L); sprungsterne(L); Object.assign(G, { stars: 0, parts: [], pops: [] }); G.cam.sh = 0; for (const p of G.P) hinstellen(p, 200 - p.i * 70, L.ground(200 - p.i * 70, 0)); for (const p of G.P) { p.mode = zoneAt(p.x).mode; p.dcd = 0; p.gr = true; p.nass = L.isSea(p.x); } if (G.buddy) Object.assign(G.buddy, { i: 0, o: null, ab: 0, a: 1 }); setBG(L.zones[0].bg); G.zone = null; camera(0); camSnap(); for (let i = 0; i < 60; i++) camera(1 / 30); G.nstars = G.near = G.solid = []; buddyStep(0); Music.play('bonus'); UI.hudInit(); UI.hud();
+}
+function bonusTempo() {
+  let tempo=0;
+  for(const p of G.P) if(!p.bub && !p.ko) tempo=Math.max(tempo,p.vx);
+  return tempo;
 }
 function bonusZiel() {
   $('tipp').classList.remove('an');
   const x = G.L.goalX, y = G.L.goalY, d = Save.d, b = d.bonus[G.id], v = kmh(G.spitze), neu = G.stars > b.s && b.s > 0; G.goal = { x, y }; for (let i = 0; i < 3; i++) burst(x + (i - 1) * 90, y - 180, 26, FARBEN, { k: 'star', v: 520, l: 1.6 });
+  const ringe = G.L.sprungringe;
   d.bank += G.stars; b.s = Math.max(b.s, G.stars); b.v = Math.max(b.v, v); Save.put(); G.ende = [`${G.stars} Sterne dazu!`, `${neu ? 'Neuer Rekord · ' : ''}Höchsttempo ${v} km/h`];
+  if (ringe.length) G.ende.push(G.L.jubel!=null ? 'Alle drei Sprungringe!  +10' : `${ringe.filter(r => r.done).length} von ${ringe.length} Sprungringen`);
 }
 function bonusRaus() {
   if (!G.haupt) { UI.karte(); return; }
@@ -291,10 +373,16 @@ function blendeSchritt(dt) {
 // ---------- Bild ----------
 function schrift(c, s, x, y, z, col) { c.font = `italic 800 ${z}px "Barlow Condensed", sans-serif`; const w = c.measureText(s).width; if (w > VW - 40) { z *= (VW - 40) / w; c.font = `italic 800 ${z}px "Barlow Condensed", sans-serif`; } c.textAlign = 'center'; c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = z * .2; c.strokeText(s, x, y); c.fillStyle = col; c.fillText(s, x, y); }
 function bonusBild(c, t) { // Tempostreifen, Titel, Ergebnis
-  const p = G.P[0], v = Math.max(0, Math.abs(p.vx) - 720) / 500; if (G.st === 'play' && !p.bub) { G.spitze = Math.max(G.spitze, p.vx); if (G.fr % 5 === 0 || G.skip) { const k = kmh(p.vx) + ' km/h'; if (k !== UI.lt) { UI.lt = k; $('tempo').textContent = k; } } }
+  const p = G.P[0], v = Math.max(0, Math.abs(p.vx) - 720) / 500;
+  if (G.st === 'play') {
+    const k=kmh(bonusTempo())+' km/h';
+    if(k!==UI.lt){UI.lt=k;$('tempo').textContent=k;}
+  }
   if (v > 0 && !p.loop && !p.bub && G.st === 'play') { c.lineCap = 'round'; for (let i = 0; i < 16; i++) { const u = (t * (2 + hash(i) * 1.6) + hash(i + 7)) % 1, y = VH * hash(i * 3 + Math.floor(t * 2 + hash(i))), l = (90 + 220 * hash(i + 5)) * Math.min(1.4, .5 + v), x = VW * 1.25 - u * VW * 1.6; c.strokeStyle = `rgba(255,255,255,${Math.min(.55, v * .6) * (.4 + .6 * hash(i + 2))})`; c.lineWidth = 2 + 3 * hash(i + 9); c.beginPath(); c.moveTo(x, y); c.lineTo(x + l, y); c.stroke(); } }
-  const z = Math.min(VW * .13, 110); if (!G.blende || !G.blende.fn) { G.titel += G.paused ? 0 : 1 / 60; const u = G.titel; if (u < 2.6 && G.st === 'play') { const k = u < .3 ? ease(u / .3) * 1.1 : 1; c.save(); c.globalAlpha = sat((2.6 - u) * 3); c.translate(VW / 2, VH * (portrait ? .27 : .46)); c.scale(k, k); schrift(c, 'BONUSLEVEL', 0, 0, z, FARBEN[Math.floor(t * 7) % 6]); schrift(c, G.bonus.name, 0, z * .72, z * .6, '#fff'); c.restore(); } }
-  if (G.st === 'win' && G.ende) { const k = ease(sat(G.winT * 2.5)); c.save(); c.translate(VW / 2, VH * .3); c.scale(k, k); schrift(c, G.ende[0], 0, 0, z * .72, '#ffe14a'); schrift(c, G.ende[1], 0, z * .62, z * .42, '#fff'); c.restore(); }
+  const z = Math.min(VW * .13, 110); if (!G.blende || !G.blende.fn) { const u = G.time, dauer = G.L.sprungringe.length ? 1.5 : 2.6; if (u < dauer && G.st === 'play') { const k = u < .3 ? ease(u / .3) * 1.1 : 1; c.save(); c.globalAlpha = sat((dauer - u) * 3); c.translate(VW / 2, VH * (portrait ? .27 : .46)); c.scale(k, k); schrift(c, 'BONUSLEVEL', 0, 0, z, FARBEN[Math.floor(t * 7) % 6]); schrift(c, G.bonus.name, 0, z * .72, z * .6, '#fff'); c.restore(); } }
+  if (G.st === 'win' && G.ende) { const k = ease(sat(G.winT * 2.5)); c.save(); c.translate(VW / 2, VH * .3); c.scale(k, k); schrift(c, G.ende[0], 0, 0, z * .72, '#ffe14a'); schrift(c, G.ende[1], 0, z * .62, z * .42, '#fff');
+    if (G.ende[2]) schrift(c, G.ende[2], 0, z * 1.16, z * .39, '#90fff2');
+    c.restore(); }
 }
 function bonusTor(c, t) { // Zielbogen
   const x = G.L.goalX, y = G.L.goalY; put(c, 'zielbogen', x, y + 4);

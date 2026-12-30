@@ -94,6 +94,12 @@ Ein Stern gibt 10 Punkte, ein Schatz 100 und jede gesparte Sekunde unter fünf M
 - Beim Skaten wird jeder zweite Sprung über eine Rampe oder von einer Stange zum Trick, abwechselnd Kickflip und 360. Die Bilderfolgen liegen je Figur und Kostüm in `fig/tricks_*.webp`, ihre Lage steht in `TRICK` in `atlas.js`.
 - Preise: `OUTFITS` und `SPEZ` in `art.js`. Wie oft Herzen in Kisten stecken: `kiste` in `core.js` (fehlt ein Herz, etwa 30, 25, 20 und 15 % von leicht bis superschwer). Batman gibt es nur als einen Bildersatz (`fig/matti_batman.webp`) für beide. Piet wird wie immer etwas kleiner gezeichnet.
 
+## Wege zum Ausprobieren
+
+- Beim Drachenflug zum Steigen halten und zum Sinken loslassen. Über dem Watt zeigt der erste Sternbogen den Weg zu drei Ringen. Wer weiter oben bleibt, kann zur Teetasse abbiegen.
+- Auf Korsika vom ersten Flussstein auf die Holzstege springen. Vor Santa Giulia liegt ein Ring über den Granitstufen. Hinter dem Tauchstrand lässt sich der Wisp als Sprungbrett nutzen, wenn er da ist.
+- Bei der Dune du Pilat, beim Lavasurfen und auf der Dschungelrutsche am Pfeil springen. Beim Doppelpfeil in der Luft ein zweites Mal drücken. Wer alle drei markierten Ringe schafft, bekommt zehn zusätzliche Sterne. Zu zweit zählt die gemeinsame Serie.
+
 ## Geheime Bonuslevel
 
 Jede der sieben Welten hat einen verborgenen Abzweig. Kleine Sternspuren, Graffiti oder Luftblasen geben Hinweise. Die Bonussterne gehen direkt aufs Konto, getrennt von Medaille und Highscore der Hauptstrecke. Nach dem Ausflug geht es am Zugang weiter.

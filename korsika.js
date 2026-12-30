@@ -4,9 +4,9 @@ const Korsika = (() => {
     const k = b.kor = { teile: [], fahnen: [], wasser: [], bruecken: [], wald: [], rutschen: [] }, NN = 616;      // NN: Meeresspiegel
     b.mat = 'sand';
     const ort = (name, bg, hot = false) => b.zone({ mode: 'foot', bg, name, hot });
-    function platte(dx, h, w, sl) {
+    function platte(dx, h, w, sl, n=4) {
       b.plat(dx,h,w,'unsichtbar',{sl,granit:true});
-      b.row(dx+40,h+64,4,(w-80)/3,-sl);
+      b.row(dx+40,h+64,n,(w-80)/(n-1),-sl);
     }
     function weg(w, up = 0, art = 'fels', buckel = 0) {
       const x = b.x, y = b.y, q = { x, y, w, art }; b.mat = ['pfad','wurzel'].includes(art) ? 'grass' : 'sand';
@@ -146,6 +146,15 @@ const Korsika = (() => {
     for (let i=0;i<6;i++) {
       if (i===3) rast();
       const anfang=b.x;
+      if (i===4) {
+        // Vom ersten Stein mit einem Doppelsprung auf die Stege. Die vier
+        // Pfosten stehen auf Stein 1, 3, 4 und 6. Unten bleibt die Furt frei.
+        b.plat(165,216,760,'unsichtbar',{granit:true,steg:true,sl:-.055})
+          .row(230,284,3,300,.055)
+          .ent('ring',1090,543)
+          .plat(1180,230,740,'unsichtbar',{granit:true,steg:true,sl:.08})
+          .row(1240,289,3,300,-.08);
+      }
       k.bach=b.y+Math.max(...reihen[i].map((_,j)=>reihen[i].slice(0,j+1).reduce((s,h)=>s+h)))+22;
       reihen[i].forEach((ab,j)=>{
         const w=[240,215,295,210,220,320][(i+j)%6];
@@ -156,7 +165,9 @@ const Korsika = (() => {
       k.wasser.push({x:anfang,w:laenge,y:k.bach,meer:true,bach:true});
       const w = [1510,1280,1990,1440,1840,1580][i];
       const start = b.x;
-      b.hug(110,64,10,(w-180)/10); weg(w,-sturz,'rutsche');
+      // Auf der automatischen Abfahrt reichen wenige Sterne als Wegweiser.
+      const n = w<1500 ? 5 : 6;
+      b.hug(110,64,n,(w-180)/(n-1)); weg(w,-sturz,'rutsche');
       const pool = (tiefe, breite) => {
         b.step(-tiefe);
         k.wasser.push({x:b.x, y:b.y-55,w:breite,pool:true,fall:tiefe});
@@ -210,9 +221,23 @@ const Korsika = (() => {
     for (const [i,h] of [54,87,46,-110,53,-67,-116,-105,110,94,102,-80,80,-105,-120].entries()) {
       sprung([80,140,110,160][i%4],h,[270,370,230,300][i%4],i%3?'kugel':'platte',true);
       if (i===3) b.item(-135,162);
-      // Ein zweiter Weg über schräge Platten. Der Spieler kann auch darunter hindurch.
+      // Zwei Grate mit eigenen Landeflächen über den runden Felsen.
+      // Vor der Bucht bleibt die Kastanie unten, oben lockt der Ring.
       if (i===2 || i===10) platte(-216,160,197,-.14);
-      if (i===6 || i===13) platte(-225,174,205,.12);
+      if (i===3) platte(-278,315,250,.07,2);
+      if (i===4) {
+        platte(-245,220,205,.10,2);
+        b.ent('ring',92,440);
+      }
+      if (i===5) platte(-290,227,235,.14,2);
+      if (i===6) platte(-225,174,205,.12);
+      // Hinter dem Tauchgang federt der Wisp den Sprung zum letzten Sims ab.
+      if (i===11) platte(-295,308,256,-.10,2);
+      if (i===12) {
+        b.plat(-260,264,245,'unsichtbar',{granit:true,sl:0});
+        b.ent('hover',-200,326,{amp:18});
+      }
+      if (i===13) platte(-310,174,290,.09);
       if (i===7) {
         const x=b.x, y=b.y;
         // Nach dem letzten Granitblock läuft man über Sand ins Meer. Am Felsen
@@ -681,7 +706,7 @@ const Korsika = (() => {
     const w=q.w/2, x=q.x+w, y=oben(q,x);
     c.save(); c.translate(x,y);
     c.transform(1,q.sl,0,1,0,0);
-    if(x>=L.kor.berg && x<L.kor.bavella) waldsteg(c,L,q,x,w);
+    if(q.steg || x>=L.kor.berg && x<L.kor.bavella) waldsteg(c,L,q,x,w);
     else {
       // Breite, natürlich geklüftete Granitflanke. Den Rücken auf die exakte
       // Schräge schneiden, den Fuß hinter der unteren Laufkante auslaufen lassen.

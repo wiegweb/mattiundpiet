@@ -182,6 +182,14 @@ function schrittX(p, dx) {
 function traegt(q, p) {
   return !q.gone && !q.dead && (q.kind !== 'puff' || q.sol) && (!q.nur || p.innen === q.nur);
 }
+// Der Toleranzrand einer Schräge darf den Fuß nicht über der benachbarten
+// Dachhälfte tragen. Das gilt beim Überqueren und schon beim ersten Aufsetzen.
+function dachteil(q,p) {
+  if (q.kind !== 'unsichtbar' || !q.sl || (p.x >= q.x && p.x <= q.x+q.w)) return q;
+  const links = p.x < q.x, rand = links ? q.x : q.x+q.w;
+  return G.near.find(r => r !== q && r.kind === q.kind && r.sl && traegt(r,p)
+    && (links ? r.x+r.w : r.x) === rand && Math.abs(oben(r,rand)-oben(q,rand)) < .01) || q;
+}
 // Kurz vor dem Aufsetzen den Tastendruck für den Bodensprung aufheben.
 // Über einer Lücke oder neben dem Sims muss der Luftsprung sofort reagieren.
 function kurzVorLandung(p) {
@@ -191,16 +199,24 @@ function kurzVorLandung(p) {
   if (nah(boden(p, p.y, G.t)) && nah(G.L.ground(x, G.t))) return true;
   for (const q of G.near) {
     if (!traegt(q, p) || (p.drop > 0 && !q.haut)) continue;
-    if (Math.min(x, p.x) >= q.x - rd(q) && Math.max(x, p.x) <= q.x + q.w + rd(q) && nah(oben(q, p.x))) return true;
+    if (Math.min(x, p.x) >= q.x - rd(q) && Math.max(x, p.x) <= q.x + q.w + rd(q) && dachteil(q,p) === q && nah(oben(q, p.x))) return true;
   }
   return G.solid.some(e => !e.dead && Math.max(Math.abs(x - e.x), Math.abs(p.x - e.x)) < 28 + p.w - 4 && nah(e.y - 56));
 }
 function stepFoot(p, dt) {
   if (G.L.kor && Korsika.rutschen(p, dt)) return;
   const fl = flott(p), hh = hoch(p), L = G.L, pad = p.pad, t = G.t, mv = p.hurt > 0 ? 0 : pad.r - pad.l; const eng = p.gr && !p.on && unterWand(p.x, p.y); p.duck = (pad.d || eng) && p.gr && (p.hurt <= 0 || eng); if (eng && !pad.d && !p.slide) p.slide = .01; if (p.duck && p.slide <= 0 && (mv || Math.abs(p.vx) > 220)) p.slide = .01; if (!p.duck) p.slide = 0; else if (p.slide > 0) p.slide += dt;
-  saebel(p, dt); special(p, dt); if (p.dash <= 0) p.flug = 0; const br = !p.flug && bremsen(p, dt);
+  saebel(p, dt); special(p, dt); if (p.dash <= 0) p.flug = 0;
+  // Ein bewusster Absprung hat Vorrang vor der automatischen Kantenbremse.
+  // Nur am Boden den Turbo lösen. Salto, Schwung und Aufladezeit bleiben.
+  if (p.dash > 0 && !p.flug && p.mode === 'foot' && p.gr && !p.wir && !eng && !p.hurt && pad.jp === 0) {
+    p.vx = p.f * 880;
+    p.dash = p.nach = p.br = 0;
+  }
+  const br = !p.flug && bremsen(p, dt);
+  if (p.dash > 0 && !p.flug && !br) p.vx = p.f * (p.wir ? 640 : 880);
   if (br) p.vy = 0; else if (p.flug) fliegen(p, dt);
-  else if (p.dash > 0) { p.dash -= dt; p.vx = p.f * (p.wir ? 640 : 880); p.vy = 0; p.ph += dt * 6; if (!p.wir && Math.random() < .6) p.ghost = 1; if (p.wir) { if (Math.random() < .7) part({ x: p.x + rand(-60, 60), y: p.y - rand(10, 100), k: 'star', c: pick(['#fff', '#bfe9ff', '#ffe14a']), r: rand(3, 6), l: .35, vx: p.f * rand(-60, 200), vy: rand(-90, 40) }); if (p.dash <= 0) p.wir = 0; } }
+  else if (p.dash > 0) { p.dash -= dt; p.vy = 0; p.ph += dt * 6; if (!p.wir && Math.random() < .6) p.ghost = 1; if (p.wir) { if (Math.random() < .7) part({ x: p.x + rand(-60, 60), y: p.y - rand(10, 100), k: 'star', c: pick(['#fff', '#bfe9ff', '#ffe14a']), r: rand(3, 6), l: .35, vx: p.f * rand(-60, 200), vy: rand(-90, 40) }); if (p.dash <= 0) p.wir = 0; } }
   else {
     const slope = p.gr && !p.on ? (L.ground(p.x + 9, t) - L.ground(p.x - 9, t)) / 18 : 0, s = isFinite(slope) ? clamp(slope, -1, 1) : 0, max = 345 * fl + s * p.f * 60; if (mv && !p.duck) { p.f = mv; const a = p.gr ? 2700 : 2000; if (p.vx * mv < max) p.vx = Math.min(max, p.vx * mv + a * (p.vx * mv < 0 ? 1.7 : 1) * dt) * mv; else p.vx = lerp(p.vx, mv * max, 1 - Math.exp(-6 * dt)); } else { const fr = p.duck ? 420 - Math.abs(s) * 900 : p.gr ? 2600 : 700; if (p.duck && Math.abs(s) > .12) p.vx = clamp(p.vx + s * 1500 * dt, -760, 760); else p.vx = Math.abs(p.vx) < fr * dt ? 0 : p.vx - Math.sign(p.vx) * fr * dt; const rasch = p.duck && ((p.slide > 0 && p.slide < .7) || G.sper.some(q => (q.x - p.x) * p.f > -80 && (q.x - p.x) * p.f < 190)), zu = mv || (rasch ? p.f : 0); if (p.duck && zu && p.hurt <= 0) { const v = (rasch ? RUTSCH : 345) * fl; p.f = zu; if (p.vx * zu < v) p.vx = Math.min(v, Math.max(0, p.vx * zu) + 2700 * dt) * zu; } }      // rutschen: immer etwas schneller als laufen
     p.coy = p.gr ? .12 : p.coy - dt;
@@ -222,10 +238,11 @@ function boden(p, py, t) { const L = G.L, g = L.ground(p.x, t); if (g < 1e8) ret
 function vertical(p, dt, snap) { // Fallen, Landen, Mitfahren
   const L = G.L, t = G.t, py = p.y, wasGr = p.gr, vy0 = p.vy; p.drop = (p.drop || 0) - dt;
   if (p.on) {
-    const q = p.on;
+    let q = p.on;
     if (traegt(q, p)) {
       // Erst beide in dasselbe Bezugssystem bringen, dann den Rand prüfen.
       if (q.dx) schrittX(p, q.dx);
+      p.on = q = dachteil(q,p);
       if (p.x >= q.x - rd(q) - 2 && p.x <= q.x + q.w + rd(q) + 2) {
         p.y = oben(q, p.x); p.vy = 0; p.gr = true; return;
       }
@@ -234,7 +251,7 @@ function vertical(p, dt, snap) { // Fallen, Landen, Mitfahren
   }
   p.y += p.vy * dt; p.gr = false; const gy = boden(p, py, t);
   if (p.vy >= 0) {
-    let best = null, by = 1e9; for (const q of G.near) { if (!traegt(q, p) || (p.drop > 0 && !q.haut)) continue; const o = oben(q, p.x); if (p.x > q.x - rd(q) && p.x < q.x + q.w + rd(q) && py <= o + 10 + Math.max(0, -(q.dy || 0)) + 6 + Math.abs(q.sl || 0) * 14 && p.y >= o && o < by) { best = q; by = o; } }
+    let best = null, by = 1e9; for (const q of G.near) { if (!traegt(q, p) || (p.drop > 0 && !q.haut)) continue; const o = oben(q, p.x); if (p.x > q.x - rd(q) && p.x < q.x + q.w + rd(q) && py <= o + 10 + Math.max(0, -(q.dy || 0)) + 6 + Math.abs(q.sl || 0) * 14 && p.y >= o && o < by && dachteil(q,p) === q) { best = q; by = o; } }
     for (const e of G.solid) if (!e.dead && Math.abs(p.x - e.x) < 28 + p.w - 4 && py <= e.y - 56 + 14 && p.y >= e.y - 56 && e.y - 56 < by) { best = e.top || (e.top = { solid: 1, w: 56, dx: 0, get x() { return e.x - 28; }, get y() { return e.y - 56; }, get dead() { return e.dead; } }); by = e.y - 56; }
     if (best && by <= gy) { p.y = by; p.on = best; p.gr = true; } else if (p.y >= gy && p.y < gy + 70 + Math.abs(p.vx) * dt * 2) { p.y = gy; p.gr = true; } else if (snap && wasGr && gy < 1e8 && gy - p.y < 6 + Math.abs(p.vx) * dt * 1.6 && gy > p.y) { p.y = gy; p.gr = true; }
     if (p.gr) { if (p.st) stampfen(p); else if (!wasGr && vy0 > 260) { p.sq = clamp(vy0 / 2600, .1, .34); p.land = .09; Sound.play('land'); dust(p.x, p.y, 6); if (p.on && p.on.kind === 'broesel') p.on.br = .55; } if (p.on && p.on.kind === 'broesel' && !p.on.br) p.on.br = .55; p.vy = 0; p.dj = true; p.rot = 0; p.rv = 0; if (!p.on && gy < 1e8) { p.sf = (p.sf || 0) + dt; if (p.sf > .15 && !unterWand(p.x, p.y, 60) && L.ground(p.x - 50, t) < 1e8 && L.ground(p.x + 50, t) < 1e8 && !L.isSea(p.x)) { p.safe = { x: p.x, y: p.y }; p.sf = 0; } } }
@@ -529,9 +546,11 @@ const E = {
     if (!p) return;
     const wert = e.wert || 3;
     e.done = 1; e.got = .5; p.boost = .8; addStars(p, wert);
-    Sound.play('trick'); pop(e.x, e.y - 80, '+' + wert, '#8ff0ff');
+    Sound.play('trick');
+    if (e.sprungring) sprungTreffer(e,p,wert);
+    else pop(e.x, e.y - 80, '+' + wert, '#8ff0ff');
     burst(e.x, e.y, 18, ['#8ff0ff', '#fff', '#ffe14a'], { k: 'star', v: 380 });
-  }, d(c, e, t, back) { const a = e.done ? e.got * 2 : 1; if (a <= 0) return; c.globalAlpha = a; glow(c, e.x, e.y, 110, '#4fe3e0', .5 * a); const s = 1 + (e.done ? (1 - a) * .8 : Math.sin(t * 4) * .04); put(c, 'wring', e.x, e.y, 0, .9 * s); c.globalAlpha = 1; } },
+  }, d(c, e, t, back) { const a = e.done ? e.got * 2 : 1; if (a <= 0) return; c.globalAlpha = a; glow(c, e.x, e.y, 110, '#4fe3e0', .5 * a); const s = 1 + (e.done ? (1 - a) * .8 : Math.sin(t * 4) * .04); put(c, 'wring', e.x, e.y, 0, .9 * s); if(e.sprungring) ringKrone(c,e); c.globalAlpha = 1; } },
   // Fund aus der Kiste: fliegt heraus, bleibt liegen und muss eingesammelt werden; bei der Fahrt schwebt er vor einem her
   fund: {
     u(e, dt) {
@@ -631,6 +650,9 @@ function sim(dt) {
       if (ziel) bubble(p,k.x,k.y-80,{partner:ziel.i});
     }
     for (let i = Math.max(0,Math.floor(p.hp)), n = 0; i < HPM(p); i++) UI.zeig(p, 'herz', n++, i); if (p.hp < HPM(p)) { Sound.play('heart'); part({ x: p.x, y: p.y - 55, k: 'ring', r: 30, w: 14, l: .5, c: '#ff7d92' }); } p.hp = HPM(p); } Sound.play('check'); burst(k.x, k.y - 100, 20, ['#ffc928', '#fff', '#3fb8ff'], { k: 'star', v: 300 }); UI.hud(); }
+  // Das gemeinsame Maximum ist eine Spielregel und gilt auch zwischen zwei Bildern.
+  if (L.jubel!=null && G.time-L.jubel<2.4 && G.st==='play') sternenschweif(dt);
+  if (G.st === 'play' && G.bonus) G.spitze = Math.max(G.spitze, bonusTempo());
   if (G.st === 'play' && L.goalX < 1e8 && G.P.some(p => p.x > L.goalX - 40 && !p.bub && !p.ko && p.hp > 0)) goalWin();
   // Lavawelle
   if (G.lava) { const l = G.lava, nah = G.P.reduce((a, p) => p.x < a.x ? p : a), px = nah.x, wart = nah.ko > 0 || nah.bub; if (l.stop && l.x > l.stop - 900) { l.x = lerp(l.x, l.stop - 900, .02); l.fade = (l.fade || 0) + dt; } else { const gap = px - l.x; if (l.rueck > 0) { const d = Math.min(l.rueck, 900 * dt); l.rueck -= d; l.x -= d; } else if (!wart || gap > 320) l.x += clamp((gap - 360) * 1.6 + 480, 300, 1100) * dt; if (!wart && gap < 120 && !(l.rueck > 0)) { let tr = false; for (const p of G.P) if (p.x - l.x < 160) tr = hurt(p, 1) || tr; if (tr) l.rueck = 260; else l.x = Math.min(l.x, px - 118); } } if (Math.random() < .7) part({ x: l.x + rand(-60, 60), y: L.ground(Math.max(0, l.x), G.t) - rand(100, 380), vx: rand(60, 340), vy: rand(-340, 0), g: 700, l: .9, r: rand(4, 9), c: pick(['#ff7a28', '#ffd25e']), k: 'glow' }); shake(1.6); }

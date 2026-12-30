@@ -11,10 +11,12 @@ Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123
 - `python3 -B tests/abnahme.py` prüft den Start, gespeicherte Spielstände, Shop, 28 Levelvarianten, Sterne, Fundkisten, Aufhängungen, Zapfis Ziel, Koop und die Tauchroute.
 - `python3 -B tests/atlantik.py` prüft unter anderem die Extras, die Sichtbarkeit der Stege, Zapfi, den Sprung vom Pickup zur Wache, beide Bunkerwege, die Stranddächer und die Jetski-Fahrt.
 - `python3 -B tests/korsika.py` prüft Freischaltung, Eingaben, Rutschen, Wasserlinie, Kiesel, Hauptstrecke, Luftvorrat, Treffer und Rückkehr aus dem Tauchbonus. Alle Tests verwenden Python mit Playwright und Chromium.
-- `python3 -B tests/wege.py` prüft die Monsterkarten im Koop, die gezeichneten Plattformen, die beiden Lichträtsel, Tiere, Fähren und den Skatepark.
+- `python3 -B tests/wege.py` prüft die Monsterkarten im Koop, die gezeichneten Plattformen, die beiden Lichträtsel, Tiere, Fähren, Skatepark und fünf Spielweisen auf drei Bonusstrecken. Geprüft werden auch die gemeinsame Ringserie und die Rückkehr aus dem Bonus.
+- `python3 -B tests/drachen.py` vergleicht den sicheren Überflug mit den Wegen zu den Ringen und zur Teetasse. Ab Schwer folgt ein Sinkflug unter der hohen Wolke.
+- `python3 -B tests/kletterwege.py` prüft die drei zusätzlichen Wege auf Korsika mit beiden Kindern auf allen vier Stufen.
 - `python3 -B tests/physik.py` prüft stehende und bewegte Plattformen, späte Sprünge und das Durchfallen bei fünf Schrittweiten.
 - `python3 -B tests/grummel.py` prüft beide Kämpfe, den Phasenwechsel, Spielwechsel, Koop und die vier Schwierigkeitsstufen.
-- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `abenteuer2`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
+- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `sprung3`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
 
 ## Gemeinsame Spielwelt
 
@@ -23,6 +25,10 @@ Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123
 - Turbo-Sprint und Croc-Wurf laden drei Sekunden (`KRAFTZEIT`). „Zweites Extra“ steht für 1.200 Sterne am Ende der Extras (`Save.d.slot2`, `spez2`). Bonuslevel erreicht man im Spiel über ihr Versteck.
 
 ## Verfolgung, Hochwege und Verstecke
+
+- In `bonus.js` setzt `sprungsterne` nach der Probefahrt drei feste Flugbahnen mit eigenen Ringen. Nur diese zählen zur Serie. Der letzte Treffer gibt dem Team zehn zusätzliche Sterne. Die normale Ringwertung bleibt erhalten. Bei neuen Bonusfahrten die Markierungen mit beiden Geschwindigkeiten prüfen.
+- Bonus und Hauptstrecke haben getrennte Uhren, Ausrüstung und Wartezeiten. Beim Ergänzen von Fähigkeiten auch `bonusRein`, `bonusNeu` und `bonusRaus` prüfen.
+- In `game.js` erlaubt `dachteil` den nahtlosen Wechsel zwischen zusammenhängenden Dachteilen. Springt Matti beim automatischen Abbremsen, nimmt er den Schwung mit und behält seinen Salto.
 
 - Die erste Arena in `levels.js` gibt nach der Flucht den Weg frei. `feinde.js` hält die verbleibenden Herzen je Arena fest. Die zweite beginnt mit vollen Herzen. Bei Änderungen auch Wechselspiel, Fahnen und den gleichzeitigen Sprung beider Kinder auf einen Stern prüfen.
 - In `korsika.js` tragen die mit `granit` markierten Plattformen den oberen Weg. `sims` zeichnet Stege oder Granit an der realen Schräge. Die untere Route bleibt durchgängig. Die Kamera zeigt die Berge ohne mitgezogene Wolken.
@@ -46,3 +52,26 @@ Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123
 ## Grafik
 
 Gemalte Comicbilder mit dunkelblauer Kontur (#191e3f), weicher Zellschattierung und Licht von links oben. Die Bildbögen sind in `props.js` und `useSets` zugeordnet. Übergänge, Äste und fließendes Wasser werden am tatsächlichen Verlauf der Spielwelt im Canvas gezeichnet. Echte Fotos gehören weder ins Repository noch zu einer Bild-KI.
+
+## Weiterarbeit mit Claude
+
+Stand `sprung3`. Zuerst den [Spieltest](ABNAHME.md) und die fünf Spielweisen vergleichen. Offen ist vor allem, ob sich die drei Bonusfahrten auch beim wiederholten Spielen verschieden genug anfühlen. Auf einem echten iPad im Querformat prüfen, ob Kinder die Pfeile, den Salto und den Sinkflug ohne Erklärung verstehen. Die bisherigen Versuche liefen in Chromium mit simulierten Eingaben.
+
+### Rollen und Prüfziele
+
+Die Namen bezeichnen frühere Prüfaufträge. Claude kann die Rollen je nach Aufgabe bündeln. Zuerst die betroffenen Spielabschnitte prüfen, dann die Änderung einbauen und unabhängig gegenprüfen.
+
+| Rolle | Auftrag |
+|---|---|
+| Spielleitung | Prioritäten setzen, widersprüchliche Befunde klären und den Stand vor der Veröffentlichung prüfen. |
+| Leveldesign (`astra_leveldesign`, `leveltest`) | Für jede Reise und die Gewitterburg einen eigenen Höhepunkt, einen verständlichen Hauptweg und lohnende Nebenwege prüfen. Bonuszugänge auch ohne Extras testen. |
+| Spielmechanik (`astra_mechanik`, `spieltest`) | Fähigkeiten, Gegner, Grummel, Koop und faire Belohnungen prüfen. Erreichbare Sterne mit den Shoppreisen vergleichen. |
+| Physik (`physiktest`, `kritik_plattform`) | Sprungweiten, Trägheit, Landungen, Kollisionen und bewegte Plattformen mit beiden Figuren bei mehreren Bildraten prüfen. |
+| Spielgefühl (`astra_fluss`, `rhythmus`) | Leerlauf, Wiederholungen, Kameraführung und Wirkung von Tempo, Treffern und Belohnungen beurteilen. |
+| Entdecken (`entdecker`, `kritik_bonus`) | Verstecke, Überraschungen und Wiederspielwert prüfen. Beim Rückweg Ausrüstung, Herzen und Sterne vergleichen. |
+| Einstieg (`erstspieler`) | Nur den sichtbaren Hinweisen folgen und protokollieren, wo Kinder raten müssen. Auch langsames Spielen und Dauertippen ausprobieren. |
+| Grafikleitung (`art_director`, `artneu`) | Konturen, Licht, Perspektive und Größenverhältnisse vergleichen. Aufträge für Landschaft, 2D-Grafik, Animation und Bedienoberfläche ableiten. |
+| Umgebung und Animation | Standflächen, Übergänge, Tiefenwirkung und Bewegungsabläufe im Spiel prüfen. Störende Überdeckungen und unpassende Grafiken korrigieren. |
+| Abnahme (`abnahme_physik`, `abnahme_grafik`, `abnahme_bedienung`) | Geänderte Stellen unabhängig nachspielen. Touch, Koop, Spielstände, Offline-Update und Geräteleistung prüfen. |
+
+Für jeden Befund Welt, Ort, Figur, Schwierigkeit, Eingabe, sichtbare Folge und Gegenprobe festhalten. Spielspaß, Abwechslung, Überraschung, faire Herausforderung, Logik und Kreativität getrennt beurteilen. Automatisierte Tests können die Machbarkeit belegen. Für Aussagen über den erlebten Spielspaß braucht es zusätzlich Rückmeldungen von Spielern.
