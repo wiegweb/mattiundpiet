@@ -73,14 +73,14 @@ assert ev("""()=>{
  for(const fps of [20,30,60,120]){
    bonusNeu();G.paused=false;
    const p=G.P[0],q=p.tauch,hp=p.hp,run=s=>{for(let i=0;i<fps*s;i++)tick(1/fps)};
-   run(8);if(q.luft!==0||p.hp!==hp || Math.abs(G.cam.x-1200)>.001)return false;
+   run(12);if(q.luft!==0||p.hp!==hp || Math.abs(G.cam.x-1800)>.001)return false;
    UI.togglePause();const x=G.cam.x;run(3);
    if(x!==G.cam.x||p.hp!==hp)return false; UI.togglePause();
    run(1);if(p.hp!==hp-.5)return false;
    run(1);if(p.hp!==hp-1)return false;
-   p.y=155;run(.5);if(Math.abs(q.luft-1.6)>.001)return false;
-   run(2);if(q.luft!==8)return false;
-   Input.keys.ArrowDown=true;run(.5);if(q.luft>=8)return false;
+   p.y=155;run(.5);if(Math.abs(q.luft-2.4)>.001)return false;
+   run(2);if(q.luft!==12)return false;
+   Input.keys.ArrowDown=true;run(.5);if(q.luft>=12)return false;
  }
  Tauchen.aufraeumen();return true;
 }""")

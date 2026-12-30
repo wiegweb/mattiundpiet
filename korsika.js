@@ -309,7 +309,7 @@ const Korsika = (() => {
     weg(240,-65,'watt');
     b.hug(125,65,3,125); einhorn(40,3,265,330); weg(490,0,'watt');
     weg(240,65,'watt');
-    kiesel(330,1);
+    kiesel(330,1); b.crate(110,0,2);
     weg(480,0,'sand');
     insel(weit,18,310);
     rast('insel');
@@ -1649,7 +1649,7 @@ E.steinschlag={ // erst rieselt es, dann fällt ein Brocken in genau dieser Spal
 E.adler={ // segelt quer durch die Schlucht; auf seinem Rücken geht es kurz wieder hinauf
   u(e,dt) {
     e.t=(e.t||0)+dt; const a=e.ph+e.t*1.15; e.x=e.x0+Math.sin(a)*e.r; e.y=e.y0+Math.sin(a*2)*36; e.f=Math.cos(a)<0?-1:1; e.zu=Math.max(0,(e.zu||0)-dt);
-    for(const p of G.P) if(!p.ko && !p.bub && !p.durch && !e.zu && p.vy>0 && Math.abs(p.x-e.x)<105 && Math.abs(p.y-e.y)<46 && !(p.sturz && e.wer?.[p.i]>G.t-4)) {
+    for(const p of G.P) if(!p.ko && !p.bub && !p.durch && p.vy>0 && Math.abs(p.x-e.x)<105 && Math.abs(p.y-e.y)<46 && !(e.wer?.[p.i]>G.t-(p.sturz?4:1.2))) {
       (e.wer||={})[p.i]=G.t;
       e.zu=1.2; Korsika.federn(p,e.up||720); p.vx=(e.leicht?1:e.f)*380; if(e.leicht) { p.wohin=e.naechst||e.ziel; p.lenk=4; p.fest=1; } p.schwung=1; p.rv=TAU/.5*p.f; Sound.tone({f:1500,f2:2300,t:.35,v:.08}); Sound.play('boing');
       if(!e.los) { e.los=1; addStars(p,5); pop(e.x,e.y-130,'Adlerflug!','#ffe14a',44); }

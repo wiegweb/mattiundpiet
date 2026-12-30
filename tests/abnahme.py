@@ -298,7 +298,7 @@ dives = ev("""()=>[20,30,60,120].flatMap(hz=>['matti','piet'].map(w=>{
   UI.hudInit(); UI.hud(); bonusRein(null);
   const p=G.P[0], L=G.L, hp=p.hp, spur=[...L.stars];      // Kiste und Sterne des Fischschwarms kommen als Zugabe obendrauf
   const route=[p,...L.stars,{x:L.goalX+60,y:152}].map(s=>({x:s.x,y:s.y<190?150:s.y}));
-  let j=0, luft=8;
+  let j=0, luft=12;
   for(let i=0;i<90*hz && G.st==='play';i++){
     const x=p.x+20;
     while(j<route.length-2 && route[j+1].x<x)j++;

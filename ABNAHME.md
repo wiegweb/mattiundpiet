@@ -25,6 +25,8 @@ Nachprüfung von `studio6`: Korsika 7,5–8, Kampf 7,5–8. Daraufhin in `studio
 
 Benotung von `studio8`: Korsika 8, Kampf 8,5. Daraufhin in `studio9`: Adler, Pinien und Schwimmtiere führen sicher bis auf Boden (alle Stufen, auch mit gedrückter Sprungtaste, kein Flug endet im Wasser), Einhorn-Schwimmtiere statt zweier Adlertreppen, Treibholz federt genau bis zum nächsten Stamm, der Fischschwarm folgt der geprüften Sternspur mit Luftpausen, Warnzeichen beim Ballwechsel im Finale.
 
+Benotung von `studio9`: Korsika 8,5, Kampf gegen Grummel 9. Daraufhin in `studio10`: Adler tragen beide Kinder kurz nacheinander, die Luft beim Tauchen hält zwölf Sekunden, die Luftstellen der Sternspur liegen an der Oberfläche, die Schatzkiste füllt die Luft auf.
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`

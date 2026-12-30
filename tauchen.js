@@ -3,7 +3,7 @@ BONUS.kor = { name:'Tauchen', bonus:1, dive:true, item:'kastanie', build(b) {
   b.zone({mode:'dive',bg:'kor1'}).goal(12600).flat(15200);
 } };
 const Tauchen = (() => {
-  const tempo=150, spiegel=155, maxLuft=8, fuellzeit=2.5;
+  const tempo=150, spiegel=155, maxLuft=12, fuellzeit=2.5;
   // Beginn, Ende und tiefster Punkt der Überhänge
   const tunnel=[[4100,4550,326],[5440,6010,375],[6910,7590,355],[8050,8490,285],
     [9640,10460,385],[11240,12140,396]];
@@ -21,7 +21,7 @@ const Tauchen = (() => {
   }
   function grund(x) {
     let y=680-24*Math.sin(x/172)-17*Math.cos(x/78);
-    for(const [a,h,r] of [[2300,210,310],[3330,293,360],[4240,135,125],[5130,301,290],[5830,125,155],[6540,360,240],[7080,173,162],[7460,170,170],[7860,335,220],[8350,175,160],[9060,155,250],[9830,155,160],[10260,163,160],[10800,252,360],[11450,181,173],[11940,190,160],[12800,310,470]]) {
+    for(const [a,h,r] of [[2300,210,310],[3330,293,360],[4240,135,125],[5130,301,290],[5830,125,155],[6540,360,240],[7080,173,162],[7460,170,170],[7860,290,220],[8350,175,160],[9060,155,250],[9830,155,160],[10260,163,160],[10800,252,360],[11450,181,173],[11940,190,160],[12800,310,470]]) {
       if(Math.abs(x-a)<r) y-=h*(1+Math.cos(Math.PI*(x-a)/r))/2;
     }
     return y;
@@ -50,24 +50,24 @@ const Tauchen = (() => {
     // Nach der ersten Welle weisen die Sterne durch die Lücken im Riff.
     // Die flachen Bögen sind vom Wasserspiegel aus beim Luftholen erreichbar.
     for(const [x,y] of [
-      [420,403],[595,454],[770,373],[920,235],[1070,178],[1250,179],
-      [1420,254],[1590,232],[1770,179],[1960,173],[2160,179],
+      [420,403],[595,454],[770,373],[920,235],[1070,172],[1250,172],
+      [1420,254],[1590,232],[1770,172],[1960,173],[2160,172],
       [2300,281],[2440,372],[2540,453],[2632,531],[2730,565],[2828,552],[2930,468],[3040,300],
-      [3160,178],[3440,172],[3740,179],
+      [3160,172],[3440,172],[3740,172],
       [3900,294],[4050,420],[4200,459],[4330,435],[4480,391],[4610,290],
-      [4770,179],[4980,173],[5220,179],
+      [4770,172],[4980,173],[5220,172],
       [5350,293],[5480,380],[5630,419],[5770,461],[5920,435],[6050,383],[6170,241],
-      [6280,179],[6520,173],[6750,179],
+      [6280,172],[6520,173],[6750,172],
       [6900,327],[7060,377],[7200,419],[7330,429],[7470,396],[7600,329],
-      [7730,178],[7980,178],
+      [7730,172],[7980,172],
       [8100,318],[8230,386],[8400,362],[8520,430],[8650,548],[8800,475],
-      [8910,283],[9010,179],[9230,173],[9470,179],
+      [8910,283],[9010,172],[9230,173],[9470,172],
       [9640,307],[9810,363],[9940,384],[10070,453],[10200,413],[10350,355],[10480,292],
-      [10580,179],[10850,173],[11130,179],
+      [10580,172],[10850,173],[11130,172],
       [11240,317],[11400,371],[11550,401],[11695,456],[11820,428],[11960,363],[12095,329],
-      [12220,179],[12480,173]
+      [12220,172],[12480,173]
     ]) L.stars.push({x,y});
-    L.lotse.weg=[...L.stars.filter(s=>s.x>7600 && s.x<10500).map(s=>[s.x,Math.max(205,s.y)]),[10640,205],[10850,370]];
+    L.lotse.weg=[...L.stars.filter(s=>s.x>7600 && s.x<10500).map(s=>[s.x,Math.max(172,s.y)]),[10640,172],[10850,370]];
     G.P.forEach((p,i)=>{
       hinstellen(p,223-72*i,260+104*i);
       Object.assign(p,{mode:'dive',hp:HPM(p),stark:0,inv:0,ko:0});
@@ -232,10 +232,11 @@ const Tauchen = (() => {
   function lotse(dt) {
     const L=G.L, l=L.lotse, k=L.kiste, v=G.P.reduce((a,p)=>p.x>a.x?p:a);
     if(v.x>7700 && l.x<k.x) {
-      l.x=Math.min(k.x,Math.max(l.x,v.x+175)); l.y=lerp(l.y,lotsenweg(l.x),1-Math.exp(-9*dt));
+      l.x=Math.min(k.x,Math.max(l.x,v.x+105)); l.y=lerp(l.y,lotsenweg(l.x),1-Math.exp(-9*dt));
     }
     const p=!k.auf && G.P.find(p=>Math.abs(p.x-k.x)<105 && p.y>k.y-150);
-    if(p) { k.auf=G.t; addStars(p,25); Sound.play('win'); UI.hud(); p.tauch.fund={x:k.x,y:k.y-60,t:G.t,n:25}; }
+    if(p) { k.auf=G.t; addStars(p,25); for(const q of G.P) q.tauch.luft=maxLuft;      // aus der Kiste sprudelt auch frische Luft
+      Sound.play('win'); UI.hud(); p.tauch.fund={x:k.x,y:k.y-60,t:G.t,n:25}; }
   }
   function lotseBild(c,t) {
     const {lotse:l,kiste:k}=G.L;
@@ -244,7 +245,7 @@ const Tauchen = (() => {
       if(!k.auf) gpfeil(c,'unten',k.x,k.y-120,t);
       else if(t-k.auf<1.6) for(let i=0;i<14;i++) { const u=(t-k.auf)/1.6, a=i*TAU/14; c.globalAlpha=1-u; put(c,'star',k.x+Math.cos(a)*u*190,k.y-50+Math.sin(a)*u*130-60*u,i%12,.6); } c.globalAlpha=1;
     }
-    if(l.x>7900) for(let i=0;i<11;i++) { const da=sat((l.x-10780)/70), a=t*1.6+i*TAU/11, x=lerp(l.x-(i%4)*34-Math.floor(i/4)*17+9*Math.sin(t*2+i),k.x+Math.cos(a)*135,da), y=lerp(l.y+(Math.floor(i/4)-1)*24+8*Math.sin(t*4+i*1.7),k.y-75+Math.sin(a)*62,da); put(c,'kfi',x,y,2+Math.floor(t*10+i)%2,.85,da>.5 && Math.sin(a)>0?-1:1); if(i%4===0) glow(c,x,y,34,'#ffe14a',.35); }
+    if(l.x>7900) for(let i=0;i<11;i++) { const da=sat((l.x-10780)/70), a=t*1.6+i*TAU/11, x=lerp(l.x-(i%4)*34-Math.floor(i/4)*17+9*Math.sin(t*2+i),k.x+Math.cos(a)*135,da), y=lerp(Math.max(spiegel+18+(i%3)*9,l.y+(Math.floor(i/4)-1)*24+8*Math.sin(t*4+i*1.7)),k.y-75+Math.sin(a)*62,da); put(c,'kfi',x,y,2+Math.floor(t*10+i)%2,.85,da>.5 && Math.sin(a)>0?-1:1); if(i%4===0) glow(c,x,y,34,'#ffe14a',.35); }
   }
   function schwimmer(c,p) {
     const q=p.tauch, n=haltung(p);
