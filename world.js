@@ -154,9 +154,8 @@ function rays(c, x, y, R, t, a) { // langsam drehender Strahlenkranz für Schät
 const topC = {}; function topCol(th) { if (!topC[th]) { const q = mk(1, 1).getContext('2d'); q.drawImage(IMG['b_' + th], 0, 0, IMG['b_' + th].width, 3, 0, 0, 1, 1); const d = q.getImageData(0, 0, 1, 1).data; topC[th] = `rgb(${d[0]},${d[1]},${d[2]})`; } return topC[th]; }
 const KRATER = { x: 1245, y: 424 };   // Krater im Lava-Panorama: Abstand von links, Höhe über der Bodenlinie
 function drawBG(c, th, VW, VH, GY, cx, u, dy, t, a) { // u: Fortschritt 0..1 im Panorama
-  const F = IMG['b_' + th]; if (!F) return; const B = BG[th], z = Math.max(1, (GY + 46) / 600, VW / 2260), W = 2300 * z, ox = sat(u) * (W - VW), y = GY - dy * .075 - Math.min(0, dy + 420) * .3, top = y - 600 * z, bot = top + 760 * z; c.globalAlpha = a;
+  const F = IMG['b_' + th]; if (!F) return; const B = BG[th], z = Math.max(1, (GY + 46) / 600, VW / 2260), links = th === 'atl2' ? .352 : 0, rechts = th === 'kor1' ? .662 : 1, W = Math.max(VW, 2300 * z * (rechts - links)), ox = sat(u) * (W - VW), y = GY - dy * .075 - Math.min(0, dy + 420) * .3, top = y - 600 * z, bot = top + 760 * z; c.globalAlpha = a;
   if (top > 0) { c.fillStyle = topCol(th); c.fillRect(0, 0, VW, top + 1); } // Nur die offene See im Panorama zeigen. Das Streiflicht der Bucht bleibt erhalten.
-  const links=th==='atl2' ? .352 : 0, rechts=th==='kor1' ? .662 : 1;
   const s = F.width * (rechts-links) / W, start=F.width*links+ox*s;
   if(th==='atl1') {
     // Himmel über dem Dünenwald, dahinter der freie Horizont.

@@ -173,15 +173,16 @@ button:focus-visible,.tastatur button:focus{outline:4px solid var(--himmel);outl
 #tipp{position:absolute;left:50%;top:22%;transform:translate(-50%,-14px);opacity:0;transition:.35s cubic-bezier(.3,1.5,.5,1);width:max-content;max-width:min(88vw,640px);text-align:center;font-size:clamp(20px,3.6vh,28px)}
 #tipp.an{opacity:1;transform:translate(-50%,0)}
 body.zwei #tipp{top:max(22%,118px)}
+body.kampf #tipp{top:auto;bottom:31%;font-size:clamp(18px,3vh,24px)}      /* Grummel bleibt frei */
 #tempo{display:none;position:absolute;left:50%;top:38px;transform:translateX(-50%);font:italic 800 30px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 2px 6px rgba(6,20,60,.8)}
 body.bonus #tempo{display:block}body.bonus #dinge,body.bonus .leben svg{display:none}body.bonus .leben{padding-right:3px}body.bonus .leben canvas{margin-right:0}
 /* Touch-Tasten */
 #tasten{position:absolute;inset:0;z-index:2;touch-action:none;display:none}
 .touch #tasten.an{display:block}
-.tb{position:absolute;border-radius:50%;background:rgba(255,255,255,.2);border:3px solid rgba(255,255,255,.62);display:grid;place-items:center;pointer-events:none;box-shadow:0 3px 14px rgba(8,12,40,.25)}
+.tb{position:absolute;border-radius:50%;background:rgba(17,27,56,.34);border:3px solid rgba(255,255,255,.72);outline:3px solid rgba(25,30,63,.5);display:grid;place-items:center;pointer-events:none;box-shadow:0 3px 14px rgba(8,12,40,.25)}
 .tb svg{width:52%;height:52%;fill:#fff;filter:drop-shadow(0 2px 2px rgba(8,12,40,.45))}
 .tb.z{background:rgba(255,201,40,.72);border-color:#fff;transform:scale(.93)}
-.tb.j{background:rgba(255,201,40,.42)}.tb.s{background:rgba(63,184,255,.42)}
+.tb.j{background:rgba(255,186,20,.62)}.tb.s{background:rgba(36,140,220,.58)}
 /* ---------- Tafeln, Geschichte, Laden ---------- */
 .decke{background:rgba(12,18,44,.62);justify-content:center}
 .tafel{background:#fffdf4;color:var(--navy2);border-radius:20px;padding:clamp(14px,3vh,28px) clamp(18px,4vw,40px);text-align:center;max-width:min(94vw,560px);max-height:96%;overflow:auto;box-shadow:0 20px 60px rgba(4,8,30,.5);display:flex;flex-direction:column;gap:clamp(8px,1.8vh,16px);align-items:center}

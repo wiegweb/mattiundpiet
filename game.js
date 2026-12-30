@@ -3,7 +3,7 @@ const cvs = $('game'), ctx = cvs.getContext('2d', { alpha: false });
 const SIZE = { matti: 1.05, piet: .9 };          // Matti ist zwei Jahre älter und etwas größer
 const NAMES = { matti: 'Matti', piet: 'Piet' };
 const G = { st: 'title', t: 0, L: null, P: [], parts: [], pops: [], shots: [], cam: { x: 0, y: 0, sh: 0 }, zoom: 1, stars: 0, items: [0, 0, 0], time: 0, paused: false, bgA: null, bgB: null, bgT: 1 };
-let W = 1, HH = 1, VW = 1280, VH = 720, S = 1, GL = .8, cap = 1080;
+let W = 1, HH = 1, VW = 1280, VH = 720, S = 1, GL = .8, cap = 1280;
 
 function resize() {
   const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, 3), hoch = h >= w; document.body.classList.toggle('hoch', hoch); if (hoch && G.st === 'play' && !G.paused) UI.togglePause();      // gespielt wird nur im Querformat, sonst bittet #dreh ums Drehen

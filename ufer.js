@@ -66,7 +66,7 @@ const Ufer = (() => {
     const p=new Path2D(rand);
     p.lineTo(-112,z); p.lineTo(-112,7); p.closePath();
     c.save(); c.clip(p);
-    c.fillStyle=lg(c,0,0,0,485,F[0],F[1],F[2],F[3],tief);
+    c.fillStyle=m==='sand' ? lg(c,0,0,0,485,F[0],F[1],F[2],F[3],tief) : lg(c,0,0,0,485,F[1],F[2],F[2],F[3],tief);
     c.fillRect(-112,0,B+128,H);
     // Felskanten mit überhängenden Schichten, schmalen Lichtkanten und einzelnen Bruchlinien.
     for(const {x,y,h,i} of lagen) {
@@ -79,8 +79,8 @@ const Ufer = (() => {
       ln(c,'#fff5d755',3,-a*.37,y+dy+4,x-8,y+3);
       if (i%2) ln(c,'#42264177',2.5,-a*.41,y+dy-3,-a*.27,y-h*.28,-a*.3,y-h*.57,-a*.1,y-h*.73);
     }
-    c.fillStyle=lg(c,-62,0,B,0,'#2b153500','#2b153516','#2b15355e'); c.fill(p);
-    c.strokeStyle='rgba(255,235,191,.38)'; c.lineWidth=12; c.stroke(rand);
+    c.fillStyle=lg(c,-20,0,B,0,'#2b153500','#2b153524','#2b15356e'); c.fill(p);
+    c.strokeStyle='rgba(255,235,191,.30)'; c.lineWidth=8; c.stroke(rand);
     for(let i=0; i<55; i++) {
       const y=6+Math.pow(r(i+190),1.7)*360;
       kies(c,-72+r(i+103)*94,y,1+r(i+402)*4,F);
@@ -88,15 +88,15 @@ const Ufer = (() => {
     c.fillStyle=lg(c,0,85,0,550,tief+'00',tief+'33',tief+'cc'); c.fill(p);
     if(nass) {
       const y=nass==='see' ? 5 : nass;
-      c.fillStyle=lg(c,0,y,0,y+415,'#98fff441','#228c9f96','#145e7ac9','#132e52ee'); c.fillRect(-112,y,B+126,H);
+      c.fillStyle=lg(c,0,y,0,y+415,'#98fff441','#228c9f96','#145e7ac9','#132e52ee'); for(let k=0;k<9;k++){ c.globalAlpha=(k+1)/9*.8; const x=-26+k*4; c.fillRect(x,y,k===8?B+40:4,H); } c.globalAlpha=1;      // unter Wasser nur die freie Wand, nicht das Erdreich
       for(let j=0;j<7;j++) { c.fillStyle='#cefefa59'; dot(c,r(314+j)*B*.56,y+8+r(j+150)*120,6+r(j+235)*19,1.8); }
     }
     c.restore();
-    c.strokeStyle=nass ? '#1e405baa' : '#1c1837dd'; c.lineWidth=3.4; c.stroke(rand);
+    c.strokeStyle=nass ? '#1e3a5ce0' : INK; c.lineWidth=4; c.stroke(rand);
     c.strokeStyle=INK; c.lineWidth=3.5; c.stroke(oben);
     // An der Landseite bleibt die vorhandene Textur sichtbar.
     c.globalCompositeOperation='destination-in';
-    c.fillStyle=lg(c,-96,0,0,0,'#0000','#0001','#0006','#000c','#000');
+    c.fillStyle=lg(c,-30,0,-4,0,'#0000','#0006','#000');
     c.fillRect(-112,-6,cv.width,cv.height);
     return cv;
   }
@@ -122,17 +122,17 @@ const Ufer = (() => {
     c.restore();
   }
 
-  // Kurze, helle Randstücke folgen auch schrägen Absprungrampen bis zum letzten Bodenpunkt.
+  // Kurze Lichtkante, auch auf schrägen Absprungrampen. Sie läuft zur Landseite aus und greift nicht um die Ecke.
   function lippe(c,L,x,y,d,m) {
     const p=new Path2D(), ton=m==='bogen'?'#ddd5ff':m==='lava'||m==='asche'?'#ff9b35':'#ffdc99';
     for(let i=4; i>0; i--) {
       const X=x-d*i*ST, Y=L.sicht(X);
       if(Number.isFinite(Y) && Math.abs(Y-y)<i*ST) p.lineTo(X,Y);
     }
-    p.lineTo(x-3*d,y); p.quadraticCurveTo(x+2*d,y,x+2*d,y+6); p.lineTo(x+d,y+16);
+    p.lineTo(x+2*d,y);
     c.save(); c.lineJoin=c.lineCap='round';
-    for(const [col,w] of [[INK,9],[ton,5],['#fff9e2',2]]) {
-      c.strokeStyle=col; c.lineWidth=w; c.stroke(p);
+    for(const [col,w] of [[INK,6],[ton,3]]) {
+      const q=`rgba(${hex(col)},`; c.strokeStyle=lg(c,x-42*d,0,x-14*d,0,q+'0)',q+'1)'); c.lineWidth=w; c.stroke(p);
     }
     c.restore();
   }
