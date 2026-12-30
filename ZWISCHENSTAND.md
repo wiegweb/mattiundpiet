@@ -17,7 +17,7 @@ Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123
 - `python3 -B tests/kletterwege.py` prüft die drei zusätzlichen Wege auf Korsika mit beiden Kindern auf allen vier Stufen.
 - `python3 -B tests/physik.py` prüft stehende und bewegte Plattformen, späte Sprünge und das Durchfallen bei fünf Schrittweiten.
 - `python3 -B tests/grummel.py` prüft beide Kämpfe, den Phasenwechsel, Spielwechsel, Koop und die vier Schwierigkeitsstufen.
-- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `studio10`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
+- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `studio11`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
 
 ## Gemeinsame Spielwelt
 
@@ -46,7 +46,7 @@ Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123
 
 - `bauen` in `korsika.js` erzeugt Strecke und Kollisionen. `tritt` zeichnet die hellen begehbaren Kanten. Die Brücke liegt früh im Aufstieg. `k.loch` ist der Mittelpunkt des Kanonenlochs. Der Sprung durch das Felsenfenster löst den Lichtkranz aus.
 - `E.rotte` und `E.echse` flüchten bei Annäherung. `E.kiesel` fixiert beim Ausholen sein Ziel, wirft einen Stein (`E.wurfstein`) und geht hinter dem Granit in Deckung.
-- `Korsika.rutschen` verbindet zwölf Abfahrten in neun Abschnitten über die Beckenkanten hinweg. Drei Wasserfälle bleiben freie Sprünge ins tiefe Becken. An vier Rinnenenden trägt der Schwung bis zum ersten Flussstein. Die Wasserhöhe für Stürze steht in `g.see`. `imWasser` unterdrückt Sand und Schatten im Wasser.
+- `Korsika.rutschen` hält die eine große Rutsche hinter den Flusssteinen. Sie endet als freier Sprung in die Gumpe am Strand.
 - Die runden Fluss- und Küstensteine in `rundstein` folgen der begehbaren Kontur. Bei den übrigen gemalten Felsen und der Brücke legt `felsbild` die Oberkante auf die Lauflinie. Nach dem Neupacken der Bildbögen die gemessenen Konturen in `PROFIL` prüfen.
 - Der Zugang zum Tauchgang liegt am flach abfallenden Strand von Santa Giulia. Am Felsen mit ↓ in die Blasen tauchen oder für die Hauptroute auf die trockene Stufe springen. `tauchen.js` steuert den Flossenschlag, das Gleiten und die Trefferbereiche. Acht Sekunden Luft, 2,5 Sekunden zum Füllen. Muränen schnellen bei Annäherung aus Felslöchern. Ein ungeschützter Treffer kostet ein halbes Herz und bis zu drei Sterne aus dem laufenden Tauchgang.
 
@@ -79,7 +79,7 @@ Gemalte Comicbilder mit dunkelblauer Kontur (#191e3f), weicher Zellschattierung 
 - `gewitter.js`: Erinnerungssturm auf der Verfolgung in der Gewitterburg. `STURMBILDER` nennt die zusätzlich geladenen Bildbögen anderer Orte. Grummel greift ab dem zweiten Treffer in gemischter Folge an, ab Schwer kommt beim Magnet ein Blitz dazu.
 
 - `ostfriesland.js`: Schafherde, auf der man über die Gräben reitet, Klappbrücke mit Poller, Schleuse mit Floß.
-- `duesseldorf.js`: Wäscheleinen in der Altstadt (auf Leicht und Mittel bremst der Flug über der nächsten Leine), Radschläger, Riesenrad der Rheinkirmes, Halfpipes und Schienen-Superlinien.
+- `duesseldorf.js`: Wäscheleinen in der Altstadt (auf Leicht und Mittel bremst der Flug über der nächsten Leine), Hüpfbälle, Riesenrad der Rheinkirmes, Halfpipes und Schienen-Superlinien.
 - `thai.js`: Auf dem Elefanten spritzt ↓ Wasser. Es vertreibt Gegner und öffnet Lotusblüten. Flaches Wasser trägt den Elefanten, gefährlich sind nur trockene Schluchten.
 - `gewitter.js`, `andenken`: Im Finale holt jeder Treffer einen Urlaubsort aus dem Dunst zurück. Auf der Flucht geht Grummel alle paar Sekunden die Puste aus, ein Sprung auf ihn gibt 5 Sterne.
 - Gleitschirm auf Lanzarote: Dauerndes Halten führt in Wolken, Nichtstun in die Felsnadeln.

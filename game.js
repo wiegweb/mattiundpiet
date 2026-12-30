@@ -474,8 +474,8 @@ function fundNehmen(e, p) {
   e.dead = 1; burst(e.x, e.y, 24, e.was === 'herz' ? ['#ff7d92', '#fff'] : ['#ffe14a', '#fff', '#8ff0ff', '#ff8ad0'], { k: 'star', v: 340 });
   if (e.was === 'herz') { Sound.play('heart'); if (p.hp < HPM(p)) { UI.zeig(p, 'herz', 0, Math.floor(p.hp)); p.hp = Math.min(HPM(p), p.hp + 1); } else addStars(p, 3); UI.hud(); return; }
   Sound.play('trick'); Sound.play('check'); shake(4);
-  if (e.was === 'stark') { p.stark = p.starkM = GR(p.who).stark[1]; UI.zeig(p, 'stark'); if (!UI.karteZeigen('stark', .9)) UI.hint('Superkraft!'); part({ x: p.x, y: p.y - 55, k: 'ring', r: 30, w: 14, l: .5, c: '#ffe14a' }); return; }
-  if (e.was === 'spez') { const s = SPEZ.find(q => q.id === e.id), alt = SPEZ.find(q => q.id === p.sz); p.sz = e.id; if (!hat(p, 'drei')) p.tj = false; if (e.id === 'schild') { p.blase = 1; p.lade = 0; } UI.hudNeu(); UI.zeig(p, e.id); part({ x: p.x, y: p.y - 55, k: 'ring', r: 30, w: 14, l: .5, c: '#8ff0ff' }); if (!UI.karteZeigen(e.id, .9)) UI.hint(`${s.n}!`); return; }
+  if (e.was === 'stark') { p.stark = p.starkM = GR(p.who).stark[1]; UI.zeig(p, 'stark'); if (!UI.karteZeigen('stark', .3)) UI.hint('Superkraft!'); part({ x: p.x, y: p.y - 55, k: 'ring', r: 30, w: 14, l: .5, c: '#ffe14a' }); return; }
+  if (e.was === 'spez') { const s = SPEZ.find(q => q.id === e.id), alt = SPEZ.find(q => q.id === p.sz); p.sz = e.id; if (!hat(p, 'drei')) p.tj = false; if (e.id === 'schild') { p.blase = 1; p.lade = 0; } UI.hudNeu(); UI.zeig(p, e.id); part({ x: p.x, y: p.y - 55, k: 'ring', r: 30, w: 14, l: .5, c: '#8ff0ff' }); if (!UI.karteZeigen(e.id, .3)) UI.hint(`${s.n}!`); return; }
   const o = OUTFITS.find(q => q.id === e.id); if (!Save.d.hats.includes(e.id)) Save.d.hats.push(e.id); Save.put(); UI.hint(`${o.n}!`);
   const d = Save.d, auftrag = UI.anziehen[p.who] = {};
   loadFig(p.who, e.id).then(() => {

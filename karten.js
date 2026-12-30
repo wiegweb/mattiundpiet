@@ -93,6 +93,7 @@ function monsterBild(k) {
   }
   return cv;
 }
+const SOFORT = ['gleit', 'drei', 'stampf', 'magnet', 'schild', 'stark'];      // Eingesammeltes
 Object.assign(UI, {
   // Jede Karte kommt in jedem Level nur, bis sie einmal gelesen ist; Funde und Monster gelten für alle Level
   karteOrt: k => KARTEN[k].fund ? 'fund' : G.id,
@@ -103,12 +104,12 @@ Object.assign(UI, {
     return IMG[n];
   },
   karteZeigen(k, warte = 0) { if (!this.karteNeu(k) || G.skip || G.bonus || G.st !== 'play' || G.kq.some(q => q.k === k)) return false; const q = { k, ab: G.t + warte }; G.kq.push(q); this.karteBild(k).catch(() => null).then(b => { q.bild = b; q.da = true; }); return true; },
-  karteDran() { // erst, wenn die Füße auf dem Boden sind: sonst fiele man danach in den Graben
+  karteDran() { // Eingesammeltes wird sofort erklärt, alles andere erst, wenn die Füße auf dem Boden sind: sonst fiele man danach in den Graben
     const q = G.kq[0]; if (!q || this.cur || G.t < q.ab || G.bonus || G.blende) return;
     // In der Rettungsblase kann man nicht landen. Der Partner braucht
     // den Hinweis schon vor dem ersten Angriff.
     const aktiv = G.P.filter(p => !p.ko && !p.bub);
-    if (!aktiv.length || (!aktiv.every(p => p.gr || p.mode === 'kite') && G.t < q.ab + 5)) return;
+    if (!aktiv.length || (!SOFORT.includes(q.k) && !aktiv.every(p => p.gr || p.mode === 'kite') && G.t < q.ab + 5)) return;
     if (!q.da && G.t < q.ab + 4) return; G.kq.shift(); this.karteAuf(q.k, q.bild);
   },
   karteAuf(k, bild) { // ohne Bild (Netz weg) bleibt die Postkarte des Levels stehen

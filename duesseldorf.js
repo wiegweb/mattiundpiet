@@ -8,7 +8,7 @@ Object.assign(Bau.prototype, {
   // Wäscheleine zwischen zwei Hausfassaden: federt, mit gehaltener Sprungtaste viel höher
   leine(dx, h, w = 270, v = 0) { this.row(dx - w * .3, h + 74, 3, w * .3); return this.ent('leine', dx, h, { w, v, gross: 1, bw: w }); },
   // Kinder schlagen Rad: draufspringen katapultiert hoch, Anlaufen reißt mit. a = Weg nach beiden Seiten
-  radschlaeger(dx, a = 150, o = {}) { return this.ent('radler', dx, undefined, { a, v: 0, ph: 0, ...o }); },
+  huepfball(dx, a = 150, o = {}) { return this.ent('huepfball', dx, undefined, { a, v: 0, ph: 0, ...o }); },
   // Riesenrad auf der Rheinkirmes. dx = Nabe; darunter führt der Weg einfach hindurch
   riesenrad(dx) {
     const X = this.x + dx, Y = this.y - RAD.ab - RAD.r - RAD.fuss, w = [166, 152, 136, 124][stufe()];      // Y = Nabe
@@ -32,8 +32,6 @@ function leineY(e, x, t = G.t) {
   const u = clamp((x - e.x) / (e.w / 2), -1, 1), k = clamp((e.lx ?? e.x) - e.x, -e.w * .42, e.w * .42) / (e.w / 2), d = u < k ? (u + 1) / (k + 1) : (1 - u) / (1 - k);
   return e.y + 13 * (1 - u * u) + d * 44 * (e.sq || 0) * Math.cos((1 - (e.sq || 0)) * 13) + Math.sin(t * 1.6 + e.x0 + u * 2) * 1.6 * (1 - u * u);
 }
-const RADTIPS = [[-62, -58], [62, -58], [-61, 57], [61, 57]].map(([x, y]) => [Math.hypot(x, y), Math.atan2(y, x)]);      // Hände und Füße, von der Körpermitte aus
-const radHoehe = a => Math.max(...RADTIPS.map(([r, w]) => r * Math.sin(w + a)));      // so hoch schwebt die Mitte, damit immer Hand oder Fuß den Boden berührt
 
 Object.assign(E, {
   leine: {
@@ -55,10 +53,10 @@ Object.assign(E, {
       for (const x of [a, a + e.w]) toon(c, [[el(x, e.y, 10), '#7f8cad'], [el(x - 2, e.y - 2, 4.5), '#d5def0']], 3.4);
     }
   },
-  radler: {
+  huepfball: { // Kirmesbälle rollen über den Burgplatz und federn hoch hinauf
     u(e, dt) {
-      const T = e.T || 4.4, s = Math.sin(TAU * (G.t / T + e.ph)), x = e.x0 + e.a * s; e.vx = (x - e.x) / Math.max(dt, .001); e.w = (e.w || 0) + (x - e.x) / 62; e.x = x; e.y = G.L.raw(e.x); e.sq = Math.max(0, (e.sq || 0) - dt * 3.4);
-      bounceOn(e, 48, 108, 1190, p => { // gehaltene Sprungtaste: ganz hoch. Von Rad zu Rad ohne Boden zählt als Kette
+      const T = e.T || 4.4, s = Math.sin(TAU * (G.t / T + e.ph)), x = e.x0 + e.a * s; e.vx = (x - e.x) / Math.max(dt, .001); e.w = (e.w || 0) + (x - e.x) / 58; e.x = x; e.y = G.L.raw(e.x); e.sq = Math.max(0, (e.sq || 0) - dt * 3.4);
+      bounceOn(e, 48, 108, 1190, p => { // gehaltene Sprungtaste: ganz hoch. Von Ball zu Ball ohne Boden zählt als Kette
         if (!p.pad.j) p.vy = -960; p.pad.jp = 9; p.rot = p.rv = 0;
         if (p.rad !== e) { p.rk = G.t - (p.rt ?? -9) < 1.9 ? (p.rk || 0) + 1 : 0; if (p.rk) { const n = Math.min(8, p.rk * 2); addStars(p, n); pop(e.x, e.y - 190, '+' + n, '#ffe14a', 34); } p.rad = e; } p.rt = G.t;
       });
@@ -67,7 +65,7 @@ Object.assign(E, {
         if (p.gr && !p.on && Math.abs(p.x - e.x) < 46 && Math.abs(p.y - e.y) < 30 && !(p.rmit > G.t) && Math.abs(p.vx) > 120 && p.dash <= 0) { p.rmit = G.t + 1.2; p.vx = p.f * 560; p.vy = -470; p.gr = false; p.cut = false; p.dj = true; p.schwung = 1; p.rot = 0; p.rv = TAU / .42 * p.f; e.sq = .6; Sound.play('salto'); burst(p.x, p.y - 50, 8, ['#fff', '#ffe14a'], { k: 'star', v: 220 }); }
       }
     },
-    d(c, e) { shadow(c, e.x, e.y - 2, 40); const q = e.sq || 0, y = e.y - radHoehe(e.w || 0); c.save(); c.translate(e.x, y); c.scale(1 + q * .1, 1 - q * .16); put(c, 'radschl', 0, 0, e.v, 1, 1, e.w || 0); c.restore(); }
+    d(c, e) { shadow(c, e.x, e.y - 2, 40); const q = e.sq || 0, s = 58 * (1 - q * .3); c.save(); c.translate(e.x, e.y + 3 - s); c.scale(1 + q * .2, 1 - q * .3); put(c, 'hball', 0, 0, e.v, 1, 1, e.w || 0); c.restore(); }
   },
   riesenrad: {
     u(e) { // Lichter funkeln, wenn jemand mitfährt

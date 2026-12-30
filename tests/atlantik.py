@@ -111,7 +111,7 @@ for who in ('matti', 'piet'):
       }
       render(0); return [!!e.fertig, sprung, unten, p.on===e.q, Math.round(e.x-e.x0)];
     }""",who)
-    assert fahrt[:4]==[True,2,0,True] and 1840<fahrt[4]<=1880,(who,fahrt)
+    assert fahrt[:4]==[True,2,0,True] and 3500<fahrt[4]<=3560,(who,fahrt)
     # Leuchtturm: jede Stufe ist mit einem Sprung erreichbar, von der Galerie führen die Kronen hinunter.
     assert ev("""()=>{
       const T=G.L.ents.find(e=>e.type==='leuchtturm2'), h=[0,...LEUCHT.sims.map(q=>q[1]),LEUCHT.galerie];

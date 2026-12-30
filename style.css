@@ -82,7 +82,7 @@ button:focus-visible,.tastatur button:focus{outline:4px solid var(--himmel);outl
 #wahl h2,#karte h2,#hut h2{margin:0;font-size:clamp(26px,5vh,42px);color:#fff}
 #helden{flex:1;width:min(100%,980px);display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,3vw,40px);min-height:0}
 .held{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transform:scale(.9);transform-origin:50% 90%;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
-.held.an{filter:none;transform:none}
+.held:not(.an){filter:grayscale(1)}.held.an{filter:none;transform:none}
 .held canvas{flex:1 1 0;min-height:0;width:100%;margin-bottom:4px}
 .held .schild{position:relative;font-size:clamp(26px,5.6vh,46px);color:#fff}.held:not(.an) .schild{background:#fff;color:var(--navy2)}
 .held p{position:relative;margin:.45em 0 0;padding:.15em .7em .2em;border-radius:20px;background:rgba(255,255,255,.88);font-size:clamp(18px,3vh,24px);text-align:center;line-height:1.15;font-weight:700}

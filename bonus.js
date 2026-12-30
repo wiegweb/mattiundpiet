@@ -465,8 +465,16 @@ function bonusRaus() {
 // ---------- Überblendung: bunte Kreise, dann Weiß ----------
 const kmh = v => Math.round(v * .125);
 function blende(x, y, fn) { G.blende = { t: 0, x: x - G.cam.x, y: y - G.cam.y, fn }; Sound.play('item'); Sound.play('geyser'); Sound.loop(0, 500); }
+// Am Kanonenloch: Eine Wolkenwand zieht von links übers Bild und gibt es links wieder frei
+function windBlende(c, t) {
+  const zu = t < 1, u = zu ? ease(sat(t)) : ease(sat((t - 1) / .7)), R = VH / 6, x = lerp(-R * 1.6, VW + R * 1.6, u);
+  for (const [d, q] of zu ? [[R * .7, '#bfe6f7'], [0, '#fff']] : [[-R * .7, '#bfe6f7'], [0, '#fff']]) {
+    c.fillStyle = q; c.beginPath(); if (zu) c.rect(-9, -9, Math.max(0, x + d + 9), VH + 18); else c.rect(x + d, -9, VW + R * 4, VH + 18);
+    for (let i = 0; i < 8; i++) { const y = i * R * .9, r = R * (.72 + .3 * hash(i + 3)); c.moveTo(x + d + r, y); c.arc(x + d, y, r, 0, TAU); } c.fill();
+  }
+}
 function blendeSchritt(dt) {
-  const b = G.blende; b.t += dt / .75; if (b.t >= 1 && b.fn) { const f = b.fn; b.fn = null; f(); } G.t += dt; if (!G.skip) { render(dt); const c = ctx, R = Math.hypot(VW, VH) * 1.15; c.setTransform(S, 0, 0, S, 0, 0); if (b.t < 1) [...FARBEN, '#ffffff'].forEach((q, i) => { const r = R * ease(sat(b.t * 1.75 - i * .1)); if (r > 0) { c.fillStyle = q; c.fill(el(b.x, b.y, r)); } }); else { c.globalAlpha = 1 - sat((b.t - 1) / .7); c.fillStyle = '#fff'; c.fillRect(0, 0, VW, VH); c.globalAlpha = 1; } }
+  const b = G.blende; b.t += dt / .75; if (b.t >= 1 && b.fn) { const f = b.fn; b.fn = null; f(); } G.t += dt; if (!G.skip) { render(dt); const c = ctx, R = Math.hypot(VW, VH) * 1.15; c.setTransform(S, 0, 0, S, 0, 0); if (b.wind) windBlende(c, b.t); else if (b.t < 1) [...FARBEN, '#ffffff'].forEach((q, i) => { const r = R * ease(sat(b.t * 1.75 - i * .1)); if (r > 0) { c.fillStyle = q; c.fill(el(b.x, b.y, r)); } }); else { c.globalAlpha = 1 - sat((b.t - 1) / .7); c.fillStyle = '#fff'; c.fillRect(0, 0, VW, VH); c.globalAlpha = 1; } }
   if (b.t >= 1.7) G.blende = null;
 }
 

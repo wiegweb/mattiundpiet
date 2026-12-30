@@ -1,6 +1,6 @@
 // ============ Gewitterburg: der Erinnerungssturm. Grummel flieht durch sechs Urlaubserinnerungen und staunt ============
 // Diese Bildbögen anderer Orte lädt die Burg zusätzlich.
-const STURMBILDER = ['ost', 'dus_2', 'atl_6', 'kor_st', 'lan_3', 'tha_3'];
+const STURMBILDER = ['ost', 'dus_2', 'atl_5', 'kor_st', 'lan_3', 'tha_3'];
 const ANDENKEN = [['leucht', 0, .24], ['haus', 9, .42], ['sch', 0, .85], ['kflach', 1, .6], ['casa', 0, .62], ['kopalme', 0, .5]];
 Object.assign(Bau.prototype, {
   erinnerung(farbe, ruf, breite = 1000) { (this.sturm ||= []).push({ x: this.x, farbe, ruf, breite, y: this.y }); return this; },

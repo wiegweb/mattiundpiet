@@ -27,6 +27,10 @@ Benotung von `studio8`: Korsika 8, Kampf 8,5. Daraufhin in `studio9`: Adler, Pin
 
 Benotung von `studio9`: Korsika 8,5, Kampf gegen Grummel 9. Daraufhin in `studio10`: Adler tragen beide Kinder kurz nacheinander, die Luft beim Tauchen hält zwölf Sekunden, die Luftstellen der Sternspur liegen an der Oberfläche, die Schatzkiste füllt die Luft auf.
 
+`studio11` nach neuer Rückmeldung: Korsika halb so lang (Ziel bei 35.900 statt 72.600). Felstor am Kanonenloch mit Sog statt Schlucht, 10 bis 13 Sekunden freier Fall durch Wolken, Pinien und Adler, elf kleine unregelmäßige Flusssteine, eine große Granitrutsche bis an den Strand, dort beginnt und endet der Tauchgang. Adler erst ab der Bavella. Atlantik: neun verschiedene Graffiti, Pickup 30 % kleiner mit doppelt so langer Dünenfahrt, hoher Mast mit kleiner gelber Fahne und Wellentafel, besorgte Badende, Anne und Martin 25 % kleiner, Trittstufe statt Teppich. Düsseldorf: Kirmes-Hüpfbälle statt Radschläger, zwei unfaire Hütchen entfernt. Infokarten zu eingesammelten Extras nach 0,3 Sekunden, auch in der Luft. Nicht gewählte Figur grau.
+
+Spaßprüfung von `studio9`: Ostfriesland 7,5, Düsseldorf 8, Atlantik 7,8, Lanzarote 8,4, Thailand 8,3. Auffällig: Der Jetski-Einsatz und alle Bonuslevel gelingen fast ohne eigenes Zutun.
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`
@@ -94,7 +98,7 @@ Im Düsseldorfer Versteck reicht es selten, sofort von Wolkenmitte zu Wolkenmitt
 | Atlantik, Geheimbunker | Ohne Farbe geht es oben weiter. Unten zeigt der Hinweis die fehlende Spraydose. Die Dose vor dem Bunker holen und am Pfeil sowie bei „Psssst!“ jeweils ↓ drücken. |
 | Atlantik, Strand | Vom dunkelgrünen Pickup nach links auf die Wache springen. Beide Figuren stehen auf der Dachkante. Weiter rechts trägt der Schwung über zwölf federnde Dächer bis zum Jetski. |
 | Korsika, Gebirge | Die begehbare Brücke liegt im Aufstieg. Durch das Felsenfenster sieht man die Landschaft. Die helle Oberkante zeigt, welche Vorsprünge tragen. Kiesels Würfe haben einen eigenen Bereich. |
-| Korsika, Abstieg | Zwölf Rinnen ziehen beide Kinder in die Rutschbewegung. Die Sprünge über runde Flusssteine unterbrechen den Abstieg. Auf den drei hohen Stufen bleibt der Sprung in die tiefe Gumpe frei. |
+| Korsika, Abstieg | Elf kleine Flusssteine mit unregelmäßigen Abständen, danach eine lange Rutsche mit zwei Buckeln und Treibholz, am Ende der freie Sprung in die Gumpe am Strand. |
 | Korsika, Santa Giulia | Den Strand hinunter ins flache Wasser laufen. Bei den Luftblasen startet ↓ den Tauchgang. Ein Sprung auf den Felsen rechts führt auf der Hauptstrecke weiter. |
 | Tauchgang | Loslassen lässt die Figur ausgleiten. Gegensteuern bremst. Bei einem ungeschützten Treffer gehen ein halbes Herz und bis zu drei Sterne aus diesem Tauchgang verloren. |
 | Zu zweit | Bei Fahrten bringt die Rettungsblase den Nachzügler zum fahrenden Partner. Ein Ring zählt einmal. Der Kampf gegen Grummel hält beide Kinder im Bild. |
@@ -123,12 +127,12 @@ Im Projektverzeichnis mit Python, Playwright und Chromium ausführen. Die Skript
 |---|---|
 | `python3 -B tests/wege.py` | Monsterkarten im Koop, sichtbare Plattformen, Lichträtsel mit beiden Kindern, Fluchttiere, Hafen, sechs Loopings, 36 Bonusfahrten, Serienbonus und Rückkehr mit Ausrüstung |
 | `python3 -B tests/drachen.py` | Flugdecke, Ringfolge, Teetasse und Ausweichen ab Schwer |
-| `python3 -B tests/kletterwege.py` | Drei Wege, zwei Kinder, vier Stufen und zwei Absprungstellen je Weg |
+| `python3 -B tests/kletterwege.py` | Der Weg über den Granitblöcken: zwei Kinder, vier Stufen, zwei Absprungstellen |
 | `python3 -B tests/physik.py` | Plattformränder, Mitfahrt, Turbo an der Kante, Dachwechsel, Sprungfenster und Durchfallen bei 20, 30, 60, 120 und 144 Hz |
 | `python3 -B tests/grummel.py` | Erste Arena, Verfolgung, Fahnen, Koop und Wechsel mit gezielt hergestellten Situationen. In beiden Arenen nach dem Eintritt nur noch Lauf- und Sprungeingaben auf allen vier Stufen. |
 | `python3 -B tests/abnahme.py` | Start, Schutz des Spielstands, 13 Kaufgrenzen, sieben Welten auf vier Stufen, 23 Schaukeln, sechs Aufzüge, Fundkisten, Zielwertung, Koop, Zapfis Sprung und Tauchroute |
 | `python3 -B tests/atlantik.py` | Extras, Stege, Zapfi, Dach, Bunker, Schirme, Windzelte und Jetski |
-| `python3 -B tests/korsika.py` | Eingabe, Hauptstrecke mit beiden Kindern, Rinnen, Wasser, Kiesel, Treffer, Luft und Bonusrückkehr |
+| `python3 -B tests/korsika.py` | Eingabe, Hauptstrecke mit beiden Kindern, Rutsche, Wasser, Kiesel, Treffer, Luft und Bonusrückkehr |
 
 Bei der zusätzlichen Sichtprüfung reichten die Querformatfenster von 1024 × 640 bis 1366 × 1024. Die Tests simulieren Touch und Gamepads in Chromium. Die Tauchroute läuft mit beiden Figuren bei 20, 30, 60 und 120 Simulationsschritten pro Sekunde. Diese Werte messen keine Geräteleistung.
 

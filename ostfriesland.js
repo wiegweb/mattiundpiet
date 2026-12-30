@@ -116,7 +116,7 @@ Object.assign(E, {
       const L = G.L, H = L.ents; e.st = 'ruhe'; e.zt = 0; e.kette = 0;
       if (!e.s) e.s = Array.from({ length: e.zahl }, (_, i) => { const q = { kind: 'unsichtbar', w: e.bq, x: 0, y: 0, x0: 0, y0: 0, dx: 0, dy: 0, rot: { x: 0, y: 0, r: 0, a: 0 } }; L.plats.push(q); return { q, i }; });
       e.s.forEach((s, i) => { s.x = e.von + (i - (e.zahl - 1) / 2) * Math.min(e.ab, 116); s.v = 0; s.sq = 0; s.hat = 0; s.h = 0; s.hop = 0; s.halt = 0; });
-      e.scheu = H.filter(q => q.scheu);
+      e.scheu = H.filter(q => q.type === 'wisp' && q.scheu);
       E.herde.setz(e);
     },
     setz(e) { for (const s of e.s) { s.q.rot.x = s.x; s.q.rot.y = E.herde.weg(e, s.x) - s.h - 66; } },

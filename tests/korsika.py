@@ -89,10 +89,10 @@ print('Luft, Schaden und Pause bei 20/30/60/120 Hz OK')
 assert ev("""()=>{
   for(const who of ['matti','piet']){
     Save.d.hero=who;startLevel('kor');G.st='play';G.skip=true; UI.hudInit();UI.hud();
-    const L=G.L,p=G.P[0], k=L.kor, rinnen=k.teile.filter(t=>['rutsche','strom'].includes(t.art));
-    if(rinnen.length!==7 || k.bruecken.some(q=>!q.hinten && q.x>=k.bavella)) return false;
+    const L=G.L,p=G.P[0], k=L.kor, rinnen=k.teile.filter(t=>t.art==='rutsche');
+    if(rinnen.length!==1 || k.bruecken.some(q=>!q.hinten && q.x>=k.bavella)) return false;
     for(const q of rinnen) for(const luft of [false,true]) {
-      const x=q.x-(q.art==='strom' && !luft && q.x<k.wand.x?120:0)+1;
+      const x=q.x+1;
       Object.assign(p,{x,y:L.raw(x)-(luft?120:0),gr:!luft,vx:0,vy:luft?-500:0,
           on:null,bach:false,bub:null,inv:0,slide:0,dash:luft ? .2 : 0});
       G.zone=zoneAt(x);camSnap();
@@ -119,37 +119,7 @@ assert ev("""()=>{
   }
   Input.clear();return true;
 }""")
-print('7 Rinnen pro Figur, Landungen aus der Luft, Wasser und Rettungsblase OK')
-
-# Der große Sprung: Höhe und volle Salti zählen, eine angebrochene Drehung nicht. Gezahlt wird nur die Verbesserung.
-assert ev("""()=>{
-  startLevel('kor');G.st='play';G.skip=true;UI.hudInit();UI.hud();
-  const p=G.P[0],w=G.L.kor.wand, rein=(hoehe,salti)=>{
-    for(const e of G.L.ents) if(e.type==='ring') e.done=1;
-    G.L.stars=[];
-    const x=w.kante+430, vor=G.stars;
-    Object.assign(p,{x,y:w.see-30,gr:false,on:null,bach:false,bub:null,inv:9,vx:0,vy:500,rv:0,rot:0,dj:false,
-      imPool:false,turm:{h:hoehe,n:salti,dreht:false}});
-    Object.assign(p.pad,{l:0,r:0,j:0,jp:9,sp:9});camSnap();
-    for(let i=0;i<60;i++){G.fr++;sim(1/120);}
-    return [w.best,G.stars-vor];
-  };
-  const r=[rein(175,0),rein(175,1),rein(456,1),rein(456,1),rein(175,0),rein(456,3)];
-  if(r.map(q=>q[0]).join()!=='1,3,5,5,5,9' || r[3][1] || r[4][1] || r[5][1]!==4) throw Error('Sprung '+JSON.stringify(r));
-  // Echter Flug von der untersten Kante: Der letzte Salto wird nicht fertig und zählt nicht.
-  w.best=0;G.pops.length=0;
-  Object.assign(p,{x:w.kante-90,y:G.L.raw(w.kante-90),gr:true,on:null,bach:false,bub:null,vx:0,vy:0,rv:0,rot:0,turm:null});
-  let n=0,offen=false;
-  for(let i=0;i<360 && !w.best;i++){
-    const tipp=p.gr?p.x>w.kante-14:p.vy>-200&&!p.rv;
-    Object.assign(p.pad,{r:1,j:1,jp:tipp?0:9});
-    if(p.turm){n=p.turm.n;offen=p.turm.dreht;}
-    G.fr++;sim(1/120);
-  }
-  if(n<1 || !offen || w.best!==1+2*n || !G.pops.some(q=>q.s==='Platsch!')) throw Error('Platsch '+[n,offen,w.best]);
-  return true;
-}""")
-print('Großer Sprung: Höhe, Salti und einmalige Belohnung OK')
+print('Wasserrutsche, Landungen aus der Luft, Wasser und Rettungsblase OK')
 
 # Kiesel visiert einen festen Punkt an und zieht sich nach dem Wurf hinter den Stein zurück.
 assert ev("""()=>{
@@ -191,7 +161,7 @@ const wand=L.kor.steilwand, tritte=[...L.plats.filter(q=>q.kind==='vorsprung'&&q
 let zielTritt=null, hoch=false;
 const klettern=()=>{
   const P=p.pad; P.l=0;
-  if(p.x>wand.x+wand.w) { P.r=1; if(p.gr&&L.kor.loch.x-p.x<130) {P.j=1;P.jp=0} return; }
+  if(p.x>wand.x+wand.w) { P.r=1; P.j=0; return; }
   if(!p.gr) {
     if(p.vy<-1150 && !hoch) { hoch=true; zielTritt=tritte.find(z=>z.y<p.y-330); }
     if(zielTritt) { const d=zielTritt.x-p.x; P.r=+(d>18); P.l=+(d< -18); if(p.vy>-60&&p.dj&&p.y>zielTritt.y-20) {P.j=1;P.jp=0} else P.j=+(p.vy<0); } return;

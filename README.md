@@ -97,7 +97,7 @@ Ein Stern gibt 10 Punkte, ein Schatz 100 und jede gesparte Sekunde unter fünf M
 ## Wege zum Ausprobieren
 
 - Beim Drachenflug zum Steigen halten und zum Sinken loslassen. Über dem Watt zeigt der erste Sternbogen den Weg zu drei Ringen. Wer weiter oben bleibt, kann zur Teetasse abbiegen.
-- Auf Korsika vom ersten Flussstein auf die Holzstege springen. Vor Santa Giulia liegt ein Ring über den Granitstufen. Hinter dem Tauchstrand lässt sich der Wisp als Sprungbrett nutzen, wenn er da ist.
+- Auf Korsika liegt über den großen Granitblöcken am Ende ein zweiter Weg mit einem Ring.
 - Bei der Dune du Pilat, beim Lavasurfen und auf der Dschungelrutsche am Pfeil springen. Beim Doppelpfeil in der Luft ein zweites Mal drücken. Wer alle drei markierten Ringe schafft, bekommt zehn zusätzliche Sterne. Zu zweit zählt die gemeinsame Serie.
 
 ### Drei freiwillige Aufgaben

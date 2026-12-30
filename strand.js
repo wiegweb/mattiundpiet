@@ -6,8 +6,8 @@ function vorderseite(e, unten) { // Umriss der bemalten Wand
   const s = Math.sin(e.rot), k = Math.cos(e.rot), P = (u, v) => [e.ox + u * k + v * s, e.oy - u * s + v * k], w = e.bw, h = e.bh, c = e.ecke; return pl(...P(0, unten), ...P(0, -h), ...P(w - c, -h), ...P(w, -h + c * .62), ...P(w, unten));
 }
 function bunkerBild(c, e, t) { // grau, bunt oder gerade mitten im Sprühen
-  if (e.mal < 1) put(c, 'g_' + e.n, e.ox, e.oy); if (e.mal <= 0) return; if (e.mal >= 1) { put(c, 'b_' + e.n, e.ox, e.oy); return; }
-  const x = kante(e), y0 = e.oy - e.bh - 130, y1 = e.oy + 20, p = new Path2D(); p.moveTo(e.ox - 120, y0); for (let y = y0; y <= y1; y += 12) p.lineTo(x + Math.sin(y * .09 + t * 9) * 9 + Math.sin(y * .23) * 7, y); p.lineTo(e.ox - 120, y1); c.save(); c.clip(p); put(c, 'b_' + e.n, e.ox, e.oy); c.restore();
+  if (e.mal < 1) put(c, 'g_' + e.n, e.ox, e.oy); if (e.mal <= 0) return; if (e.mal >= 1) { put(c, 'b_' + (e.bild || e.n), e.ox, e.oy); return; }
+  const x = kante(e), y0 = e.oy - e.bh - 130, y1 = e.oy + 20, p = new Path2D(); p.moveTo(e.ox - 120, y0); for (let y = y0; y <= y1; y += 12) p.lineTo(x + Math.sin(y * .09 + t * 9) * 9 + Math.sin(y * .23) * 7, y); p.lineTo(e.ox - 120, y1); c.save(); c.clip(p); put(c, 'b_' + (e.bild || e.n), e.ox, e.oy); c.restore();
 }
 const kante = e => e.ox - 60 + (e.bw + 90) * ease(e.mal);
 function bemalen(e) { if (e.malt || !e.grau) return; e.malt = 1; e.mal = .001; G.malZeit = G.t + 2; $('tipp').classList.remove('an'); Sound.hiss({ f: 5200, f2: 7600, t: 1.25, v: .3 }); Sound.play('item'); }

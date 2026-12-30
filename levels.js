@@ -176,10 +176,10 @@ const LEVELS = {
         b.ent('wisp', 900).ent('wisp', 2350); if (s > 1) b.ent('wisp', 1180).ent('hover', 1915, 300, { amp: 44 });
         b.flat(2950);
       });
-      // Burgplatz: hier schlagen die Kinder Rad
-      H(109, 2, 3); H(1283, 2, 5); b.d('laterne', 225).d('laterne', 1010).d('baum', 1120, 0).radschlaeger(700, 170).arc(620, 330, 160, 40, 3).ent('dove', 320).tipp(790, 'spuck').spuck(1200).ent('markise', 1283, 110, { v: 1 }).plat(1430, 330, 170, 'balkon').row(1450, 400, 2).fundkiste(1560, 330).flat(1650);
+      // Burgplatz: der Ballwagen der Rheinkirmes hat seine Hüpfbälle verloren
+      H(109, 2, 3); H(1283, 2, 5); b.d('laterne', 225).d('laterne', 1010).d('baum', 1120, 0).huepfball(700, 170).arc(620, 330, 160, 40, 3).ent('dove', 320).tipp(790, 'spuck').spuck(1200).ent('markise', 1283, 110, { v: 1 }).plat(1430, 330, 170, 'balkon').row(1450, 400, 2).fundkiste(1560, 330).flat(1650);
       b.gap(170, 'void').arc(-190, 110, 210, 70, 6); H(130, 2, 6); H(1058, 2, 8); b.d('laterne', 246);
-      { const takt = { T: [5, 4.4, 3.8, 3.4][s], a: [70, 90, 110, 120][s] }; for (let i = 0; i < 4; i++) b.radschlaeger(420 + i * 270, takt.a, { v: i & 1, T: takt.T, ph: 0 }).star(555 + i * 270, 300 + (i & 1) * 40); b.d('radsteh', 1420); }
+      { const takt = { T: [5, 4.4, 3.8, 3.4][s], a: [70, 90, 110, 120][s] }; for (let i = 0; i < 4; i++) b.huepfball(420 + i * 270, takt.a, { v: i & 1, T: takt.T, ph: 0 }).star(555 + i * 270, 300 + (i & 1) * 40); b.d('hballst', 1400); }
       if (s > 1) for (const x of [555, 825, 1095]) b.ent('wisp', x, undefined, { eng: 1 });
       b.frei = [...(b.frei || []), [b.x - 60, b.x + 1550]]; b.flat(1550);
       { const m = [330, 330, 270, 240][s]; b.gap(150, 'void').flat(m).gap(150, 'void').arc(-310 - m, 100, 320 + m, 70, 9).flat(260); } H(-135, 1, 9);
@@ -192,7 +192,7 @@ const LEVELS = {
       b.hug(60, 60, 18, 46).flat(900).kick().flat(340).arc(-310, 124, 350, 63, 7);
       b.plat(120, 74, 820, 'rail').row(150, 110, 15, 52).ent('barrier', 300).ent('cone', 480).ent('barrier', 680).flat(1160);
       b.kick(180, 80).gap(330).arc(-310, 138, 380, 72, 8).flat(500);
-      b.tipp(140, 'ducken').hug(60, 40, 8).sperre(620).ent('cone', 1050).sperre(1450); if (s > 1) b.ent('barrier', 1250); b.flat(1750);
+      b.tipp(140, 'ducken').hug(60, 40, 8).sperre(620).ent('cone', 860).sperre(1450).flat(1750);
       // Skatepark: zwei Halfpipes. Am Rand springen trägt bis zu den oberen Sternen, durchrollen geht immer
       for (let i = 0; i < 2; i++) b.hug(120, 50, 6, 130).mulde(820, 200).hochflug(-5).tief(14).row(120, 236 + i * 10, 3, 84).ent('ring', 372, 240).flat(560);
       if (s < 3) b.fahne(-60);
@@ -202,7 +202,7 @@ const LEVELS = {
       b.hug(-300, 50, 3).treppe(10, 118, 40).hug(80, 50, 6).flat(420); b.kick(180, 90).flat(560).arc(-530, 145, 395, 80, 8);
       // Medienhafen: Schiffe auf dem Rhein
       b.zone({ mode: 'skate', bg: 'dus2', hot: 1 });
-      { const w = [340, 340, 290, 250][s], r = (340 - w) / 2; b.kick(180, 80).gap(1330).plat(-1080 + r, 0, w, 'schiff', { ax: 0, ay: 10, T: 3, ph: 0 }).plat(-440 + r, 20, w, 'schiff', { ax: 0, ay: 10, T: 3, ph: .4 }).arc(-1310, 138, 385, 70, 6).row(-906, 52, 4, 45).arc(-695, 132, 440, 122, 6).row(-172, 68, 3, 47).arc(44, 128, 300, 102, 5).flat(500).ent('cone', -110); }
+      { const w = [340, 340, 290, 250][s], r = (340 - w) / 2; b.kick(180, 80).gap(1330).plat(-1080 + r, 0, w, 'schiff', { ax: 0, ay: 10, T: 3, ph: 0 }).plat(-440 + r, 20, w, 'schiff', { ax: 0, ay: 10, T: 3, ph: .4 }).arc(-1310, 138, 385, 70, 6).row(-906, 52, 4, 45).arc(-695, 132, 440, 122, 6).row(-172, 68, 3, 47).arc(44, 128, 300, 102, 5).flat(500); }
       // Die große Halfpipe am Hafen, danach die letzte Linie
       b.ent('ballon', 500, 300).hug(100, 50, 7, 130).flat(120).mulde(960, 235).hochflug(-5).tief(14).row(130, 260, 3, 90).ent('ring', 400, 262).flat(760).kick(190, 90).flat(420).arc(-395, 154, 445, 83, 10);
       { const q = b.plats.length; b.uprail(140, 460, .24, 40).plat(700, 200, 640, 'rail').row(170, 86, 7, 60, .24).row(730, 238, 10, 58).ent('barrier', 420).ent('barrier', 760).ent('cone', 1050).ent('ballon', 1440, 190); b.superlinie(b.plats.slice(q), 10).flat(1500); }
@@ -248,7 +248,7 @@ const LEVELS = {
       // steigt, findet dort die Geheimklappe. Die Dose steht vor dem Eingang.
       b.d('ganiv', 108, 1).flat(150);
       b.neu(b => b.flat(340));
-      b.step(-191).bunker(-175, 'doppel', { grau: 1, dose: -116 })
+      b.step(-191).bunker(-175, 'doppel', { grau: 1, dose: -116, bild: 'keller' })
         .row(135,445,5,58).keller().step(191).flat(180);
       // Dünenklippe mit Aufzug
       b.neu(b => { b.d('ganiv', 60, 1).klippe(['wolke', 160]); });
@@ -270,24 +270,25 @@ const LEVELS = {
       b.hug(40, 60, 20, 56).ent('buoy', 420, undefined, { sea: 1 }).ent('hover', 860, 215).ent('hover', 1240, 235).ent('ring', 640, 260).sea(1500, 95);
       b.ent('ballon', 180, 170).ent('whale', 420, undefined, { sea: 1 }).arc(500, 420, 480, 120, 11).item(830, 540).badeturm(1250).row(1190, 170, 3).sea(1600, 70);
       b.hug(40, 60, 22, 56).ent('flitz', 500, 210).ent('hover', 820, 225).ent('flitz', 1150, 240).ent('buoy', 1420, undefined, { sea: 1 }).sea(1700, 120);
-      b.bunker(330, 'surf', { rampe: 1, tief: 174, grau: 1, dose: -125 }).arc(350, 90, 300, 60, 6).arc(820, 200, 510, 155, 12).ent('ring', 1080, 400).sea(900, 26);
+      b.bunker(330, 'surf', { rampe: 1, tief: 174, grau: 1, dose: -125, bild: 'welle' }).arc(350, 90, 300, 60, 6).arc(820, 200, 510, 155, 12).ent('ring', 1080, 400).sea(900, 26);
       b.ent('ballon', 1080, 260).ent('ring', 560, 300).ent('ring', 920, 240).ent('whale', 1250, undefined, { sea: 1 }).arc(1330, 420, 480, 120, 11).sea(2100, 90);
       b.ent('buoy', 300, undefined, { sea: 1 }).badeturm(780).spuck(1300, undefined, { sea: 1, erst: 1 }).ent('ring', 1700, 240).ent('flitz', 1900, 230).badeturm(2250).hug(1400, 60, 12, 56).sea(2700, 80);
       b.sternAbstand = 170;
       b.mat = 'sand'; b.zone({ mode: 'foot', bg: 'atl2', hot: 1 }); b.slope(300, 40).bunker(170, 'yeah', { grau: 1, dose: -108 }).hug(60, 215, 10, 46).d('ganiv', 640, 1).flat(1000);
       // lange Düne: Holzsteg hinauf zur Rettungswache mit grünem Wagen und wieder hinunter
-      b.sandsteg(40, 1700).hug(60, 60, 26, 60).ent('wisp', 700, undefined).slope(1700, 390);
+      b.sandsteg(40, 2050).hug(60, 60, 26, 60).ent('wisp', 700, undefined).ent('wisp', 1500, undefined).slope(2050, 580);
       // Dachkante 252 über der Bildbasis, Bild 3 im Sand. Die Sohlen enden 2,5 über dem Fußpunkt.
       const station = .82, dach = 252 * station - 3 - 2.5;
       // Rettungsstation: unter der gelben Fahne warten die Retter. Eine Wolke hat ihren Turm besetzt und rollt Rettungsringe herunter.
-      b.ent('strandfahne', 170, undefined, { s: 1.12 }).ent('retter', 400, undefined, { wer: 'retter', rolle: 'basis' })
+      b.ent('strandfahne', 170).ent('retter', 400, undefined, { wer: 'retter', rolle: 'basis' })
         .d('rstation', 810, 0, { s: station }).plat(706, dach, 226, 'unsichtbar').row(732, dach + 66, 4, 52)
         .ent('retter', 1130, undefined, { wer: 'retterin', rolle: 'basis' }).turm(1470, { wache: 1 }).row(1410, 355, 3).plat(1630, 116, 120, 'holz', { fest: 1 });
       b.flat(2250).sandsteg(0, 1660);
       // Der Pickup fährt die Kinder auf dem Dach die Düne hinunter bis an den Badestrand
-      b.jeep(-290, 1880).hug(-230, 300, 3, 170).ent('wisp', 520).ent('wisp', 1240).slope(1700, -400);
-      for (const u of [[], [-900], [-1080, -600], [-1280, -850, -420]][stufe()]) b.dachgegner(u);
-      for (const [u, h] of [[-1500, 300], [-1290, 430], [-1080, 440], [-900, 430], [-640, 300], [-420, 430], [-230, 300]]) b.star(u, h + b.y - b.H[Math.round((b.x + u) / ST)]);
+      b.jeep(-290, 3560).hug(-230, 230, 3, 170).ent('wisp', 520).ent('wisp', 1240).ent('wisp', 2100);
+      for (const [w, h] of [[700, -90], [560, -170], [620, -50], [700, -190], [820, -90]]) b.slope(w, h);
+      for (const u of [[-2150], [-2150, -900], [-2500, -1500, -700], [-2700, -2050, -1300, -600]][stufe()]) b.dachgegner(u);
+      for (const [u, h] of [[-3200, 230], [-2960, 360], [-2700, 370], [-2380, 230], [-2150, 360], [-1840, 360], [-1500, 370], [-1180, 230], [-900, 360], [-620, 360], [-330, 230]]) b.star(u, h + b.y - b.H[Math.round((b.x + u) / ST)]);
       // Vom niedrigen Windzelt aus reicht ein Sprung und dann Rechts halten.
       b.star(-45, 62);
       const daecher = [['smuschel'], ['sch', 0], ['sch', 2], ['ssegel'], ['sch', 3], ['smuschel'],
@@ -305,7 +306,7 @@ const LEVELS = {
       b.ent('sbrett', 3545, undefined, { v: 0 }).arc(3455, 100, 180, 80, 5);
       // Rot-gelbe Fahnen am bewachten Badestrand, die gelbe am Jetski: draußen brauchen drei Leute Hilfe
       b.ent('strandfahne', 640, undefined, { rot: 1 }).ent('strandfahne', 2760, undefined, { rot: 1 })
-        .ent('retter', 4350, undefined, { wer: 'retterin', rolle: 'strand' }).ent('strandfahne', 4570, undefined, { s: .86 });
+        .ent('retter', 4350, undefined, { wer: 'retterin', rolle: 'strand' }).ent('strandfahne', 4570);
       b.flat(4600).slope(300, -40).flat(100);
       // mit dem roten Jetski über die hohe Dünung: das Wasser selbst ist die Welle
       b.sternAbstand = 260;
