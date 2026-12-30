@@ -72,7 +72,7 @@
         this.sonnenkreis(cv.getContext('2d'), 256, 224, 1.5);
         $('e-gb').src = cv.toDataURL();
       } else $('e-gb').src = bild(`kristall_${D.gem}`);
-      $('e-h').src = bild('halbherz'); $('hud').classList.remove('sieg'); $('e-si').replaceChildren(this.sternBild(160)); $('e-ui').replaceChildren(this.sym('yuhr', 0, 90)); $('e-m').replaceChildren(this.sym('ymed', G.med, 150)); $('e-pi').replaceChildren(this.sym('ypokal', 0, 80)); $('e-pz').textContent = zahl(G.punkte);
+      $('e-h').src = bild('halbherz'); $('hud').classList.remove('sieg'); $('e-si').replaceChildren(this.sternBild(160)); $('e-ui').replaceChildren(this.sym('yuhr', 0, 90)); $('e-m').replaceChildren(this.sym('ymed', G.med, 150)); $('e-pi').replaceChildren(this.sym('ypokal', 0, 80)); $('e-pz').textContent = zahl(G.punkte); $('e-zu').textContent = G.zuschlag ? `+${G.zuschlag} ${GR().n}` : '';
       $('e-d').replaceChildren(...[0, 1, 2].map(i => { const s = this.sym(D.item, 0, 90); s.className = 'pop' + (G.items[i] ? ' hat' : ''); return s; })); $('e-wer').replaceChildren(...(G.tausch ? [this.gesicht(G.P[0].who)] : []));
       $('e-h').hidden = true; $('e-p').hidden = G.platz !== 1; $('e-t').textContent = `${G.tausch ? NAMES[G.P[0].who] + ': ' : ''}${G.id === 'boss' ? 'Grummel besiegt!' : 'Kristall gerettet!'} ${G.stars} Sterne, ${it} von 3 ${D.itemName}, Zeit ${zeit(G.time)}, ${md[0]}medaille, ${zahl(G.punkte)} Punkte${G.neuHerz ? ', ein halbes Herz mehr für immer' : ''}`;
       E.classList.remove('tafelda', 'knoepfe'); for (const e of E.querySelectorAll('.pop')) e.classList.remove('da'); T = []; this.ergZeigen(1); ruhig() ? ende() : feier();

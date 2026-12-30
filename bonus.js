@@ -244,7 +244,7 @@ function loopFahrt(p, dt) { // einmal innen im Kreis herum
 const MERKEN = ['L', 'rng', 't', 'ft', 'kq', 'stars', 'items', 'time', 'check', 'zone', 'bgA', 'bgB', 'bgT', 'millA', 'lava', 'malZeit'];
 function umzug(o) { // Bühne leeren und neu besetzen
   Object.assign(G, { st: 'play', parts: [], pops: [], shots: [], hail: [], act: [], solid: [], sper: [], near: [], nstars: [], boss: null, wallL: 0, wallR: 0, goal: null, winT: 0, shown: 0, stop: 0, ...o }); chunks.clear(); if (G.buddy) Object.assign(G.buddy, { i: 0, o: null });
-  document.body.classList.toggle('bonus', !!G.bonus); Input.clear();
+  document.body.classList.toggle('bonus', !!G.bonus); Input.clear(); UI.liegen();
 }
 const hinstellen = (p, x, y) => Object.assign(p, { x, y, vx: 0, vy: 0, f: 1, gr: false, on: null, croc: null, dash: 0, loop: null, tr: null, trick: 0, rot: 0, rv: 0, tilt: 0, st: 0, schirm: 0, duck: 0, bub: null, ko: 0, hurt: 0, boost: 0, spr: 0, gvy: 0, slope: 0, air: 0, mode: 'foot', trail: [], ghosts: [], innen: null, hp: Math.max(1, p.hp) });
 function bonusRein(tor) { // tor: das Tor im Hauptlevel, oder null beim Start von der Levelauswahl
@@ -329,10 +329,10 @@ function sprungTreffer(e,p,wert) {
   const voll=n===L.sprungringe.length;
   if(voll){
     L.jubel=G.time;
-    addStars(p,10);
+    addStars(p,30);
     Sound.play('item');
   }
-  pop(e.x+90,e.y-92,n+'/3  +'+(wert+(voll?10:0)),voll?'#ffe14a':'#8ff0ff',38,1);
+  pop(e.x+90,e.y-92,n+'/3  +'+(wert+(voll?30:0)),voll?'#ffe14a':'#8ff0ff',38,1);
 }
 function sternenschweif(dt) {
   const farben=G.id==='lan'?['#ff6530','#ffcf33']:G.id==='tha'?['#65ffcb','#f68aff']:['#8ff0ff','#ffe14a'];
@@ -431,11 +431,11 @@ function bonusNeu() {
   if (G.haupt) G.P.forEach((p,i) => Object.assign(p,G.haupt.P[i]));
   if (G.id === 'kor') return Tauchen.start();
   const D = BONUS[G.id], L = buildLevel(G.id, D); L.lavasee = D.lava; L.mittel = mittelHoehe(L);
-  umzug({ bonus: D, L, t: 0, kq: [], rng: strecken(L), stars: 0, items: [0, 0, 0], time: 0, check: null, zone: null, lava: null, bgA: null, bgB: null, spitze: 0 });
+  umzug({ bonus: D, L, t: 0, kq: [], rng: strecken(L), stars: 0, boden: 0, items: [0, 0, 0], time: 0, check: null, zone: null, lava: null, bgA: null, bgB: null, spitze: 0 });
   for (const e of L.ents) if (e.type === 'mill') for (let k = 0; k < 4; k++) L.plats.push({ kind: 'fluegel', w: 116, x: e.x, y: e.y, x0: e.x, y0: e.y, dx: 0, dy: 0, rot: { x: e.x, y: e.y + 62, r: 232 * e.s * .92 - 8, a: k * TAU / 4 } });
   probefahrt(L); sprungsterne(L);
   L.fahrziele=L.ents.filter(e=>e.type==='fahrziel');
-  Object.assign(G, { stars: 0, parts: [], pops: [] }); G.cam.sh = 0; for (const p of G.P) hinstellen(p, 200 - p.i * 70, L.ground(200 - p.i * 70, 0)); for (const p of G.P) { p.mode = zoneAt(p.x).mode; p.dcd = 0; p.gr = true; p.nass = L.isSea(p.x); } if (G.buddy) Object.assign(G.buddy, { i: 0, o: null, ab: 0, a: 1 }); setBG(L.zones[0].bg); G.zone = null; camera(0); camSnap(); for (let i = 0; i < 60; i++) camera(1 / 30); G.nstars = G.near = G.solid = []; buddyStep(0); Music.play('bonus'); UI.hudInit(); UI.hud();
+  Object.assign(G, { stars: 0, boden: 0, parts: [], pops: [] }); G.cam.sh = 0; for (const p of G.P) hinstellen(p, 200 - p.i * 70, L.ground(200 - p.i * 70, 0)); for (const p of G.P) { p.mode = zoneAt(p.x).mode; p.dcd = 0; p.gr = true; p.nass = L.isSea(p.x); } if (G.buddy) Object.assign(G.buddy, { i: 0, o: null, ab: 0, a: 1 }); setBG(L.zones[0].bg); G.zone = null; camera(0); camSnap(); for (let i = 0; i < 60; i++) camera(1 / 30); G.nstars = G.near = G.solid = []; buddyStep(0); Music.play('bonus'); UI.hudInit(); UI.hud();
 }
 function bonusTempo() {
   let tempo=0;
@@ -446,8 +446,10 @@ function bonusZiel() {
   $('tipp').classList.remove('an');
   const x = G.L.goalX, y = G.L.goalY, d = Save.d, b = d.bonus[G.id], v = kmh(G.spitze), neu = G.stars > b.s && b.s > 0; G.goal = { x, y }; for (let i = 0; i < 3; i++) burst(x + (i - 1) * 90, y - 180, 26, FARBEN, { k: 'star', v: 520, l: 1.6 });
   const ringe = G.L.sprungringe;
-  d.bank += G.stars; b.s = Math.max(b.s, G.stars); b.v = Math.max(b.v, v); Save.put(); G.ende = [`${G.stars} Sterne dazu!`, `${neu ? 'Neuer Rekord · ' : ''}Höchsttempo ${v} km/h`];
-  if (ringe.length) G.ende.push(G.L.jubel!=null ? 'Alle drei Sprungringe!  +10' : `${ringe.filter(r => r.done).length} von ${ringe.length} Sprungringen`);
+  // Ab der zweiten Fahrt zählen Sterne am Boden halb, Flugbahnen, Ringe und Tricks weiter voll: Können lohnt mehr als bloßes Mitfahren.
+  const gut = G.stars - (b.s > 0 && !G.bonus.dive ? Math.floor((G.boden || 0) / 2) : 0);
+  d.bank += gut; b.s = Math.max(b.s, G.stars); b.v = Math.max(b.v, v); Save.put(); G.ende = [`${gut} Sterne dazu!`, `${neu ? 'Neuer Rekord · ' : ''}Höchsttempo ${v} km/h`];
+  if (ringe.length) G.ende.push(G.L.jubel!=null ? 'Alle drei Sprungringe!  +30' : `${ringe.filter(r => r.done).length} von ${ringe.length} Sprungringen`);
   const z=G.L.fahrziele, ziel=z[0];
   if (ziel?.art==='tempo') G.ende.push('Messpunkt · '+(ziel.messung??0)+' / '+ziel.min+' km/h');
   if (ziel?.art==='feuer') G.ende.push(ziel.done?'Feuerstern!  +12':'Feuerstern verpasst');

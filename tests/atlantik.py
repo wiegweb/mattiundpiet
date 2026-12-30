@@ -18,7 +18,7 @@ server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 a = sync_playwright().start()
 b = a.chromium.launch(executable_path=shutil.which('chromium'))
-p = b.new_page(viewport={'width':390, 'height':844}, has_touch=True, service_workers='block')
+p = b.new_page(viewport={'width':1024, 'height':768}, has_touch=True, service_workers='block')
 errors = []
 p.on('pageerror', lambda e: errors.append(e.stack))
 p.on('response', lambda r: errors.append(r.url) if r.status >= 400 else None)

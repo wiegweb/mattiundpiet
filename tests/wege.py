@@ -246,7 +246,7 @@ assert ev("""()=>{
   const blume=L.fahrziele[0];
   for (const p of G.P) Object.assign(p,{x:blume.x,gr:true,duck:true});
   E.fahrziel.u(blume); E.fahrziel.u(blume);
-  const komplett=G.stars===3*3+10+2 && L.jubel!=null;
+  const komplett=G.stars===3*3+30+2 && L.jubel!=null;
   bonusNeu();
   return komplett && G.stars===0 && !G.L.fahrziele.some(e=>e.done) && G.L.jubel==null && G.L.sprungringe.every(e=>!e.done);
 }""")

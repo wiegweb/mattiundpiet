@@ -34,7 +34,7 @@ function drauf(p, x, y, r) {
 }
 function treffer(e, p, n = 1) { if (WESEN[e.type]) { if (e.frei > 0) return; e.hp = (e.hp ?? GR().zaeh) - (WESEN[e.type].einzeln ? 1 : p.stark > 0 ? 9 : n >= 9 && (p.dash <= 0 || p.wir || p.flug) ? 2 : 1); if (e.hp > 0) { e.frei = 1; e.getroffen = 1; if (p.dash > 0) p.inv = Math.max(p.inv, .7); Sound.play('stomp'); shake(6); G.stop = .05; burst(e.x, e.y - 50, 14, ['#ffe14a', '#fff'], { k: 'star', v: 300 }); pop(e.x, e.y - 150, `${e.hp}×`, '#ffe14a', 26); return; } kill(e, p); return; } e.hp = (e.hp ?? 1) - n; if (e.hp > 0) { e.frei = .45; e.wut = 1.3; Sound.play('stomp'); shake(5); G.stop = .05; burst(e.x, e.y - 50, 12, ['#ffe14a', '#fff'], { k: 'star', v: 280 }); pop(e.x, e.y - 118, '1×', '#ffe14a', 30); return; } kill(e, p); }
 const aufloesen = e => { for (let i = 0; i < 9; i++) part({ x: e.x + rand(-30, 30), y: e.y - rand(-10, 40), vx: rand(-130, 130), vy: rand(-140, 40), l: .55, r: rand(9, 18), c: pick(['#8b90a8', '#c9d2ea', '#6a6f86']), k: 'puff' }); };
-function kill(e, p) { e.dead = 1; Sound.play('stomp'); shake(5); G.stop = .045; aufloesen(e); burst(e.x, e.y - 20, 12, ['#fff', '#dfe9ff', '#ffe14a'], { v: 300 }); part({ x: e.x, y: e.y - 20, k: 'ring', r: 16, w: 7, l: .3, c: '#fff' }); const w = WESEN[e.type]; if (w) G.L.ents.push({ type: 'lieb', b: w.b, f: e.f, x: e.x, y: e.y, x0: e.x, y0: e.y }); else part({ x: e.x, y: e.y - 30, vy: -95, l: 2.2, k: 'happy' }); const n = w ? w.stern : e.type === 'knuff' ? 4 : 2; addStars(p, n); pop(e.x, e.y - 74, '+' + n, '#fff'); }
+function kill(e, p) { e.dead = 1; Sound.play('stomp'); shake(5); G.stop = .045; aufloesen(e); burst(e.x, e.y - 20, 12, ['#fff', '#dfe9ff', '#ffe14a'], { v: 300 }); part({ x: e.x, y: e.y - 20, k: 'ring', r: 16, w: 7, l: .3, c: '#fff' }); const w = WESEN[e.type]; if (w) G.L.ents.push({ type: 'lieb', b: w.b, f: e.f, x: e.x, y: e.y, x0: e.x, y0: e.y }); else part({ x: e.x, y: e.y - 30, vy: -95, l: 2.2, k: 'happy' }); const k = p.kette = p.gr ? 1 : Math.min(4, (p.kette || 0) + 1), n = (w ? w.stern : e.type === 'knuff' ? 4 : 2) + (k - 1) * 2; addStars(p, n); pop(e.x, e.y - 74, '+' + n, k > 1 ? '#ffe14a' : '#fff', 30 + k * 5); if (k > 1) { pop(e.x, e.y - 128, k + 'er-Kette!', '#8ff0ff', 24 + k * 4); Sound.tone({ f: 520 * 1.26 ** k, f2: 700 * 1.26 ** k, t: .18, v: .1, type: 'triangle' }); burst(e.x, e.y - 40, 5 * k, ['#ffe14a', '#8ff0ff'], { k: 'star', v: 260 + 40 * k }); } }
 const patrol = (e, v, weit, dt) => { // läuft hin und her, fällt nirgends herunter
   e.f = e.f || -1; if (e.pl === undefined) { e.pl = null; if (!e.g) for (const q of G.L.plats) if (e.x > q.x && e.x < q.x + q.w && Math.abs(q.y - e.y) < 12) e.pl = q; } const nx = e.x + e.f * v * dt; if (e.pl) { if (nx < e.pl.x + 24 || nx > e.pl.x + e.pl.w - 24) e.f *= -1; else e.x = nx; e.y = e.pl.y; } else { const g = G.L.ground(nx + e.f * 28, G.t); if (g === Infinity || Math.abs(g - e.y) > 36 || Math.abs(nx - e.x0) > weit || G.solid.some(q => !q.dead && Math.abs(q.x - nx) < 66 && Math.abs(q.y - e.y) < 50)) { e.f *= -1; if (Math.abs(nx - e.x0) > weit) e.f = Math.sign(e.x0 - e.x) || e.f; } else { e.x = nx; e.y = G.L.ground(e.x, G.t); } }
 };
@@ -153,15 +153,16 @@ function sternDuell(b, p, dt, fly, go) {
     fly(mitte - b.f * 418, b.gy - 174, 4);
     b.pose = 'r' + Math.min(3, Math.floor(u * 4));
     b.sh = u * 5;
-    if (u >= 1) go('stern');
+    b.seite = b.f;
+    if (u >= 1) go(stufe() && b.hp === 1 && b.max > 1 ? 'zap' : 'stern');      // vor dem letzten Treffer erst drei Blitze
   } else if (b.st === 'stern') {
-    const doppelt = rage >= (stufe() < 2 ? 3 : 2);
-    b.nachwelle = doppelt && b.t > .6 * ez && b.t <= 1.5 * ez;
+    const doppelt = rage >= (stufe() < 2 ? 3 : 0), zange = rage >= [9, 3, 2, 1][stufe()];      // zange: die zweite Welle kommt von der anderen Seite
+    b.zange = zange; b.nachwelle = doppelt && b.t > .6 * ez && b.t <= 1.5 * ez;
     b.pose = b.t < .5 ? 'a3' : 'i' + Math.floor(G.ft * 5) % 4;
     if (!b.c || (doppelt && b.c === 1 && b.t > 1.5 * ez)) {
       b.c++;
-      const x = b.f < 0 ? G.wallR + 80 : G.wallL - 80;
-      b.wellen.push({ f: b.f, x, x0: x, y: b.gy, weit: 1410, v: (475 + rage * 24) / ez });
+      const s = zange && b.c === 2 ? -b.f : b.f, x = s < 0 ? G.wallR + 80 : G.wallL - 80;
+      b.wellen.push({ f: s, x, x0: x, y: b.gy, weit: 1410, v: (475 + rage * 24) / ez });
       Sound.play('boom'); shake(6);
     }
     for (const w of b.wellen) if (!w.dead) E.woge.u(w, dt);
@@ -200,7 +201,7 @@ function sternDuell(b, p, dt, fly, go) {
 function sternBild(c, b, t) {
   c.save();
   if ((b.st === 'laden' && b.c) || (b.st === 'stern' && b.nachwelle)) {
-    const x = b.f < 0 ? G.wallR : G.wallL;
+    const x = (b.st === 'stern' && b.zange ? -b.f : b.f) < 0 ? G.wallR : G.wallL;
     glow(c, x, b.gy - 30, 120, '#ff4455', .85);
     schrift(c, '!', x, b.gy - 40, 74, '#fff');
   }
@@ -247,7 +248,7 @@ function bossStep(dt) {
     case 'intro': b.pose = seq(['i0', 'i1', 'i2', 'i3'], 5); if (b.t < 1.5) b.dw = 3 * (1 - (1 - b.t / 1.5) ** 2) + .01; fly(b.arena.x + 650, b.gy - 180, 1.6); if (b.t > .9 && !b.said) { b.said = 1; Sound.play('thunder'); shake(12); if (!b.finale) pop(b.x, b.y - 300, 'HAR HAR!', '#fff', 34); } if (b.t > 1.9) go(b.finale ? 'laden' : 'hover'); break;
     case 'hover': fly(p.x + Math.sin(G.ft * 1.6) * 190, b.gy - 188 + Math.sin(G.ft * 2.4) * 16, 1.5 + rage * .15); b.tl = lerp(b.tl, clamp((p.x - b.x) / 1500, -.1, .1), .1); { const v = (b.x - ox) / Math.max(dt, .0005), r = v > 0 ? 1 : -1; if (Math.abs(v) > 90) { if (b.fr0 !== r) { if (b.fr0) b.dreh = .34; b.fr0 = r; } b.f = r; } b.dreh = Math.max(0, (b.dreh || 0) - dt); if (b.dreh > 0) { const u = b.dreh / .34; b.dw = .001 + (b.f < 0 ? 1 - u : u) * .5; } b.pose = Math.abs(v) > 90 ? seq(['m0', 'm1', 'm2', 'm3', 'm4'], 10) : seq(['i0', 'i1', 'i2', 'i3'], 5); } if (b.t > (1.05 - rage * .07) * ez) go(RUNDE[b.n++ % RUNDE.length]); break;
     case 'zap': { // Blitzhand: Streifen am Boden warnt, dann schlägt es ein
-      const N = 2 + Math.min(3, Math.ceil(rage * .7)), per = 1.0 * ez - rage * .06; fly(b.x, b.gy - 196, 2); const i = Math.floor(b.t / per); if (i >= N) { b.z = null; go('hover'); break; } if (b.c !== i + 1) { b.c = i + 1; b.z = { x: clamp(p.x + p.vx * .25, G.wallL, G.wallR), t: 0 }; b.f = b.z.x > b.x ? 1 : -1; } b.z.t += dt; const u = b.z.t / per; b.pose = u < .3 ? 'a0' : u < .56 ? 'a1' : u < .72 ? 'a2' : u < .9 ? 'a3' : 'a1'; b.z.w = u < .72 ? u / .72 : 0; const z = u >= .72 && u < .9; if (z && !b.z.on) { b.z.on = 1; Sound.play('zap'); Sound.play('thunder'); shake(8); } b.z.f = z; if (z) for (const q of G.P) if (Math.abs(q.x - b.z.x) < 44) hurt(q, Math.sign(q.x - b.z.x) || 1); break; }
+      const N = b.finale ? 3 : 2 + Math.min(3, Math.ceil(rage * .7)), per = b.finale ? Math.max(1.05, 1.15 * ez) : 1.0 * ez - rage * .06; fly(b.x, b.gy - 196, 2); const i = Math.floor(b.t / per); if (i >= N) { b.z = null; if (b.finale) b.f = b.seite; go(b.finale ? 'stern' : 'hover'); break; } if (b.c !== i + 1) { b.c = i + 1; b.z = { x: clamp(p.x + p.vx * .25, G.wallL, G.wallR), t: 0 }; b.f = b.z.x > b.x ? 1 : -1; } b.z.t += dt; const u = b.z.t / per; b.pose = u < .3 ? 'a0' : u < .56 ? 'a1' : u < .72 ? 'a2' : u < .9 ? 'a3' : 'a1'; b.z.w = u < .72 ? u / .72 : 0; const z = u >= .72 && u < .9; if (z && !b.z.on) { b.z.on = 1; Sound.play('zap'); Sound.play('thunder'); shake(8); } b.z.f = z; if (z) for (const q of G.P) if (Math.abs(q.x - b.z.x) < 44) hurt(q, Math.sign(q.x - b.z.x) || 1); break; }
     case 'mag': { // Magnet: zieht Steine, Sterne und Spieler an, dann fliegen die Steine zurück
       fly(b.x, b.gy - 196, 2); if (b.t < .1) b.f = p.x > b.x ? 1 : -1; const hx = b.x + b.f * 150, hy = b.y - 96, n = 3 + rage, wt = (b.t - 1.5) % .3; b.pose = b.t < .5 ? 'c0' : b.t < 1.1 ? 'c1' : b.t < 1.5 ? 'c2' : b.t > 1.5 + n * .3 ? 'i0' : wt < .14 ? 'a2' : 'c3'; if (b.t < 1.5) { if (Math.random() < dt * 26) { const x = clamp(hx + rand(-260, 260), G.wallL, G.wallR); part({ x, y: b.gy - 6, vx: (hx - x) * 1.7, vy: (hy - b.gy) * 1.7, l: .58, k: 'stein', r: rand(9, 15), w: rand(-6, 6) }); } for (const q of T) if (q.dash <= 0) q.x = clamp(q.x + Math.sign(b.x - q.x) * 95 * dt * (Math.abs(b.x - q.x) > 60 ? 1 : 0), G.wallL, G.wallR); if (b.t > .3 + b.c * .22 && b.c < 4) { b.c++; Sound.tone({ f: 180 + b.c * 60, f2: 420, t: .2, v: .08, type: 'triangle' }); if (G.stars > 0) { G.stars--; b.beute++; UI.hud(); part({ x: p.x, y: p.y - 60, vx: (hx - p.x) * 1.7, vy: (hy - p.y + 60) * 1.7, l: .58, k: 'star', r: 9, c: '#ffd23e', w: 8 }); } } } else { const i = Math.floor((b.t - 1.5) / .3); if (i < n && b.w !== b.n * 20 + i) { b.w = b.n * 20 + i; b.sq = .25; Sound.play('throw'); G.hail.push({ x: hx, y: hy, vx: clamp((p.x - hx + rand(-170, 170)) / 1.0, -430, 430), vy: -300, n: 0, r: 0 }); } if (b.t > 2.2 + n * .3) go('hover'); } break; }
     case 'aim': b.pose = ['r0', 'r1', 'r2', 'r3'][Math.min(3, Math.floor(b.t / .3))]; fly(p.x, b.gy - 212, b.t < .8 ? 5 : .1); b.sh = b.t > .6 ? 5 : 0; if (Math.random() < dt * 30) { const a = rand(0, TAU); part({ x: b.x + Math.cos(a) * 170, y: b.y - 110 + Math.sin(a) * 130, vx: -Math.cos(a) * 330, vy: -Math.sin(a) * 250, l: .42, r: 6, c: '#ffd25e', k: 'glow' }); } if (b.t > 1.3 * ez) go('slam'); break;

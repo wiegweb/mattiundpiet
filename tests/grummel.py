@@ -187,7 +187,7 @@ for grade in range(4):
       // Ab hier nur noch links, rechts und springen. Keine Positionen setzen
       // und kein Ausrüstungsbonus. Selbst Superschwer bleibt so schaffbar.
       for(let f=0;f<120*90 && b.hp>0 && !p.ko;f++){
-        const d=(b.st==='stern' && b.stern) ? b.stern.x-p.x : 0;
+        const d=(b.st==='stern' && b.stern) ? b.stern.x-p.x : b.st==='zap' && b.z ? b.z.x+(b.z.x<G.L.bossX+650?185:-185)-p.x : 0;
         p.pad.r=+(d>25); p.pad.l=+(d< -25);
         const welle=b.wellen?.some(w=>!w.dead && (p.x-w.x)*w.f>0 && (p.x-w.x)*w.f<140);
         if(p.gr && (welle || b.st==='stern' && b.stern && Math.abs(d)<156)) springe(p);
