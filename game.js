@@ -3,17 +3,17 @@ const cvs = $('game'), ctx = cvs.getContext('2d', { alpha: false });
 const SIZE = { matti: 1.05, piet: .9 };          // Matti ist zwei Jahre älter und etwas größer
 const NAMES = { matti: 'Matti', piet: 'Piet' };
 const G = { st: 'title', t: 0, L: null, P: [], parts: [], pops: [], shots: [], cam: { x: 0, y: 0, sh: 0 }, zoom: 1, stars: 0, items: [0, 0, 0], time: 0, paused: false, bgA: null, bgB: null, bgT: 1 };
-let W = 1, HH = 1, VW = 1280, VH = 720, S = 1, GL = .8, portrait = false, cap = 1080;
+let W = 1, HH = 1, VW = 1280, VH = 720, S = 1, GL = .8, cap = 1080;
 
 function resize() {
-  const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, 3); portrait = h > w * 1.05; document.body.classList.toggle('hoch', portrait);
+  const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, 3), hoch = h > w * 1.05; document.body.classList.toggle('hoch', hoch); if (hoch && G.st === 'play' && !G.paused) UI.togglePause();      // gespielt wird nur im Querformat, sonst bittet #dreh ums Drehen
   const k = Math.min(dpr, cap / Math.min(w, h), Math.sqrt(2.2e6 / (w * h))); W = cvs.width = Math.round(w * k); HH = cvs.height = Math.round(h * k); view();
   const want = clamp(W / VW, .8, 1.6); if (want / RS > 1.12 || want / RS < .5) { RS = want; chunks.clear(); }
   if (G.zone && ['play', 'win', 'aus'].includes(G.st)) render(0);          // das Verstellen der Größe leert das Bild, auch in der Pause
 }
 function view() { // Ausschnitt der Welt; beim Fahren etwas weiter weg
   if (G.bonus?.dive) { S = Math.min(HH / 760, W / 560); VW = W / S; VH = HH / S; return; }
-  if (portrait) { VW = 580 * G.zoom; VH = VW * HH / W; GL = .56; } else { VH = (innerHeight < 500 ? 610 : 720) * G.zoom; VW = VH * W / HH; if (VW < 900 * G.zoom) { VW = 900 * G.zoom; VH = VW * HH / W; } GL = innerHeight < 500 ? .74 : .79; if (document.body.classList.contains('touch') && G.st !== 'title') GL -= innerHeight >= 500 ? .06 : Save.d.two ? .1 : 0; }      // Platz für die Tasten
+  VH = (innerHeight < 500 ? 610 : 720) * G.zoom; VW = VH * W / HH; if (VW < 900 * G.zoom) { VW = 900 * G.zoom; VH = VW * HH / W; } GL = innerHeight < 500 ? .74 : .79; if (document.body.classList.contains('touch') && G.st !== 'title') GL -= innerHeight >= 500 ? .06 : Save.d.two ? .1 : 0;      // Platz für die Tasten
   S = W / VW;
 }
 addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(() => dispatchEvent(new Event('resize')), 300));
@@ -210,7 +210,7 @@ function vertical(p, dt, snap) { // Fallen, Landen, Mitfahren
 function stepRide(p, dt, m) { // Skateboard, Surfbrett, Dromedar, Sandboard; im Bonuslevel schneller und mit höheren Sprüngen
   if (p.loop) return loopFahrt(p, dt); const B = G.bonus;
   untergrund(p, dt, m);
-  const L = G.L, t = G.t, pad = p.pad, lead = G.P[0], base = (m === 'camel' ? 560 : m === 'surf' ? 500 : 520) * (portrait && !B ? .88 : 1) * (B ? B.tempo : GR().tempo * flott(p)), hh = hoch(p) * (m === 'surf' && zoneAt(p.x).jet ? 1.16 : 1); let want = base + pad.r * 110 - pad.l * 130; if (p !== lead) want += clamp((lead.x - 110 - p.x) * 1.4, -220, 260);
+  const L = G.L, t = G.t, pad = p.pad, lead = G.P[0], base = (m === 'camel' ? 560 : m === 'surf' ? 500 : 520) * (B ? B.tempo : GR().tempo * flott(p)), hh = hoch(p) * (m === 'surf' && zoneAt(p.x).jet ? 1.16 : 1); let want = base + pad.r * 110 - pad.l * 130; if (p !== lead) want += clamp((lead.x - 110 - p.x) * 1.4, -220, 260);
   special(p, dt); if (p.dash > 0) { p.dash -= dt; want = Math.max(1000, p.vx); p.vx = lerp(p.vx, want, 1 - Math.exp(-14 * dt)); if (Math.random() < .6) p.ghost = 1; } p.boost = Math.max(0, (p.boost || 0) - dt); const zug = B?.zug || 1; if (p.boost > 0) want += B ? 330 * zug : 240;
   p.duck = pad.d && p.gr; if (p.gr) { const s = p.slope || 0; want += B ? clamp(s * 520 * zug, -70, 430 * zug) : clamp(s * 260, -90, 200); if (p.duck) want += B ? 120 : 60; p.dl = pad.d; p.schirm = 0; } p.vx = lerp(p.vx, want, 1 - Math.exp(-(p.gr ? 2.6 : 1.2) * dt)); p.f = 1; p.coy = p.gr ? .13 : p.coy - dt;
   if (B && ((p.gr && !p.on && (p.gvy || 0) < -250) || (!p.gr && p.sch && p.air < .3))) pad.jp = 9;      // Bonuslevel: Von der Schanze fliegt man immer dieselbe schöne Bahn, die Sprungtaste zählt erst wieder in der Luft
@@ -512,8 +512,8 @@ function sim(dt) {
 }
 function camera(dt) {
   if (!G.zone) G.zone = zoneAt(G.P[0].x);
-  const A = G.P.filter(p => !p.ko), P = A.length ? A : G.P, ride = !['foot', 'boss'].includes(G.zone.mode), z = G.zone.mode === 'boss' ? (portrait ? 1.5 : innerHeight < 500 ? 1.27 : 1.2) : ride ? (portrait ? 1.36 : 1.16) * (G.bonus ? 1.14 : 1) : G.L.kor ? Korsika.zoom() : 1, k = 1 - Math.exp(-1.6 * dt), oz = VW; G.zoom = lerp(G.zoom, z, k); view(); const c = G.cam, kx = c.x, ky = c.y; c.x -= (VW - oz) * .3;
-  const px = P.reduce((s, p) => s + (p.loop ? lerp(p.loop.x, p.x, .3) : p.x), 0) / P.length, p = P[0]; c.f = lerp(c.f ?? 1, p.f, 1 - Math.exp(-1.5 * dt)); let tx = ride ? px - VW * (portrait ? .24 : .27) + clamp((p.vx - 480) * .12, -20, 60) : px - VW * (.5 - .12 * c.f) + clamp(p.vx * .12, -60, 60); if (G.zone.mode === 'boss') tx = G.L.bossX + 650 - VW / 2 + clamp((px - G.L.bossX - 650) * .7, -Math.max(0, 680 - VW / 2), Math.max(0, 680 - VW / 2));
+  const A = G.P.filter(p => !p.ko), P = A.length ? A : G.P, ride = !['foot', 'boss'].includes(G.zone.mode), z = G.zone.mode === 'boss' ? (innerHeight < 500 ? 1.27 : 1.2) : ride ? 1.16 * (G.bonus ? 1.14 : 1) : G.L.kor ? Korsika.zoom() : 1, k = 1 - Math.exp(-1.6 * dt), oz = VW; G.zoom = lerp(G.zoom, z, k); view(); const c = G.cam, kx = c.x, ky = c.y; c.x -= (VW - oz) * .3;
+  const px = P.reduce((s, p) => s + (p.loop ? lerp(p.loop.x, p.x, .3) : p.x), 0) / P.length, p = P[0]; c.f = lerp(c.f ?? 1, p.f, 1 - Math.exp(-1.5 * dt)); let tx = ride ? px - VW * .27 + clamp((p.vx - 480) * .12, -20, 60) : px - VW * (.5 - .12 * c.f) + clamp(p.vx * .12, -60, 60); if (G.zone.mode === 'boss') tx = G.L.bossX + 650 - VW / 2 + clamp((px - G.L.bossX - 650) * .7, -Math.max(0, 680 - VW / 2), Math.max(0, 680 - VW / 2));
   if (G.st === 'win') tx = (G.goal || { x: G.L.goalX }).x - VW * .5; c.x = lerp(c.x, tx, 1 - Math.exp(-(ride ? 7 : 5) * dt)); if (ride && p.dash <= 0) c.x = lerp(c.x, tx, 1 - Math.exp(-6 * dt)); c.x = clamp(c.x, 0, G.L.len - VW - 20);
   // senkrecht: Boden als Bezug, ruhig bei Sprüngen
   const py = P.reduce((s, q) => s + q.y, 0) / P.length, gr = G.L.raw(p.x); let ref; if (G.zone.mode === 'kite') ref = Math.min(gr === Infinity ? c.gy : gr, py + VH * (GL - .46)); else if (G.zone.mode === 'boss') ref = G.L.raw(G.L.bossX + 100); else if (ride) { const vor = G.bonus ? G.L.raw(p.x + 320) : gr, m = vor === Infinity || gr === Infinity ? gr : (gr + clamp(vor, gr - 200, gr + 300)) / 2; ref = Math.min(m === Infinity ? c.gy : m, py + VH * .34); if (G.bonus && p.gr && !p.loop) ref += clamp((p.gvy || 0) * .28, 0, 330); } else { ref = p.gr ? py : Math.max(Math.min(c.gy, py + VH * .3), py - 30); if (py > c.gy) ref = py; if (G.t < G.malZeit) ref += 120; if (G.L.kor && p.vy > 340) ref += Math.min(155, (p.vy - 340) * .2); if (G.L.verst.length) ref += versteckBlick(); }
@@ -522,7 +522,7 @@ function camera(dt) {
 }
 
 // ---------- Bild ----------
-let vig; function vignette(c, col, a) { if (!vig || vig.k !== col + portrait) { vig = mk(256, 144); vig.k = col + portrait; const q = vig.getContext('2d'), [R, Gc, B] = hex(col); const g = q.createRadialGradient(128, 62, 50, 128, 72, 168); g.addColorStop(0, 'rgba(10,14,34,0)'); g.addColorStop(1, 'rgba(10,14,34,.30)'); q.fillStyle = g; q.fillRect(0, 0, 256, 144); q.fillStyle = lg(q, 0, 0, 0, 90, `rgba(${R},${Gc},${B},${a * 1.8})`, `rgba(${R},${Gc},${B},0)`); q.fillRect(0, 0, 256, 144); } c.drawImage(vig, 0, 0, VW, VH); }
+let vig; function vignette(c, col, a) { if (!vig || vig.k !== col) { vig = mk(256, 144); vig.k = col; const q = vig.getContext('2d'), [R, Gc, B] = hex(col); const g = q.createRadialGradient(128, 62, 50, 128, 72, 168); g.addColorStop(0, 'rgba(10,14,34,0)'); g.addColorStop(1, 'rgba(10,14,34,.30)'); q.fillStyle = g; q.fillRect(0, 0, 256, 144); q.fillStyle = lg(q, 0, 0, 0, 90, `rgba(${R},${Gc},${B},${a * 1.8})`, `rgba(${R},${Gc},${B},0)`); q.fillRect(0, 0, 256, 144); } c.drawImage(vig, 0, 0, VW, VH); }
 // Neuer Hintergrund schiebt sich mit weichem Verlauf von rechts herein (kein doppeltes Bild wie beim Überblenden)
 let wischCv;
 function hereinschieben(c, T, zeig) {
@@ -572,7 +572,7 @@ function render(dt) {
   if (L.verst.length) versteckVorn(c, t);
   for (const e of back) if (e.type === 'bunker' && !e.rampe) bunkerVorn(c, e, t);
   if (L.kor) { Korsika.wasser(c,L,t); Korsika.vorn(c,L); } else drawSea(c, L, cam, VW, VH, t); for (const e of back) if (e.rampe) bunkerNass(c, e, t); drawParts(c, dt);
-  for (let i = G.pops.length - 1; i >= 0; i--) { const q = G.pops[i]; q.t += dt; const lf = q.l || 1.1 + q.s.length * .035; if (q.t > lf) { G.pops.splice(i, 1); continue; } const u = q.t / lf, k = q.t < .16 ? q.t / .16 * 1.15 : 1; const z = Math.min(q.z, (VW - 40) / (q.s.length * .52)); c.save(); c.font = `italic 800 ${z}px "Barlow Condensed", sans-serif`; const hw = c.measureText(q.s).width / 2 + 14; c.translate(clamp(q.x, cam.x + hw, cam.x + VW - hw), Math.max(q.y - u * 46, cam.y + (portrait ? 190 : 104))); c.scale(k, k); c.globalAlpha = Math.min(1, (1 - u) * 4); c.textAlign = 'center'; c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = 8; c.strokeText(q.s, 0, 0); c.fillStyle = q.c; c.fillText(q.s, 0, 0); c.restore(); }
+  for (let i = G.pops.length - 1; i >= 0; i--) { const q = G.pops[i]; q.t += dt; const lf = q.l || 1.1 + q.s.length * .035; if (q.t > lf) { G.pops.splice(i, 1); continue; } const u = q.t / lf, k = q.t < .16 ? q.t / .16 * 1.15 : 1; const z = Math.min(q.z, (VW - 40) / (q.s.length * .52)); c.save(); c.font = `italic 800 ${z}px "Barlow Condensed", sans-serif`; const hw = c.measureText(q.s).width / 2 + 14; c.translate(clamp(q.x, cam.x + hw, cam.x + VW - hw), Math.max(q.y - u * 46, cam.y + 104)); c.scale(k, k); c.globalAlpha = Math.min(1, (1 - u) * 4); c.textAlign = 'center'; c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = 8; c.strokeText(q.s, 0, 0); c.fillStyle = q.c; c.fillText(q.s, 0, 0); c.restore(); }
   c.restore(); { const alt = G.bgT < .5 && G.bgA, th = alt ? G.bgA : G.bgB, gr = BG[th].grade; c.save(); c.globalAlpha = G.bgT < 1 ? Math.abs(2 * G.bgT - 1) : 1; weather(c, t, th); vignette(c, gr[0], gr[1]); c.restore(); }      // Wetter und Tönung wechseln weich mit dem Hintergrund
   if (G.bonus) bonusBild(c, t);
 }
@@ -587,7 +587,7 @@ function liegt(c, p, t) {
   if (rettung) put(c, 'flag', x - 7, y + 25, 1 + Math.floor(t * 6) % 3, .42); else { c.translate(x, y + 2); c.scale(1.9, 1.9); c.translate(-12, -12.5); const P = pa('M12 21.500C5 16.500 2 12.500 2 8.500 2 5.300 4.300 3 7.200 3c2.100 0 3.800 1.100 4.800 3 1-1.900 2.700-3 4.800-3C19.700 3 22 5.300 22 8.500 22 12.500 19 16.500 12 21.500z'); c.fillStyle = '#5b6484'; c.fill(P); c.strokeStyle = '#fff'; c.lineWidth = 1.6; c.stroke(P); c.beginPath(); c.moveTo(12, 6); c.lineTo(9.6, 10.4); c.lineTo(14, 13.4); c.lineTo(12, 20); c.stroke(); } c.restore();
 }
 function weather(c, t, k = G.bgB) { // Stimmung in der Luft
-  const n = portrait ? 16 : 26, X = (i, v, w) => ((hash(i) * 1.4 * VW + t * v - G.cam.x * w) % (VW + 40) + VW + 40) % (VW + 40);
+  const n = 26, X = (i, v, w) => ((hash(i) * 1.4 * VW + t * v - G.cam.x * w) % (VW + 40) + VW + 40) % (VW + 40);
   if (k === 'lan2') { for (let i = 0; i < n * 1.5; i++) { const x = X(i, -(40 + hash(i + 9) * 60), .4), y = VH * GL - ((t * (50 + hash(i + 3) * 80) + hash(i + 7) * 900) % (VH * GL + 40)); if (i & 1 && SPR.glut0) { c.save(); c.globalAlpha *= .75; put(c, 'glut', x + Math.sin(t * 2 + i) * 8, y, i % 6, .55 + hash(i + 5) * .5, 1, Math.sin(t * 2.4 + i * 2) * .6); c.restore(); } } }
   else if (k === 'ost1' || k === 'atl1') { c.fillStyle = 'rgba(255,255,255,.75)'; for (let i = 0; i < n * .6; i++) dot(c, X(i, 14 + hash(i + 9) * 30, .5), VH * GL * (.2 + .7 * hash(i + 3)) + Math.sin(t + i) * 16, 1.5 + hash(i) * 1.6); }
   else if (k === 'tha2') for (let i = 0; i < n * .5; i++) glow(c, X(i, 10 + hash(i + 9) * 26, .5), VH * GL * (.15 + .75 * hash(i + 3)) + Math.sin(t * 1.3 + i) * 22, 13 + 5 * Math.sin(t * 3 + i), '#e8ff8a', .8);

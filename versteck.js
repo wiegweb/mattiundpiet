@@ -134,7 +134,7 @@ function versteckGlitzern(c, t) {
 }
 // Kamera schaut an den Öffnungen ein Stück nach unten
 function versteckBlick() {
-  const p = G.P.find(q => !q.bub && !q.ko) || G.P[0], k = portrait ? .6 : 1; for (const v of G.L.verst) { if (p.innen || !v.top || p.x < v.x0 - 560 || p.x > v.x1) continue;
+  const p = G.P.find(q => !q.bub && !q.ko) || G.P[0], k = 1; for (const v of G.L.verst) { if (p.innen || !v.top || p.x < v.x0 - 560 || p.x > v.x1) continue;
     if (v.art === 'vulkan' && p.x > v.x0 + 60 && p.x < v.x1 - 200 && p.y < v.rand + 90) return 130 * k; if (v.fall && p.x > v.g0 - 120 && p.x < v.x0 + 60 && p.y < v.yo + 60) return 120 * k; if (v.offen && Math.abs(p.x - v.luke.x - 62) < 190 && p.y < v.yo + 20) return 130 * k; }
   return 0;
 }
