@@ -98,8 +98,8 @@ button:focus-visible,.tastatur button:focus{outline:4px solid var(--himmel);outl
 #land{position:absolute;left:0;top:0;width:1536px;height:1024px;transform-origin:0 0;will-change:transform}
 #land .erde,#land svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #land path{fill:none;stroke-linecap:round}
-#land .spur{stroke:rgba(255,253,244,.85);stroke-width:7;stroke-dasharray:1 17}
-#land .weg{stroke:var(--gelb);stroke-width:9;stroke-dasharray:100;filter:drop-shadow(0 0 1.5px #191e3f) drop-shadow(0 0 1px #191e3f) drop-shadow(0 2px 0 #191e3f)}
+#land .spur{stroke:rgba(255,253,244,.85);stroke-width:5;stroke-dasharray:1 12}
+#land .weg{stroke:var(--gelb);stroke-width:6;stroke-dasharray:100;filter:drop-shadow(0 0 1.5px #191e3f) drop-shadow(0 0 1px #191e3f) drop-shadow(0 2px 0 #191e3f)}
 #land .weg.neu{animation:reiseweg 1.3s 1s ease-in-out backwards}
 @keyframes reiseweg{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
 .ort{position:absolute;transform:translate(-50%,-100%);transition:filter .3s;outline-offset:-6px}
@@ -109,19 +109,19 @@ button:focus-visible,.tastatur button:focus{outline:4px solid var(--himmel);outl
 .ort .riegel{position:absolute;left:33%;top:42%;width:34%}
 .ort[data-id=boss]>img:first-child{animation:schwebt 4s ease-in-out infinite}
 @keyframes schwebt{50%{translate:0 -9px}}
-.ort.jetzt::before{content:"";position:absolute;left:4%;right:4%;bottom:-5%;height:34%;border-radius:50%;border:7px solid var(--gelb);box-shadow:0 0 0 3px #191e3f,inset 0 0 0 3px #191e3f;animation:ortruf 1.6s ease-out infinite}
+.ort.jetzt::before{content:"";position:absolute;left:4%;right:4%;bottom:-5%;height:34%;border-radius:50%;border:5px solid var(--gelb);box-shadow:0 0 0 2px #191e3f,inset 0 0 0 2px #191e3f;animation:ortruf 1.6s ease-out infinite}
 @keyframes ortruf{from{scale:.72;opacity:1}to{scale:1.12;opacity:0}}
-.tafl{position:absolute;left:50%;top:calc(100% - 6px);transform:translateX(-50%);display:flex;align-items:center;gap:5px;white-space:nowrap;background:var(--navy);color:#fff;font:italic 800 21px/1 "Barlow Condensed",sans-serif;padding:5px 11px 6px;border-radius:9px;box-shadow:0 3px 0 rgba(8,12,30,.55)}
-.tafl canvas{width:22px;height:27px;margin:-6px -4px -6px 0}
+.tafl{position:absolute;left:50%;top:calc(100% - 6px);transform:translateX(-50%);display:flex;align-items:center;gap:5px;white-space:nowrap;background:var(--navy);color:#fff;font:italic 800 17px/1 "Barlow Condensed",sans-serif;padding:4px 8px 5px;border-radius:7px;box-shadow:0 3px 0 rgba(8,12,30,.55)}
+.tafl canvas{width:18px;height:22px;margin:-6px -4px -6px 0}
 .ort.wahl .tafl{background:var(--gelb);color:var(--navy2)}
-#land .wir{position:absolute;width:168px;height:144px;transform:translate(-50%,-100%);pointer-events:none}
+#land .wir{position:absolute;width:104px;height:89px;transform:translate(-50%,-100%);pointer-events:none}
 #karte.ab #welt{opacity:0}#karte.ab{background:#fff}#karte.ab>:not(#welt){visibility:hidden}
 #ortk{display:flex;align-items:center;gap:16px;margin-top:auto;background:#fffdf4;color:var(--navy2);padding:10px 18px 10px 10px;border-radius:14px;box-shadow:0 0 0 4px var(--navy),0 12px 28px rgba(6,20,60,.4);min-width:min(560px,86vw);opacity:0;translate:0 20px;transition:.25s}
 #ortk.an{opacity:1;translate:0 0}#ortk.zu #o-b{filter:saturate(.35) brightness(.85)}
 #ortk>div{flex:1}#o-b{width:clamp(130px,23vh,210px);aspect-ratio:3/2;border-radius:7px;background:#9cd4f2;flex:none}
 #o-n{margin:0;font:italic 900 clamp(24px,4.6vh,38px)/1 "Barlow Condensed",sans-serif;white-space:nowrap}
 #o-w{display:flex;align-items:center;gap:6px;margin:4px 0 9px;font-size:clamp(17px,2.7vh,22px);line-height:1;min-height:26px}#o-w canvas{width:24px;height:24px}
-#karte h2{font-size:clamp(20px,3.4vh,28px)}
+#karte h2{position:absolute!important;left:calc(156px + env(safe-area-inset-left,0px));top:calc(14px + env(safe-area-inset-top,0px));font-size:clamp(18px,2.7vh,22px)}
 #karte>#b-frei{opacity:1;color:#fff;background:rgba(17,27,56,.62);font-size:16px}
 #o-los{font-size:clamp(28px,5vh,42px);min-height:0;padding:.16em 1.1em .22em}
 #o-zu{color:#fff;font-size:clamp(19px,3.4vh,26px);padding:.35em .8em .4em}#o-zu svg{width:1.1em;height:1.1em;vertical-align:-.16em;margin-right:.3em;fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round}#o-zu rect{fill:currentColor}

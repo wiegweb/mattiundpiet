@@ -1,12 +1,12 @@
 // ============ Reisekarte: Levelauswahl zum Hineinzoomen ============
-// Land (bg/reise.webp, 1536 × 1024) und Orte (fig/ort_*.webp) sind Bilder in einem Kasten, den die Kamera „blick“ verschiebt.
+// Land (bg/reise.webp, 1536 × 1024, Küsten nach echten Kartendaten von Natural Earth; Thailand hinter dem Wolkenband herangeholt) und Orte (fig/ort_*.webp) sind Bilder in einem Kasten, den die Kamera „blick“ verschiebt.
 // Erstes Tippen fährt hin, das zweite oder „Los!“ startet. Offen, geschafft und gesperrt bestimmt allein UI.open.
 const REISE = { // Standpunkt (Fuß, Mitte), Breite
-  ost: [590, 292, 262], dus: [800, 512, 236], atl: [418, 512, 240], kor: [738, 872, 262], lan: [212, 912, 250], tha: [1262, 742, 262], boss: [1236, 300, 270]
+  ost: [646, 122, 152], dus: [752, 232, 146], atl: [448, 436, 158], kor: [690, 536, 138], lan: [160, 914, 160], tha: [1238, 872, 176], boss: [1262, 330, 250]
 };
 const WEGE = [ // vom Ort zum nächsten: Bahn, Wohnmobil, Fähre, Flugzeuge, Regenbogen
-  'M640 300C720 330 790 360 806 420', 'M730 500C650 560 560 560 500 500', 'M430 520C440 640 560 640 640 800',
-  'M640 880C520 980 380 980 300 900', 'M290 850C520 560 980 480 1170 660', 'M1300 610C1400 480 1390 350 1290 316'
+  'M664 122C680 160 700 190 716 206', 'M700 232C620 270 520 320 480 380', 'M500 430C560 440 610 460 640 494',
+  'M636 536C480 560 260 700 190 836', 'M236 890C520 1010 900 990 1156 850', 'M1290 800C1420 640 1420 470 1330 345'
 ];
 Object.assign(UI, {
   karte() {
@@ -43,14 +43,14 @@ Object.assign(UI, {
   krist(cv, id) { const c = cv.getContext('2d'); c.setTransform(.79, 0, 0, .79, 36, 45); if (id === 'boss') put(c, 'ypokal', 0, 0); else put(c, 'gem', 0, 0, LEVELS[id].gem); },
   // Matti und Piet warten am gewählten Ort
   wir() {
-    const cv = $('land').querySelector('.wir'); if (!cv || !this.ziel) return; const [x, y, w] = REISE[this.ziel], c = cv.getContext('2d'); cv.style.left = x - w * .5 + 'px'; cv.style.top = y + 12 + 'px';
+    const cv = $('land').querySelector('.wir'); if (!cv || !this.ziel) return; const [x, y, w] = REISE[this.ziel], c = cv.getContext('2d'); cv.style.left = x - w * .5 + 'px'; cv.style.top = y + 7 + 'px';
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 420, 360); c.setTransform(2.1, 0, 0, 2.1, 0, 0);
     for (const [who, X] of [['piet', 62], ['matti', 118]]) { c.save(); c.translate(X, 160); drawActor(c, { who, x: 0, y: 0, f: 1, t: 1, ph: 0, m: 'foot', cv: .8, }); c.restore(); }
   },
   // ---------- Kamera ----------
   mass() { const e = $('welt'); return [e.clientWidth || innerWidth, e.clientHeight || innerHeight]; },
   ganz() { const [w, h] = this.mass(); return { x: 768, y: 512, z: Math.max(w / 1536, h / 1024) }; },
-  nah(id) { const [w, h] = this.mass(), [x, y, b] = REISE[id], z = Math.max(w / 1536, h / 1024) * 1.62; return { x, y: y - b * .36 + h * .1 / z, z }; },
+  nah(id) { const [w, h] = this.mass(), [x, y, b] = REISE[id], z = Math.max(w / 1536, h / 1024) * 1.95; return { x, y: y - b * .36 + h * .1 / z, z }; },
   kamera(b) {
     const [w, h] = this.mass(), z = Math.max(b.z, w / 1536, h / 1024), x = clamp(b.x, w / 2 / z, 1536 - w / 2 / z), y = clamp(b.y, h / 2 / z, 1024 - h / 2 / z);
     this.blick = { x, y, z }; $('land').style.transform = `translate3d(${w / 2 - x * z}px,${h / 2 - y * z}px,0) scale(${z})`;
