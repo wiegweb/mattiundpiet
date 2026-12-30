@@ -37,10 +37,13 @@ const Korsika = (() => {
     const kiesel = (x,ab=0,warte=.5) => { if (s >= ab) b.ent('kiesel',x,0,{zeit:warte,phase:'wacht',hp:2}); };
     // Pinie zum Hochfedern (weit: so weit trägt der Schwung) und eine Treppe aus segelnden Adlern
     const pinienfeder=(dx,weit,up=1010,n=6)=>{
-      const x=b.x+dx, y=b.H[Math.round(x/ST)]-236; b.ents.push({type:'federast',x,y,x0:x,y0:y,up,v:0,bw:400,wohin:x+weit});
+      const x=b.x+dx, y=b.H[Math.round(x/ST)]-236; b.ents.push({type:'federast',x,y,x0:x,y0:y,up,v:0,bw:400,wohin:x+weit,fest:1});
       for(let i=0;i<n;i++) { const u=(i+1)/(n+1); if(n>4 || i) b.star(dx+weit*u,b.y-y+up*up/4600*(.35+.6*Math.sin(Math.PI*u))); }
     };
-    const adlertreppe=(dx,h,n,dh=135,abst=250)=>{ for(let i=0;i<n;i++) { const x=b.x+dx+i*abst, y=b.y-h-i*dh; b.ents.push({type:'adler',x,y,x0:x,y0:y,ph:i*1.7,r:70,bw:300,leicht:1,erst:!i}); } b.ent('ring',dx+n*abst-30,h+n*dh-10,{wert:1}); };
+    // fest: Der Flug führt sicher bis zum nächsten Adler und zuletzt auf Boden. Wer nach links drückt, steigt aus.
+    const adlertreppe=(dx,h,n,dh=135,abst=250)=>{ const e0=b.ents.length; for(let i=0;i<n;i++) { const x=b.x+dx+i*abst, y=b.y-h-i*dh; b.ents.push({type:'adler',x,y,x0:x,y0:y,ph:i*1.7,r:70,bw:300,leicht:1,erst:!i}); } b.ent('ring',dx+n*abst-30,h+n*dh-10,{wert:1}); for(let i=0;i<n;i++) Object.assign(b.ents[e0+i],i<n-1?{naechst:b.ents[e0+i+1],up:Math.sqrt(4600*(Math.max(0,dh)+95))}:{ziel:b.ents[e0+i].x0+330,up:720}); };
+    // Einhorn-Schwimmtiere: von Tier zu Tier hüpfen, das letzte schleudert durch den Ring
+    const einhorn=(dx,n,abst=290,ende=0)=>{ const e0=b.ents.length; for(let i=0;i<n;i++) b.ents.push({type:'schwimmtier',x:b.x+dx+i*abst,y:NN,x0:b.x+dx+i*abst,y0:NN,ph:i,erst:!i}); for(let i=0;i<n;i++) Object.assign(b.ents[e0+i],i<n-1?{naechst:b.ents[e0+i+1],up:790}:{ziel:b.x+dx+i*abst+(ende||330),up:1130}); };
     ort('Palombaggia','kor1');
     b.hug(360,64,6).crate(780);      // flache Trittsteine, danach hinauf auf das rotbraune Felsmassiv
     weg(1050,0,'sand');
@@ -58,7 +61,7 @@ const Korsika = (() => {
     const kx=[735,775,695,815,655].find(d=>[-30,0,30].every(e=>Number.isFinite(b.H[Math.round((gx+d+e)/ST)])))||735;
     b.fundkiste(gx+kx-b.x,475+b.y-gy);
     adlertreppe(gx+1330-b.x,330+b.y-gy,2,40,290);      // vom Gipfel über die letzten Brocken hinweg auf die Sandinsel
-    b.ent('wisp',410); weg(720,26,'sand'); k.steil = b.x;
+    b.ent('wisp',640); weg(720,26,'sand'); k.steil = b.x;
     for (const [i,h] of [95,105,100,112,105,108].entries()) {
       sprung([60,90,50,100,70,80][i],h,[165,140,185,130,170,260][i],'fels',true); b.star(-100,100);
       if (i===2) platte(-190,150,176,-.12);
@@ -97,7 +100,7 @@ const Korsika = (() => {
     platte(900,115,230,.15);
     adlertreppe(420,190,3,60,300);      // Hochweg über das Tal
     b.hug(180,63,4,170); weg(860,-290,'pfad');
-    weg(680,290,'pfad');
+    b.crate(150).crate(210,0,2); weg(680,290,'pfad');
     sprung(150,90,280); b.star(-125,96);
     sprung(70,116,200);
     sprung(120,72,330,'wurzel');
@@ -304,7 +307,7 @@ const Korsika = (() => {
     b.ent('ring',720,268);
     platte(885,112,220,.15);
     weg(240,-65,'watt');
-    b.hug(125,65,3,125); adlertreppe(-40,330,2); weg(490,0,'watt');
+    b.hug(125,65,3,125); einhorn(40,3,265,330); weg(490,0,'watt');
     weg(240,65,'watt');
     kiesel(330,1);
     weg(480,0,'sand');
@@ -317,10 +320,10 @@ const Korsika = (() => {
     insel(170,212,190);
     insel(140,318,330);
     pinienfeder(-90,weit+300,1250,4);      // von der höchsten Klippe weit über die Bucht
-    insel(weit+20,146,340);
+    insel(weit+20,146,340); einhorn(-340-(weit+20)/2,1,0,250);
     insel(170,38,250); k.teile.at(-1).wackel=1;
-    insel(weit,104,300);
-    insel(130,74,300); adlertreppe(-1010,230,3,70,290);
+    insel(weit,104,300); k.teile.at(-1).wackel=1; einhorn(-300-weit/2,1,0,250);
+    insel(130,74,300);
     k.granit = b.x;
     ort('Les rochers de Santa Giulia','kor1',true);
     rast();
@@ -403,6 +406,9 @@ const Korsika = (() => {
       && q.x>1200 && q.x<k.fluss-1200 && !b.ents.some(e=>Math.abs(e.x-q.x-q.w/2)<q.w*.5)) {
       b.ents.push({type:'echse', x:q.x+110, y:b.H[(q.x+110)/ST], ende:q.x+q.w-42});
     }
+    // Zielpunkte der sicheren Flüge auf festen Boden rücken
+    const fest=x=>{ for(let d=0;d<900;d+=10) for(const q of [x+d,x-d]) if([-70,-35,0,35,70].every(o=>b.H[Math.round((q+o)/ST)]<1e8) && Math.abs(b.H[Math.round((q-70)/ST)]-b.H[Math.round((q+70)/ST)])<150) return q; return x; };
+    for(const e of b.ents) { if(e.ziel) e.ziel=fest(e.ziel); if(e.fest) e.wohin=fest(e.wohin); }
     k.wackler=k.teile.filter(q=>q.wackel);
     pflanzen(b);
     // Sand und Watt teilen sich eine Textur. Die ganze Rampe in einem Bild
@@ -562,7 +568,7 @@ const Korsika = (() => {
     const k=G.L.kor, h=k.loch, u=p.durch;
     if(p.gross) { p.gross=Math.max(0,p.gross-dt*2.2); p.kl=1-.75*p.gross; if(!p.gross) p.kl=0; }
     // Nach Stoß und Feder trägt der Schwung zum Ziel, auch wenn die Taste noch gedrückt ist.
-    if(p.lenk>0) { p.lenk=p.gr?0:Math.max(0,p.lenk-dt); p.vx=clamp((p.wohin-p.x)*3.4,-520,520); }
+    if(p.lenk>0) { p.lenk=p.gr?0:Math.max(0,p.lenk-dt); p.vx=clamp(((p.wohin.x??p.wohin)-p.x)*3.4,-520,520); if(p.fest && p.pad.l && !p.pad.r || p.bub || p.ko) p.lenk=0; if(!p.lenk) p.fest=0; }
     if(!u) return false;
     u.t+=dt/.62; const e=ease(sat(u.t));
     p.x=lerp(u.x,h.x+(1-e)*Math.sin(u.t*9)*40,e); p.y=lerp(u.y,h.y+34,e); p.kl=1-.72*e; p.rot+=dt*15*p.f; p.rv=1; p.vx=p.vy=0; p.gr=false; p.on=null; p.dash=p.flug=p.wir=0; p.inv=Math.max(p.inv,.5);
@@ -1545,9 +1551,14 @@ E.wurfstein={
 E.treibholz={
   u(e,dt) {
     e.sq=lerp(e.sq||0,0,1-Math.exp(-7*dt));
+    // Landehilfe: Wer im Fallen über einen Stamm kommt, trifft ihn auch.
+    for(const p of G.P) if(!p.ko && !p.bub && !p.gr && p.vy>0 && p.y<e.y-18 && p.y>e.y-330) {
+      const d=e.x-p.x; if(d>-80 && d<210) p.vx=lerp(p.vx,d>64?Math.max(400,d*5):clamp(d*5,-160,320),1-Math.exp(-16*dt));
+    }
     for(const p of G.P) if(!p.ko && !p.bub && Math.abs(p.x-e.x)<72 && p.y>e.y-58 && p.y<e.y+30) {
       if(!p.gr && p.vy>60 && p.y<e.y-18) {
-        p.vy=p.pad.j?-760:-560; p.dj=true; p.rot=p.rv=0; e.sq=1; Sound.play('land'); dust(p.x,e.y-40,4);
+        p.vy=p.pad.j?-760:-560; const n=G.L.ents.filter(o=>o.type==='treibholz' && o.x>e.x+200 && o.x<e.x+520)[0];
+        if(n) { const T=(n.x-p.x)/Math.max(380,p.vx); p.vy=-clamp(1150*T-(n.y-e.y)/T,380,820); } p.dj=true; p.rot=p.rv=0; e.sq=1; Sound.play('land'); dust(p.x,e.y-40,4);
       } else if(p.gr && Math.abs(p.x-e.x)<58 && !(e.ruhe>G.t)) {
         e.ruhe=G.t+1.2; e.sq=1;
         // Auf Leicht bremst der Stamm nur.
@@ -1587,11 +1598,22 @@ E.federast={ // Pinienkrone am Fels: draufspringen und hochfedern
     for(const p of G.P) if(!p.ko && !p.bub && !p.durch && p.vy>0 && !p.gr && Math.abs(p.x-e.x)<98 && p.y>e.y-14 && p.y-p.vy*dt<e.y+26 && e.t<.8 && !(e.fall && e.wer?.[p.i]>G.t-4)) {
       (e.wer||={})[p.i]=G.t;      // im Sturz federt jede Krone nur einmal
       p.y=e.y-14; Korsika.federn(p,e.up); e.t=1; p.rv=TAU/.6*p.f;
-      if(e.fall) { p.vx=e.f*430; p.schwung=1; } else if(e.wohin) { p.wohin=e.wohin; p.lenk=1.05; }
+      if(e.fall) { p.vx=e.f*430; p.schwung=1; } else if(e.wohin) { p.wohin=e.wohin; p.lenk=e.fest?4:1.05; p.fest=e.fest||0; }
       Sound.play('boing'); burst(e.x,e.y,16,['#7ed957','#3f9b3a','#ffe14a'],{v:300,k:'star'}); if(!e.los) { e.los=1; addStars(p,2); }
     }
   },
   d(c,e,t) { const u=e.t||0, w=Math.sin(u*16)*u; c.save(); c.translate(e.x,e.y+w*20); c.rotate(Math.sin(t*1.3+e.x)*.012); c.scale(1+w*.08,1-w*.13); put(c,'kast',0,-6,e.v,.98,e.f||1); c.restore(); if(!e.fall && e.t<=0) gpfeil(c,'hoch',e.x,e.y-70,t); }
+};
+E.schwimmtier={ // Einhorn im flachen Wasser: weich und federnd
+  u(e,dt) {
+    e.t=Math.max(0,(e.t||0)-dt*2.2); const oben=e.y-52;
+    for(const p of G.P) if(!p.ko && !p.bub && !p.gr && p.vy>0 && Math.abs(p.x-e.x)<88 && p.y>oben-10 && p.y-p.vy*dt<oben+34) {
+      p.y=oben-10; Korsika.federn(p,e.up); p.wohin=e.naechst||e.ziel; p.lenk=4; p.fest=1; p.schwung=1; p.rv=TAU/.55; e.t=1;
+      Sound.play('boing'); Sound.play('splash'); burst(e.x,e.y-6,18,['#fff','#8fe6f5','#ffb8e6'],{k:'spray',v:230,up:320,g:1000});
+      if(!e.los) { e.los=1; addStars(p,2); if(!e.naechst) pop(e.x,e.y-190,'Juhuuu!','#ffe14a',44); }
+    }
+  },
+  d(c,e,t) { const w=Math.sin((e.t||0)*15)*(e.t||0); c.save(); c.translate(e.x,e.y+16+4*Math.sin(t*2+e.ph)+w*12); c.scale(1.12*(1+w*.1),1.12*(1-w*.16)); put(c,'ktier',0,0,0,1,1,.05*Math.sin(t*1.7+e.ph)); c.restore(); if(e.erst && !e.los) gpfeil(c,'hoch',e.x,e.y-150,t); }
 };
 E.mufflon={ // steht im Weg herum und stößt jeden, der ihm nahe kommt, ein Stockwerk höher
   u(e,dt) {
@@ -1629,10 +1651,10 @@ E.adler={ // segelt quer durch die Schlucht; auf seinem Rücken geht es kurz wie
     e.t=(e.t||0)+dt; const a=e.ph+e.t*1.15; e.x=e.x0+Math.sin(a)*e.r; e.y=e.y0+Math.sin(a*2)*36; e.f=Math.cos(a)<0?-1:1; e.zu=Math.max(0,(e.zu||0)-dt);
     for(const p of G.P) if(!p.ko && !p.bub && !p.durch && !e.zu && p.vy>0 && Math.abs(p.x-e.x)<105 && Math.abs(p.y-e.y)<46 && !(p.sturz && e.wer?.[p.i]>G.t-4)) {
       (e.wer||={})[p.i]=G.t;
-      e.zu=1.2; Korsika.federn(p,720); p.vx=(e.leicht?1:e.f)*380; p.schwung=1; p.rv=TAU/.5*p.f; Sound.tone({f:1500,f2:2300,t:.35,v:.08}); Sound.play('boing');
+      e.zu=1.2; Korsika.federn(p,e.up||720); p.vx=(e.leicht?1:e.f)*380; if(e.leicht) { p.wohin=e.naechst||e.ziel; p.lenk=4; p.fest=1; } p.schwung=1; p.rv=TAU/.5*p.f; Sound.tone({f:1500,f2:2300,t:.35,v:.08}); Sound.play('boing');
       if(!e.los) { e.los=1; addStars(p,5); pop(e.x,e.y-130,'Adlerflug!','#ffe14a',44); }
       burst(e.x,e.y-20,18,['#ffe14a','#fff','#d98a3a'],{k:'star',v:320});
     }
   },
-  d(c,e,t) { if(e.erst && !e.los) gpfeil(c,'hoch',e.x,e.y-112,t); put(c,'kadler',e.x,e.y+(e.zu>.9?18:0),e.zu>.4?Math.floor(t*14)%3:[0,1,2,1][Math.floor(t*3.4+e.ph)&3],1,e.f); }
+  d(c,e,t) { if(e.erst && !e.los && G.P.some(p=>Math.abs(p.x-e.x)<900 && p.y-e.y<360)) gpfeil(c,'hoch',e.x,e.y-112,t); put(c,'kadler',e.x,e.y+(e.zu>.9?18:0),e.zu>.4?Math.floor(t*14)%3:[0,1,2,1][Math.floor(t*3.4+e.ph)&3],1,e.f); }
 };

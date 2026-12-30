@@ -23,6 +23,8 @@ Nachprüfung von `studio6`: Korsika 7,5–8, Kampf 7,5–8. Daraufhin in `studio
 
 `studio8` setzt die Ideen aus dieser Benotung um: Adlertreppen (mit Pfeil am ersten Adler) an sieben Stellen, Klippensprung mit Pinie in Bonifacio, Treibholz im Takt mit Ringen in den Rinnen, mehr Wackelsteine, im Tauchgang ein Fischschwarm als Lotse und eine Schatzkiste in der Grotte, Ballwechsel um den letzten Stern im Finale. Behoben: Rückwurf bis x≈1600 am Strand, Steinwerfer vor der Waldpinie, verwaschene Sandkanten, Gegner unter der Zielpinie.
 
+Benotung von `studio8`: Korsika 8, Kampf 8,5. Daraufhin in `studio9`: Adler, Pinien und Schwimmtiere führen sicher bis auf Boden (alle Stufen, auch mit gedrückter Sprungtaste, kein Flug endet im Wasser), Einhorn-Schwimmtiere statt zweier Adlertreppen, Treibholz federt genau bis zum nächsten Stamm, der Fischschwarm folgt der geprüften Sternspur mit Luftpausen, Warnzeichen beim Ballwechsel im Finale.
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`

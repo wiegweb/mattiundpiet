@@ -165,7 +165,7 @@ function sternDuell(b, p, dt, fly, go) {
     const doppelt = rage >= (stufe() < 2 ? 2 : 0), zange = rage >= [9, 3, 2, 1][stufe()];      // zange: die zweite Welle kommt von der anderen Seite
     b.zange = zange; b.nachwelle = doppelt && b.t > .6 * ez && b.t <= 1.5 * ez;
     b.pose = b.t < .5 ? 'a3' : 'i' + Math.floor(G.ft * 5) % 4;
-    if (!b.c || (doppelt && b.c === 1 && b.t > 1.5 * ez)) {
+    if (!b.c && (!b.abwehr || b.t > .8) || (doppelt && b.c === 1 && b.t > 1.5 * ez)) {
       b.c++;
       const s = zange && b.c === 2 ? -b.f : b.f, x = s < 0 ? G.wallR + 80 : G.wallL - 80;
       b.wellen.push({ f: s, x, x0: x, y: b.gy, weit: 1410, v: (475 + rage * 24) / ez });
@@ -201,7 +201,7 @@ function sternDuell(b, p, dt, fly, go) {
     if (u >= 1) {
       burst(s.x, s.y, 26, ['#fff', '#ffe14a', '#bcd6ff'], { k: 'star', v: 480 });
       if (b.hp === 1 && b.max > 1 && !b.abwehr) { // Beim letzten Herz schlägt er den Stern einmal zurück: noch ein Ballwechsel!
-        b.abwehr = 1; b.f = -b.f; b.stern = null; b.wellen = []; b.nachwelle = false; b.sq = .5; shake(12); Sound.play('boom'); pop(b.x, b.y - 190, 'Abgewehrt! Noch mal!', '#ffe14a', 46); go('stern'); return;
+        b.abwehr = 1; b.stern = null; b.wellen = []; b.nachwelle = false; b.sq = .5; shake(12); Sound.play('boom'); pop(b.x, b.y - 190, 'Abgewehrt! Noch mal!', '#ffe14a', 46); go('stern'); return;
       }
       b.stern = null;
       bossTreffer(b);
@@ -212,8 +212,8 @@ function sternDuell(b, p, dt, fly, go) {
 }
 function sternBild(c, b, t) {
   c.save();
-  if ((b.st === 'laden' && b.c) || (b.st === 'stern' && b.nachwelle)) {
-    const x = (b.st === 'stern' && b.zange ? -b.f : b.f) < 0 ? G.wallR : G.wallL;
+  if ((b.st === 'laden' && b.c) || (b.st === 'stern' && (b.nachwelle || b.abwehr && !b.c))) {
+    const x = (b.st === 'stern' && b.zange && b.c ? -b.f : b.f) < 0 ? G.wallR : G.wallL;
     glow(c, x, b.gy - 30, 120, '#ff4455', .85);
     schrift(c, '!', x, b.gy - 40, 74, '#fff');
   }
