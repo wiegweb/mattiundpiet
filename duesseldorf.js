@@ -2,7 +2,7 @@
 Object.assign(RAND, { gondel: 12 }); PLWOGE.gondel = 'holz';
 const RAD = { r: 300, ab: 118, fuss: 21, n: 8 };      // Radius bis zum Bolzen der Gondel, tiefste Dachhöhe über dem Boden, Bolzen bis Dachkante, Zahl der Gondeln
 const radWinkel = () => G.t * TAU / [22, 18, 15, 12.5][stufe()];      // im Uhrzeigersinn: links geht es hinauf
-const WAESCHE = { leine: 1080, matt: 700 };           // Absprung von der Leine mit gehaltener Sprungtaste und ohne
+const WAESCHE = { leine: 1110, matt: 700 };           // Absprung von der Leine mit gehaltener Sprungtaste und ohne
 
 Object.assign(Bau.prototype, {
   // Wäscheleine zwischen zwei Hausfassaden: federt, mit gehaltener Sprungtaste viel höher
@@ -78,7 +78,7 @@ Object.assign(E, {
     }
   },
   flugstart: {
-    u(e) { for (const p of G.P) if (!e.hat[p.i] && p.x > e.x && p.x < e.x + 220 && p.mode === 'skate' && !p.bub) { e.hat[p.i] = 1; const h = G.L.raw(p.x) - p.y; if (h > 170) { const n = h > 420 ? 8 : 5; p.boost = 1.4; p.vx = Math.max(p.vx, 860); addStars(p, n); Sound.play('trick'); pop(p.x + 60, p.y - 120, `Flugstart! +${n}`, '#8ff0ff', 44); burst(p.x, p.y - 40, 22, BUNT, { k: 'star', v: 420 }); } } }, d() { }
+    u(e) { for (const p of G.P) if (!e.hat[p.i] && p.x > e.x && p.x < e.x + 220 && p.mode === 'skate' && !p.bub) { e.hat[p.i] = 1; const h = G.L.raw(p.x) - p.y; if (h > 170) { const n = h > 420 ? 8 : 5; p.boost = .7; p.vx = Math.max(p.vx, 740); addStars(p, n); Sound.play('trick'); pop(p.x + 60, p.y - 120, `Flugstart! +${n}`, '#8ff0ff', 44); burst(p.x, p.y - 40, 22, BUNT, { k: 'star', v: 420 }); } } }, d() { }
   },
   hochflug: {
     u(e) {
