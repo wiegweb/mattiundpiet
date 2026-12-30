@@ -179,11 +179,16 @@ for(let i=0;i<46000 && G.st==='play';i++){
   }
   p.pad.l=0;
   let r=1,neu=false;
+  // Auf dem Delfin stehen bleiben, bis er am Ufer ankommt
+  const delfin=L.ents.find(e=>e.type==='delfin');
+  if(p.on===delfin.q && delfin.st!=='ufer') { delfin.ritt=1; p.pad.r=p.pad.j=0; G.fr++; sim(1/120); if(i%400===0)render(.1); last=p.x; continue; }
   if(p.bach) neu=p.gr&&L.ents.some(e=>e.type==='treibholz'&&!e.dead&&e.x>p.x&&e.x-p.x<Math.max(120,p.vx*.27));
   else if(p.gr) {
     const g=L.gaps.find(g=>g.x0>=p.x-5), d=g?g.x0-p.x:1e5;
     const e=L.ents.find(e=>['crate','wisp','knuff','hopsi'].includes(e.type)&&!e.dead && e.x>p.x && e.x<p.x+115 && Math.abs(e.y-p.y)<120);
     neu=d<=26&&!p.on||e||L.raw(p.x+44)<p.y-36||p.on&&p.x>p.on.x+p.on.w-26;
+  } else if(!p.bub && p.x>delfin.a-330 && p.x<delfin.a+1700 && delfin.st==='da') {
+    r=+(p.x<delfin.a-12); p.pad.l=+(p.x>delfin.a+12);
   } else if(!p.bub) {
     const weit=flug(1),kurz=flug(0);
     r=+(weit||!kurz);neu=!weit&&!kurz&&p.dj&&p.vy>-60;
@@ -195,6 +200,7 @@ for(let i=0;i<46000 && G.st==='play';i++){
   if(i%400===0)render(.1);
 }
 if(!p.gipfel || sturzbahn<240) throw Error('Kanonenloch nicht durchsprungen '+[p.x-wand.x,wand.y-p.y,p.hp,sturzbahn]);
+if(!L.ents.find(e=>e.type==='delfin').ritt) throw Error('Kein Delfinritt '+JSON.stringify([p.x,p.y,G.st,p.hp,log,p.safe.x,L.ents.find(e=>e.type==='delfin').a]));
 return [w,p.x,p.y,p.hp,p.gr,G.time,G.st,G.items,log,L.gaps.filter(g=>Math.abs(g.x0-p.x)<330)]
 })"""))
 print('Hauptstrecke',lauf)

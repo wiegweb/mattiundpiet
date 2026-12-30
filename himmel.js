@@ -22,12 +22,16 @@ Object.assign(Bau.prototype, {
 });
 function laterneStep(q, dt) {
   const e = q.lat, drauf = G.P.some(p => p.on === q && p.gr); e.s = lerp(e.s, drauf ? LATERNE.sink : 0, 1 - Math.exp(-(drauf ? 5 : 2) * dt));
+  if (!e.hub && drauf && !e.hell) { // jede betretene Laterne bleibt hell, alle sieben zünden das Feuerwerk
+    e.hell = 1; const A = G.L.plats.filter(p => p.lat && !p.lat.hub), n = A.filter(p => p.lat.hell).length; Sound.tone({ f: 330 * 2 ** ([0, 2, 4, 7, 9, 12, 14][n - 1] / 12), t: .5, v: .08, type: 'sine' }); burst(q.x + q.w / 2, q.y - 10, 12, ['#ffe14a', '#ffb04a', '#fff'], { k: 'star', v: 260 });
+    if (n === A.length) { const p = G.P[0]; addStars(p, 10); pop(p.x, p.y - 230, 'Lichterfest! +10', '#ffe14a', 54); Sound.play('win'); for (let i = 0; i < 9; i++) setTimeout(() => { if (G.st !== 'play') return; const x = G.cam.x + rand(150, VW - 150), y = G.cam.y + rand(70, 280); Sound.play('pop'); burst(x, y, 34, pick([['#ffe14a', '#fff'], ['#ff7d92', '#ffd0ea'], ['#8ff0ff', '#fff'], ['#7dff9a', '#fff']]), { k: 'star', v: 420, l: 1.4 }); }, 250 + i * 330); }
+  }
   if (e.hub) { const warten = drauf && G.P.length > 1 && G.P.some(p => p.on !== q && !p.bub && !p.ko && Math.abs(p.x - q.x - q.w / 2) < 420) && (e.zeit = (e.zeit || 0) + dt) < 1.2; if (!drauf) e.zeit = 0; e.u = clamp(e.u + (drauf ? warten ? 0 : 175 : -150) * dt, 0, e.hub); }
   q.x = q.x0 + e.weit * Math.sin(G.t * .8 + e.ph * TAU); q.y = q.y0 - e.u + e.s + Math.sin(G.t * 1.3 + e.ph * TAU) * 7;
 }
 function laterneBild(c, q, t) {
   const x = q.x + q.w / 2, y = q.y + (q.fall || 0), aus = q.br > 0, k = (q.w + 14) / 176;
-  if (!aus) { c.save(); c.globalCompositeOperation = 'lighter'; glow(c, x, y + 105 * k, 190 * k, '#ff9a3c', .5 + .06 * Math.sin(t * 5 + q.x0)); c.restore(); }
+  if (!aus) { c.save(); c.globalCompositeOperation = 'lighter'; glow(c, x, y + 105 * k, (q.lat.hell ? 270 : 190) * k, q.lat.hell ? '#ffc84a' : '#ff9a3c', (q.lat.hell ? .85 : .5) + .06 * Math.sin(t * 5 + q.x0)); c.restore(); }
   c.save(); c.translate(x, y - 7); c.rotate(Math.sin(t * 1.1 + q.lat.ph * 9) * .025); put(c, 'himlat', 0, LATERNE.h * k, aus && Math.sin(t * 22) > -.3 ? 3 : q.lat.v, k); c.restore();
 }
 // Nachtlicht über Boden und Pflanzen, dazu aufsteigende Laternen in der Ferne

@@ -167,7 +167,7 @@ counts = ev("""()=>{
     if(L.checks.length!==fahnen[g])throw Error('Fahnen '+id+' '+g+' '+L.checks.length);
     if(L.items.length!==3 || L.checks.some(o=>!Number.isFinite(L.raw(o.x))) ||
        L.stars.some(s=>!Number.isFinite(s.x)||(!s.fl&&!Number.isFinite(s.y))||s.x>L.goalX))
-      throw Error('Platzierung '+id+' '+g);
+      throw Error('Platzierung '+id+' '+g+' '+L.items.length+' '+L.checks.map(o=>[Math.round(o.x),L.raw(o.x)])+' '+L.stars.filter(s=>!(s.x<=L.goalX)).length);
     if(L.deco.some(d=>d.n==='wolkh'))throw Error('Wolkenanker '+id);
     const pend=L.plats.filter(q=>q.pend), lift=L.plats.filter(q=>q.kind==='hebe');
     if(lift.some(q=>!q.halt) || pend.some(q=>!q.halt && id!=='tha'))throw Error('Aufhängung '+id);

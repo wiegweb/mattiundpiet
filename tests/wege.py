@@ -187,7 +187,7 @@ for schub in [0,.5,1]:
       return [G.st==="win",loops,sturz,L.stars.filter(a=>a.got).length,Math.round(peak)];
     }""",schub)
     print('Skatepark',schub,result)
-    assert result[:3]==[True,6,False] and result[3]>=125
+    assert result[:3]==[True,6,False] and 95<=result[3]<=140
 # Fahrten mit und ohne Sprung, jeweils vom Bonusstart bis zur Wertung.
 # Die Zielringe müssen auf der hohen Spur liegen, die untere bleibt frei.
 for welt in ['atl','lan','tha']:

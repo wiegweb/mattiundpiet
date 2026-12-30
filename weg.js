@@ -1,6 +1,7 @@
 // ============ Hohe Wege: Aufzüge, Schwingseile, Klippen; dazu der Strand am Ende der Atlantikküste und das Jetski ============
 Object.assign(Bau.prototype, {
   // Später eingefügtes Stück: die festen Fahnen aus levels.js dahinter rücken von selbst mit
+  kuerzer(w) { this.ein.push([this.x - this.einSumme, -w]); this.einSumme -= w; return this; },      // hier fehlt gegenüber dem ursprünglichen Plan ein Stück: Fahnen rücken nach
   neu(f) { const a = this.x; f(this); this.ein.push([a - this.einSumme, this.x - a]); this.einSumme += this.x - a; return this; },
   fahne(dx, immer = 0) { this.fah.push([this.x + dx, immer]); return this; },      // immer: auch in der schwersten Stufe
   // Festes Widerlager für beide Seile des Aufzugs, unabhängig von seiner Hubhöhe.

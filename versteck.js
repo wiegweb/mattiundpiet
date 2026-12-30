@@ -26,7 +26,7 @@ Object.assign(Bau.prototype, {
     for (const f of v.felsen) { const w = [140, 140, 112, 92][f.n]; this.plats.push({ x: f.x - w / 2, y: f.y, w, kind: 'unsichtbar' }); }
     // Zwei Glühwürmchen unter der Höhlendecke, hoch genug für einen Sprung.
     v.lichter = [195, 484].map((dx,i) => ({x:X+dx,y:v.yu-182,phase:i*Math.PI}));
-    this.ents.push({ type: 'lotse', x: G0 + 82, y, von: G0 - 40, bis: X + 780, tief: y + 60, weg: [[X + 60, y + 190], [G0 + 350, y + 150], [G0 + 82, y + 60], [G0 + 226, y - 90], [G0 + 474, y - 90], [G0 + 760, y - 80]] });
+    this.ents.push({ type: 'lotse', x: G0 + 82, y, von: G0 - 40, bis: X - 30, tief: y + 60, weg: [[G0 + 600, y + 200], [G0 + 350, y + 150], [G0 + 82, y + 60], [G0 + 226, y - 90], [G0 + 474, y - 90], [G0 + 760, y - 80]] });
     this.wink([G0 + 82, y + 78], [G0 + 350, y + 156], [G0 + 520, y + 214]);
     return this.drinsterne(v, [60, y + 240], [130, y + 240], [200, y + 240], [270, y + 240], [340, y + 215], [410, y + 200], [480, y + 215], [550, y + 240]).tor(v, 690, y + T, [X + 860, y]);
   },

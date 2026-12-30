@@ -132,6 +132,7 @@ const Korsika = (() => {
     for(let i=0;i<4;i++) sternAn(612+i*14,h+130+i*95);
     h+=430; tritt(760,h,s<2?330:250); sternAn(760,h+64);
     h+=hoch1; tritt(1010,h,breit);
+    b.ents.push({type:'lotse',x:sw.x+1100,y:sw.y,x0:sw.x+1100,y0:sw.y,von:sw.x+800,bis:sw.x+sw.w+10,tief:sw.y-60,weg:[[1130,80],[800,90],[470,hoch1+70],[715,hoch1*2+70],[480,hoch1*3+70]].map(([m,y])=>[sw.x+m,sw.y-y])});      // wer unter den Tritten durchläuft, wird zurückgeführt
     sw.h=h+=hoch1;
     if(s>0) b.ents.push({type:'steinschlag',x:sw.x+600,y:sw.y,x0:sw.x+600,y0:sw.y,a:sw.x+330,e:sw.x+1090,oben:sw.y-h,pause:[9,3.6,2.8,2.1][s],bw:1400});
     b.step(h); b.H[b.H.length-1]=b.y;
@@ -206,15 +207,19 @@ const Korsika = (() => {
     }
     // Die riesigen Blöcke: Ein Grat mit eigenen Landeflächen liegt über den runden Rücken.
     k.riesen=b.x;
-    [[96,300],[104,270],[46,240],[-110,300],[53,270],[-67,370],[-116,240],[-40,320,1],[36,340,1]].forEach(([h,w,flach],i)=>{
-      meerfels(h,w,flach?'flach':'kugel');
-      if (i>6) k.teile.at(-1).wackel=1;
+    [[96,300],[104,270],[46,240],[-110,300],[53,270],[-67,370],[-116,240]].forEach(([h,w],i)=>{
+      meerfels(h,w,'kugel');
       if (i===2) platte(-216,160,230,-.14);
       if (i===3) platte(-278,315,250,.07,2);
       if (i===4) { platte(-245,220,205,.10,2); b.ent('ring',92,440); }
       if (i===5) platte(-290,227,235,.14,2);
       if (i===6) platte(-225,174,205,.12);
     });
+    // Der Delfin wartet am letzten Block und trägt die Kinder in drei Sprüngen zum Ufer. Wer am höchsten Punkt abspringt, erreicht die Ringe.
+    { const w=2450, x=b.x, y=NN-42, q={kind:'unsichtbar',w:186,x:x+60,y,x0:x+60,y0:y,dx:0,dy:0,rot:{x:x+153,y,r:0,a:0}}; b.plats.push(q);
+      const e={type:'delfin',x:x+w/2,y,x0:x+w/2,y0:y,q,a:x+153,b:x+w-130,huepf:[620,1180,1740].map(d=>x+d),gross:1,bw:w+500}; b.ents.push(e);
+      for(const X of e.huepf) b.ent('ring',X-b.x,b.y-y+372,{wert:5});
+      sprung(w,b.y-(NN-100),[330,300,280,260][s],'flach',true,false); }
     k.wasser.push({x:k.meer+440,w:b.x-k.meer-440,y:NN,meer:true});
     // Letzter Riesenhüpfer: Die Pinie am Ufer federt in hohem Bogen bis vor die Empore.
     { const x=b.x+290, y=600-236; b.ents.push({type:'federast',x,y,x0:x,y0:y,up:1010,v:0,bw:400,wohin:x+560}); for(let i=0;i<8;i++) b.star(330+i*62,b.y-600+290+230*Math.sin(Math.PI*(i+1.6)/9)); }
@@ -379,7 +384,7 @@ const Korsika = (() => {
     if(G.buddy) G.buddy.i=0; G.pops=[];
     burst(st.loch.x,st.loch.y,40,['#ffe14a','#fff','#8ff0ff'],{k:'star',v:560});
     G.zone=null; camSnap(); shake(14); Sound.play('boom'); Sound.play('trick'); Sound.hiss({f:500,f2:2400,t:.8,v:.2});
-    pop(st.loch.x+60,st.loch.y-150,'BUMM!','#ffe14a',72);
+    pop(st.loch.x+60,st.loch.y-150,'BUMM!','#ffe14a',72); $('tipp').classList.remove('an');
     for(let i=0;i<16;i++) part({x:st.loch.x+rand(-90,90),y:st.loch.y+rand(-90,90),vx:rand(60,420),vy:rand(-300,120),k:'puff',c:'#fff',r:rand(14,30),l:.9});
   }
   function stuerzen(p,dt) {
@@ -398,6 +403,8 @@ const Korsika = (() => {
       let v=p.pad.d?760:p.schirm>.3?p.vy:400; for(const q of G.P) if(q!==p && q.sturz) { if(q.y-p.y>150) v=820; else if(p.y-q.y>150) v=250; const d=q.x-p.x, m=VW-190; if(Math.abs(d)>m) { p.x+=(Math.abs(d)-m)*Math.sign(d)*.5; p.vx*=.6; } }      // wer oben hängt, holt auf
       if(p.vy>v) p.vy=lerp(p.vy,v,1-Math.exp(-9*dt));
       if(p.x<st.x+52) { p.x=st.x+52; p.vx=Math.abs(p.vx)*.5; } if(p.x>st.x+st.w-60) { p.x=st.x+st.w-60; p.vx=-Math.abs(p.vx)*.5; }
+      // Ein Luftstrom weist zum nächsten Ring, gegensteuern geht jederzeit
+      const R=G.L.ents.find(e=>e.type==='ring' && e.wert===15 && !e.done && e.y>p.y && e.y-p.y<620); if(R) p.x+=clamp(R.x-p.x,-260,260)*[1.5,1.1,.7,.5][stufe()]*dt;
       p.dj=true;
       if(Math.random()<dt*26) part({x:p.x+rand(-26,26),y:p.y-90,vy:-160,vx:rand(-20,20),k:'star',c:pick(['#ffe14a','#fff','#8ff0ff']),r:rand(3,7),l:.5});
       if(Math.random()<dt*30) part({x:p.x+rand(-420,420),y:p.y+rand(100,480),vy:-900,vx:0,k:'spray',c:'#fff',r:rand(2,4),l:.45});
@@ -407,6 +414,7 @@ const Korsika = (() => {
       const drinRing=Math.abs(p.x-st.ziel)<95;
       burst(p.x,st.see,70,['#fff','#c9fffe','#6fe0ea'],{up:980,v:360,g:1150,k:'spray'}); shake(13); Sound.play('splash'); Sound.play('boom');
       addStars(p,drinRing?10:4); if(drinRing) { Sound.play('jubel'); burst(p.x,st.see-60,30,['#ffe14a','#fff'],{k:'star',v:520}); }
+      const flug=G.L.ents.filter(e=>e.type==='ring' && e.wert===15); if(!st.adler && flug.length===4 && flug.every(e=>e.done)) { st.adler=1; addStars(p,20); pop(p.x,st.see-360,'Adlerflug! +20','#8ff0ff',60); Sound.play('win'); }
       pop(p.x,st.see-230,drinRing?'Volltreffer!':'PLATSCH!',drinRing?'#ffe14a':'#c9fffe',58);
     }
   }
@@ -1306,6 +1314,31 @@ E.schwimmtier={ // Einhorn im flachen Wasser: weich und federnd
     }
   },
   d(c,e,t) { const w=Math.sin((e.t||0)*15)*(e.t||0); c.save(); c.translate(e.x,e.y+16+4*Math.sin(t*2+e.ph)+w*12); c.scale(1.12*(1+w*.1),1.12*(1-w*.16)); put(c,'ktier',0,0,0,1,1,.05*Math.sin(t*1.7+e.ph)); c.restore(); if(e.erst && !e.los) gpfeil(c,'hoch',e.x,e.y-150,t); }
+};
+E.delfin={
+  hoch(e,x) { let h=0; for(const X of e.huepf) { const u=(x-X)/300; if(Math.abs(u)<1) h=Math.max(h,175*(1-u*u)); } return h; },
+  u(e,dt) {
+    const q=e.q, W=G.P.filter(p=>!p.ko && !p.bub), drauf=W.filter(p=>p.on===q); e.st??='da'; e.z=(e.z||0)+dt; e.px??=e.a; e.v??=0;
+    // Wer vom fahrenden Delfin abspringt, behält dessen Schwung und landet wieder auf dem Rücken
+    for(const p of G.P) { if(p.on===q) p.ritt=1; else if(p.gr || p.bub || p.ko || e.st!=='los') p.ritt=0; else if(p.ritt) p.x+=e.v*dt; }
+    if(e.st==='da') {
+      if(!drauf.length) e.z=0; else if(!e.ruf) { e.ruf=1; Sound.tone({f:1500,f2:2600,t:.16,v:.07,type:'sine'}); Sound.tone({f:1900,f2:3000,t:.2,v:.07,type:'sine',d:.2}); UI.hint('Festhalten!'); }
+      if(drauf.length && (drauf.length===W.length && e.z>.55 || e.z>3)) { e.st='los'; e.z=0; Sound.play('splash'); }
+    } else if(e.st==='los') {
+      e.v=lerp(e.v,clamp((e.b-e.px)*3.4,0,[390,420,450,480][stufe()]),1-Math.exp(-3*dt)); const vor=E.delfin.hoch(e,e.px); e.px+=e.v*dt; const h=E.delfin.hoch(e,e.px);
+      if(!vor!==!h) { Sound.play('splash'); burst(e.px,e.y0+60,26,['#fff','#c9fffe','#6fe0ea'],{k:'spray',v:240,up:420,g:1100}); }
+      if(!h && e.v>120 && Math.random()<dt*26) part({x:e.px-110,y:e.y0+62,vx:-120,vy:rand(-190,-70),g:800,l:.45,r:rand(3,7),c:'#e6fbff',k:'spray'});
+      if(e.b-e.px<8) { e.st='ufer'; e.z=0; if(!e.fertig) { e.fertig=1; for(const p of drauf) addStars(p,3); pop(e.px,e.y0-230,'Danke, Delfin!','#ffe14a',44); Sound.tone({f:1800,f2:2900,t:.25,v:.07,type:'sine'}); } }
+      if(!drauf.length && e.z>2.6 && W.every(p=>p.gr && p.x<e.a+80)) e.st='heim';
+    } else if(e.st==='ufer') { if(!drauf.length && W.length && W.every(p=>p.gr && p.x<e.a+80)) e.st='heim'; }
+    else { e.t=(e.t||0)+dt; if(e.t>.7) { e.px=e.a; e.v=0; e.st='da'; e.z=0; e.t=0; e.ruf=0; } }      // taucht ab und holt die Nächsten
+    const wipp=e.st==='heim'?-240*sat(e.t/.6):E.delfin.hoch(e,e.px)||4*Math.sin(G.t*2.4); q.rot.x=e.px; q.rot.y=e.y0-wipp;
+  },
+  d(c,e,t) {
+    const q=e.q, x=q.x+q.w/2, h=e.st==='los'?E.delfin.hoch(e,x):0, n=h>1?(E.delfin.hoch(e,x+8)>=h?2:3):Math.floor(t*(e.st==='los'?7:2))%2;
+    if(n>1) { const r=clamp((h-E.delfin.hoch(e,x+20))/34,-.5,.5); put(c,'delf',x,q.y+44,n,1,1,r*.35); } else put(c,'delf',x,q.y+4,n,1);
+    if(e.st==='da' && !G.P.some(p=>p.on===q)) gpfeil(c,'unten',x,q.y-120,t);
+  }
 };
 E.mufflon={ // steht im Weg herum und stößt jeden, der ihm nahe kommt, ein Stockwerk höher
   u(e,dt) {

@@ -357,7 +357,8 @@ function stepPlayer(p, dt) {
     }
     b.t += dt / (b.d || 1.15); const e = ease(sat(b.t)); p.x = lerp(b.sx, b.tx, e); p.y = lerp(b.sy, b.ty, e) - Math.sin(e * Math.PI) * 120 + (b.w || b.h ? Math.sin(G.t * 3.2) * 7 : 0); if (b.t >= 1 + (b.h || 0) / (b.d || 1.15)) { p.bub = null; p.inv = Math.max(p.inv, b.h ? 2.4 : 1.4); p.ko = b.ko || 0; p.mode = zoneAt(p.x).mode; p.gr = false; p.vx = zuFuss(p) || p.ko ? 0 : (ziel?.vx || 420); Sound.play('pop'); burst(p.x, p.y - 50, 10, ['#fff', '#bfeaff'], { v: 200, k: 'spray' }); } return; }
   if (G.st === 'win') { p.br = p.wir = p.flug = 0; p.vx = lerp(p.vx, 0, 1 - Math.exp(-6 * dt)); if (G.L.raw(p.x + p.vx * dt * 8) < 1e8 && Math.abs(G.L.raw(p.x + p.vx * dt * 4) - G.L.raw(p.x)) < 20) p.x += p.vx * dt; if (p.gr) p.ph += Math.abs(p.vx) * dt / 128 / SIZE[p.who]; p.mode = 'foot'; p.dash = 0; vertical(p, dt, true); if (!p.gr) p.vy += 2300 * dt; else if (G.winT > .5 + p.i * .25) { p.vy = -560; p.gr = false; p.on = null; } return; }
-  const m = zoneAt(p.x).mode; if (m !== p.mode) { enterMode(p, m); p.mode = m; } schildLaden(p,dt);
+  let m = zoneAt(p.x).mode; if (p.mode === 'foot' && p.landung && p.landung.art === 'matte') m = 'foot';      // nach dem letzten Sprung bleibt das Brett unter dem Arm
+  if (m !== p.mode) { enterMode(p, m); p.mode = m; } schildLaden(p,dt);
   if (m === 'foot' || m === 'boss') { p.tilt = lerp(p.tilt, 0, .2); stepFoot(p, dt); if (!p.bach && p.gr && Math.abs(p.vx) > 30) { p.ph += Math.abs(p.vx) * dt / (Math.abs(p.vx) > 170 ? 128 : 88) / SIZE[p.who]; const h = Math.floor(p.ph * 2); if (h !== p.lh && Math.abs(p.vx) > 280) dust(p.x - p.f * 12, p.y, 1, p.f); p.lh = h; } p.idle = p.gr && Math.abs(p.vx) < 20 ? p.idle + dt : 0; }
   else if (m === 'kite') stepKite(p, dt); else stepRide(p, dt, m);
 }
@@ -455,7 +456,7 @@ function drawBuddy(c) {
 }
 
 // ---------- Sterne, Kisten, Gegner ----------
-function takeStar(s, p) { if (G.st !== 'play' || s.got) return; s.got = 1; G.stars++; if (G.bonus && !s.bahn && !s.sprung) G.boden = (G.boden || 0) + 1; Sound.play('star'); for (let i = 0; i < 4; i++) part({ x: s.x, y: s.yy, vx: rand(-130, 130), vy: rand(-150, 50), g: 300, k: 'star', r: 4, l: .45, c: pick(['#ffe14a', '#fff6b0', '#ffb01f']) }); UI.hud(); }
+function takeStar(s, p) { if (G.st !== 'play' || s.got) return; s.got = 1; G.stars += s.hoch || s.sprung ? 2 : 1; if (G.bonus && !s.bahn && !s.sprung && !s.hoch) G.boden = (G.boden || 0) + 1; Sound.play('star'); for (let i = 0; i < 4; i++) part({ x: s.x, y: s.yy, vx: rand(-130, 130), vy: rand(-150, 50), g: 300, k: 'star', r: 4, l: .45, c: pick(['#ffe14a', '#fff6b0', '#ffb01f']) }); UI.hud(); }
 function breakCrate(e, p) { if (e.dead) return; e.dead = 1; Sound.play('crate'); shake(4); for (let i = 0; i < 9; i++) part({ x: e.x + rand(-20, 20), y: e.y - rand(6, 50), vx: rand(-260, 260), vy: rand(-420, -80), g: 1500, k: 'crate', bod: e.y, bx: e.x, r: rand(6, 10), l: .8, w: rand(-14, 14), a: rand(0, 6), c: pick(['#c98544', '#e3a55f', '#a8682f']) }); kisteLeeren(e, p); }
 // Was steckt drin? Zufall: nichts, Sterne, Herz (nur wenn eins fehlt), Extra für dieses Level oder ein neues Kostüm
 function kistenInhalt(e, p) {
@@ -552,7 +553,9 @@ const E = {
     if (e.done || G.st !== 'play') return;
     const p = G.P.find(p => !p.ko && !p.bub && Math.abs(p.x - e.x) < 34 && Math.abs(p.y - 60 - e.y) < 92);
     if (!p) return;
-    const wert = e.wert || 3;
+    let wert = e.wert || 3;
+    // Heimfahrt: jeder Ring in Folge zählt mehr, beim dritten jubeln alle an Bord
+    if (e.heim) { const n = G.L.ents.filter(r => r.heim && r.done).length + 1; wert = n * 4; if (n === 3) { pop(p.x, p.y - 260, 'Juhuuu!', '#ffe14a', 60); Sound.play('jubel'); shake(6); } }
     e.done = 1; e.got = .5; p.boost = .8; addStars(p, wert);
     Sound.play('trick');
     if (e.sprungring) sprungTreffer(e,p,wert);
@@ -768,7 +771,7 @@ function render(dt) {
   const an = k.on && !k.weg, u = an ? sat((t - k.on) * 2.4) : 0; if (k.weg) c.globalAlpha = .55; put(c, 'flag', k.x, k.y + 2, an ? 1 + (Math.floor(t * 8) % 3) : 0, 1 + Math.sin(u * Math.PI) * .22); c.globalAlpha = 1; }
   if (L.goalX < 1e8 && L.goalX > x0 - 630 && L.goalX < x1 + 630) drawGoal(c, t); if (G.st === 'win' && G.boss) { const w = G.winT, x = G.goal.x, y = G.goal.y - ease(sat(w / 1.6)) * 60 + 20, s = ease(sat(w * 2)) * 1.5; if (s > .05) { glow(c, x, y, 260, '#ffdc56', .9); rays(c, x, y, 230, t * 14, .95); UI.sonnenkreis(c, x, y, s * .66, t * .45); } }
   L.items.forEach((k, i) => { if (!G.items[i] && k.x > x0 && k.x < x1) { const y = k.y + Math.sin(t * 2.4 + i) * 7; glow(c, k.x, y, 90, '#ffe9a0', .9); rays(c, k.x, y, 74, t * 12, .8); put(c, L.D.item, k.x, y, 0, 1.15, 1, Math.sin(t * 2) * .12); } });
-  for (const s of G.nstars) if (!s.got && s.x > x0 && s.x < x1) { if (s.nur) { if (s.nur.a > .98) continue; c.globalAlpha = 1 - s.nur.a; } put(c, 'star', s.x, s.yy ?? s.y, Math.floor(t * 11 + s.x * .023) % 12); c.globalAlpha = 1; }
+  for (const s of G.nstars) if (!s.got && s.x > x0 && s.x < x1) { if (s.nur) { if (s.nur.a > .98) continue; c.globalAlpha = 1 - s.nur.a; } if (s.hoch || s.sprung) glow(c, s.x, s.yy ?? s.y, 62, '#35d6ff', .95); put(c, 'star', s.x, s.yy ?? s.y, Math.floor(t * 11 + s.x * .023) % 12, s.hoch || s.sprung ? 1.18 : 1); c.globalAlpha = 1; }
   for (const e of back) if (!e.dead && !HINTEN[e.type] && e.type !== 'sperre' && !(e.nur && e.nur.a > .98)) { if (e.nur) c.globalAlpha = 1 - e.nur.a; E[e.type].d(c, e, t); if (e.nur) c.globalAlpha = 1; }
   if (G.boss) { const b = G.boss; if (b.z && b.z.w) { c.globalAlpha = .2 + b.z.w * .45; c.fillStyle = '#ffe14a'; c.fillRect(b.z.x - 38, cam.y, 76, b.gy - cam.y); c.globalAlpha = 1; } if (b.z && b.z.f) { glow(c, b.z.x, b.gy - 40, 200, '#fff2a0', 1); const hx = b.x + b.f * HAND[0], hy = b.y + HAND[1]; bolt(c, b.z.x, hy + 30, b.gy, 12, Math.floor(t * 30)); for (const [col, w] of [['rgba(80,190,255,.5)', 22], ['#5fd0ff', 11], ['#fff', 5]]) ln(c, col, w, hx, hy, (hx + b.z.x) / 2 + Math.sin(t * 60) * 12, hy - 18, b.z.x, hy + 30); } if (b.st === 'aim' || b.st === 'slam') { gwarn(c, b.x, b.gy, 120, t); } else { c.fillStyle = 'rgba(18,16,48,.25)'; c.fill(el(b.x, b.gy + 4, 100 * (b.sz || 1), 12)); } gvorher(c, b, t); drawBoss(c, b, t); for (const h of G.hail) { glow(c, h.x, h.y, 44, '#ffb01f', .7); c.save(); c.translate(h.x, h.y); c.rotate(h.r); gmid(c, 'stein', 0, 0, 1.3); c.restore(); } }
   for (const p of G.parts) if (p.hinten && p.x > x0 && p.x < x1 && !(p.land && ueberWasser(p))) flug(c, p); c.globalAlpha = 1;      // was vom Brett hochfliegt, bleibt hinter den Figuren

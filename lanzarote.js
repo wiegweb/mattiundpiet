@@ -75,7 +75,7 @@ const Lanzarote = {
     c.fillStyle = 'rgba(255,240,216,.12)'; c.fillRect(0, 0, VW, VH); c.globalAlpha = 1;
   },
   // ---------- Gleitschirm: sinkt sanft, Springen halten steigt, Sturzflug gibt Schwung für den nächsten Aufstieg ----------
-  decke(z, x) { const u = sat((x - z.land + 1300) / 1150); return lerp(z.oben, z.strand - 150, ease(u)); },      // vor der Landung führt der Himmel sanft hinunter
+  decke(z, x) { const u = sat((x - z.land + 1300) / 1150); return lerp(z.oben, z.strand - 330, ease(u)); },      // vor der Landung führt der Himmel sanft hinunter
   flug(p, dt) {
     const L = G.L, z = zoneAt(p.x), pad = p.pad, lead = G.P[0], basis = 355 * flott(p); let want = basis + pad.r * 95 - pad.l * 120; if (p !== lead) want += clamp((lead.x - 150 - p.x) * 1.4, -200, 220);
     special(p, dt); if (p.dash > 0) { p.dash -= dt; want = 900; p.vx = lerp(p.vx, 900, 1 - Math.exp(-12 * dt)); if (Math.random() < .5) p.ghost = 1; } p.boost = Math.max(0, (p.boost || 0) - dt); if (p.boost > 0) want += 200;

@@ -143,7 +143,7 @@ Object.assign(E, {
   badender: {
     u(e) {
       const L = G.L, R = L.gerettet ||= { n: 0, sitz: {}, namen: [] }; if (e.auf) return; const w = e.wal && L.ents.find(q => q.type === 'whale' && Math.abs(q.x0 - e.x0) < 5);
-      e.wy = L.ground(e.x, G.t); e.hoch = w ? 285 + Math.sin(G.t * 2.4) * 16 : e.tonne ? 168 : 0; e.y = e.wy - e.hoch; if (w) e.wx = walLoch(w, G.t);
+      e.wy = L.ground(e.x, G.t); e.hoch = w ? 285 + Math.sin(G.t * 2.4) * 16 : e.tonne ? 222 : 0; e.y = e.wy - e.hoch; if (w) e.wx = walLoch(w, G.t);
       if (e.nochmal && G.P.every(p => p.x > e.x + 520)) { e.x = e.nochmal; e.nochmal = 0; if (e.wal) e.tonne = 1; e.wal = 0; if (!stufe()) e.tonne = 0; return; }      // auf Leicht treibt die zweite Chance auf dem Wasser
       const weit = [96, 84, 76, 70][stufe()];
       for (const p of G.P) if (!p.bub && !p.ko && p.mode === 'surf' && Math.abs(p.x - e.x) < weit && p.y > e.y - (e.hoch ? 130 : 104) && p.y < e.y + (e.tonne ? 84 : 110)) {

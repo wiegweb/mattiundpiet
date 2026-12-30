@@ -46,11 +46,11 @@ Object.assign(E, {
         if (p.x < e.x - 1500) { p.landung = 0; continue; }
         if (p.landung === e) continue;
         if (p.mode === 'kite') p.segelt = 1;      // vom Drachen oder Schirm: sanft hinuntergleiten, ↓ sinkt schneller
-        if (!p.gr) { p.fliegt = 1; if (p.segelt && p.mode === 'foot') { p.vy = Math.min(p.vy, p.pad.d ? 620 : 230); p.rv = p.rot = 0; } continue; }
+        if (!p.gr) { p.fliegt = 1; if (p.segelt && p.mode === 'foot') { p.vy = Math.min(p.vy, p.pad.d ? 620 : 230); p.rv = p.rot = 0; if (!e.tipp) { e.tipp = 1; UI.hint('↓ schneller sinken'); } } continue; }
         if (p.segelt && p.mode === 'foot') p.segelt = 0;
         if (!p.fliegt || p.x < e.x - 700) continue;
-        const d = Math.abs(p.x - e.x); p.landung = e; if (d > 330) continue;
-        const n = d < 60 ? 10 : d < 150 ? 5 : 2; e.sq = 1; addStars(p, n); pop(e.x, e.y - 210, n === 10 ? 'Punktlandung! +10' : n === 5 ? 'Stark! +5' : '+2', '#ffe14a', n === 10 ? 46 : 36); Sound.play(n === 10 ? 'win' : 'trick'); shake(n > 2 ? 5 : 2); burst(p.x, p.y - 40, n * 4, ['#ffe14a', '#fff', '#ff7d92'], { k: 'star', v: 420 });
+        const d = Math.abs(p.x - e.x); p.landung = e; const n = d < 60 ? 10 : d < 150 ? 5 : d < 330 ? 2 : 1; e.sq = 1; addStars(p, n); pop(e.x, e.y - 210, n === 10 ? 'Punktlandung! +10' : n === 5 ? 'Stark! +5' : n === 2 ? 'Gelandet! +2' : 'Knapp daneben! +1', '#ffe14a', n === 10 ? 46 : 36); Sound.play(n === 10 ? 'win' : 'trick'); shake(n > 2 ? 5 : 2); burst(p.x, p.y - 40, n * 4, ['#ffe14a', '#fff', '#ff7d92'], { k: 'star', v: 420 });
+        if (e.koenig && n === 10 && G.L.ents.filter(r => r.type === 'ring' && r.x > e.x - 1300 && r.x < e.x).every(r => r.done)) { addStars(p, 20); setTimeout(() => G.st === 'play' && pop(e.x, e.y - 330, 'Hafenkönig! +20', '#8ff0ff', 54), 500); Sound.tone({ f: 98, t: 1.5, v: .16, type: 'sawtooth', d: .3 }); Sound.tone({ f: 147, t: 1.5, v: .1, type: 'sawtooth', d: .3 }); }
         if (e.art === 'sand') for (let i = 0; i < 5; i++) { Sound.tone({ f: i & 1 ? 392 : 523, t: .9, v: .07, type: 'sine', d: .2 + i * .34 }); Sound.tone({ f: i & 1 ? 1046 : 1396, t: .5, v: .025, type: 'sine', d: .2 + i * .34 }); }      // die Kirche läutet
         if (e.art === 'decke') for (let i = 0; i < 3; i++) setTimeout(() => G.st === 'play' && Sound.play('maeh', 300 + i * 70), 200 + i * 190);
       }
@@ -71,7 +71,10 @@ Object.assign(E, {
       for (const q of e.s) {
         q.v = Math.max(q.v - 420 * dt, -(270 + stufe() * 20)); q.x += q.v * dt; q.r += q.v * dt / 28; const g = L.raw(q.x); if (g === Infinity || q.x < e.x0 - 1150) { q.weg = 1; burst(q.x, q.y, 10, ['#ffd25e', '#ff7a28', '#5a3a48'], { v: 220, up: 140, g: 900 }); continue; } q.y = g - 26;
         if (Math.random() < dt * 14) part({ x: q.x + 18, y: q.y + 12, vx: 60, vy: -60, l: .4, r: 5, c: pick(['#ffb03a', '#ff7a28']), k: 'glow' });
-        for (const k of G.P) if (!k.bub && !k.ko && Math.abs(k.x - q.x) < 38 && k.y > q.y - 12) hurt(k, -1, KLEIN);
+        for (const k of G.P) if (!k.bub && !k.ko && Math.abs(k.x - q.x) < 38) {
+          if (k.y > q.y - 12) { if (!q.weg) { hurt(k, -1, KLEIN); e.kette = 0; } }
+          else if (!k.gr && !q.vor) { q.vor = 1; e.kette = (e.kette || 0) + 1; const n = e.kette % 3 ? 2 : 5; addStars(k, n); pop(q.x, q.y - 150, n === 5 ? 'Lavaspringer! +5' : '+2', '#ffb03a', n === 5 ? 44 : 34); Sound.play('trick'); }
+        }
       }
       e.s = e.s.filter(q => !q.weg);
     },
@@ -92,7 +95,20 @@ Object.assign(E, {
   },
   // Anlauf für den letzten Sprung im Hafen: alle heben mit gleichem Schwung ab
   schwung: {
-    u(e) { for (const p of G.P) if (!p.bub && !p.ko && p.gr && Math.abs(p.x - e.x) < 60 && p.anlauf !== e) { p.anlauf = e; p.vx = Math.max(p.vx, 980); p.boost = Math.max(p.boost || 0, 1.1); Sound.play('dash'); burst(p.x, p.y - 20, 10, ['#8ff0ff', '#fff'], { k: 'star', v: 300 }); } },
+    // Wer genau auf der Rampenkante springt, fliegt höher und dreht sich. Im Flug regeln links und rechts die Weite.
+    u(e) {
+      for (const p of G.P) {
+        if (p.bub || p.ko || p.x < e.x - 400) { p.anlauf = 0; continue; }
+        if (p.x > e.x - 60 && p.x < e.kante && p.anlauf !== e) { p.anlauf = e; p.druck = -9; p.vx = Math.max(p.vx, 980); p.boost = Math.max(p.boost || 0, 1.1); Sound.play('dash'); burst(p.x, p.y - 20, 10, ['#8ff0ff', '#fff'], { k: 'star', v: 300 }); }
+        if (p.anlauf !== e) continue;
+        if (p.x < e.kante) { if (p.pad.jp < .05 && p.pad.j || p.pad.j && !p.warJ) p.druck = G.t; p.warJ = p.pad.j; const g = G.L.raw(p.x); if (p.x > e.kante - 330 && p.y < g) { p.y = g; p.vy = 0; p.gr = true; } continue; }      // die Rampe hält alle auf der Bahn
+        if (p.weg !== e) {
+          const gut = G.t - p.druck < .28; p.weg = e; p.gr = false; p.on = null; p.y = Math.min(p.y, G.L.raw(e.kante - 12)); p.vx = 900; p.vy = gut ? -1010 : -760; p.dj = !gut; p.gvy = 0; p.boost = 0; p.air = 0; p.rot = 0; p.tr = null;
+          if (gut) { p.rv = TAU / .8; p.trick = 1; addStars(p, 3); pop(p.x, p.y - 170, 'Super Absprung! +3', '#8ff0ff', 42); Sound.play('trick'); shake(6); }
+        }
+        if (!p.gr && p.x < e.kante + 1500) p.vx = clamp(p.vx + (p.pad.r - p.pad.l) * 9, 560, 1080);
+      }
+    },
     d(c, e, t) { const y = G.L.ground(e.x, G.t) - 3; for (let i = 0; i < 3; i++) { const x = e.x - 50 + i * 40, a = .5 + .5 * Math.sin(t * 9 - i * 1.2); c.globalAlpha = .45 + .55 * a; toon(c, [[pl(x - 14, y, x + 6, y, x + 24, y - 12, x + 6, y - 24, x - 14, y - 24, x + 4, y - 12), '#ffe14a']], 3); } c.globalAlpha = 1; }
   }
 });

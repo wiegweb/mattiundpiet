@@ -110,6 +110,25 @@ Object.assign(E, {
       pollerBild(c, e, X + 62, top, e.soll < e.h - 1, t);
     }
   },
+  // Möwenschwarm: Wer mit dem Drachen mitten im Schwarm bleibt, sammelt eine Tonleiter aus Sternen
+  schwarm: {
+    hoehe(e, x) { const u = (x - e.x0) / e.w; return 400 + 210 * Math.sin(u * TAU * 1.25) * sat(u * 6); },
+    u(e, dt) {
+      const p = wachP()[0]; if (!p || p.mode !== 'kite') return; if (p.x < e.x0 - 1400) { e.n = 0; e.vx = 0; return; }
+      e.vx = Math.max(e.vx || e.x0, Math.min(p.x + 150, e.x0 + e.w)); const u = (e.vx - e.x0) / e.w; e.weg = u >= 1 ? (e.weg || 0) + dt : 0;
+      if (u <= .02 || u >= 1) { if (u >= 1 && !e.aus) { e.aus = 1; if ((e.n || 0) >= 9) { addStars(p, 5); pop(p.x, p.y - 170, 'Möwenfreund! +5', '#8ff0ff', 46); Sound.play('win'); } } return; }
+      e.c = (e.c || 0) - dt; if (e.c > 0) return;
+      const q = G.P.find(q => !q.bub && !q.ko && q.mode === 'kite' && Math.abs(q.y - 60 - (G.L.raw(e.vx) - E.schwarm.hoehe(e, q.x + 60))) < 118); if (!q) { e.c = .06; return; }
+      e.c = .2; e.n = (e.n || 0) + 1; addStars(q, 1); const T = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 23, 24]; Sound.tone({ f: 392 * 2 ** (T[Math.min(e.n - 1, 14)] / 12), t: .22, v: .08, type: 'triangle' }); part({ x: q.x + 40, y: q.y - 80, vy: -90, l: .5, r: 8, c: '#ffe14a', k: 'star' });
+    },
+    d(c, e, t) {
+      const X = e.vx || e.x0, ab = (e.weg || 0) * 420;
+      for (const [i, [dx, dy]] of [[0, 0], [-88, -52], [-96, 48], [-190, -92], [-200, 88], [74, 34], [-150, 4]].entries()) {
+        const x = X + dx + 100 + ab * .8, y = G.L.raw(X) - E.schwarm.hoehe(e, X + dx * .4) + dy + 8 * Math.sin(t * 3 + i) - ab, n = Math.floor(t * 9 + i * 1.7) % 6; if (e.weg > 2) continue;
+        put(c, 'smoew', x, y, [0, 1, 2, 3, 2, 1][n], i % 3 === 2 ? .82 : 1);
+      }
+    }
+  },
   // Die Herde: jedes Schaf trägt auf dem Rücken. Es passiert niemandem etwas, auch keinem Schaf
   herde: {
     start(e) {

@@ -94,7 +94,7 @@ const GROSS = {
 // Speicherfahnen je Level: viele (leicht), mittlere (mittel und schwer), wenige (superschwer) (feste Stellen: eben, ohne Gegner und Loch daneben)
 const FAHNEN = {
   ost: [[], [], []], dus: [[], [], []], atl: [[12250, 22380, 29140], [12250, 29140], [22380]],
-  lan: [[], [], []], tha: [[12830, 23605, 40430], [23605, 40430], [23605]], boss: [[4180, 6300, 9740], [6300, 9740], [9740]]
+  lan: [[], [], []], tha: [[12830, 24355, 40430], [24355, 40430], [24355]], boss: [[4180, 6300, 9740], [6300, 9740], [9740]]
 };
 
 const LEVELS = {
@@ -143,7 +143,7 @@ const LEVELS = {
       [872, 901, 910, 902, 880, 842, 793].forEach((h, i) => b.star(200 + 130 * i, h));
       b.ent('hover', 420, 250).wave(420, 760, 420, 170, 1, 16).ent('hover', 860, 610).ent('ballon', 1180, 640).item(1130, 760).flat(1250);
       if (!s) b.fahne(60); b.row(100, 90, 8).ent('hover', 330, 330, { amp: 90 }).ent('ring', 640, 150).arc(700, 180, 480, 330, 12).ent('hover', 960, 250).ent('flitz', 1100, 620).d('seal', 200, 0, { dy: -12 }).d('seal', 270, 0, { dy: -12 }).d('kutter', 900, 0).flat(1250);
-      b.neu(b => { b.ent('ring', 160, 260).ent('ring', 520, 420).ent('ring', 880, 300).wave(980, 900, 340, 190, 1, 18).ent('hover', 700, 610).ent('hover', 1350, 170, { amp: 60 }).ent('flitz', 1750, 460).d('seal', 1200, 0, { dy: -12 }).d('kutter', 1900, 1).row(0, 90, 6).spuck(2100, 380, { luft: 1 }).ent('ballon', 2350, 420).flat(2500); });
+      b.neu(b => { b.ent('ring', 160, 260).ent('ring', 520, 420).ent('ring', 880, 300).ent('schwarm', 950, 400, { w: 1500, gross: 1, bw: 5000 }).d('seal', 1200, 0, { dy: -12 }).d('kutter', 1900, 1).row(0, 90, 6).spuck(2100, 380, { luft: 1 }).ent('ballon', 2350, 420).flat(2500); });
       // Ab Schwer wird der Himmel eng. Neun der 23 Sterne zeigen den
       // Sinkflug unter der hohen Wolke, die tiefe Route bleibt offen.
       const eng = stufe() >= 2;
@@ -208,9 +208,9 @@ const LEVELS = {
       b.ent('ballon', 500, 300).hug(100, 50, 7, 130).flat(120).mulde(960, 235).hochflug(-5).tief(14).row(130, 260, 3, 90).ent('ring', 400, 262).flat(760).kick(190, 90).flat(420).arc(-395, 154, 445, 83, 10);
       { const q = b.plats.length; b.uprail(140, 460, .24, 40).plat(700, 200, 640, 'rail').row(170, 86, 7, 60, .24).row(730, 238, 10, 58).ent('barrier', 420).ent('barrier', 760).ent('cone', 1050).ent('ballon', 1440, 190); b.superlinie(b.plats.slice(q), 10).flat(1500); }
       // Letzter Sprung: von der Hafenrampe im weiten Bogen zur Landematte vor dem Kristall
-      b.hug(60, 56, 5, 60).flat(420).ent('schwung', -150).kick(300, 170).tief(260);
+      b.hug(60, 56, 5, 60).flat(420).ent('schwung', -150, undefined, { kante: b.x + 720 }).kick(300, 170).tief(260);
       [[250, 455], [560, 520], [870, 400]].forEach(([x, h]) => b.ent('ring', x, h, { wert: 5 })); b.arc(140, 430, 860, 100, 9);
-      b.halteFrei(0, 1700).ent('landeplatz', 1130, undefined, { art: 'matte' }).flat(1500);
+      b.halteFrei(0, 1700).ent('landeplatz', 1180, undefined, { art: 'matte', koenig: 1 }).flat(1500);
       b.zone({ mode: 'foot', bg: 'dus2', hot: 1 }); for (const [x, v] of [[60, 0], [480, 1], [1080, 0]]) b.d('baumgit', x, 0, { dy: 1 }).d('baum', x, v); b.d('laterne', 220).d('laterne', 860).row(60, 50, 6).arc(440, 110, 760, 120, 17).goal(1350).flat(2100);
     }
   },
@@ -225,7 +225,7 @@ const LEVELS = {
       b.zone({ x: 1580, mode: 'foot', bg: 'atl3' });
       b.ent('parasol', 130, undefined, { v: 0 }).plat(280, 300, 190, 'holz').row(300, 350, 4).ent('parasol', 560, undefined, { v: 1 }).arc(520, 260, 90, 120, 5).ent('knuff', 400).ent('wisp', 700).flat(860).item(-150, 520).plat(-230, 470, 160, 'wolke');
       b.turm(230).row(130, 200, 2, 200).row(182, 385, 3).crate(228, 293).bunker(560, 'piet', { grau: 1, dose: -134 }).d('ganiv', 470, 0).ent('wisp', 1080).flat(1400);
-      b.ent('sbrett', 300, undefined, { v: 0 }).arc(210, 80, 180, 80, 5).camp(620, 1).row(550, 182, 4, 46).ent('iglu', 880, undefined, { v: 0 }).arc(840, 240, 80, 110, 4).camp(1140, 0).row(1070, 182, 4, 46).ent('sbrett', 1430, undefined, { v: 1 }).arc(1330, 90, 200, 80, 5).ent('iglu', 1720, undefined, { v: 1 }).d('pinie', 1860, 1, { s: .78 }).flat(1900);
+      b.kuerzer(1900);      // ein zweiter Campingplatz folgt gleich danach
       b.neu(b => {
         b.pinienwald();
         // Oberhalb der Zelte über eine Hängebrücke aus beweglichen Brettern und Seilen.
@@ -328,7 +328,7 @@ const LEVELS = {
       b.hug(90, 60, 7, 60); boje(1, 640).ent('whale', 1340, undefined, { sea: 1, sprung: 1 }).badender(1340, 2, { wal: 1, nochmal: 3650 }).arc(1420, 420, 480, 120, 9); boje(2, 2130).sea(2400, 110);
       b.hug(90, 60, 7, 60).arc(780, 130, 840, 240, 11); boje(2, 780).sea(1700, 150);
       // Heimfahrt: die höchsten Wellen, Ringe über den Kämmen und ein Satz auf den Strand
-      for (const [x, h] of [[330, 250], [900, 290], [1480, 330]]) b.ent('ring', x, h, { wert: 4 }); b.sea(2000, 190);
+      for (const [x, h] of [[330, 250], [900, 290], [1480, 330]]) b.ent('ring', x, h, { heim: 1 }); b.sea(2000, 190);
       b.sternAbstand = 170;
       b.mat = 'sand'; b.zone({ mode: 'foot', bg: 'atl2', hot: 1 }); b.slope(300, 40)
         .ent('strandfahne', -40, undefined, { rot: 1 }).ent('ankunft', 110).ent('retter', 440, undefined, { wer: 'retter', rolle: 'ankunft', f: -1 }).ent('retter', 530, undefined, { wer: 'retterin', rolle: 'ankunft', f: -1 }).flat(600);
@@ -374,7 +374,7 @@ const LEVELS = {
       // Rettung nach oben: durch die Wand der Famara über die Wolken, dann mit dem Gleitschirm hinunter zum Strand
       b.zone({ mode: 'foot', bg: 'lan4', hot: 1, safe: 1 }); b.fahne(380, 1).row(80, 56, 5, 60).flat(560);
       b.aufstieg().step(FAMARA).famaraflug();
-      b.mat = 'sand'; b.halteFrei(-500, 700).ent('landeplatz', 300, undefined, { art: 'sand' }).row(610, 56, 3, 60).d('kandel', 780, 0, { s: .8 }).d('kirche', 1010, 0).goal(1720).d('casa', 2430, 1, { s: 1.45 }).flat(2480);
+      b.mat = 'sand'; b.halteFrei(-500, 1100).ent('landeplatz', 300, undefined, { art: 'sand' }).row(610, 56, 3, 60).d('kandel', 780, 0, { s: .8 }).d('kirche', 1010, 0).goal(1720).d('casa', 2430, 1, { s: 1.45 }).flat(2480);
     }
   },
   tha: {
@@ -405,7 +405,7 @@ const LEVELS = {
       b.neu(b => { b.d('banane', 80).d('farn', 200, 0).klippe(['bambus', 130], { palme: 1, graben: 'water' }).flat(200); });
       b.step(110).flat(330).row(-280, 50, 4).step(110).ent('spuck', 420).d('farn', 120, 1).flat(700).step(-220).flat(460).ent('wisp', -200);
       b.gap(1240).ent('wasserfall', -620, -18, { w: 300, h: 560 }).plat(-1170, 30, 150, 'fels').plat(-950, 90, 130, 'fels').plat(-685, 150, 130, 'fels').plat(-420, 90, 130, 'fels').plat(-200, 30, 150, 'fels').arc(-1160, 90, 1080, 130, 16).plat(-995, 330, 200, 'bambus').plat(-720, 470, 200, 'bambus').item(-620, 560).plat(-445, 330, 200, 'bambus').row(-940, 380, 2).row(-390, 380, 2).ent('hover', -330, 260).ent('hover', -860, 270).flat(420);
-      b.d('banane', 90).sperre(420).d('farn', 640, 0).ent('knuff', 800).sperre(1090).spuck(1500, undefined, { erst: 1 }).d('brocken', 1240, 1).plat(566, 247, 200, 'bambus').fundkiste(664,247).flat(1700);
+      b.kuerzer(750); b.d('banane', 90).affe(200, 430, 420).affe(300, 520, 440).plat(420, 247, 200, 'bambus').fundkiste(518, 247).ent('knuff', 640).d('brocken', 800, 1).flat(950);
       b.neu(b => { b.d('farn', 90, 1).row(60, 60, 6).flat(420).doppelschaukel().flat(500).ent('wisp', -140); });
       b.astschaukel(40, { T: takt(3.4), zur: 85 }).flat(150).gap(510).arc(-490, 150, 470, -60, 9).flat(290).astschaukel(-60, { T: takt(3.4), ph: .5, zur: 55 }).flat(60).gap(510).arc(-490, 150, 470, -60, 9).flat(320).plat(-234,180,200,'bambus').crate(-184,180).crate(-128,180).fundkiste(-72,180);
       b.elefant(490, { ph: .4 }).row(210, 230, 4).plat(610, 500, 200, 'bambus').row(630, 550, 4).ent('wirbel', 930, 196, { r: 82 }).d('farn', 960, 1).affe(1010, 440, 480).affe(1085, 370, 460).flat(1100);
@@ -421,7 +421,7 @@ const LEVELS = {
       b.ent('felsen', 420, undefined, { sea: 1 }).ent('felsen', 1180, undefined, { sea: 1 }).ent('ring', 420, 180).ent('ring', 800, 180).plat(620, 150, 420, 'bambus').row(650, 200, 7, 52).item(830, 330).ent('buoy', 1560, undefined, { sea: 1 }).arc(1460, 80, 220, 90, 6); flach(2000);
       b.flat(200).gap(300, 'void').flat(480).gap(320, 'void').flat(480).gap(340, 'void').arc(-1920, 90, 300, 90, 6).arc(-1140, 90, 320, 90, 6).arc(-340, 90, 340, 90, 6).flat(340);
       b.neu(b => { b.hug(40, 60, 12, 56).ent('buoy', 520, undefined, { sea: 1 }).arc(420, 80, 220, 90, 6).ent('ring', 900, 180).ent('felsen', 1250, undefined, { sea: 1 }).arc(1150, 80, 220, 90, 6).ent('ballon', 1640, 110); flach(2000); b.kick(170, 60).gap(400, 'void').arc(-400, 130, 400, 90, 8).flat(420).ent('seeigel', 260); });
-      b.hug(40, 60, 24, 56).ent('lotus', 700, undefined, { sea: 1 }).ent('lotus', 1080, undefined, { sea: 1 }).ent('lotus', 1400, undefined, { sea: 1 }).ent('felsen', 480, undefined, { sea: 1 }).ent('buoy', 900, undefined, { sea: 1 }).lotussteg(1760, 650).spuck(2060, undefined, { sea: 1, erst: 1 }).ent('ballon', 1240, 110); flach(2800);
+      b.hug(40, 60, 24, 56).ent('lotus', 700, undefined, { sea: 1 }).ent('lotus', 1080, undefined, { sea: 1 }).ent('lotus', 1400, undefined, { sea: 1 }).ent('felsen', 480, undefined, { sea: 1 }).ent('buoy', 900, undefined, { sea: 1 }).lotussteg(1760, 650).spuck(2060, undefined, { sea: 1, erst: 1 }).ent('ballon', 1240, 110); flach(4100);
       b.ent('seeigel', 120).flat(420).kick(190, 80).gap(430, 'void').arc(-430, 160, 430, 120, 9).flat(420);
       // zum Schluss wird es Nacht: über die Himmelslaternen zum Kristall (himmel.js)
       b.d('kopalme', 130, 1).d('liege', 420, 1).row(60, 50, 8).flat(620).laternenfest();
@@ -558,7 +558,7 @@ function emporeBauen(L) {
   const n = ORDER.indexOf(L.id), wer = (type, dx, o = {}) => L.ents.push({ type, x: x + dx, y: L.raw(x + dx), x0: x + dx, y0: L.raw(x + dx), g: 1, posten: 1, ...o }), hoch = (dx, h) => L.ents.push({ type: 'hover', x: x + dx, y: g - h, x0: x + dx, y0: g - h, amp: 34, posten: 1 });
   // Nie noch einen Knuff auf dem letzten Sprung der Reitstrecke oder im Landegebiet aufstellen.
   const art = ['wisp', 'hopsi', 'knuff', 'hopsi', 'rumpel', 'kuller'][n] || 'knuff';
-  wer(stufe() === 0 && WESEN[art] ? 'wisp' : art, -1120);
+  if (!L.ents.some(e => ['landeplatz', 'ankunft'].includes(e.type) && Math.abs(e.x - x) < 2600)) wer(stufe() === 0 && WESEN[art] ? 'wisp' : art, -1120);      // nach der Landung wird gejubelt, nicht gekämpft
   if (n > 0 && stufe() > 0) wer('spuck', -700);
   hoch(-330, 330);
   if (n > 1 && stufe() >= 2) hoch(-560, 220);

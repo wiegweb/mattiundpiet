@@ -37,7 +37,7 @@ for (const stufe of [0,1,2,3]) for (const who of ['matti','piet']) for(const d o
   startLevel('kor');G.st='play';G.skip=G.paused=true;UI.hudInit();UI.hud();
   const L=G.L,p=G.P[0], k=L.kor, tor=L.ents.find(e=>e.type==='spalte');
   const simse=L.plats.filter(q=>q.x>k.riesen);
-  const erste=simse[0], letzte=simse.at(-1), luecke=L.gaps.filter(g=>g.x0<erste.x).at(-1);
+  const erste=simse[0], letzte=simse.filter(q=>q!==L.ents.find(e=>e.type==='delfin').q).at(-1), luecke=L.gaps.filter(g=>g.x0<erste.x).at(-1);
   // Ab Superschwer sind die Felsen schmal: nie in der Lücke davor beginnen.
   const x=Math.max(luecke.x0-145,...L.gaps.filter(g=>g.x1<luecke.x0).map(g=>g.x1+15));
   // Nur den Einstieg setzen. Alle Sprünge und Landungen folgen aus der Eingabe.

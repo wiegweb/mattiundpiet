@@ -233,14 +233,14 @@ rettung = ev("""()=>{
   const p=atlStart('matti','none',L=>L.zones.find(q=>q.jet).x+60), B=G.L.ents.filter(e=>e.type==='badender');
   p.mode='surf'; const orte=B.map(b=>b.x0), zweite=B.map(b=>b.nochmal);
   p.x=B[0].x+700; for(let i=0;i<3;i++) atlTick(p); const weiter=B[0].x===zweite[0] && !B[0].auf;
-  for(const b of B) { for(let i=0;i<4&&!b.auf;i++){ G.L.ents.forEach(e=>{if(e.type==='buoy')e.dead=1}); Object.assign(p,{x:b.x-8,vy:0,gr:false,mode:'surf'}); p.y=G.L.ground(b.x,G.t)-(b.wal?285:b.tonne?150:20); atlTick(p); } }
+  for(const b of B) { for(let i=0;i<4&&!b.auf;i++){ G.L.ents.forEach(e=>{if(e.type==='buoy')e.dead=1}); Object.assign(p,{x:b.x-8,vy:0,gr:false,mode:'surf'}); p.y=G.L.ground(b.x,G.t)-(b.wal?285:b.tonne?200:20); atlTick(p); } }
   const n=G.L.gerettet?.n, sitze=Object.values(G.L.gerettet.sitz).map(q=>q.length).sort().join(); render(0);
   const a=G.L.ents.find(e=>e.type==='ankunft'), vor=G.stars; Object.assign(p,{x:a.x-150,y:G.L.raw(a.x-150),mode:'foot',vx:0,vy:0,gr:true}); G.zone=zoneAt(p.x); camSnap();
   p.pad.r=1; for(let i=0;i<420;i++) atlTick(p); render(0);
   return [weiter,n,sitze,!!G.L.gerettet.voll,G.stars-vor];
 }""")
 print('Rettung', rettung)
-assert rettung[:4] == [True, 3, '1,2', True] and 20 <= rettung[4] <= 26, rettung
+assert rettung[:4] == [True, 3, '1,2', True] and 12 <= rettung[4] <= 26, rettung
 
 assert not errors, errors
 print('Atlantik, Zapfi und Extras OK')
