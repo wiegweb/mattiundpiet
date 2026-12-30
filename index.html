@@ -72,7 +72,8 @@
 <section class="bild" id="karte">
   <button class="knopf zwei zurueck" id="b-kartz" aria-label="Zurück zum Titelbild"><span>◀&#xFE0E; Zurück</span></button>
   <h2><span class="schild"><span>Wohin geht die Reise?</span></span></h2>
-  <div id="post"></div>
+  <div id="welt"><div id="land"></div></div>
+  <div id="ortk"><canvas id="o-b" width="480" height="320"></canvas><div><h3 id="o-n"></h3><p id="o-w"></p><button class="knopf haupt" id="o-los"><span>Los!</span></button><button class="schild" id="o-zu" hidden><span></span></button></div><button id="o-m" hidden></button></div>
   <div class="reihe fuss"><button class="knopf zwei" id="b-wer"><span>Figur wechseln</span></button><button class="knopf zwei" id="b-hut"><span><img class="sy" src="fig/sy_shop.webp" alt="">Shop &amp; Kleiderschrank</span></button></div>
   <button id="b-frei"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 11V7.500a4.500 4.500 0 0 1 9 0V11"/><rect x="5" y="11" width="14" height="10" rx="2.500"/></svg>Alle Level öffnen</button>
   <div id="rkf" role="dialog" aria-label="Rekorde" hidden><div class="fen"><div></div><button id="b-rkx" aria-label="Schließen"></button></div></div>
@@ -145,6 +146,7 @@
 <script src="karten.js?v=studio1"></script>
 <script src="sieg.js?v=studio1"></script>
 <script src="rekord.js?v=studio1"></script>
+<script src="reise.js?v=studio1"></script>
 <script src="offline.js?v=studio1"></script>
 </body>
 </html>

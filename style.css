@@ -92,24 +92,43 @@ button:focus-visible,.tastatur button:focus{outline:4px solid var(--himmel);outl
 .umschalt button{padding:0 16px;min-height:46px;border-radius:11px;font-size:19px;color:#44527a}
 .umschalt button.an{background:var(--navy);color:#fff}
 /* ---------- Levelauswahl ---------- */
-#karte{background:#2a74b8 radial-gradient(circle at 50% 20%,#5fb4e6,#2a6cae 70%);justify-content:space-between;padding-inline:0;gap:6px}
-#post{flex:1;width:100%;min-height:0;display:flex;align-items:center;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:6px max(16px,calc(50vw - min(39vw,40vh,330px)))}
-#post::-webkit-scrollbar{display:none}
-.pk{flex:none;width:min(78vw,80vh,660px);scroll-snap-align:center;background:#fffdf4;padding:clamp(8px,1.6vh,14px);border-radius:8px;box-shadow:0 14px 34px rgba(6,20,60,.45);transform:rotate(-1.6deg);color:var(--navy2);text-align:left;position:relative;transition:transform .2s}
-.pk:nth-child(even){transform:rotate(1.4deg)}.pk:active{transform:scale(.97)}
-.pk canvas{width:100%;aspect-ratio:3/2;max-height:46vh;display:block;border-radius:4px;background:#9cd4f2;object-fit:cover}
-.pk .unten{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:.5em clamp(70px,12vh,92px) 0 0;min-height:clamp(54px,10vh,84px)}
-.pk .los{font-size:clamp(28px,5vh,42px);min-height:0;padding:.18em .7em .22em;border-radius:14px;box-shadow:0 0 0 3px #fff,0 6px 0 3px #14702f,0 10px 18px rgba(6,10,30,.3);margin-right:8px;flex:none}.pk:not(.mitte) .los{animation:none}
-.pk h3{margin:0;font:italic 900 clamp(26px,5vh,40px)/1 "Barlow Condensed",sans-serif}
-.pk .marke{position:absolute;right:clamp(10px,3%,20px);top:clamp(10px,3%,20px);width:clamp(36px,11%,64px);aspect-ratio:62/76;background:#fff;border:clamp(3px,.8vh,5px) dotted #cfd8ec;display:grid;place-items:center;transform:rotate(5deg)}
-.pk .marke canvas{width:80%;height:auto;background:none;aspect-ratio:auto}
-.pk .marke.leer{background:#f3f5fb}.pk .marke.leer canvas{filter:grayscale(1) contrast(.6);opacity:.38}      /* Kristall noch nicht geholt */
-.pk .hin{display:block;width:100%;text-align:left}.pk .medk{position:absolute;right:10px;bottom:6px;width:clamp(56px,10vh,78px);height:clamp(56px,10vh,78px);border-radius:16px;transition:transform .12s}.pk .medk:active{transform:scale(.88)}.pk .medk canvas{width:100%;height:100%;aspect-ratio:auto;max-height:none;background:none;filter:drop-shadow(0 3px 3px rgba(8,12,40,.3))}@media(hover:hover){.pk .medk:hover{transform:scale(1.08) rotate(-4deg)}}
-.pk.zu canvas.gross{filter:grayscale(1) brightness(.7)}
-.pk .schloss svg{width:1.1em;height:1.1em;vertical-align:-.16em;margin-right:.3em;fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round}.pk .schloss rect,#b-frei rect{fill:currentColor}
+#karte{background:#1b86e0;justify-content:space-between;padding-inline:0;gap:6px}
+#karte>:not(#welt,#rkf){position:relative;z-index:2}#karte>#b-kartz,#karte>#b-frei{position:absolute}
+#welt{position:absolute;inset:0;overflow:hidden;touch-action:none;transition:opacity .35s .3s}
+#land{position:absolute;left:0;top:0;width:1536px;height:1024px;transform-origin:0 0;will-change:transform}
+#land .erde,#land svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#land path{fill:none;stroke-linecap:round}
+#land .spur{stroke:rgba(255,253,244,.85);stroke-width:7;stroke-dasharray:1 17}
+#land .weg{stroke:var(--gelb);stroke-width:9;stroke-dasharray:100;filter:drop-shadow(0 0 1.5px #191e3f) drop-shadow(0 0 1px #191e3f) drop-shadow(0 2px 0 #191e3f)}
+#land .weg.neu{animation:reiseweg 1.3s 1s ease-in-out backwards}
+@keyframes reiseweg{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.ort{position:absolute;transform:translate(-50%,-100%);transition:filter .3s;outline-offset:-6px}
+.ort>img{display:block;width:100%;height:auto;pointer-events:none;transition:transform .35s cubic-bezier(.3,1.5,.5,1);transform-origin:50% 100%}
+.ort.wahl>img:first-child{transform:scale(1.09)}.ort:active>img:first-child{transform:scale(1.04)}
+.ort.zu>img:first-child{filter:saturate(.6) brightness(.95)}
+.ort .riegel{position:absolute;left:33%;top:42%;width:34%}
+.ort[data-id=boss]>img:first-child{animation:schwebt 4s ease-in-out infinite}
+@keyframes schwebt{50%{translate:0 -9px}}
+.ort.jetzt::before{content:"";position:absolute;left:4%;right:4%;bottom:-5%;height:34%;border-radius:50%;border:7px solid var(--gelb);box-shadow:0 0 0 3px #191e3f,inset 0 0 0 3px #191e3f;animation:ortruf 1.6s ease-out infinite}
+@keyframes ortruf{from{scale:.72;opacity:1}to{scale:1.12;opacity:0}}
+.tafl{position:absolute;left:50%;top:calc(100% - 6px);transform:translateX(-50%);display:flex;align-items:center;gap:5px;white-space:nowrap;background:var(--navy);color:#fff;font:italic 800 21px/1 "Barlow Condensed",sans-serif;padding:5px 11px 6px;border-radius:9px;box-shadow:0 3px 0 rgba(8,12,30,.55)}
+.tafl canvas{width:22px;height:27px;margin:-6px -4px -6px 0}
+.ort.wahl .tafl{background:var(--gelb);color:var(--navy2)}
+#land .wir{position:absolute;width:168px;height:144px;transform:translate(-50%,-100%);pointer-events:none}
+#karte.ab #welt{opacity:0}#karte.ab{background:#fff}#karte.ab>:not(#welt){visibility:hidden}
+#ortk{display:flex;align-items:center;gap:16px;margin-top:auto;background:#fffdf4;color:var(--navy2);padding:10px 18px 10px 10px;border-radius:14px;box-shadow:0 0 0 4px var(--navy),0 12px 28px rgba(6,20,60,.4);min-width:min(560px,86vw);opacity:0;translate:0 20px;transition:.25s}
+#ortk.an{opacity:1;translate:0 0}#ortk.zu #o-b{filter:saturate(.35) brightness(.85)}
+#ortk>div{flex:1}#o-b{width:clamp(130px,23vh,210px);aspect-ratio:3/2;border-radius:7px;background:#9cd4f2;flex:none}
+#o-n{margin:0;font:italic 900 clamp(24px,4.6vh,38px)/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+#o-w{display:flex;align-items:center;gap:6px;margin:4px 0 9px;font-size:clamp(17px,2.7vh,22px);line-height:1;min-height:26px}#o-w canvas{width:24px;height:24px}
+#karte h2{font-size:clamp(20px,3.4vh,28px)}
+#karte>#b-frei{opacity:1;color:#fff;background:rgba(17,27,56,.62);font-size:16px}
+#o-los{font-size:clamp(28px,5vh,42px);min-height:0;padding:.16em 1.1em .22em}
+#o-zu{color:#fff;font-size:clamp(19px,3.4vh,26px);padding:.35em .8em .4em}#o-zu svg{width:1.1em;height:1.1em;vertical-align:-.16em;margin-right:.3em;fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round}#o-zu rect{fill:currentColor}
+#o-m{width:clamp(56px,10vh,84px);flex:none}#o-m canvas{width:100%;display:block}
+@media(prefers-reduced-motion:reduce){.ort,.ort>img,.ort::before,#land .weg.neu{animation:none!important;transition:none}}
 /* für Eltern: klein in der Ecke */
 #b-frei{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:5px;min-height:40px;padding:4px 10px;border-radius:12px;font-size:15px;color:#dbe6f6;opacity:.6}#b-frei svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round}
-.pk .schloss{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:22px;color:#fff;white-space:nowrap}
 #karte .fuss{padding:0 12px 4px}
 /* ---------- Elterncode ---------- */
 #code{background:#2a74b8 radial-gradient(circle at 50% 20%,#5fb4e6,#2a6cae 70%);justify-content:center}
@@ -209,8 +228,8 @@ body.bonus #tempo{display:block}body.bonus #dinge,body.bonus .leben svg{display:
 #lade img{height:min(44vh,380px);border-radius:16px;border:5px solid #fff}
 #lade p{margin:0;font-size:22px;text-align:center;max-width:24em}
 @media(max-height:500px) and (orientation:landscape){#story{padding-top:70px;display:grid;grid-template:1fr auto/auto minmax(0,1fr);align-content:center;gap:10px 24px}#story canvas{grid-row:1/3;width:min(54vw,calc(150vh - 130px))}#story p{align-self:end;font-size:22px;min-height:0;margin-bottom:8px}#st-w{justify-self:center;align-self:start;margin-bottom:10vh}}
-@media(max-height:500px) and (orientation:landscape){.pk canvas{max-height:39vh}#karte .fuss{flex-wrap:nowrap;gap:9px}#karte .fuss .knopf{font-size:17px;min-height:42px;padding:.3em .75em;white-space:nowrap}}
-@media(prefers-reduced-motion:reduce){.bild,.held,.pk,#tipp{transition:none}}
+@media(max-height:500px) and (orientation:landscape){#karte .fuss{flex-wrap:nowrap;gap:9px}#karte .fuss .knopf{font-size:17px;min-height:42px;padding:.3em .75em;white-space:nowrap}}
+@media(prefers-reduced-motion:reduce){.bild,.held,#tipp{transition:none}}
 #dran{background:linear-gradient(#5cc4ff,#1f86dd);color:#fff;gap:10px;justify-content:center;text-align:center}#dran[data-wer=piet]{background:linear-gradient(#ffd54d,#ffa722);color:var(--navy2)}
 #dran canvas{flex:0 1 auto;min-height:0;height:46vh;width:auto;max-width:90vw;object-fit:contain}#dran h2{margin:0;font:italic 900 clamp(48px,13vmin,120px)/1 "Barlow Condensed",sans-serif;color:#fff;text-shadow:0 5px 0 var(--navy2),0 0 3px var(--navy2),3px 0 0 var(--navy2),-3px 0 0 var(--navy2),0 -3px 0 var(--navy2)}#dran p{margin:0;font-size:clamp(18px,3vmin,26px);font-weight:700}
 #d-w{display:grid;gap:6px;width:min(420px,84vw)}#d-w:empty{display:none}#d-w div{display:flex;align-items:center;gap:10px;font-size:20px;opacity:.75}#d-w .an{opacity:1}#d-w b{width:52px;text-align:left}#d-w i{flex:1;height:14px;border-radius:9px;background:var(--navy2);padding:3px;display:block}#d-w u{display:block;height:100%;border-radius:6px;background:#fff}#d-w span{width:52px;text-align:right}
@@ -244,9 +263,7 @@ body.bonus #tempo{display:block}body.bonus #dinge,body.bonus .leben svg{display:
 /* Knopf auf der Kachel: anziehen, mitnehmen, ablegen */
 #hutliste .tun,#hutliste .spez .tun{display:block;width:max-content;margin:5px auto 0;padding:4px 14px 5px;border-radius:20px;background:#2f9e55;color:#fff;font:italic 800 20px/1.1 "Barlow Condensed",sans-serif;box-shadow:0 3px 0 #1d7a3a}#hutliste .spez .tun{margin:5px 0 0}#hutliste .spez.an .tun{background:#e3e9f6;color:#44527a;box-shadow:0 3px 0 #b9c6e6}
 @media(max-height:500px) and (orientation:landscape){.knopf.haupt,.knopf.gross{font-size:30px;min-height:54px;border-radius:14px;box-shadow:0 0 0 3px #fff,0 6px 0 3px #b97d00}.knopf.haupt{box-shadow:0 0 0 3px #fff,0 6px 0 3px #14702f}#wahl .reihe .knopf.haupt{font-size:30px;min-height:54px;padding:.2em .9em}}
-#post .pk:not(:has(.medk)) .unten{padding-right:4px}
 /* schmale Karten: Name und Los-Schild passen sonst nicht nebeneinander */
-@media(max-height:500px) and (orientation:landscape){.pk h3{font-size:22px}.pk .los,.pk .knopf.los{font-size:23px;min-height:0;padding:.18em .6em .22em;margin-right:2px}.pk .unten{gap:6px;padding-right:62px}}
 #wahl .reihe{padding-bottom:8px}
 .reihe:has(.gross){row-gap:24px}
 /* halbe Herzen; ab sechs Herzen zwei Reihen */
@@ -276,7 +293,7 @@ body.bonus #tempo{display:block}body.bonus #dinge,body.bonus .leben svg{display:
 /* ---------- Tippflächen: mindestens 44 px, auch wo der Knopf kleiner gemalt ist ---------- */
 .mal::after,.stufe button::after,.knopf.zwei::after{content:"";position:absolute;inset:-5px -8px}.knopf.zwei{position:relative}.zurueck::after{inset:-14px -10px -8px -14px}.mal::after{inset:0 -14px}#b-einst::after{inset:0 -14px -10px}#b-play::after{inset:-10px 0 0}
 /* Schloss wackelt, wenn eine gesperrte Karte angetippt wird */
-.schloss.wackelt{animation:schloss .6s}@keyframes schloss{0%,100%{rotate:0deg;scale:1}15%,55%{rotate:-7deg;scale:1.25}35%,75%{rotate:7deg;scale:1.25}}
+.wackelt{animation:schloss .6s}@keyframes schloss{0%,100%{rotate:0deg;scale:1}15%,55%{rotate:-7deg;scale:1.25}35%,75%{rotate:7deg;scale:1.25}}
 /* Pause: jeder Knopf mit Bild */
 #pause .knopf>span{display:flex;align-items:center;justify-content:center;gap:.3em}#pause .knopf b{font:inherit}#pause .knopf svg{width:1.05em;height:1.05em;fill:currentColor;flex:none}#pause .knopf .strich,.schalter svg{fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}#p-neu.rot{background:var(--rot);color:#fff;box-shadow:0 5px 0 #8e1430}
 .schalter svg{width:1.2em;height:1.2em;vertical-align:-.24em;margin-right:.4em}
@@ -293,7 +310,7 @@ body.bonus #tempo{display:block}body.bonus #dinge,body.bonus .leben svg{display:
  #hutliste{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}#hutliste button:not(.spez)>canvas{aspect-ratio:14/10;object-fit:cover;object-position:50% 0}}
 @media(max-width:760px) and (orientation:landscape){#bossleiste span{display:none}#bossleiste,#weg{left:calc(50% + 45px)}#weg{width:min(24vw,180px)}}
 @media(min-height:600px) and (orientation:landscape){#story{padding-top:34px}#story canvas{width:min(92vw,84vh,820px)}}
-@media(prefers-reduced-motion:reduce){.schloss.wackelt{animation:none}}
+@media(prefers-reduced-motion:reduce){.wackelt{animation:none!important}}
 /* Tauchen – jede Figur hat eine eigene Luftreserve direkt unter den Herzen. */
 body.tauchen #tempo,body.tauchen .tb.s,body.tauchen .leben .spz{display:none}
 body.tauchen .leben svg{display:block}
