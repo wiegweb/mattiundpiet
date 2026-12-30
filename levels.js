@@ -388,9 +388,8 @@ const LEVELS = {
       b.neu(b => { b.hug(40, 60, 12, 56).ent('buoy', 520, undefined, { sea: 1 }).arc(420, 80, 220, 90, 6).ent('ring', 900, 180).ent('felsen', 1250, undefined, { sea: 1 }).arc(1150, 80, 220, 90, 6).ent('ballon', 1640, 110); flach(2000); b.kick(170, 60).gap(400).arc(-400, 130, 400, 90, 8).flat(420).ent('seeigel', 260); });
       b.hug(40, 60, 24, 56).ent('felsen', 480, undefined, { sea: 1 }).ent('buoy', 900, undefined, { sea: 1 }).spuck(1500, undefined, { sea: 1, erst: 1 }).ent('ballon', 1220, 110).ent('hover', 1900, 230); flach(2100);
       b.ent('seeigel', 120).flat(420).kick(190, 80).gap(430).arc(-430, 160, 430, 120, 9).flat(420);
-      // zum Schluss die große Surfbrett-Schaukel, dahinter das Ziel
-      b.zone({ mode: 'foot', bg: 'tha3', hot: 1, safe: 1 }); b.d('kopalme', 130, 1).d('liege', 420, 1).row(60, 50, 8).crate(530).ent('wisp', 760).flat(900);
-      b.arc(120, 240, 200, 60, 4).arc(340, 160, 240, 0, 5).arc(620, 240, 200, 60, 4).brettschaukel(940, { ph: .25 }); b.d('strohhut', 200).d('liege', 330, 0).affe(480, 460).affe(550, 390).goal(1330).d('huette', 2010).flat(2200);
+      // zum Schluss wird es Nacht: über die Himmelslaternen zum Kristall (himmel.js)
+      b.d('kopalme', 130, 1).d('liege', 420, 1).row(60, 50, 8).flat(620).laternenfest();
     }
   },
   boss: {
