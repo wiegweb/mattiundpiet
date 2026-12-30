@@ -19,7 +19,7 @@ Object.assign(Bau.prototype, {
     if (!o.frei) {
       const f = o.ph ? -1 : 1;
       p.halt = { x: p.pend.x, y: p.pend.y, h: h + r, f };
-      if (['atl', 'lan', 'ost'].includes(this.id)) p.pend.pinie = p.halt.pinie = { f, h: h + r };
+      if (this.id === 'atl') p.pend.pinie = p.halt.pinie = { f, h: h + r };
     }
     return this;
   },
