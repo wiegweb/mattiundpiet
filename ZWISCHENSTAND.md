@@ -17,7 +17,7 @@ Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123
 - `python3 -B tests/kletterwege.py` prüft die drei zusätzlichen Wege auf Korsika mit beiden Kindern auf allen vier Stufen.
 - `python3 -B tests/physik.py` prüft stehende und bewegte Plattformen, späte Sprünge und das Durchfallen bei fünf Schrittweiten.
 - `python3 -B tests/grummel.py` prüft beide Kämpfe, den Phasenwechsel, Spielwechsel, Koop und die vier Schwierigkeitsstufen.
-- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `studio5`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
+- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `studio6`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
 
 ## Gemeinsame Spielwelt
 
@@ -62,6 +62,16 @@ Gemalte Comicbilder mit dunkelblauer Kontur (#191e3f), weicher Zellschattierung 
 - Ab der zweiten Bonusfahrt zählen Bodensterne halb (`G.boden`), Flugbahnen, Ringe und Tricks voll.
 - Grummels Finale: Doppelwelle ab Schwer sofort, später von beiden Seiten, vor dem letzten Treffer drei Blitze (nicht auf Leicht).
 - `lanzarote.js` enthält Passatwind, Kraterdeckel, Basaltbrücken, den Aufstieg durch die Famara und den Gleitschirmflug als Finale.
+
+### Steilwand und Kanonenloch (studio6)
+
+- `k.steilwand`: Kletterwand vor dem Trou de la Bombe. Vorsprünge sind Plattformen der Art `vorsprung`, das Mufflon (`E.mufflon`) stößt ein Stockwerk hinauf, `E.federast` ist die federnde Pinie, `E.steinschlag` warnt eine Sekunde vor jedem Brocken (nicht auf Leicht). Fallen kostet nur Höhe.
+- `Korsika.durchflug` zieht alle Kinder durchs Loch, `drueben` setzt sie nach der Blende auf der anderen Seite ab, `stuerzen` steuert den Fall (`k.sturz`). Adler und Pinien federn, der Ring im Becken bringt 10 Sterne.
+- Die Tafeln mit den Namen der Regionen sind weg.
+
+## Grummels Angriffe
+
+`feinde.js` steuert den Kampf, `grummel.js` enthält die Angriffe zum Ausweichen: Donnerkugeln (springen oder ducken), Puster (dagegenlaufen oder ducken), Gewitterfeld (ins Licht), Hüpfer (unten durch), drei Wirbel (den Echten treffen, er schwitzt und wirft einen Schatten). Der Wirbelsturm dreht sich mit acht gemalten Ansichten (`gwirb`). Pfeile zeigen auf Leicht und Mittel immer die richtige Antwort, sonst nur beim ersten Mal. `tests/grummel.py` weicht allen Angriffen mit echten Eingaben aus.
 
 ## Höhepunkte je Ort
 - `atlantik.js`: Rettungsstation mit gelber Fahne, Pickup-Fahrt die Düne hinunter, Rettungseinsatz mit dem Jetski, Leuchtturm, Dünenrutsche.

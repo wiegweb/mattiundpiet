@@ -17,7 +17,7 @@ function grollen(b, dt) { // Donnerkugeln bewegen, Pfeile und Treffer
 const GA = {
   // Donnerkugeln rollen unten (springen) oder fliegen in Kopfhöhe (ducken)
   kugel(b, p, dt, { fly, go, rage, ez }) {
-    const n = 3 + Math.min(3, rage), takt = Math.max(.95, 1.25 * ez - rage * .05), los = 1.15 * ez;
+    const n = 3 + (rage > 2), takt = Math.max(.95, 1.25 * ez - rage * .05), los = 1.15 * ez;
     if (!b.c) { b.c = 1; b.kug = []; b.raus = 0; b.ks = b.finale ? -b.seite : p.x < b.arena.x + 650 ? 1 : -1; }
     fly(b.arena.x + 650 + b.ks * 460, b.gy - 40, 4);
     const u = b.t - los, i = Math.floor(u / takt), v = u - i * takt;
@@ -55,12 +55,14 @@ const GA = {
     const runden = b.finale ? 2 : 2 + (rage > 1) + (rage > 3), per = 1.95 * ez - rage * .06; fly(b.arena.x + 650, b.gy - 262, 3); const i = Math.floor(b.t / per);
     if (i >= runden) { b.licht = null; go(b.finale ? 'stern' : 'hover'); return; }
     if (b.c !== i + 1) {
-      b.c = i + 1; const w = [250, 205, 170, 145][stufe()], frei = [...Array(9)].map((_, j) => G.wallL + 130 + j * 120).filter(x => Math.abs(x - p.x) > 150 && Math.abs(x - p.x) < 520 && x < G.wallR - 100);
-      b.licht = { x: frei.length ? pick(frei) : b.arena.x + 650, w: w + (G.P.length > 1 ? 40 : 0), t: 0 }; Sound.tone({ f: 660, f2: 990, t: .25, v: .09, type: 'triangle' });
+      b.c = i + 1; const w = [250, 205, 170, 150][stufe()] + (G.P.length > 1 ? 40 : 0), weit = Math.max(150, 330 * (.74 * per - .5) + w * .3), xs = [];
+      // Jedes Kind erreicht laufend einen Lichtfleck. Stehen sie weit auseinander, gibt es zwei.
+      for (const q of [...G.P].sort((u, v) => (u !== p) - (v !== p))) if (!q.ko && !xs.some(x => Math.abs(x - q.x) < weit)) { const frei = [...Array(23)].map((_, j) => G.wallL + 110 + j * 50).filter(x => x < G.wallR - 100 && Math.abs(x - q.x) > 130 && Math.abs(x - q.x) < Math.min(weit, 470)), beide = frei.filter(x => G.P.every(k => k.ko || Math.abs(x - k.x) < weit)); xs.push(pick(beide.length ? beide : frei)); }
+      xs.sort((u, v) => u - v); b.licht = { xs, x: xs[0], w }; Sound.tone({ f: 660, f2: 990, t: .25, v: .09, type: 'triangle' });
     }
     const L = b.licht, u = (b.t - i * per) / per; L.u = u; L.blitz = u > .74 && u < .9; b.pose = u < .3 ? 'a0' : u < .6 ? 'a1' : u < .74 ? 'a2' : 'a3'; b.sh = u > .5 && u < .74 ? 4 : 0;
-    if (u < .7) gzeig(b, 'unten', L.x, b.gy - 190);
-    if (L.blitz) { if (!L.an) { L.an = 1; Sound.play('zap'); Sound.play('thunder'); shake(10); } for (const q of G.P) if (Math.abs(q.x - L.x) > L.w / 2 + 8 && !q.bub) gverletzt(q, Math.sign(L.x - q.x) || 1); }
+    if (u < .7) for (const x of L.xs) gzeig(b, 'unten', x, b.gy - 190);
+    if (L.blitz) { if (!L.an) { L.an = 1; Sound.play('zap'); Sound.play('thunder'); shake(10); } for (const q of G.P) if (L.xs.every(x => Math.abs(q.x - x) > L.w / 2 + 8) && !q.bub) gverletzt(q, Math.sign(L.x - q.x) || 1); }
   },
   // Dreimal hüpft er auf ein Kind zu. Unten durchlaufen, wenn er oben ist; nach dem letzten Aufprall ist ihm schwindlig
   huepf(b, p, dt, { go, rage, ez }) {
@@ -74,17 +76,18 @@ const GA = {
   },
   // Drei Wirbel mischen sich. Nur der Echte wirft einen Schatten und schwitzt; auf ihn springen trifft sofort
   klon(b, p, dt, { go, rage, ez }) {
-    const m = b.arena.x + 650, zeit = 4.4 * ez;
+    const m = b.arena.x + 650, zeit = 5 * ez;
     if (!b.c) { b.c = 1; b.platz = [0, 1, 2].sort(() => Math.random() - .5); b.falsch = [{}, {}]; b.tausch = 0; }
     const T = b.t, ort = j => m + (b.platz[j] - 1) * 350, zieh = o => { o.x = lerp(o.x ?? b.x, ort(o.j), 1 - Math.exp(-6.5 * dt)); };
     b.falsch.forEach((o, i) => { o.j = i + 1; zieh(o); o.y = b.gy - 14 - Math.abs(Math.sin(T * 3 + i)) * 20; }); b.j = 0; zieh(b); b.y = lerp(b.y, b.gy - 14 - Math.abs(Math.sin(T * 3 + 4)) * 20, 1 - Math.exp(-6 * dt));
     if (T < 1.5) { b.dreh8 = T * 20; const k = Math.floor(T / .5); if (k > b.tausch) { b.tausch = k; const [x, y, z] = b.platz; b.platz = k % 2 ? [y, x, z] : [x, z, y]; Sound.hiss({ f: 900, f2: 2600, t: .25, v: .14 }); } return; }
-    b.pose = Math.floor(T * 5) % 2 ? 'v1' : 'i' + (Math.floor(T * 5) & 3); if (Math.random() < dt * 7) part({ x: b.x + rand(-60, 60), y: b.y - 210, vx: rand(-70, 70), vy: -90, g: 500, l: .5, r: 5, c: '#8fd4ff', k: 'spray' }); gzeig(b, 'unten', b.x, b.y - 345);
+    b.pose = Math.floor(T * 5) % 2 ? 'v1' : 'i' + (Math.floor(T * 5) & 3); if (Math.random() < dt * 9) part({ x: b.x + rand(-80, 80), y: b.y - 230, vx: rand(-110, 110), vy: -150, g: 500, l: .65, r: 9, c: '#8fd4ff', k: 'spray' }); if (T > 3.1) gzeig(b, 'unten', b.x, b.y - 345);
     for (const q of G.P) {
       if (q.bub || q.ko || q.vy <= 0) continue; const f = b.falsch.find(o => !o.weg && Math.abs(q.x - o.x) < 105 && q.y > o.y - 270 && q.y < o.y - 60), feder = () => { q.vy = -760; q.st = 0; q.gr = false; q.on = null; q.dj = true; };
       if (Math.abs(q.x - b.x) < 118 && q.y > b.y - 290 && q.y < b.y - 50) { feder(); q.inv = Math.max(q.inv, 1); b.falsch = null; bossTreffer(b); burst(b.x, b.y - 150, 26, ['#fff', '#ffe14a', '#bcd6ff'], { k: 'star', v: 480 }); pop(b.x, b.y - 420, 'Erwischt!', '#ffe14a', 44); if (b.beute) { addStars(q, b.beute); b.beute = 0; } if (b.hp === 1) fluchtStart(b); else go('ouch'); return; }
-      if (f) { f.weg = 1; feder(); Sound.play('boing'); burst(f.x, f.y - 110, 24, ['#fff', '#8a93c8', '#d5dcf0'], { k: 'puff', v: 260 }); pop(f.x, f.y - 260, 'Puff!', '#fff', 36); }
+      if (f) { f.weg = 1; feder(); Sound.play('boing'); burst(f.x, f.y - 110, 24, ['#fff', '#8a93c8', '#d5dcf0'], { k: 'puff', v: 260 }); pop(f.x, f.y - 260, 'Puff!', '#fff', 36); if (stufe()) (b.kug ||= []).push({ x: f.x, y: b.gy - 90, hoch: false, v: (b.x < f.x ? 1 : -1) * 330, t: 0 }); }
     }
+    if (b.kug) grollen(b, dt);      // wer den Falschen erwischt, muss über eine Donnerkugel springen
     if (T > zeit) { for (const o of b.falsch) if (!o.weg) burst(o.x, o.y - 110, 18, ['#fff', '#8a93c8'], { k: 'puff', v: 220 }); b.falsch = null; go('hover'); }
   }
 };
@@ -96,17 +99,21 @@ function gpfeil(c, was, x, y, t) { // weißer Pfeil mit dunklem Rand
   if (was === 'runter') { c.save(); c.translate(x, y + 42); toon(c, [[rr(-26, 0, 52, 9, 4), '#8fe2ff']], 5); c.restore(); }
 }
 function gblitze(c, x0, x1, y, n, t) { for (let i = 0; i < n; i++) bolt(c, lerp(x0, x1, (i + .5) / n) + Math.sin(t * 40 + i * 9) * 14, y - 640, y, 9, Math.floor(t * 30) + i * 7); }
+function gwarn(c, x, y, r, t) { c.save(); c.globalAlpha = .62 + .3 * Math.sin(t * 16); c.fillStyle = '#f0213c'; c.strokeStyle = '#5a0f2c'; c.lineWidth = 5; const p = el(x, y + 5, r, 15); c.fill(p); c.stroke(p); c.restore(); }      // blinkende Landestelle
 function gvorher(c, b, t) { // hinter Grummel
   const L = b.licht; if (L) {
-    const l = L.x - L.w / 2, r = L.x + L.w / 2, warn = sat(L.u / .74), H = 900;
-    c.save(); c.globalAlpha = .16 + .24 * warn; c.fillStyle = '#ff3a5c'; c.fillRect(G.wallL - 200, b.gy - 7, l - G.wallL + 200, 20); c.fillRect(r, b.gy - 7, G.wallR + 200 - r, 20);
-    c.globalAlpha = .85; c.fillStyle = lg(c, 0, b.gy - H, 0, b.gy, 'rgba(255,240,150,.15)', 'rgba(255,236,130,.62)'); c.fill(pl(l + 50, b.gy - H, r - 50, b.gy - H, r, b.gy + 6, l, b.gy + 6)); c.strokeStyle = '#fff6c4'; c.lineWidth = 5; c.stroke(el(L.x, b.gy + 3, L.w / 2, 13)); c.fillStyle = 'rgba(255,244,170,.75)'; c.fill(el(L.x, b.gy + 3, L.w / 2, 13));
-    for (let i = 0; i < 7; i++) { const u = (t * .5 + i / 7) % 1; c.globalAlpha = 1 - u; put(c, 'star', L.x + (hash(i) - .5) * L.w * .8, b.gy - u * 330, Math.floor(t * 9 + i) % 12, .42); } c.restore();
-    if (L.blitz) { glow(c, l - 180, b.gy - 60, 260, '#fff2a0', .8); glow(c, r + 180, b.gy - 60, 260, '#fff2a0', .8); gblitze(c, G.wallL - 60, l - 30, b.gy, Math.max(1, Math.round((l - G.wallL) / 130)), t); gblitze(c, r + 30, G.wallR + 60, b.gy, Math.max(1, Math.round((G.wallR - r) / 130)), t); }
+    const warn = sat(L.u / .74), H = 900, zu = []; let von = G.wallL - 200;
+    for (const x of L.xs) { if (x - L.w / 2 > von) zu.push([von, x - L.w / 2]); von = x + L.w / 2; } zu.push([von, G.wallR + 200]);
+    c.save(); c.globalAlpha = .4 + .45 * warn * (.6 + .4 * Math.sin(t * 18)); for (const [l, r] of zu) { c.fillStyle = '#5a0f2c'; c.fillRect(l, b.gy - 9, r - l, 27); c.fillStyle = '#f0213c'; c.fillRect(l + 4, b.gy - 5, r - l - 8, 19); }
+    for (const x of L.xs) { const l = x - L.w / 2, r = x + L.w / 2;
+      c.globalAlpha = .85; c.fillStyle = lg(c, 0, b.gy - H, 0, b.gy, 'rgba(255,240,150,.15)', 'rgba(255,236,130,.62)'); c.fill(pl(l + 50, b.gy - H, r - 50, b.gy - H, r, b.gy + 6, l, b.gy + 6)); c.strokeStyle = '#fff6c4'; c.lineWidth = 5; c.stroke(el(x, b.gy + 3, L.w / 2, 13)); c.fillStyle = 'rgba(255,244,170,.75)'; c.fill(el(x, b.gy + 3, L.w / 2, 13));
+      for (let i = 0; i < 7; i++) { const u = (t * .5 + i / 7) % 1; c.globalAlpha = 1 - u; put(c, 'star', x + (hash(i) - .5) * L.w * .8, b.gy - u * 330, Math.floor(t * 9 + i) % 12, .42); } }
+    c.restore();
+    if (L.blitz) for (const [l0, r0] of zu) { const l = Math.max(l0, G.wallL - 60), r = Math.min(r0, G.wallR + 60); if (r - l < 60) continue; glow(c, (l + r) / 2, b.gy - 60, 260, '#fff2a0', .8); gblitze(c, l + 25, r - 25, b.gy, Math.max(1, Math.round((r - l) / 130)), t); }
   }
   const z = b.zaun; if (z && z.k > 0) { c.save(); c.globalAlpha = z.k; glow(c, z.x, b.gy - 90, 190, '#ffcf3a', .7); for (const d of [-10, 38, 74]) bolt(c, z.x + z.f * d, b.gy - 330, b.gy, 10, Math.floor(t * 26) + d); c.fillStyle = 'rgba(255,70,90,.45)'; c.fill(el(z.x + z.f * 40, b.gy + 3, GZAUN - 20, 12)); c.restore(); }
-  const h = b.hop; if (h) { c.save(); c.globalAlpha = .42; c.fillStyle = '#ff3a4a'; c.fill(el(h.x1, b.gy + 3, 112, 14)); c.restore(); }
-  for (const o of b.falsch || []) if (!o.weg) { c.save(); c.globalAlpha = .84; const f = { x: o.x, y: o.y, f: b.x < o.x ? -1 : 1, st: '', sz: 1, pose: 'i' + (Math.floor(t * 4 + o.j) & 3) }; if (b.t < 1.5) f.dreh8 = b.t * 20 + o.j * 3; drawBoss(c, f, t); c.restore(); }
+  const h = b.hop; if (h) { gwarn(c, h.x1, b.gy, 112, t); }
+  for (const o of b.falsch || []) if (!o.weg) { c.save(); c.globalAlpha = .95; const f = { x: o.x, y: o.y, f: b.x < o.x ? -1 : 1, st: '', sz: 1, pose: 'i' + (Math.floor(t * 4 + o.j) & 3) }; if (b.t < 1.5) f.dreh8 = b.t * 20 + o.j * 3; drawBoss(c, f, t); c.restore(); }
 }
 function gnachher(c, b, t) { // vor Grummel
   for (const k of b.kug || []) { glow(c, k.x, k.y, 88, '#ffc23a', .55); shadow(c, k.x, b.gy, 40); put(c, 'gkugel', k.x, k.y, Math.floor(k.t * 11 * Math.sign(k.v) + 400) & 3); }
@@ -115,6 +122,6 @@ function gnachher(c, b, t) { // vor Grummel
 }
 // Wirbelsturm: acht gemalte Ansichten, dazu Windbänder, die vor und hinter dem Trichter kreisen
 function gwirbel(c, b, t) {
-  const n = b.dreh8, i = ((Math.floor(n) % 8) + 8) % 8, band = vorn => { for (let j = 0; j < 4; j++) { const y = -36 - j * 72, r = 44 + j * 33, a = n * .785 + j * 1.9, p = new Path2D(); for (let k = 0; k <= 12; k++) { const w = a + k * .17, X = Math.cos(w) * r * 1.12, Y = y + Math.sin(w) * r * .2; if (Math.sin(w) > 0 === vorn) p.lineTo(X, Y); } c.lineCap = 'round'; c.strokeStyle = 'rgba(40,52,110,.55)'; c.lineWidth = 11; c.stroke(p); c.strokeStyle = '#d9f1ff'; c.lineWidth = 6; c.stroke(p); } };
+  const n = b.dreh8, i = ((Math.floor(n) % 8) + 8) % 8, band = vorn => { for (let j = 0; j < 4; j++) { const y = -36 - j * 72, r = 44 + j * 33, a = -n * .785 + j * 1.9, p = new Path2D(); for (let k = 0; k <= 12; k++) { const w = a + k * .17, X = Math.cos(w) * r * 1.12, Y = y + Math.sin(w) * r * .2; if (Math.sin(w) > 0 === vorn) p.lineTo(X, Y); } c.lineCap = 'round'; c.strokeStyle = 'rgba(40,52,110,.55)'; c.lineWidth = 11; c.stroke(p); c.strokeStyle = '#d9f1ff'; c.lineWidth = 6; c.stroke(p); } };
   c.save(); c.rotate(Math.sin(n * .785) * .035); band(false); put(c, 'gwirb', 0, 4, i); band(true); c.restore();
 }

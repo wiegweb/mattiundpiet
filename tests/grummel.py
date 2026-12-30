@@ -74,7 +74,7 @@ ev("""()=>{
     if(b.st==='pust') d=(b.arena.x+650-(b.ks||1)*120)-p.x;
     if(b.st==='kugel') d=(b.arena.x+650-(b.ks||1)*300)-p.x;
     if(b.kug) for(const k of b.kug||[]) { const w=(p.x-k.x)*Math.sign(k.v); if(w>-50 && w<(k.hoch?230:135)) { if(k.hoch) {p.pad.d=1;d=0} else ab=true; } } 
-    if(b.st==='feld') d=b.licht?b.licht.x-p.x:0;
+    if(b.st==='feld') d=b.licht?b.licht.xs.map(x=>x-p.x).sort((u,v)=>Math.abs(u)-Math.abs(v))[0]:0;
     if(b.st==='huepf' && b.hop) { const h=b.hop,q=(b.t-h.t0)/(h.t1-h.t0); d=q<.12?0:(h.x1<mitte?1:-1)*300+h.x1-p.x; }
     if(b.st==='klon') { d=b.x-p.x; ab=b.t>1.6 && Math.abs(d)<120; }
     return [d,ab];

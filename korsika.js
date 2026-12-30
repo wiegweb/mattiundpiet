@@ -48,7 +48,9 @@ const Korsika = (() => {
     const {x:gx,y:gy}=k.gruppe, stand=(q,x,y,w,o={})=>b.plats.push({x,y,w,kind:'unsichtbar',...o});
     for(const [x,h,w] of [[284,293,196],[498,392,58],[594,475,268],[936,255,206]]) stand(0,gx+x,gy-h,w);
     for(const [x,h] of [[330,365],[432,365],[528,470],[930,480],[1010,395],[1085,330]]) b.star(gx+x-b.x,h+b.y-gy);
-    b.fundkiste(gx+735-b.x,475+b.y-gy);
+    // Die Kiste über einem Brocken, damit man sie auch von unten im Sprung erreicht.
+    const kx=[735,775,695,815,655].find(d=>[-30,0,30].every(e=>Number.isFinite(b.H[Math.round((gx+d+e)/ST)])))||735;
+    b.fundkiste(gx+kx-b.x,475+b.y-gy);
     b.ent('wisp',410); weg(720,26,'sand'); k.steil = b.x;
     for (const [i,h] of [95,105,100,112,105,108].entries()) {
       sprung([60,90,50,100,70,80][i],h,[165,140,185,130,170,260][i],'fels',true); b.star(-100,100);
@@ -129,7 +131,7 @@ const Korsika = (() => {
     const sternAn=(m,h)=>b.star(sw.x+m-b.x,h);
     let h=hoch1; tritt(470,h); sternAn(470,h+64);
     h+=hoch1; tritt(715,h); sternAn(715,h+64);
-    h+=hoch1; tritt(480,h); tritt(215,h+40,170); b.fundkiste(sw.x+215-b.x,h+40);
+    h+=hoch1; tritt(480,h); tritt(215,330,170); b.fundkiste(sw.x+215-b.x,330);
     h+=hoch1; { const w=tritt(760,h,330); b.ents.push({type:'mufflon',x:w.x+262,y:w.y,x0:w.x+262,y0:w.y,vx:-60}); }
     for(let i=0;i<4;i++) sternAn(690-i*6,h+110+i*85);
     h+=400; tritt(650,h,330);
@@ -137,9 +139,9 @@ const Korsika = (() => {
     h+=hoch1; tritt(890,h,breit,los); sternAn(890,h+64);
     h+=hoch1; tritt(640,h,breit,los); sternAn(640,h+64);
     if(s<3) { h+=hoch1; tritt(870,h); }
-    h+=hoch1-10; b.ents.push({type:'federast',x:sw.x+600,y:sw.y-h,x0:sw.x+600,y0:sw.y-h,up:1500,v:0,bw:400});
+    h+=hoch1-10; b.ents.push({type:'federast',x:sw.x+600,y:sw.y-h,x0:sw.x+600,y0:sw.y-h,up:1500,v:0,bw:400,wohin:sw.x+760});
     for(let i=0;i<4;i++) sternAn(612+i*14,h+130+i*95);
-    h+=430; tritt(760,h,250); sternAn(760,h+64);
+    h+=430; tritt(760,h,s<2?330:250); sternAn(760,h+64);
     h+=hoch1; tritt(1010,h,breit);
     sw.h=h+=hoch1;
     if(s>0) b.ents.push({type:'steinschlag',x:sw.x+600,y:sw.y,x0:sw.x+600,y0:sw.y,a:sw.x+330,e:sw.x+1090,oben:sw.y-h,pause:[9,3.6,2.8,2.1][s],bw:1400});
@@ -291,10 +293,10 @@ const Korsika = (() => {
     b.ent('ring',720,268);
     platte(885,112,220,.15);
     weg(240,-65,'watt');
-    b.hug(125,65,5,125); weg(750,0,'watt');
+    b.hug(125,65,3,125); weg(490,0,'watt');
     weg(240,65,'watt');
-    kiesel(500,1);
-    weg(690,0,'sand');
+    kiesel(330,1);
+    weg(480,0,'sand');
     insel(weit,18,310);
     rast('insel');
 
@@ -353,8 +355,10 @@ const Korsika = (() => {
       if (i===11) platte(-310,174,290,.09);
     });
     k.wasser.push({x:k.meer+440,w:b.x-k.meer-440,y:NN,meer:true});
-    weg(1400,b.y-600,'platte');
-    b.hug(140,72,7,64).goal(710);
+    // Letzter Riesenhüpfer: Die Pinie am Ufer federt in hohem Bogen bis vor die Empore.
+    { const x=b.x+290, y=600-236; b.ents.push({type:'federast',x,y,x0:x,y0:y,up:1010,v:0,bw:400,wohin:x+560}); for(let i=0;i<8;i++) b.star(330+i*62,b.y-600+290+230*Math.sin(Math.PI*(i+1.6)/9)); }
+    weg(560,b.y-600,'platte');
+    b.goal(760);
     weg(2800,0,'sand');
     // Trockene Sandbänke unterbrechen die Wasserfläche. Nur der flache Wattboden wird überspült.
     k.wasser=k.wasser.flatMap(q=>{
@@ -544,6 +548,8 @@ const Korsika = (() => {
   function durchflug(p,dt) { // ins Loch gesaugt: drehen, schrumpfen, dann öffnet sich die andere Seite
     const k=G.L.kor, h=k.loch, u=p.durch;
     if(p.gross) { p.gross=Math.max(0,p.gross-dt*2.2); p.kl=1-.75*p.gross; if(!p.gross) p.kl=0; }
+    // Nach Stoß und Feder trägt der Schwung zum Ziel, auch wenn die Taste noch gedrückt ist.
+    if(p.lenk>0) { p.lenk=p.gr?0:Math.max(0,p.lenk-dt); p.vx=clamp((p.wohin-p.x)*3.4,-520,520); }
     if(!u) return false;
     u.t+=dt/.62; const e=ease(sat(u.t));
     p.x=lerp(u.x,h.x+(1-e)*Math.sin(u.t*9)*40,e); p.y=lerp(u.y,h.y+34,e); p.kl=1-.72*e; p.rot+=dt*15*p.f; p.rv=1; p.vx=p.vy=0; p.gr=false; p.on=null; p.dash=p.flug=p.wir=0; p.inv=Math.max(p.inv,.5);
@@ -573,7 +579,8 @@ const Korsika = (() => {
     }
     if(!p.gr && (drin || p.sturz && p.y<=st.oben+30)) {
       p.sturz=1; p.st=0;
-      const v=p.pad.d?800:p.schirm>.3?p.vy:590; if(p.vy>v) p.vy=lerp(p.vy,v,1-Math.exp(-9*dt));
+      let v=p.pad.d?760:p.schirm>.3?p.vy:500; for(const q of G.P) if(q!==p && q.sturz && q.y-p.y>260) v=900;      // wer oben hängt, holt auf
+      if(p.vy>v) p.vy=lerp(p.vy,v,1-Math.exp(-9*dt));
       if(p.x<st.x+52) { p.x=st.x+52; p.vx=Math.abs(p.vx)*.5; } if(p.x>st.x+st.w-60) { p.x=st.x+st.w-60; p.vx=-Math.abs(p.vx)*.5; }
       p.dj=true;
       if(Math.random()<dt*26) part({x:p.x+rand(-26,26),y:p.y-90,vy:-160,vx:rand(-20,20),k:'star',c:pick(['#ffe14a','#fff','#8ff0ff']),r:rand(3,7),l:.5});
@@ -622,6 +629,7 @@ const Korsika = (() => {
   const amSturz=q=>q.block && G.L.kor.sturz && Math.abs(q.x-G.L.kor.sturz.x)<30;      // am Abbruch keine Schuttblöcke vor der Wand
   function sturzbild(c,L,t) { // Loch von hinten, Wasserfall, Gischt und Zielring im Becken
     const st=L.kor.sturz; if(st.x+st.w<G.cam.x-300 || st.x-300>G.cam.x+VW) return;
+    if(G.cam.y<st.oben-300) for(const [d,v,g] of [[180,2,.9],[760,0,.7],[1130,1,1]]) put(c,'kwolke',st.x+d+Math.sin(t*.1+d)*30,st.oben-470-d*.12,v,g);
     kletterwand(c,st.x-20,st.w+40,st.oben-420,st.see+190,false);
     const o=st.loch, y0=Math.max(o.y+150,G.cam.y-20), y1=Math.min(st.see+8,G.cam.y+VH+20);
     if(o.y+260>G.cam.y) {
@@ -643,6 +651,8 @@ const Korsika = (() => {
       for(let i=0;i<26;i++) { const u=(t*.9+hash(i))%1; c.globalAlpha=(1-u)*.8; c.fillStyle='#fff'; dot(c,fx+(hash(i+3)-.5)*330*(.5+u),st.see-6-u*110*hash(i+6),14+20*u); } c.globalAlpha=1;
     }
   }
+  // Büsche brechen die Kanten der Wand auf.
+  function bewuchs(c,k) { const w=k.steilwand, st=k.sturz; for(const [X,a,e] of [[w.x+w.w,w.y-w.h+170,w.y-40],[st.x+st.w+64,st.oben-120,st.see-60]]) if(X>G.cam.x-320 && X<G.cam.x+VW+320) for(let y=a,i=0;y<e;y+=235+hash(i+X)*130,i++) if(y>G.cam.y-160 && y<G.cam.y+VH+260) { const f1=i%2?1:-1; put(c,'kmacc',X+(hash(i+5)-.5)*36,y,(i%2)*2,.34+hash(i+2)*.3,f1); if(i%3) put(c,'kmacc',X+f1*44,y+26,0,.36,-f1); } }
   function sturzvorn(c,L,t) {
     const st=L.kor.sturz; if(st.x+st.w<G.cam.x || st.x>G.cam.x+VW || st.see>G.cam.y+VH+80) return;
     c.save(); c.lineWidth=6; for(const [r,a] of [[95,.95],[58,.8]]) { c.globalAlpha=a; c.strokeStyle=r>60?'#ffe14a':'#fff'; c.stroke(el(st.ziel,st.see+4+3*Math.sin(t*3),r+5*Math.sin(t*4),r*.17)); }
@@ -813,7 +823,7 @@ const Korsika = (() => {
   const GRUND = {watt:'sand', sand:'sand', pfad:'grass', wurzel:'grass'};
   // Ein gemalter Fels, spaltenweise so verschoben, dass seine Oberkante genau auf der Lauflinie liegt
   function felsbild(c,n,v,x,w,lauf,unten,streck=1.3) {
-    const {im,s:[,sx,sy,sw,sh,,bh],p}=prop(n,v), [pa,pb,P]=PROFIL[n+v], W=w/(pb-pa), k=W/p.w, H=bh*k*clamp(unten/(bh*k),.82,streck), X0=x-pa*W, st=1/RS;
+    const {im,s:[,sx,sy,sw,sh,,bh],p}=prop(n,v), [pa,pb,P]=PROFIL[n+v], W=w/(pb-pa), k=W/p.w, H=bh*k*clamp(unten/(bh*k),.82,streck), st=1/RS, m=c.getTransform(), X0=(Math.round((x-pa*W)*m.a+m.e)-m.e)/m.a;      // auf ganze Bildpunkte, sonst bleiben Haarlinien
     for(let d=0; d<W; d+=st) {
       const u=d/W, z=clamp((u-pa)/(pb-pa),0,1)*(P.length-1), i=Math.min(P.length-2,Math.floor(z)), o=(P[i]+(P[i+1]-P[i])*(z-i))/bh*H;
       c.drawImage(im,sx+u*sw,sy,Math.min(st/W*sw,sw-u*sw),sh,X0+d,lauf(clamp(X0+d,x,x+w))-o,st,H);
@@ -1234,7 +1244,7 @@ const Korsika = (() => {
     for(const q of k.teile) if(da(q,Math.max(250,q.w*.6)) && bild(q)) stein(c,L,q);
     for(const q of k.raender) if(q.block && !amSturz(q) && q.x>x0-230 && q.x<x1+230) saum(c,L,q,t);
     if(k.wand && da({x:k.wand.x,w:1500})) sprungwand(c,k.wand);
-    { const w=k.steilwand, o=w.y-w.h; verkleiden(c,w.x+w.w,h.x-90,o,w.y+700); verkleiden(c,h.x+90,k.sturz.x,o,k.sturz.see+700); }
+    { const w=k.steilwand, o=w.y-w.h; verkleiden(c,w.x+w.w,h.x-90,o,w.y+700); verkleiden(c,h.x+90,k.sturz.x,o,k.sturz.see+700); bewuchs(c,k); }
     for(const q of k.teile) if(da(q,20)) tritt(c,L,q);
     for(const q of k.teile) if(da(q,170) && (q.art==='rutsche'||q.art==='strom')) wasserfilm(c,L,q,t);
     if(G.fr%5===0) { const q=k.flaechen.find(q=>q.x>x1+80 && q.x<x1+760 && q.art!=='wand' && !bilder.has(q)); if(q) bilder.set(q,malen(L,q)); }      // nächstes Stück vorab malen, damit nichts ruckelt
@@ -1541,7 +1551,7 @@ E.federast={ // Pinienkrone am Fels: draufspringen und hochfedern
     e.t=Math.max(0,(e.t||0)-dt*2.4);
     for(const p of G.P) if(!p.ko && !p.bub && !p.durch && p.vy>0 && !p.gr && Math.abs(p.x-e.x)<98 && p.y>e.y-14 && p.y-p.vy*dt<e.y+26 && e.t<.8) {
       p.y=e.y-14; Korsika.federn(p,e.up); e.t=1; p.rv=TAU/.6*p.f;
-      if(e.fall) { p.vx=e.f*430; p.schwung=1; }
+      if(e.fall) { p.vx=e.f*430; p.schwung=1; } else if(e.wohin) { p.wohin=e.wohin; p.lenk=1.05; }
       Sound.play('boing'); burst(e.x,e.y,16,['#7ed957','#3f9b3a','#ffe14a'],{v:300,k:'star'}); if(!e.los) { e.los=1; addStars(p,2); }
     }
   },
@@ -1555,7 +1565,7 @@ E.mufflon={ // steht im Weg herum und stößt jeden, der ihm nahe kommt, ein Sto
     else if(z==='renn') {
       e.x=Math.max(e.x0-250,e.x-620*dt);
       const p=G.P.find(p=>!p.ko && !p.bub && !p.durch && Math.abs(p.x-(e.x-50))<62 && p.y>e.y-110 && p.y<e.y+20);
-      if(p) { Korsika.federn(p,1530); p.vx=((e.x0-262-110)-p.x)/.95; p.schwung=1; p.rv=-TAU/.5; p.inv=Math.max(p.inv,.6); e.z='stoss'; e.t=0; Sound.play('boing'); Sound.play('stomp'); shake(6); burst(p.x,p.y-20,20,['#ffe14a','#fff'],{k:'star',v:380}); pop(p.x,p.y-150,'Hopp!','#ffe14a',46); }
+      if(p) { Korsika.federn(p,1530); p.wohin=e.x0-372; p.lenk=1.02; p.schwung=1; p.rv=-TAU/.5; p.inv=Math.max(p.inv,.6); e.z='stoss'; e.t=0; Sound.play('boing'); Sound.play('stomp'); shake(6); burst(p.x,p.y-20,20,['#ffe14a','#fff'],{k:'star',v:380}); pop(p.x,p.y-150,'Hopp!','#ffe14a',46); }
       else if(e.x<=e.x0-250 || e.t>.7) { e.z='stoss'; e.t=0; }
     } else if(z==='stoss') { if(e.t>.75) { e.z='zurueck'; e.t=0; } }
     else { e.x=Math.min(e.x0,e.x+190*dt); if(e.x>=e.x0) { e.z='ruh'; e.t=0; } }

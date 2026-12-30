@@ -465,7 +465,7 @@ function freihalten(L,x) {
   if (L.pinien && L.ents.some(e => e.type === 'zapfi' && x > e.gebiet.von && x < e.gebiet.bis)) return true;
   if (!L.kor) return false;
   const k = L.kor;
-  return Math.abs(x - k.loch.x) < 880 || x >= k.fluss && x < k.meer + 440
+  return L.ents.some(e => e.type === 'federast' && Math.abs(e.x - x) < 640) || x > k.steilwand.x - 200 && x < k.steilwand.x + k.steilwand.w || Math.abs(x - k.loch.x) < 880 || x >= k.fluss && x < k.meer + 440
     || k.teile.some(t => t.art === 'watt' && x > t.x - 330 && x < t.x + t.w + 330)
     || L.ents.some(e => e.type === 'rotte' ? x > e.x - 520 && x < e.busch + 380 :
       (e.type === 'kiesel' || e.type === 'spalte') && Math.abs(e.x - x) < 730);

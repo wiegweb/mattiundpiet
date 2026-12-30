@@ -667,7 +667,7 @@ function sim(dt) {
   // zu zweit: wer zurückbleibt, kommt in der Blase nach
   if (G.P[1] && G.st === 'play') {
     const [a,b] = G.P, ok = !a.bub && !b.bub && !a.ko && !b.ko && !G.wallL;
-    G.hoch = ok && zuFuss(a) && zuFuss(b) && Math.abs(a.y - b.y) > VH * .72 ? (G.hoch || 0) + dt : 0;
+    G.hoch = ok && zuFuss(a) && zuFuss(b) && Math.abs(a.y - b.y) > VH * .72 && !a.sturz && !b.sturz && !a.lenk && !b.lenk ? (G.hoch || 0) + dt : 0;
     if (G.hoch > 1 || (ok && Math.abs(a.x - b.x) > VW * .7)) {
       const q = G.hoch > 1 ? (a.idle > b.idle || (a.idle === b.idle && a.y > b.y) ? a : b) : (a.x < b.x ? a : b);
       const r = q === a ? b : a;
@@ -694,13 +694,14 @@ function ruhe(c, ref, p, dt) {
 }
 function camera(dt) {
   if (!G.zone) G.zone = zoneAt(G.P[0].x);
-  const A = G.P.filter(p => !p.ko), P = A.length ? A : G.P, ride = !['foot', 'boss'].includes(G.zone.mode), z = G.zone.mode === 'boss' ? (innerHeight < 500 ? 1.27 : 1.2) : ride ? 1.16 * (G.bonus ? 1.14 : 1) : G.L.kor ? Korsika.zoom() : 1, k = 1 - Math.exp(-1.6 * dt), oz = VW; G.zoom = lerp(G.zoom, z, k);
+  const A = G.P.filter(p => !p.ko), P = A.length ? A : G.P, ride = !['foot', 'boss'].includes(G.zone.mode), z = G.zone.mode === 'boss' ? (innerHeight < 500 ? 1.27 : 1.2) : ride ? 1.16 * (G.bonus ? 1.14 : 1) : G.L.kor ? Korsika.zoom() : 1, k = 1 - Math.exp(-1.6 * dt), oz = VW, oz0 = G.zoom; G.zoom = lerp(G.zoom, z, k);
   // Ein gemeinsamer Bildausschnitt für die gesamte Breite der Arena.
   const gemeinsam = G.zone.mode === 'boss' && (G.P.length > 1 || G.boss?.finale);
   if (gemeinsam) {
     const basis = Math.max(900,(innerHeight < 500 ? 610 : 720) * W / HH);
     G.zoom = Math.max(G.zoom, 1360 / basis);
   }
+  else if (G.zone.mode === 'boss' && G.boss?.weit) G.zoom = lerp(oz0, 1360 / Math.max(900,(innerHeight < 500 ? 610 : 720) * W / HH), 1 - Math.exp(-2.6 * dt));      // auch allein sieht man Grummel und seine Kugeln
   view(); const c = G.cam, kx = c.x, ky = c.y; c.x -= (VW - oz) * .3;
   const px = P.reduce((s, p) => s + (p.loop ? lerp(p.loop.x, p.x, .3) : p.x), 0) / P.length, p = P[0]; c.f = lerp(c.f ?? 1, p.f, 1 - Math.exp(-1.5 * dt)); let tx = ride ? px - VW * .27 + clamp((p.vx - 480) * .12, -20, 60) : px - VW * (.5 - .12 * c.f) + clamp(p.vx * .12, -60, 60); if (G.zone.mode === 'boss') tx = G.zone.x + 650 - VW / 2 + clamp((px - G.zone.x - 650) * .7, -Math.max(0, 680 - VW / 2), Math.max(0, 680 - VW / 2));
   if (G.st === 'win') tx = (G.goal || { x: G.L.goalX }).x - VW * .5; c.x = lerp(c.x, tx, 1 - Math.exp(-(ride ? 7 : 5) * dt)); if (ride && p.dash <= 0) c.x = lerp(c.x, tx, 1 - Math.exp(-6 * dt)); if (gemeinsam && G.wallL) c.x = clamp(c.x, G.wallR + 70 - VW, G.wallL - 70);
@@ -769,7 +770,7 @@ function render(dt) {
   L.items.forEach((k, i) => { if (!G.items[i] && k.x > x0 && k.x < x1) { const y = k.y + Math.sin(t * 2.4 + i) * 7; glow(c, k.x, y, 90, '#ffe9a0', .9); rays(c, k.x, y, 74, t * 12, .8); put(c, L.D.item, k.x, y, 0, 1.15, 1, Math.sin(t * 2) * .12); } });
   for (const s of G.nstars) if (!s.got && s.x > x0 && s.x < x1) { if (s.nur) { if (s.nur.a > .98) continue; c.globalAlpha = 1 - s.nur.a; } put(c, 'star', s.x, s.yy ?? s.y, Math.floor(t * 11 + s.x * .023) % 12); c.globalAlpha = 1; }
   for (const e of back) if (!e.dead && !HINTEN[e.type] && e.type !== 'sperre' && !(e.nur && e.nur.a > .98)) { if (e.nur) c.globalAlpha = 1 - e.nur.a; E[e.type].d(c, e, t); if (e.nur) c.globalAlpha = 1; }
-  if (G.boss) { const b = G.boss; if (b.z && b.z.w) { c.globalAlpha = .2 + b.z.w * .45; c.fillStyle = '#ffe14a'; c.fillRect(b.z.x - 38, cam.y, 76, b.gy - cam.y); c.globalAlpha = 1; } if (b.z && b.z.f) { glow(c, b.z.x, b.gy - 40, 200, '#fff2a0', 1); const hx = b.x + b.f * HAND[0], hy = b.y + HAND[1]; bolt(c, b.z.x, hy + 30, b.gy, 12, Math.floor(t * 30)); for (const [col, w] of [['rgba(80,190,255,.5)', 22], ['#5fd0ff', 11], ['#fff', 5]]) ln(c, col, w, hx, hy, (hx + b.z.x) / 2 + Math.sin(t * 60) * 12, hy - 18, b.z.x, hy + 30); } if (b.st === 'aim' || b.st === 'slam') { c.globalAlpha = .4; c.fillStyle = '#ff3a4a'; c.fill(el(b.x, b.gy + 2, 120, 15)); c.globalAlpha = 1; } else { c.fillStyle = 'rgba(18,16,48,.25)'; c.fill(el(b.x, b.gy + 4, 100 * (b.sz || 1), 12)); } gvorher(c, b, t); drawBoss(c, b, t); for (const h of G.hail) { glow(c, h.x, h.y, 44, '#ffb01f', .7); c.save(); c.translate(h.x, h.y); c.rotate(h.r); gmid(c, 'stein', 0, 0, 1.3); c.restore(); } }
+  if (G.boss) { const b = G.boss; if (b.z && b.z.w) { c.globalAlpha = .2 + b.z.w * .45; c.fillStyle = '#ffe14a'; c.fillRect(b.z.x - 38, cam.y, 76, b.gy - cam.y); c.globalAlpha = 1; } if (b.z && b.z.f) { glow(c, b.z.x, b.gy - 40, 200, '#fff2a0', 1); const hx = b.x + b.f * HAND[0], hy = b.y + HAND[1]; bolt(c, b.z.x, hy + 30, b.gy, 12, Math.floor(t * 30)); for (const [col, w] of [['rgba(80,190,255,.5)', 22], ['#5fd0ff', 11], ['#fff', 5]]) ln(c, col, w, hx, hy, (hx + b.z.x) / 2 + Math.sin(t * 60) * 12, hy - 18, b.z.x, hy + 30); } if (b.st === 'aim' || b.st === 'slam') { gwarn(c, b.x, b.gy, 120, t); } else { c.fillStyle = 'rgba(18,16,48,.25)'; c.fill(el(b.x, b.gy + 4, 100 * (b.sz || 1), 12)); } gvorher(c, b, t); drawBoss(c, b, t); for (const h of G.hail) { glow(c, h.x, h.y, 44, '#ffb01f', .7); c.save(); c.translate(h.x, h.y); c.rotate(h.r); gmid(c, 'stein', 0, 0, 1.3); c.restore(); } }
   for (const p of G.parts) if (p.hinten && p.x > x0 && p.x < x1 && !(p.land && ueberWasser(p))) flug(c, p); c.globalAlpha = 1;      // was vom Brett hochfliegt, bleibt hinter den Figuren
   if (G.buddy?.o) fahne(c, G.buddy.o, G.buddy, t); for (const p of G.P) if (['surf', 'sand'].includes(p.mode)) fahne(c, { x: p.x, y: p.y, m: p.mode, gr: p.gr && !p.on }, p, t);
   if (G.lava) drawLava(c, t);

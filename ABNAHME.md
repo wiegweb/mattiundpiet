@@ -17,6 +17,8 @@ Drei Prüfer ohne Vorwissen haben alle Orte, Menüs, das Spiel zu zweit und die 
 
 Ein vierter Prüfer nahm `studio4` ab und fand unsichtbare Seilbahngondeln in Thailand. In `studio5` sind sie wieder da, `tests/requisiten.py` prüft das künftig. Außerdem neu: eine Fahne mitten auf Grummels Flucht (nicht auf Superschwer), mehr Sicht beim Gleitschirmflug. Alte Spielstände blieben beim Test vollständig erhalten.
 
+Für `studio6` spielte ein Prüfer Korsika und den Kampf gegen Grummel vor den Nachbesserungen: Korsika 7,5 (Steilwand 8, Kanonenloch 8,5), Kampf 6,5. Danach behoben: Gewitterfeld ist für jedes Kind erreichbar (192 Proben ohne Treffer), breite Kamera bei Kugeln und Puster, Wirbel dreht durchgehend in eine Richtung, Stoß und Feder tragen sicher zum Ziel, gemeinsamer Sturz ohne Rettungsblase, kürzere Wege am Meer, Riesenhüpfer vor dem Ziel.
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`
