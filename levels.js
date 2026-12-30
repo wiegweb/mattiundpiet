@@ -391,14 +391,14 @@ const LEVELS = {
       // auf dem Elefanten durchs flache Wasser in den Sonnenuntergang
       b.mat = 'sand'; b.zone({ mode: 'camel', bg: 'tha3', hot: 1, karte: 'reiten' });
       const flach = w => { b.sea(w, 13); b.mat = 'sand'; return b; };
-      b.hug(100, 60, 12).d('kopalme', 260, 1).flat(500).slope(400, -50).hug(40, 60, 20, 56); b.ent('felsen', 560, undefined, { sea: 1 }).arc(460, 80, 220, 90, 6).ent('ballon', 1000, 110); flach(1300);
-      b.ent('buoy', 360, undefined, { sea: 1 }).ent('felsen', 760, undefined, { sea: 1 }).arc(660, 80, 220, 90, 6).ent('buoy', 1180, undefined, { sea: 1 }).arc(1080, 80, 220, 90, 6); flach(1500);
-      b.kick(170, 60).gap(400).arc(-400, 130, 400, 90, 8).flat(420).d('kopalme', -300, 0).ent('felsen', 340, undefined, { sea: 1 }).spuck(860, undefined, { sea: 1 }).hug(60, 60, 3, 56).ent('ring', 1080, 170).ent('buoy', 1330, undefined, { sea: 1 }).arc(1230, 80, 220, 90, 6); flach(1500);
+      b.hug(100, 60, 12).d('kopalme', 260, 1).flat(500).slope(400, -50).hug(40, 60, 20, 56); b.ent('lotus', 300, undefined, { sea: 1 }).ent('felsen', 640, undefined, { sea: 1 }).arc(540, 80, 220, 90, 6).ent('ballon', 1040, 110); flach(1300);
+      b.ent('buoy', 360, undefined, { sea: 1 }).ent('lotus', 560, undefined, { sea: 1 }).ent('felsen', 760, undefined, { sea: 1 }).arc(660, 80, 220, 90, 6).ent('buoy', 1180, undefined, { sea: 1 }).arc(1080, 80, 220, 90, 6); flach(1500);
+      b.kick(170, 60).gap(400).arc(-400, 130, 400, 90, 8).flat(420).d('kopalme', -300, 0).ent('felsen', 340, undefined, { sea: 1 }).spuck(860, undefined, { sea: 1 }).hug(60, 60, 3, 56).ent('lotus', 1120, undefined, { sea: 1 }).ent('ring', 1080, 170).ent('buoy', 1330, undefined, { sea: 1 }).arc(1230, 80, 220, 90, 6); flach(1500);
       b.hug(80, 60, 13).bumps(900, 80, 2).ent('seeigel', 260).arc(160, 80, 220, 90, 6).ent('seeigel', 700).arc(600, 80, 220, 90, 6).d('kopalme', 510, 0).ent('kokos', 480, undefined, { h: 292 }).flat(940).kick(170, 60).gap(420).arc(-420, 140, 420, 100, 8).flat(360);
       b.ent('felsen', 420, undefined, { sea: 1 }).ent('felsen', 1180, undefined, { sea: 1 }).ent('ring', 420, 180).ent('ring', 800, 180).plat(620, 150, 420, 'bambus').row(650, 200, 7, 52).item(830, 330).ent('buoy', 1560, undefined, { sea: 1 }).arc(1460, 80, 220, 90, 6); flach(2000);
       b.flat(200).gap(300).flat(480).gap(320).flat(480).gap(340).arc(-1920, 90, 300, 90, 6).arc(-1140, 90, 320, 90, 6).arc(-340, 90, 340, 90, 6).flat(340);
       b.neu(b => { b.hug(40, 60, 12, 56).ent('buoy', 520, undefined, { sea: 1 }).arc(420, 80, 220, 90, 6).ent('ring', 900, 180).ent('felsen', 1250, undefined, { sea: 1 }).arc(1150, 80, 220, 90, 6).ent('ballon', 1640, 110); flach(2000); b.kick(170, 60).gap(400).arc(-400, 130, 400, 90, 8).flat(420).ent('seeigel', 260); });
-      b.hug(40, 60, 24, 56).ent('felsen', 480, undefined, { sea: 1 }).ent('buoy', 900, undefined, { sea: 1 }).spuck(1500, undefined, { sea: 1, erst: 1 }).ent('ballon', 1220, 110).ent('hover', 1900, 230); flach(2100);
+      b.hug(40, 60, 24, 56).ent('lotus', 700, undefined, { sea: 1 }).ent('lotus', 1080, undefined, { sea: 1 }).ent('felsen', 480, undefined, { sea: 1 }).ent('buoy', 900, undefined, { sea: 1 }).spuck(1500, undefined, { sea: 1, erst: 1 }).ent('ballon', 1220, 110).ent('hover', 1900, 230); flach(2100);
       b.ent('seeigel', 120).flat(420).kick(190, 80).gap(430).arc(-430, 160, 430, 120, 9).flat(420);
       // zum Schluss wird es Nacht: über die Himmelslaternen zum Kristall (himmel.js)
       b.d('kopalme', 130, 1).d('liege', 420, 1).row(60, 50, 8).flat(620).laternenfest();

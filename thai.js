@@ -96,3 +96,16 @@ Object.assign(E, {
   }
 });
 HINTEN.wasserfall = 1;
+// ---------- Rüsselspritze: auf dem Elefanten spritzt ↓ einen Wasserstrahl nach vorn. Er vertreibt Gegner und öffnet Lotusblüten ----------
+const RUESSEL = [128, -122];      // Rüsselspitze neben dem Fußpunkt
+function ruesselStep(p, dt) {
+  const s = p.ruessel ||= { t: 0, z: 0, ab: true }; s.z = Math.max(0, s.z - dt); p.duck = false;
+  if (p.pad.d && s.ab && s.z <= 0 && !p.bub && !p.ko && p.hurt <= 0) { s.t = .5; s.z = .85; Sound.play('geyser'); } s.ab = !p.pad.d;
+  if (s.t <= 0) return; s.t -= dt; const x = p.x + RUESSEL[0], y = p.y + (p.wade || 0) + RUESSEL[1], weit = 380 * Math.min(1, (.5 - s.t) / .16);
+  for (let i = 0; i < 2; i++) part({ x, y: y + rand(-6, 6), vx: p.vx + rand(640, 860), vy: rand(-250, -90), g: 900, l: rand(.4, .62), k: 'spray', c: '#bfeaff', r: rand(6, 10) });
+  for (const e of G.act) { if (e.dead || e.x < x - 60 || e.x > x + weit) continue; if (e.type === 'lotus') { if (!e.auf) { e.auf = .001; Sound.play('pop'); addStars(p, 3); pop(e.x, e.y - 150, '+3', '#ffe14a', 40, 0, 'star'); burst(e.x, e.y - 60, 16, ['#ffd23e', '#ff9ccf', '#fff'], { k: 'star', v: 360 }); } } else if (GEGNER.includes(e.type) && Math.abs(e.y - 45 - y) < 190) kill(e, p); }
+}
+E.lotus = {
+  u(e, dt) { if (e.auf) e.auf = Math.min(1, e.auf + dt * 2.6); else if (!G.lotusHinweis && G.P.some(p => p.mode === 'camel' && e.x - p.x < 620 && e.x > p.x)) { G.lotusHinweis = 1; UI.hint('↓ Wasser marsch!'); } },
+  d(c, e, t) { const a = e.auf || 0, n = Math.sin(t * 1.6 + e.x0) * .04; if (a > .9) glow(c, e.x, e.y - 50, 95, '#ffc2e2', .5); c.save(); c.translate(e.x, G.L.ground(e.x, t) + 8); c.rotate(n); put(c, 'lotus', 0, 0, a ? a < .45 ? 1 : 2 : 0, 1 + Math.sin(a * Math.PI) * .18); c.restore(); }
+};
