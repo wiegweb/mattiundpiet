@@ -179,7 +179,7 @@ const LEVELS = {
       { const takt = { T: [5, 4.4, 3.8, 3.4][s], a: [70, 90, 110, 120][s] }; for (let i = 0; i < 4; i++) b.radschlaeger(420 + i * 270, takt.a, { v: i & 1, T: takt.T, ph: 0 }).star(555 + i * 270, 300 + (i & 1) * 40); b.d('radsteh', 1420); }
       if (s > 1) for (const x of [555, 825, 1095]) b.ent('wisp', x, undefined, { eng: 1 });
       b.frei = [...(b.frei || []), [b.x - 60, b.x + 1550]]; b.flat(1550);
-      { const m = [230, 230, 190, 170][s]; b.gap(150, 'void').flat(m).gap(150, 'void').arc(-310 - m, 100, 320 + m, 70, 9).flat(260); } H(-135, 1, 9);
+      { const m = [330, 330, 270, 240][s]; b.gap(150, 'void').flat(m).gap(150, 'void').arc(-310 - m, 100, 320 + m, 70, 9).flat(260); } H(-135, 1, 9);
       b.step(64).flat(130).step(64).flat(130).step(64).row(-330, 180, 8, 60).d('haus', 132, 10).d('laterne', 330).ent('dove', 300); if (s < 3) b.fahne(225); b.flat(420);
       // Rheinkirmes: das Riesenrad, dahinter fliegt man hinunter aufs Skateboard
       b.frei.push([b.x - 480, b.x + 1300]); b.d('kwimpel', 72, 0, { dy: -190 }).riesenrad(690).row(560, 60, 5, 60).d('laterne', 1080).star(1060, 560).star(1140, 440).star(1210, 300).flat(1250).flugstart(-10);
@@ -190,7 +190,7 @@ const LEVELS = {
       b.plat(120, 74, 820, 'rail').row(150, 110, 15, 52).ent('barrier', 300).ent('cone', 480).ent('barrier', 680).flat(1160);
       b.kick(180, 80).gap(330).arc(-310, 138, 380, 72, 8).flat(500);
       b.tipp(140, 'ducken').hug(60, 40, 8).sperre(620).ent('cone', 1050).sperre(1450); if (s > 1) b.ent('barrier', 1250); b.flat(1750);
-      b.spuck(790).ent('barrier', 1160).arc(1040, 80, 240, 90, 6).kick(180, 80).gap(300).arc(-285, 138, 385, 72, 7).flat(560);
+      b.spuck(790).arc(1040, 80, 240, 90, 6).kick(180, 80).gap(300).arc(-285, 138, 385, 72, 7).flat(560);
       // Skatepark: zwei Halfpipes. Am Rand springen trägt bis zu den oberen Sternen, durchrollen geht immer
       for (let i = 0; i < 2; i++) b.hug(120, 50, 6, 130).mulde(820, 200).hochflug(-5).tief(14).row(120, 236 + i * 10, 3, 84).ent('ring', 372, 240).flat(560);
       if (s < 3) b.fahne(-60);
@@ -201,7 +201,7 @@ const LEVELS = {
       b.hug(-300, 50, 3).treppe(10, 118, 40).hug(80, 50, 6).flat(420); b.kick(180, 90).flat(560).arc(-530, 145, 395, 80, 8);
       // Medienhafen: Schiffe auf dem Rhein
       b.zone({ mode: 'skate', bg: 'dus2', hot: 1 });
-      { const w = [340, 340, 290, 250][s], r = (340 - w) / 2; b.kick(180, 80).gap(1330).plat(-1080 + r, 0, w, 'schiff', { ax: 0, ay: 10, T: 3, ph: 0 }).plat(-440 + r, 20, w, 'schiff', { ax: 0, ay: 10, T: 3, ph: .4 }).arc(-1310, 138, 385, 70, 6).row(-906, 52, 4, 45).arc(-695, 132, 440, 122, 6).row(-172, 68, 3, 47).arc(44, 128, 300, 102, 5).flat(500).ent('cone', 380); }
+      { const w = [340, 340, 290, 250][s], r = (340 - w) / 2; b.kick(180, 80).gap(1330).plat(-1080 + r, 0, w, 'schiff', { ax: 0, ay: 10, T: 3, ph: 0 }).plat(-440 + r, 20, w, 'schiff', { ax: 0, ay: 10, T: 3, ph: .4 }).arc(-1310, 138, 385, 70, 6).row(-906, 52, 4, 45).arc(-695, 132, 440, 122, 6).row(-172, 68, 3, 47).arc(44, 128, 300, 102, 5).flat(500).ent('cone', -110); }
       // Die große Halfpipe am Hafen, danach die letzte Linie
       b.ent('ballon', 500, 300).hug(100, 50, 7, 130).flat(120).mulde(960, 235).hochflug(-5).tief(14).row(130, 260, 3, 90).ent('ring', 400, 262).flat(760).kick(190, 90).flat(420).arc(-395, 154, 445, 83, 10);
       { const q = b.plats.length; b.uprail(140, 460, .24, 40).plat(700, 200, 640, 'rail').row(170, 86, 7, 60, .24).row(730, 238, 10, 58).ent('barrier', 420).ent('barrier', 760).ent('cone', 1050).ent('ballon', 1440, 190); b.superlinie(b.plats.slice(q), 10).flat(1500); }
