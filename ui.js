@@ -12,7 +12,7 @@ const herzZahl = n => Math.floor(n) + (n % 1 ? '½' : '');
 // ---------- Bilder laden und wieder freigeben ----------
 let setJob = 0;
 async function useSets(...orte) { // a = immer, m = nur Menüs, s = alle Level, dazu das Level selbst; große Bögen sind geteilt (ost, ost_2 …)
-  const list = Object.keys(PROPSETS).filter(k => orte.includes(k.split('_')[0])), my = ++setJob;
+  const list = Object.keys(PROPSETS).filter(k => orte.includes(k) || orte.includes(k.split('_')[0]) || k === 'atl_8' && (orte.includes('ost') || orte.includes('lan'))), my = ++setJob;
   await Promise.all([...list.map(s => loadImg('p_' + s, `fig/p_${s}.webp`)), orte.includes('lan') ? loadImg('lavasee', 'fig/lavasee.webp') : delete IMG.lavasee]); if (my !== setJob) return;
   SPR = {}; for (const s of list) for (const n in PROPSETS[s]) SPR[n] = ['p_' + s, ...PROPSETS[s][n]]; for (const s in PROPSETS) if (!list.includes(s)) delete IMG['p_' + s]; propCache.clear();
 }
@@ -29,8 +29,10 @@ const START = { title: 'b-play', wahl: 'b-los', hut: 'b-hutz', punkte: 'b-hsr', 
 const KOPF = { matti_none: ['face0', .5, .54, .5], matti_pirate: ['face0', .53, .47, .44], matti_knight: ['face0', .5, .46, .39], matti_hero: ['face0', .5, .4, .41], matti_ninja: ['hero', .62, .3, .33], matti_batman: ['face0', .5, .58, .58], piet_none: ['face0', .5, .5, .5], piet_pirate: ['face0', .54, .48, .45], piet_knight: ['face0', .5, .5, .4], piet_hero: ['face0', .55, .41, .43], piet_ninja: ['hero', .62, .31, .34] };
 function kopfRund(c, who) { const k = figKey(who), [n, x, y, r] = KOPF[k] || KOPF[who + '_' + k.split('_')[1]] || KOPF.matti_batman, f = ATLAS[k][n], s = 60 / (r * f[2]); c.arc(60, 60, 60, 0, TAU); c.clip(); c.drawImage(IMG['f_' + k], f[0], f[1], f[2], f[3], 60 - x * f[2] * s, 60 - y * f[2] * s, f[2] * s, f[3] * s); }
 const UI = {
-  cur: null, btns: [], ptr: new Map(),
-  show(id) { if (id && !['title', 'lade', 'wahl'].includes(id)) { delete IMG.t_bild; delete IMG.t_glut; } for (const b of document.querySelectorAll('.bild')) b.classList.toggle('an', b.id === id); this.cur = id; this.wohin(); document.activeElement?.blur(); this.seit = performance.now(); if (document.body.classList.contains('tastatur')) { if (id === 'aus' || id === 'erg') setTimeout(() => this.cur === id && this.start(), 900); else this.start(); } $('ecke').hidden = id !== 'karte'; $('hud').classList.toggle('an', id === null || id === 'pause' || id === 'tk'); $('tasten').classList.toggle('an', id === null); if (id === 'title') { this.titleStart(); } if (id) Sound.loop(0, 500); if (id !== 'title' && id !== 'lade') this.merken(); },
+  cur: null, btns: [], ptr: new Map(), anziehen: {},
+  show(id) {
+    if (this.cur === 'title') $('b-play').classList.remove('wart');
+    clearTimeout(this.pruefung); clearTimeout(this.kartenRuecklauf); if (id && !['title', 'lade', 'wahl'].includes(id)) for (const k in IMG) if (/^t_[hq][\dr]/.test(k)) delete IMG[k]; for (const b of document.querySelectorAll('.bild')) b.classList.toggle('an', b.id === id); this.cur = id; this.wohin(); document.activeElement?.blur(); this.seit = performance.now(); if (document.body.classList.contains('tastatur')) { if (id === 'aus' || id === 'erg') setTimeout(() => this.cur === id && this.start(), 900); else this.start(); } $('ecke').hidden = id !== 'karte'; $('hud').classList.toggle('an', id === null || id === 'pause' || id === 'tk'); $('tasten').classList.toggle('an', id === null); if (id === 'title') { this.titleStart(); } if (id) Sound.loop(0, 500); if (id !== 'title' && id !== 'lade') this.merken(); },
   // ---------- Zurück: Knopf oben links, Escape, Gamepad B und die Zurück-Taste des Geräts ----------
   // Führt der Zurück-Knopf zur Levelauswahl, steht das auch darauf
   wohin() { for (const [id, ja] of [['b-wahlz', this.vonKarte], ['b-hutz', this.vonHut === 'karte']]) $(id).firstChild.innerHTML = '◀\uFE0E ' + (ja ? '<img class="sy" src="fig/sy_level.webp" alt="">Level' : 'Zurück'); },
@@ -41,36 +43,39 @@ const UI = {
   },
   weiter() { if (!this.ergTipp()) return; G.id === 'boss' ? this.ende(() => this.karte()) : this.karte(); },
   merken() { try { if (!history.state?.spiel) history.pushState({ spiel: 1 }, ''); } catch (e) { } },
-  start() { const b = this.cur === 'hut' && !$('kauf').hidden ? $('k-ja') : this.cur === 'karte' ? $('rkf').hidden ? $('post').children[this.nk || 0]?.querySelector('button') : $('b-rkx') : $(START[this.cur] || ''); b?.focus({ preventScroll: this.cur === 'karte' }); return b; },
+  start() { const b = this.cur === 'hut' && !$('kauf').hidden ? $($('k-ja').disabled ? 'k-nein' : 'k-ja') : this.cur === 'karte' ? $('rkf').hidden ? $('post').children[this.nk || 0]?.querySelector('button') : $('b-rkx') : $(START[this.cur] || ''); b?.focus({ preventScroll: this.cur === 'karte' }); return b; },
   ok() { if ((this.cur === 'aus' || this.cur === 'erg') && performance.now() - this.seit < 900) return; const a = document.activeElement; a?.matches('.bild.an button, #ecke button') ? a.click() : this.start(); },
   nav(dx, dy) { // nächster Knopf in Pfeilrichtung
+    clearTimeout(this.kartenRuecklauf);
     if (this.cur === 'punkte' && dx) { this.blatt(dx); return; }
     const B = [...document.querySelectorAll('.bild.an button, #ecke button')].filter(b => b.offsetWidth && !b.closest('[inert]')), a = document.activeElement; if (!B.includes(a)) { this.start(); return; }
     const m = b => { const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, [x, y] = m(a); let best = null, w = 1e9; for (const b of B) { const [X, Y] = m(b), vor = (X - x) * dx + (Y - y) * dy, quer = Math.abs((X - x) * dy) + Math.abs((Y - y) * dx); if (b !== a && vor > 8 && vor * 5 > quer && vor + quer * 2.5 < w) { w = vor + quer * 2.5; best = b; } }
     if (best) { best.focus({ preventScroll: true }); best.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); } else if (dy) document.querySelector('.bild.an .rollt')?.scrollBy({ top: dy * 140, behavior: 'smooth' });
   },
-  // ---------- Titelbild: füllt jeden Bildschirm ganz, die Mitte (Figuren, Logo, Knöpfe) bleibt immer im Bild ----------
-  TB: { w: 1448, h: 1086, oben: 104, e: [[482, 197], [417, 279], [983, 196], [1049, 276], [1049, 363], [645, 318]] },      // e = Edelsteine
-  titleLoad() { return Promise.all([loadImg('t_bild', 'bg/titel.webp'), loadImg('t_glut', 'bg/titel_glut.webp')]); },
+  // ---------- Titelbild: vier Bilder, die weich ineinander übergehen; außen läuft das Motiv unscharf weiter ----------
+  // m = Teil des Bildes, der immer zu sehen sein soll; r = Rand des weichen Rahmens; k = gemalte Knöpfe (darüber liegen die echten); e = Edelsteine
+  TB: {
+    h: { w: 539, h: 720, m: [4, 0, 535, 720], r: [300, 430, 300, 430], k: { 'b-play': [198, 437, 503, 512, 22], 'b-hs': [220, 519, 468, 568, 15], 'b-einst': [220, 571, 468, 622, 15], 'b-ton': [473, 6, 531, 63, 13] }, e: [[153, 72], [115, 121], [234, 141], [420, 72], [453, 121], [473, 163]] },
+    q: { w: 831, h: 466, m: [6, 0, 825, 466], r: [420, 240, 420, 240], k: { 'b-play': [236, 277, 591, 359, 24], 'b-hs': [307, 361, 531, 405, 13], 'b-einst': [307, 405, 531, 450, 13], 'b-ton': [767, 6, 824, 59, 12] }, e: [[277, 39], [240, 87], [369, 106], [563, 39], [599, 86], [600, 135]] }
+  },
+  titleLoad() { const o = portrait ? 'h' : 'q', L = i => loadImg(`t_${o}${i}`, `bg/titel_${o}${i}.webp`); return Promise.all([L(0), L('r')]).then(() => { [1, 2, 3].reduce((p, i) => p.then(() => this.cur === 'title' || this.cur === 'startbild' || this.cur === 'lade' ? L(i) : 0), Promise.resolve()).catch(() => { }); }); },
   titleStart() { G.st = 'title'; G.boss = null; G.L = null; G.P = []; G.parts = []; G.pops = []; chunks.clear(); G.zoom = 1; view(); Music.hot = 0; Music.play('titel'); this.sw(); this.titleLage(); this.titleLoad().catch(() => { }); this.menu = loadMenu(); this.menu.catch(() => { }); },
-  titleLage() {
-    const w = innerWidth, h = innerHeight, B = this.TB, s = Math.max(w / B.w, h / B.h), frei = B.h - h / s, oben = Math.min(frei, B.oben * sat(frei / 260)), x = (w - B.w * s) / 2, y = -oben * s; this.tq = { s, x, y, w, h };
-    const unten = Math.min(1000, oben + h / s) - 14, P = clamp((unten - 640) * .4, 72, 118), k = clamp((unten - 640 - P) * .5, 46, 72), l = 478, b = 560, Y = Math.max(622, Math.min(664, unten - P - k - 20));
-    for (const [id, X, T, W, H] of [['b-play', l, Y, b, P], ['b-hs', l, Y + P + 14, b / 2 - 8, k], ['b-einst', l + b / 2 + 8, Y + P + 16, b / 2 - 8, k]]) $(id).style.cssText = `left:${x + X * s}px;top:${y + T * s}px;width:${W * s}px;height:${H * s}px;font-size:${H * s * (id === 'b-play' ? .56 : .5)}px`;
+  titleLage() { // Bildausschnitt in CSS-Pixeln; die Knöpfe liegen genau auf den gemalten
+    const w = innerWidth, h = innerHeight, o = portrait ? 'h' : 'q', B = this.TB[o], [a, b, c, d] = B.m, s = Math.min(w / (c - a), h / (d - b)), x = (w - s * (c - a)) / 2 - a * s, y = (h - s * (d - b)) * .4 - b * s; this.tq = { o, s, x, y, w, h };
+    for (const id in B.k) { const [l, t, r, u, rund] = B.k[id]; $(id).style.cssText = `left:${x + l * s}px;top:${y + t * s}px;width:${(r - l) * s}px;height:${(u - t) * s}px;border-radius:${rund * s}px`; }
   },
   titleDraw(dt) {
-    if (this.cur !== 'title') return; const c = ctx, B = this.TB; G.t += dt; if (!IMG.t_bild || !IMG.t_glut) { if (!this.tlad) { this.tlad = 1; this.titleLoad().finally(() => { this.tlad = 0; }); } return; } if (!this.tq || this.tq.w !== innerWidth || this.tq.h !== innerHeight) this.titleLage();
-    const t = G.t, k = W / innerWidth, q = this.tq; c.setTransform(k * q.s, 0, 0, k * q.s, k * q.x, k * q.y); c.imageSmoothingQuality = 'high'; c.drawImage(IMG.t_bild, 0, 0, B.w, B.h);
-    c.globalCompositeOperation = 'lighter'; c.globalAlpha = .3 + .22 * Math.sin(t * 2.3) + .08 * Math.sin(t * 7.1); c.drawImage(IMG.t_glut, 0, 0, B.w, B.h); c.globalCompositeOperation = 'source-over';      // die Lava glüht
-    c.lineCap = 'round'; c.lineWidth = 4; c.strokeStyle = '#eafcff'; for (let i = 0; i < 16; i++) { const p = t * .32 + i / 16 * 5, n = Math.floor(p), z = p - n, y = 672 + hash(n * 7 + i * 3) * 230, x = lerp(400 + (y - 672) * .5, 1080 - (y - 672) * .75, hash(n * 13 + i)), l = 8 + (y - 660) * .11; c.globalAlpha = Math.sin(z * Math.PI) * .6; c.beginPath(); c.moveTo(x - l + z * 14, y); c.lineTo(x + l + z * 14, y); c.stroke(); } c.globalAlpha = 1;      // Glitzern auf dem Meer
-    for (let i = 0; i < 6; i++) { const p = t * .6 + i / 6, n = Math.floor(p), z = p - n, [X, Y] = B.e[(i + n) % 6], x = X + (hash(n * 7 + i) - .5) * 46, y = Y + (hash(n + i * 3) - .5) * 34, R = 20 * Math.sin(z * Math.PI); if (R > 1) { c.fillStyle = '#fffbe0'; c.beginPath(); for (let j = 0; j < 8; j++) { const w = j * Math.PI / 4, m = j % 2 ? R * .24 : R; c.lineTo(x + Math.cos(w) * m, y + Math.sin(w) * m); } c.fill(); } }
+    if (this.cur !== 'title') return; const c = ctx, o = portrait ? 'h' : 'q', B = this.TB[o]; G.t += dt; if (!IMG[`t_${o}r`] || !IMG[`t_${o}0`]) { if (!this.tlad) { this.tlad = 1; this.titleLoad().finally(() => { this.tlad = 0; }); } return; } if (!this.tq || this.tq.o !== o || this.tq.w !== innerWidth || this.tq.h !== innerHeight) this.titleLage();
+    const t = G.t, k = W / innerWidth, q = this.tq, bild = i => IMG[`t_${o}${i % 4}`] || IMG[`t_${o}0`]; c.setTransform(k * q.s, 0, 0, k * q.s, k * q.x, k * q.y); c.imageSmoothingQuality = 'high'; const [l, ob, r, un] = B.r; c.fillStyle = '#1b1238'; c.fillRect(-2000, -2000, 5000, 5000);
+    const u = t / .65, i = Math.floor(u), e = ease(sat((u - i - .55) / .45)); c.drawImage(bild(i), 0, 0, B.w, B.h); if (e > 0) { c.globalAlpha = e; c.drawImage(bild(i + 1), 0, 0, B.w, B.h); c.globalAlpha = 1; } c.drawImage(IMG[`t_${o}r`], -l, -ob, B.w + l + r, B.h + ob + un);
+    for (let i = 0; i < 6; i++) { const p = t * .6 + i / 6, n = Math.floor(p), z = p - n, [X, Y] = B.e[(i + n) % 6], x = X + (hash(n * 7 + i) - .5) * 34, y = Y + (hash(n + i * 3) - .5) * 26, R = 11 * Math.sin(z * Math.PI); if (R > .6) { c.fillStyle = '#fffbe0'; c.beginPath(); for (let j = 0; j < 8; j++) { const w = j * Math.PI / 4, m = j % 2 ? R * .24 : R; c.lineTo(x + Math.cos(w) * m, y + Math.sin(w) * m); } c.fill(); } }
     c.setTransform(1, 0, 0, 1, 0, 0);
   },
   // ---------- Einstellungen ----------
   einst() { this.show('einst'); G.st = 'menu'; if (Save.voll) $('o-off').textContent = 'Speichern klappt gerade nicht: Speicher voll?'; this.sw(); this.gradSet(); this.weg(0); },
   gradSet(wer = Save.d.hero) {
     for (const s of document.querySelectorAll('.stufe')) { const g = Save.d.grade[s.dataset.wer]; s.dataset.g = g; s.querySelector('span').textContent = GRADE[g].n; }
-    const g = GR(wer); $('o-gradt').textContent = `${NAMES[wer]}: ${herzZahl(HPM({ who: wer }))} Herzen, ${['', 'wenige', 'einige', 'viele'][g.fahnen]} Fahnen, Punkte × ${String(g.mal).replace('.', ',')}`;
+    const g = Save.d.two ? GR() : GR(wer); $('o-gradt').textContent = `${NAMES[wer]}: ${herzZahl(HPM({ who: wer }))} Herzen, ${['', 'wenige', 'einige', 'viele'][g.fahnen]} Fahnen, Punkte × ${String(g.mal).replace('.', ',')}`;
   },
   weg(n) { clearTimeout(this.wt); this.wf = n; $('o-weg').textContent = n ? 'Gelöscht' : 'Spielstand löschen'; if (n) this.wt = setTimeout(() => this.weg(0), 3500); },
   loeschen() { // nur mit der Rechenaufgabe für Eltern: alles außer den Einstellungen zurücksetzen
@@ -87,8 +92,12 @@ const UI = {
   open(id) { const i = ORDER.indexOf(id); return Save.d.all || i === 0 || !!Save.d.done[ORDER[i - 1]] || !!Save.d.done[id] || (id === 'lan' && Save.d.lanfrei) || (id === 'boss' && Save.d.bossfrei); },      // schon geschaffte Level bleiben offen, auch wenn davor ein neues dazukommt
   karte() {
     if (G.bonus?.dive) Tauchen.aufraeumen(); this.rekZu(); this.show('karte'); G.st = 'menu'; const da = Promise.all([loadMenu(), loadPosts(ORDER)]); Music.hot = 0; Music.play('titel'); const box = $('post'); box.textContent = ''; const alleAuf = ORDER.slice(0, -1).every(k => Save.d.done[k]); $('b-frei').hidden = alleAuf || Save.d.all; const jobs = [];
-    ORDER.forEach((id, n) => { const D = LEVELS[id], o = this.open(id), b = document.createElement('div'); b.className = 'pk' + (o ? '' : ' zu'); const be = Save.d.best[id]; b.innerHTML = `<button class="hin"><canvas class="gross" width="660" height="440"></canvas><span class="marke${Save.d.done[id] ? '' : ' leer'}"><canvas width="96" height="120"></canvas></span>${o ? '' : `<span class="schild schloss"><span>${SCHLOSS}Erst ${LEVELS[ORDER[n - 1]]?.name}</span></span>`}<span class="unten"><h3>${D.name}</h3>${o ? '<span class="knopf haupt los"><span>Los!</span></span>' : ''}</span></button>${be ? `<button class="medk" aria-label="Rekorde ${D.name}"></button>` : ''}`; b.onclick = e => { if (e.target.closest('.medk')) { Sound.unlock(); Sound.play('ui'); da.then(() => this.cur === 'karte' && this.rekAuf(id)); return; } const r = b.getBoundingClientRect(); if (r.left < -r.width * .12 || r.right > innerWidth + r.width * .12) { b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); return; } if (!o) { Sound.play('hurt'); const s = b.querySelector('.schloss'); s.classList.remove('wackelt'); void s.offsetWidth; s.classList.add('wackelt'); const z = box.children[this.nk]; if (z) setTimeout(() => this.cur === 'karte' && z.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }), 700); return; }   // angeschnittene Karten erst in die Mitte holen
-      Sound.play('ui'); this.load(id); }; box.append(b); jobs.push(() => this.scene(b.querySelector('canvas.gross'), id)); const m = b.querySelector('.marke canvas'); if (m) { const c = m.getContext('2d'); da.then(() => { c.setTransform(1.05, 0, 0, 1.05, 48, 60); put(c, 'gem', 0, 0, D.gem); }); } if (be) da.then(() => b.querySelector('.medk').append(this.sym('ymed', be.med || 1, 64))); });
+    ORDER.forEach((id, n) => { const D = LEVELS[id], o = this.open(id), b = document.createElement('div'); b.className = 'pk' + (o ? '' : ' zu'); const be = Save.d.best[id]; b.innerHTML = `<button class="hin"><canvas class="gross" width="660" height="440"></canvas><span class="marke${Save.d.done[id] ? '' : ' leer'}"><canvas width="96" height="120"></canvas></span>${o ? '' : `<span class="schild schloss"><span>${SCHLOSS}Erst ${LEVELS[ORDER[n - 1]]?.name}</span></span>`}<span class="unten"><h3>${D.name}</h3>${o ? '<span class="knopf haupt los"><span>Los!</span></span>' : ''}</span></button>${be ? `<button class="medk" aria-label="Rekorde ${D.name}"></button>` : ''}`; b.onclick = e => { clearTimeout(this.kartenRuecklauf); if (e.target.closest('.medk')) { Sound.unlock(); Sound.play('ui'); da.then(() => this.cur === 'karte' && this.rekAuf(id)); return; } const r = b.getBoundingClientRect(); if (r.left < -r.width * .12 || r.right > innerWidth + r.width * .12) { b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); return; } if (!o) { Sound.play('hurt'); const s = b.querySelector('.schloss'); s.classList.remove('wackelt'); void s.offsetWidth; s.classList.add('wackelt'); const z = box.children[this.nk]; if (z) this.kartenRuecklauf = setTimeout(() => {
+        if (this.cur !== 'karte' || !z.isConnected || !$('rkf').hidden) return;
+        if (document.body.classList.contains('tastatur')) z.querySelector('.hin').focus({preventScroll:true});
+        z.scrollIntoView({ block:'nearest', inline:'center', behavior:'smooth' });
+      }, 700); return; }   // angeschnittene Karten erst in die Mitte holen
+      Sound.play('ui'); this.load(id); }; box.append(b); jobs.push(() => this.scene(b.querySelector('canvas.gross'), id)); const m = b.querySelector('.marke canvas'); if (m) { const c = m.getContext('2d'); da.then(() => { c.setTransform(1.05, 0, 0, 1.05, 48, 60); if (id === 'boss') put(c, 'ypokal', 0, 0); else put(c, 'gem', 0, 0, D.gem); }); } if (be) da.then(() => b.querySelector('.medk').append(this.sym('ymed', be.med || 1, 64))); });
     const go = () => { const j = jobs.shift(); if (j && this.cur === 'karte') { j(); setTimeout(go, 16); } }; da.then(() => setTimeout(go, 30)).catch(() => { }); const nx = ORDER.findIndex(k => this.open(k) && !Save.d.done[k]); this.nk = Math.max(0, nx); requestAnimationFrame(() => { const k = box.children[this.nk]; if (k) box.scrollLeft = k.offsetLeft - (box.clientWidth - k.clientWidth) / 2; this.mitte(); if (document.body.classList.contains('tastatur')) this.start(); });
   },
   // ---------- Rechenaufgabe für Eltern: nur damit gehen alle Level auf einmal auf oder wird der Spielstand gelöscht ----------
@@ -97,13 +106,19 @@ const UI = {
     const Z = $('c-z'); if (!Z.firstChild) for (const k of ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '<']) { const b = document.createElement(k ? 'button' : 'span'); if (k) { b.id = 'c-' + (k === '<' ? 'x' : k); b.textContent = k === '<' ? '⌫' : k; if (k === '<') b.setAttribute('aria-label', 'Ziffer löschen'); b.onclick = () => { Sound.unlock(); this.ziffer(k); }; } Z.append(b); }
     this.show('code'); this.aufgabe(); this.codeZeigen();
   },
-  aufgabe() { const z = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), alt = this.ca?.join(); do this.ca = [z(6, 9), z(12, 19)]; while (this.ca.join() === alt); this.cz = ''; },      // jedes Mal eine neue
+  aufgabe() { clearTimeout(this.pruefung); const z = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), alt = this.ca?.join(); do this.ca = [z(6, 9), z(12, 19)]; while (this.ca.join() === alt); this.cz = ''; },      // jedes Mal eine neue
   codeZeigen(s) { const zu = Date.now() < (this.czu || 0), n = String(this.ca[0] * this.ca[1]).length; $('c-t').textContent = s || (zu ? 'Kurz warten!' : ''); $('c-a').textContent = `${this.ca[0]} × ${this.ca[1]} =`; $('c-e').innerHTML = Array.from({ length: n }, (_, i) => `<i>${this.cz[i] || ''}</i>`).join(''); },
   ziffer(k) {
+    if (this.cur !== 'code') return;
+    if (k === '<') clearTimeout(this.pruefung);
     if (Date.now() < (this.czu || 0)) { Sound.play('hurt'); this.codeZeigen(); return; } if (k === '<') { this.cz = this.cz.slice(0, -1); Sound.play('ui'); this.codeZeigen(); return; } const soll = String(this.ca[0] * this.ca[1]); if (this.cz.length >= soll.length) return;
     this.cz += k; Sound.play('ui'); this.codeZeigen(); if (this.cz.length < soll.length) return;
-    const gut = this.cz === soll;
-    setTimeout(() => { if (this.cur !== 'code') return; if (gut) { this.cf = 0; Sound.play('item'); this.cfertig(); return; } this.aufgabe(); this.cf = (this.cf || 0) + 1; if (this.cf % 4 === 0) { this.czu = Date.now() + 30000; clearTimeout(this.cw); this.cw = setTimeout(() => this.cur === 'code' && this.codeZeigen(), 30100); } Sound.play('hurt'); this.codeZeigen(this.cf % 4 ? 'Leider falsch.' : ''); const p = $('c-p'); p.classList.remove('falsch'); void p.offsetWidth; p.classList.add('falsch'); }, 320);
+    // Die kurze Lesepause darf weder eine Korrektur noch einen Menüwechsel überleben.
+    const aufgabe = this.ca, antwort = this.cz;
+    clearTimeout(this.pruefung);
+    this.pruefung = setTimeout(() => {
+      if (this.cur !== 'code' || this.ca !== aufgabe || this.cz !== antwort) return;
+      if (antwort === soll) { this.cf = 0; Sound.play('item'); this.cfertig(); return; } this.aufgabe(); this.cf = (this.cf || 0) + 1; if (this.cf % 4 === 0) { this.czu = Date.now() + 30000; clearTimeout(this.cw); this.cw = setTimeout(() => this.cur === 'code' && this.codeZeigen(), 30100); } Sound.play('hurt'); this.codeZeigen(this.cf % 4 ? 'Leider falsch.' : ''); const p = $('c-p'); p.classList.remove('falsch'); void p.offsetWidth; p.classList.add('falsch'); }, 320);
   },
   mitte() { // die Karte in der Mitte ist die gewählte: nur ihr Los-Schild pulsiert
     if (this.cur !== 'karte') return; const B = $('post'), m = B.getBoundingClientRect().left + B.clientWidth / 2, d = [...B.children].map(k => { const r = k.getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - m); }), i = d.indexOf(Math.min(...d)); [...B.children].forEach((k, n) => k.classList.toggle('mitte', n === i));
@@ -128,7 +143,13 @@ const UI = {
   hutBau() {
     const F = $('hutfig'); F.textContent = ''; for (const n of ['matti', 'piet']) { const b = document.createElement('button'); b.className = n === this.hw ? 'an' : ''; b.setAttribute('aria-label', NAMES[n]); const cv = mk(300, 340), c = cv.getContext('2d'), f = fr(n, 'hero'), s = Math.min(n === 'matti' ? .82 : .78, 284 / (f[2] * f[6])) * (figKey(n) === 'piet_batman' ? .9 : 1), li = f[4] * f[6] * s, br = f[2] * f[6] * s; c.translate(clamp(150, li + 8, Math.max(li + 8, 292 - br + li)), 14 + f[5] * f[6] * s); c.scale(s, s); this.held(c, n); b.append(cv); b.onclick = () => { Sound.play('ui'); this.hut(n); }; F.append(b); }
     this.schatz(); this.reiterBild(); const L = $('hutliste'), top = L.scrollTop; L.textContent = ''; for (const b of $('hutwahl').children) b.classList.toggle('an', (b.dataset.v === 'spez') === !!this.hs); if (this.hs) { this.plaetze(L); this.spezListe(L); L.scrollTop = top; return; } for (const h of OUTFITS) { const own = Save.d.hats.includes(h.id), b = document.createElement('button'); b.className = (this.frisch === h.id && Save.d.hat[this.hw] === h.id ? 'frisch ' : '') + (Save.d.hat[this.hw] === h.id ? 'an' : own ? 'mein' : '') + (own || Save.d.bank >= h.cost ? '' : ' arm'); const cv = mk(280, 300), c = cv.getContext('2d'), v = VOR[this.hw + '_' + h.id]; const z = Math.min(1.36, 272 / Math.max(...OUTFITS.map(o => VOR[this.hw + '_' + o.id][2]))), x = clamp(140 - v[4] * z, 4, Math.max(4, 276 - v[2] * z)); c.drawImage(IMG.vor, v[0], v[1], v[2], v[3], x, 10, v[2] * z, v[3] * z); b.append(cv, h.n); if (h.kraft) b.append(this.kraftBild(h.kraft)); if (!own) { const s = document.createElement('div'); s.className = 'st'; s.setAttribute('aria-label', `${h.cost} Sterne`); s.append(this.sternBild(48), tsd(h.cost)); b.append(s); } else if (Save.d.hat[this.hw] === h.id) b.append(this.marke('Angezogen')); else { const t = document.createElement('em'); t.className = 'tun'; t.textContent = 'Anziehen'; b.append(t); }
-      const wer = this.hw, an = () => loadFig(wer, h.id).then(() => { Save.d.hat[wer] = h.id; Save.put(); if (this.cur === 'hut') this.hut(); }).catch(() => { }); b.onclick = () => { if (own) { Sound.play('ui'); an(); } else this.kaufen(h, cv, (h.kraft || []).map(k => KRAFT[k][0]).join('\n'), () => { Save.d.hats.push(h.id); Save.put(); this.hut(); an(); }); }; L.append(b); } L.scrollTop = top;
+      const wer = this.hw, an = () => {
+        const d = Save.d, auftrag = this.anziehen[wer] = {};
+        loadFig(wer, h.id).then(() => {
+          if (d !== Save.d || auftrag !== this.anziehen[wer] || !d.hats.includes(h.id)) return;
+          d.hat[wer] = h.id; Save.put(); if (this.cur === 'hut') this.hut();
+        }).catch(() => { if (this.cur === 'hut' && auftrag === this.anziehen[wer]) this.hut(); });
+      }; b.onclick = () => { if (own) { Sound.play('ui'); an(); } else this.kaufen(h, cv, (h.kraft || []).map(k => KRAFT[k][0]).join('\n'), () => { Save.d.hats.push(h.id); Save.put(); this.hut(); an(); }); }; L.append(b); } L.scrollTop = top;
   },
   kraftBild(l) { // Abzeichen am Kostüm: ein Herz mehr, schneller und höher, Säbeltornado, Umhang zum Segeln
     const e = document.createElement('div'); e.className = 'kraft'; e.setAttribute('role', 'img'); e.setAttribute('aria-label', l.map(k => KRAFT[k][0]).join(', ')); for (const k of l) { if (k === 'herz') { const d = document.createElement('div'); d.innerHTML = '<b>+1</b>' + HERZ(1); e.append(d); } for (const n of KRAFT[k][1]) { const cv = mk(120, 120); put(cv.getContext('2d'), n, 60, 60, 0, 1.9); e.append(cv); } } return e;
@@ -138,8 +159,13 @@ const UI = {
   kaufen(w, bild, text, fertig) {
     const zuwenig = w.cost - Save.d.bank; if (zuwenig > 0) this.fehlt(zuwenig); else Sound.play('ui'); $('kauf').classList.toggle('arm', zuwenig > 0); $('k-ja').disabled = zuwenig > 0; const cv = $('k-b'), c = cv.getContext('2d'), s = Math.min(cv.width / bild.width, cv.height / bild.height); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.drawImage(bild, (cv.width - bild.width * s) / 2, (cv.height - bild.height * s) / 2, bild.width * s, bild.height * s);
     $('k-n').textContent = w.n; $('k-t').textContent = text; $('k-t').hidden = !text; $('k-p').textContent = zuwenig > 0 ? fehlen(zuwenig) : tsd(w.cost); $('k-p').prepend(this.sternBild(90)); $('k-p').setAttribute('aria-label', `${w.cost} Sterne`); const alt = [...$('hutliste').children].indexOf(document.activeElement);
-    $('k-ja').onclick = () => { if (Save.d.bank < w.cost) return; this.kaufZu(); Save.d.bank -= w.cost; this.frisch = w.id; Sound.play('item'); fertig(); $('hutliste').children[alt]?.focus({ preventScroll: true }); }; $('k-nein').onclick = () => { Sound.play('ui'); this.kaufZu(); $('hutliste').children[alt]?.focus({ preventScroll: true }); };
-    for (const e of $('hut').children) e.inert = e.id !== 'kauf'; $('kauf').hidden = false; if (document.body.classList.contains('tastatur')) $(zuwenig > 0 ? 'k-nein' : 'k-ja').focus();
+    const d = Save.d;
+    $('k-ja').onclick = () => {
+      if ($('kauf').hidden || this.cur !== 'hut' || d !== Save.d) return;
+      const gekauft = w.id === 'slot2' ? d.slot2 : [d.hats, d.weit, d.specials].some(l => l.includes(w.id));
+      if (gekauft || d.bank < w.cost) { this.kaufZu(); this.hut(); return; }
+      this.kaufZu(); Save.d.bank -= w.cost; this.frisch = w.id; Sound.play('item'); fertig(); $('hutliste').children[alt]?.focus({ preventScroll: true }); }; $('k-nein').onclick = () => { Sound.play('ui'); this.kaufZu(); $('hutliste').children[alt]?.focus({ preventScroll: true }); };
+    for (const e of $('hut').children) e.inert = e.id !== 'kauf'; $('kauf').hidden = false; if (document.body.classList.contains('tastatur')) this.start();
   },
   kaufZu() { for (const e of $('hut').children) e.inert = false; $('kauf').hidden = true; },
   plaetze(L) { // was ins Level mitkommt: eigene Kraft, ein gekauftes Extra, dazu ein Fund aus den Kisten
@@ -150,10 +176,10 @@ const UI = {
     const d = Save.d; if (d.spez[wer] === id) { d.spez[wer] = d.spez2[wer]; d.spez2[wer] = null; } else if (d.spez2[wer] === id) d.spez2[wer] = null; else if (!d.spez[wer]) d.spez[wer] = id; else if (!d.slot2) d.spez[wer] = id; else { if (d.spez2[wer]) d.spez[wer] = d.spez2[wer]; d.spez2[wer] = id; } Save.put(); this.hut();
   },
   spezListe(L) { // Extras: jeder der beiden nimmt ein gekauftes mit (zwei mit dem Zusatzplatz), gekaufte gehören beiden
-    if (!Save.d.slot2) { const w = { id: 'slot2', n: 'Zweiter Platz', t: 'Ab jetzt zwei Extras mitnehmen.', cost: 2800 }, b = document.createElement('button'), cv = mk(200, 200), c = cv.getContext('2d'), t = document.createElement('span'), p = document.createElement('small'), z = document.createElement('em'); b.className = 'spez' + (Save.d.bank >= w.cost ? '' : ' arm'); for (const [x, y, voll] of [[66, 74, 1], [134, 126, 0]]) { toon(c, [[el(x, y, 47), voll ? '#ffc928' : '#fff']], 7); if (voll) put(c, 'sp_magnet', x, y, 0, 1.25); else for (const q of [[x - 20, y, x + 20, y], [x, y - 20, x, y + 20]]) ln(c, '#2f9e54', 13, ...q); }
-      t.textContent = w.n; p.textContent = w.t; z.className = 'st'; z.setAttribute('aria-label', `${w.cost} Sterne`); z.append(this.sternBild(48), tsd(w.cost)); b.append(cv, t, p, z); b.onclick = () => this.kaufen(w, cv, 'Für Matti und Piet', () => { Save.d.slot2 = true; Save.put(); this.hut(); }); L.append(b); }
     const wer = this.hw; for (const s of [WEIT[wer], ...SPEZ]) { const immer = s === WEIT[wer], own = immer ? weit(wer) : Save.d.specials.includes(s.id), an = immer ? own : Save.d.spez[wer] === s.id || Save.d.spez2[wer] === s.id, b = document.createElement('button'); b.className = 'spez' + (this.frisch === s.id ? ' frisch' : '') + (an ? ' an' : own ? ' mein' : '') + (own || Save.d.bank >= s.cost ? '' : ' arm'); const cv = mk(200, 200), c = cv.getContext('2d'); put(c, 'sp_' + s.id, 100, 100, 0, 3.2); const t = document.createElement('span'), p = document.createElement('small'), z = document.createElement('em'); t.textContent = s.n; p.textContent = s.t; if (own && immer) z.hidden = true; else if (own) { z.textContent = an ? 'Ablegen' : 'Mitnehmen'; z.className = 'tun'; } else { z.className = 'st'; z.setAttribute('aria-label', `${s.cost} Sterne`); z.append(this.sternBild(48), tsd(s.cost)); } b.append(cv, t, p, z); if (an) b.append(this.marke(immer ? 'Für immer' : 'Kommt mit')); if (immer) b.classList.add('immer');
       b.onclick = () => { if (own && immer) Sound.play('ui'); else if (own) { Sound.play('ui'); this.einpacken(wer, s.id); } else this.kaufen(s, cv, s.t, () => { if (immer) Save.d.weit.push(s.id); else { Save.d.specials.push(s.id); this.einpacken(wer, s.id); return; } Save.put(); this.hut(); }); }; L.append(b); }
+    if (!Save.d.slot2) { const w = { id: 'slot2', n: 'Zweites Extra', t: 'Ab jetzt zwei Extras mitnehmen.', cost: 1200 }, b = document.createElement('button'), cv = mk(200, 200), c = cv.getContext('2d'), t = document.createElement('span'), p = document.createElement('small'), z = document.createElement('em'); b.className = 'spez' + (Save.d.bank >= w.cost ? '' : ' arm'); for (const [x, y, voll] of [[66, 74, 1], [134, 126, 0]]) { toon(c, [[el(x, y, 47), voll ? '#ffc928' : '#fff']], 7); if (voll) put(c, 'sp_magnet', x, y, 0, 1.25); else for (const q of [[x - 20, y, x + 20, y], [x, y - 20, x, y + 20]]) ln(c, '#2f9e54', 13, ...q); }
+      t.textContent = w.n; p.textContent = w.t; z.className = 'st'; z.setAttribute('aria-label', `${w.cost} Sterne`); z.append(this.sternBild(48), tsd(w.cost)); b.append(cv, t, p, z); b.onclick = () => this.kaufen(w, cv, 'Für Matti und Piet', () => { Save.d.slot2 = true; Save.put(); this.hut(); }); L.append(b); }
   },
   // ---------- Abwechselnd ----------
   dran(start) { // das Spiel wartet, bis der Nächste bereit ist
@@ -172,10 +198,27 @@ const UI = {
   story(pages, done, zurueck) { let i = -1; const cv = $('story').querySelector('canvas'); this.seite = n => { i += n; if (i < 0) { zurueck(); return; } if (i >= pages.length) { done(); return; } const p = pages[i], letzte = i === pages.length - 1; this.scene(cv, null, p.th, p.fn); $('st-t').textContent = p.t; $('st-w').firstChild.textContent = letzte ? (p.b || 'Los geht’s!') : 'Weiter'; $('st-x').hidden = letzte; }; this.ende_ = done; this.show('story'); this.seite(1); },
   intro(done, zurueck) {
     const big = (c, who, x, y, s, an, o) => { c.save(); c.translate(x, y); c.scale(s, s); drawActor(c, { who, x: 0, y: 0, f: 1, t: 1, ph: 0, m: 'foot', an, ...o }); c.restore(); }, gems = (c, x, y, r) => { for (let i = 0; i < 6; i++) { const a = -Math.PI * (.12 + i * .152), X = x + Math.cos(a) * r, Y = y + Math.sin(a) * r; glow(c, X, Y, 90, GEM[i][0], 1); put(c, 'gem', X, Y, i, .95); } };
-    Promise.all([useSets('a', 'm'), loadPosts(['ost', 'boss']), loadImg('captain', 'fig/captain.webp')]).then(() => this.story([{ th: 'ost', t: 'Sechs Sonnenkristalle bringen Licht in die ganze Welt. Matti und Piet passen gut auf sie auf.', fn: c => { gems(c, 480, 470, 300); big(c, 'matti', 410, 556, 2.3, 'idle'); big(c, 'piet', 590, 556, 2.3, 'idle', { f: -1 }); } }, { th: 'boss', t: 'Doch dann kommt Captain Grummel, die mürrischste Wolke der Welt – und klaut sie alle!', fn: c => { const m = IMG.captain; c.drawImage(m, 610 - m.width * .33, 80, m.width * .66, m.height * .66); [[90, 120], [250, 70], [70, 330], null, [170, 520], [330, 560]].forEach((q, i) => { if (!q) return; const [x, y] = q; /* den gelben hält er in der Faust */ glow(c, x, y, 90, GEM[i][0], 1); put(c, 'gem', x, y, i, .95); }); } }, { th: 'ost', t: 'Holt die Kristalle zurück! Aber passt auf seine Bande auf: Wolkenwisp, Donnerknuff und Wirbelwind.', fn: c => { big(c, 'matti', 430, 552, 2.1, 'run', { ph: .02, cv: .9 }); big(c, 'piet', 200, 552, 2.1, 'run', { ph: .42, cv: .9 }); gspr(c, 'tz', 840, 330, 1.85); gspr(c, 'wz', 610, 300, 2); gspr(c, 'kz', 790, 566, 2.3); } }], done, zurueck)).catch(done);
+    Promise.all([useSets('a', 'm', 'atl_8', 'kor_6'), loadPosts(['ost', 'boss']), loadImg('captain', 'fig/captain.webp')]).then(() => this.story([{ th: 'ost', t: 'Sechs Sonnenkristalle bringen Licht in die ganze Welt. Matti und Piet passen gut auf sie auf.', fn: c => { gems(c, 480, 470, 300); big(c, 'matti', 410, 556, 2.3, 'idle'); big(c, 'piet', 590, 556, 2.3, 'idle', { f: -1 }); } }, { th: 'boss', t: 'Doch dann kommt Captain Grummel, die mürrischste Wolke der Welt – und klaut sie alle!', fn: c => { const m = IMG.captain; c.drawImage(m, 610 - m.width * .33, 80, m.width * .66, m.height * .66); [[90, 120], [250, 70], [70, 330], null, [170, 520], [330, 560]].forEach((q, i) => { if (!q) return; const [x, y] = q; /* den gelben hält er in der Faust */ glow(c, x, y, 90, GEM[i][0], 1); put(c, 'gem', x, y, i, .95); }); } }, {
+      th: 'ost', t: 'Holt die Kristalle zurück! Wolkenwisp, Donnerknuff und Wirbelwind haben Verstärkung. Hopsi, Zapfi und Kiesel sind auch dabei!',
+      fn: c => {
+        big(c, 'matti', 303, 552, 1.94, 'run', { ph: .02, cv: .9 });
+        big(c, 'piet', 111, 552, 1.96, 'run', { ph: .42, cv: .9 });
+        gspr(c, 'wz', 162, 200, 1.6);
+        gspr(c, 'tz', 820, 233, 1.64);
+        gspr(c, 'kz', 495, 565, 1.87);
+        // Hopsi und Zapfi springen den Brüdern entgegen, Kiesel holt schon zum Wurf aus.
+        c.save(); c.translate(960, 0); c.scale(-1, 1);
+        gspr(c, 'wz_h2', 574, 229, 1.47);
+        gspr(c, 'wz_r1', 140, 470, 1.56);
+        put(c, 'krund', 140, 313, 1, .26);
+        put(c, 'krund', 140, 573, 1, .61);
+        gspr(c, 'wz_z6', 329, 344, 1.64);
+        c.restore();
+      }
+    }], done, zurueck)).catch(done);
   },
   ende(done) { const big = (c, who, x, y, s, an, o) => { c.save(); c.translate(x, y); c.scale(s, s); drawActor(c, { who, x: 0, y: 0, f: 1, t: 1, ph: 0, m: 'foot', an, ...o }); c.restore(); }; G.st = 'menu'; Promise.all([useSets('a', 'm'), loadPosts(['ende'])]).then(() => this.story([
-      { th: 'ende', t: 'Rums! Captain Grummel plumpst auf die Wolken. Alle sechs Sonnenkristalle kullern heraus, und überall auf der Welt wird es wieder hell.', fn: c => { drawBoss(c, { x: 480, y: 600, st: 'dizzy', pose: 'gd0', fr: 0, sz: 1.3 }, 1); for (let i = 0; i < 6; i++) { const x = 90 + i * 156, y = i > 1 && i < 4 ? 120 : 300 - (i % 5 ? 90 : 0); glow(c, x, y, 110, GEM[i][0], 1); put(c, 'gem', x, y, i, 1); } big(c, 'matti', 150, 556, 2, 'idle'); big(c, 'piet', 820, 556, 2, 'idle', { f: -1 }); } },
+      { th: 'ende', t: 'Rums! Captain Grummel plumpst auf die Wolken. Die sechs geretteten Sonnenkristalle leuchten zusammen und überall auf der Welt wird es wieder hell.', fn: c => { drawBoss(c, { x: 480, y: 600, st: 'dizzy', pose: 'gd0', fr: 0, sz: 1.3 }, 1); for (let i = 0; i < 6; i++) { const x = 90 + i * 156, y = i > 1 && i < 4 ? 120 : 300 - (i % 5 ? 90 : 0); glow(c, x, y, 110, GEM[i][0], 1); put(c, 'gem', x, y, i, 1); } big(c, 'matti', 150, 556, 2, 'idle'); big(c, 'piet', 820, 556, 2, 'idle', { f: -1 }); } },
       { th: 'ende', t: 'Da schnieft Captain Grummel: „Ich bin gar nicht böse. Ich war nur traurig, weil nie jemand mit mir spielen wollte.“', fn: c => { drawBoss(c, { x: 640, y: 590, st: '', pose: 'gw0', fr: 0, sz: 1.3, f: -1 }, 1); big(c, 'matti', 300, 556, 2, 'idle'); big(c, 'piet', 150, 556, 2, 'idle'); } },
       { th: 'ende', t: '„Dann spiel doch einfach mit uns!“, ruft Piet. Und Matti wirft ihm einen Stern zu. Da muss Grummel lachen – zum ersten Mal seit hundert Jahren.', fn: c => { drawBoss(c, { x: 560, y: 590, st: '', fr: 1, sz: 1.3 }, 1.2); big(c, 'piet', 170, 556, 2, 'idle'); big(c, 'matti', 845, 556, 2, 'throw', { f: -1 }); for (const [x, y, s] of [[745, 380, 1.9], [90, 150, 1.2], [860, 120, 1.3]]) { glow(c, x, y, 100, '#ffe14a', 1); put(c, 'star', x, y, 0, s); } } },
       { th: 'ende', b: 'Ende', t: 'Jetzt fliegen sie zu dritt um die Welt: Ostfriesland, Düsseldorf, Atlantik, Korsika, Lanzarote, Thailand. Und wer noch nicht alle Sterne und Geheimverstecke gefunden hat, reist einfach nochmal hin!', fn: c => { big(c, 'piet', 150, 480, 1.8, 'top'); big(c, 'matti', 815, 470, 1.8, 'top', { f: -1 }); drawBoss(c, { x: 480, y: 600, st: '', fr: 1, sz: 1.2 }, 1.4); for (let i = 0; i < 6; i++) put(c, 'gem', 100 + i * 152, 90 + (i % 2) * 30, i, .8); } }], done, done)).catch(done); },
@@ -213,16 +256,32 @@ const UI = {
     G.P.forEach((p, i) => { const v = Math.round(100 * (1 - clamp(p.dcd / KRAFTZEIT, 0, 1))); if (p.la === v) return; p.la = v; for (const e of [p.el?.parentNode, ...(this.btns || []).filter(b => b.k === 's' && b.p === i).map(b => b.e)]) if (e) { e.style.setProperty('--la', v); e.classList.toggle('laedt', v < 100); } });
   },
   prog() { const g = G.L.goalX < 1e8 ? G.L.goalX : G.L.bossX, p = Math.round(sat(G.P[0].x / g) * 200) / 2; if (p !== this.lp) { this.lp = p; $('weg').firstChild.style.width = `calc(${p}% - 4px)`; } },
-  boss(hp) { const b = $('bossleiste'); $('weg').hidden = true; b.hidden = hp <= 0; b.innerHTML = '<span>Captain Grummel</span>' + Array.from({ length: G.boss?.max || 5 }, (_, i) => `<i class="${i < hp ? 'v' : ''}"></i>`).join(''); },
+  boss(hp, weg = false) { const b = $('bossleiste'); $('weg').hidden = !weg; b.hidden = hp <= 0; b.innerHTML = '<span>Captain Grummel</span>' + Array.from({ length: G.boss?.max || 5 }, (_, i) => `<i class="${i < hp ? 'v' : ''}"></i>`).join(''); },
   hint(s, then) { clearTimeout(this.ht); $('tippt').textContent = s; $('tipp').classList.add('an'); this.ht = setTimeout(() => { $('tipp').classList.remove('an'); if (then) this.ht = setTimeout(then, 420); }, 1500 + s.length * 42); },
-  togglePause() { if (G.st !== 'play') return; if (this.cur === 'tk') return this.karteZu(); if (G.paused) { G.paused = false; Input.clear(); this.show(null); this.liegen(); } else { G.paused = true; Input.clear(); this.sw(); this.neuFrage(0); this.show('pause'); } },
+  togglePause() { if (G.st !== 'play') return; if (this.cur === 'dran') return this.dranLos(); if (this.cur === 'tk') return this.karteZu(); if (G.paused) { G.paused = false; Input.clear(); this.show(null); this.liegen(); } else { G.paused = true; Input.clear(); this.sw(); this.neuFrage(0); this.show('pause'); } },
   neuFrage(n) { this.nf = n; this.nz = performance.now(); const b = $('p-neu'); b.classList.toggle('rot', !!n); b.querySelector('b').textContent = n ? 'Wirklich?' : 'Neu starten'; clearTimeout(this.nt); if (n) this.nt = setTimeout(() => this.neuFrage(0), 3000); },
   sw() { for (const [i, k] of [['s-mus', 'music'], ['s-sfx', 'sfx'], ['o-mus', 'music'], ['o-sfx', 'sfx']]) { $(i).classList.toggle('an', Save.d[k]); $(i).setAttribute('aria-pressed', Save.d[k]); $(i).innerHTML = (k === 'music' ? BILD.note : BILD.laut) + (k === 'music' ? 'Musik ' : 'Geräusche ') + (Save.d[k] ? 'an' : 'aus'); } $('b-mus').classList.toggle('aus', !Save.d.music); $('b-sfx').classList.toggle('aus', !Save.d.sfx); $('b-ton').classList.toggle('stumm', !Save.d.music && !Save.d.sfx); $('b-ton').setAttribute('aria-pressed', Save.d.music || Save.d.sfx); $('b-mus').setAttribute('aria-pressed', Save.d.music); $('b-sfx').setAttribute('aria-pressed', Save.d.sfx); },
   // ---------- Touch-Tasten ----------
   keys() {
-    const T = $('tasten'), w = innerWidth, h = innerHeight; T.textContent = ''; this.btns = []; const add = (p, k, x, y, r, ic) => { const e = document.createElement('div'); e.className = `tb ${k} p${p}`; e.style.cssText = `left:${x - r}px;top:${y - r}px;width:${2 * r}px;height:${2 * r}px`; e.innerHTML = SVGS[ic || k]; T.append(e); this.btns.push({ p, k, x, y, r, e }); }; const hero = i => G.P[i]?.who || Save.d.hero;
-    if (!Save.d.two) { const b = clamp(h * .105, 40, 56), y = h - b - 18; add(0, 'l', b + 14, y, b); add(0, 'r', b * 3 + 26, y, b); const J = b * 1.28, d = b * .74, dy = h - d - 10, jy = dy - d - J - 10; add(0, 'd', w - J - 14, dy, d); add(0, 'j', w - J - 14, jy, J); add(0, 's', w - J * 2 - b - 26, jy + J * .55, b * .92, hero(0)); }
-    else for (let i = 0; i < 2; i++) { const b = Math.min(w * .052, 50), x0 = i * w / 2, ww = w / 2, d = b * .66, yd = h - d - 10, yj = yd - d - b - 8, y = yj + b * .7; add(i, 'l', x0 + b + 10, y, b); add(i, 'r', x0 + b * 3 + 18, y, b); add(i, 'd', x0 + ww - b - 12, yd, d); add(i, 's', x0 + ww - b * 3 - 24, y, b * .9, hero(i)); add(i, 'j', x0 + ww - b - 12, yj, b); }
+    const T = $('tasten'), w = innerWidth, h = innerHeight; T.textContent = ''; this.btns = []; const add = (p, k, x, y, r, ic) => { const e = document.createElement('div'); e.className = `tb ${k} p${p}`; e.style.cssText = `left:${x - r}px;top:${y - r}px;width:${2 * r}px;height:${2 * r}px`; e.innerHTML = SVGS[ic || k]; T.append(e); this.btns.push({ p, k, x, y, r, e }); }; const hero = i => G.P[i]?.who || Save.d.hero, hoch = h > w * 1.05;
+    // Tablet quer. Die Standlinie liegt bei 73 % der Höhe. Die Tasten bleiben
+    // darunter und lassen unten Platz für den Home-Indikator, auch mit Safari-Leiste.
+    if (w >= 960 && h >= 540 && w > h && document.body.classList.contains('touch')) {
+      const n = Save.d.two ? 2 : 1, feld = w / n;
+      const b = clamp((h * .27 - 32) / 3.42, 34, Math.min(56, feld * .09));
+      const unten = h - 24, y = unten - 1.52 * b;
+      for (let i = 0; i < n; i++) {
+        const x = i * feld + 22, rechts = (i + 1) * feld - 22 - b * 1.12;
+        add(i, 'l', x + b, y, b);
+        add(i, 'r', x + 3 * b + 12, y, b);
+        add(i, 'd', rechts - 1.35 * b, unten - .70 * b, .70 * b);
+        add(i, 's', rechts - 2.95 * b, unten - 2.19 * b, .94 * b, hero(i));
+        add(i, 'j', rechts, unten - 2.30 * b, 1.12 * b);
+      }
+      return;
+    }
+    if (!Save.d.two) { const b = hoch ? Math.min(w * .115, 50) : clamp(h * .105, 40, 56), y = hoch ? h - Math.max(92, h * .15) : h - b - 18; add(0, 'l', b + 14, y, b); add(0, 'r', b * 3 + 26, y, b); const J = b * 1.28, d = b * .74, dy = h - d - (hoch ? 26 : 10), jy = dy - d - J - 10; add(0, 'd', w - J - 14, dy, d); add(0, 'j', w - J - 14, jy, J); hoch ? add(0, 's', w - J * 1.75 - 14, jy - J * 1.9, b * .95, hero(0)) : add(0, 's', w - J * 2 - b - 26, jy + J * .55, b * .92, hero(0)); }
+    else for (let i = 0; i < 2; i++) { const b = hoch ? Math.min(w * .1, 44) : Math.min(w * .052, 50), x0 = hoch ? 0 : i * w / 2, ww = hoch ? w : w / 2, d = b * .66, yd = h - d - 10 - (hoch && !i ? b * 3.4 + 26 : 0), yj = yd - d - b - 8, y = yj + b * .7; add(i, 'l', x0 + b + 10, y, b); add(i, 'r', x0 + b * 3 + 18, y, b); add(i, 'd', x0 + ww - b - 12, yd, d); add(i, 's', x0 + ww - b * 3 - 24, y, b * .9, hero(i)); add(i, 'j', x0 + ww - b - 12, yj, b); }
   },
   knopf(q) { let best = null, bd = 1e9; for (const b of this.btns) { if (G.bonus?.dive && b.k === 's') continue; const d = Math.hypot(q.x - b.x, q.y - b.y) - b.r; if (d < (b.k === 'd' ? 62 : 26) && d < bd) { bd = d; best = b; } } return best; },
   liegen() { this.touchCalc(); for (const q of Input.touch) q.j = q.s = 0; for (const q of Input.ttipp) q.j = q.s = 0; },      // Finger, die beim Weiterspielen schon auf ◀ ▶ ▼ liegen, zählen sofort
@@ -234,16 +293,48 @@ window.UI = UI;
   const T = $('tasten'), P = UI.ptr, up = e => { P.delete(e.pointerId); UI.touchCalc(); }; T.addEventListener('pointerdown', e => { e.preventDefault(); Sound.unlock(); const q = { x: e.clientX, y: e.clientY }, b = UI.knopf(q); P.set(e.pointerId, q); UI.touchCalc(); if (b) Input.neu[b.p][b.k] = 1; else if (!Save.d.two && q.x > innerWidth * .45) Input.neu[0].j = 1; }); T.addEventListener('pointermove', e => { const q = P.get(e.pointerId); if (q) { q.x = e.clientX; q.y = e.clientY; UI.touchCalc(); } }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) addEventListener(n, up);
   const rest = e => { if (P.size <= e.touches.length) return; const da = new Set(); for (const t of e.touches) { let k = null, m = 1e9; for (const [i, q] of P) { const d = Math.hypot(q.x - t.clientX, q.y - t.clientY); if (!da.has(i) && d < m) { m = d; k = i; } } da.add(k); } for (const i of [...P.keys()]) if (!da.has(i)) P.delete(i); UI.touchCalc(); }; for (const n of ['touchstart', 'touchend', 'touchcancel']) addEventListener(n, rest, { passive: true });      // verlorene „Finger weg“-Meldungen: nur Finger behalten, die wirklich noch aufliegen
   const tch = () => document.body.classList.add('touch'); if (matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0) tch(); addEventListener('touchstart', () => { tch(); Sound.unlock(); }, { passive: true }); for (const n of ['pointerdown', 'pointerup', 'touchend']) addEventListener(n, () => Sound.unlock()); addEventListener('click', () => Sound.unlock()); for (const n of ['gesturestart', 'dblclick', 'contextmenu']) document.addEventListener(n, e => e.preventDefault()); $('tasten').addEventListener('touchmove', e => e.preventDefault(), { passive: false });
-  addEventListener('storage', e => { if (e.key === Save.key && G.st !== 'play') { Save.load(); if (['karte', 'wahl', 'hut'].includes(UI.cur)) UI[UI.cur](); } });      // zweites Fenster: dessen Spielstand übernehmen
+  addEventListener('storage', e => { if (e.key === Save.key && G.st !== 'play') { if (UI.cur === 'hut') UI.kaufZu(); Save.load(); if (['karte', 'wahl', 'hut'].includes(UI.cur)) UI[UI.cur](); } });      // zweites Fenster: dessen Spielstand übernehmen
   addEventListener('resize', () => { if (G.st === 'play' || G.paused) UI.keys(); if (UI.cur === 'wahl') UI.wahl(); });
-  let los = -1e9; const druck = (id, f) => { const b = $(id); b.addEventListener('pointerup', e => { if (e.pointerType === 'mouse' || b.disabled) return; los = performance.now(); f(); }); b.onclick = f; };      // wirkt beim Loslassen: liegen andere Finger auf, meldet der Browser keinen Klick
-  document.addEventListener('click', e => { if (e.isTrusted && performance.now() - los < 450) { e.stopPropagation(); e.preventDefault(); } }, true);      // der Klick danach darf nicht den Knopf treffen, der jetzt an derselben Stelle liegt
+  let los = -1e9;
+  // Nur den vom letzten Loslassen erzeugten Folge-Klick unterdrücken.
+  document.addEventListener('pointerdown', () => { los = -1e9; clearTimeout(UI.kartenRuecklauf); }, true);
+  const druck = (id, f) => { const b = $(id); b.addEventListener('pointerup', e => { if (e.pointerType === 'mouse' || b.disabled) return; los = performance.now(); f(); }); b.onclick = f; };      // wirkt beim Loslassen: liegen andere Finger auf, meldet der Browser keinen Klick
+  document.addEventListener('click', e => { if (e.isTrusted && e.detail && performance.now() - los < 450) { e.stopPropagation(); e.preventDefault(); } }, true);      // der Klick danach darf nicht den Knopf treffen, der jetzt an derselben Stelle liegt
   document.addEventListener('pointerup', e => { const b = e.pointerType === 'touch' && !e.isPrimary && document.elementFromPoint(e.clientX, e.clientY)?.closest('.bild.an button'); if (!b || b.disabled || b.id === 'tk-go' || !b.contains(e.target)) return; los = performance.now(); b.click(); });      // zweiter Finger in den Menüs, während der erste noch auf einer Taste liegt
   druck('tk-go', () => UI.karteZu());
   const on = (id, f) => { $(id).onclick = () => { Sound.unlock(); Sound.play('ui'); f(); }; };
-  on('b-play', () => { const n = UI.menu; $('b-play').classList.add('wart'); n.then(() => { UI.vonKarte = false; UI.wahl(); }).catch(() => { UI.menu = loadMenu(); return UI.menu.then(() => { UI.vonKarte = false; UI.wahl(); }).catch(() => { $('l-t').textContent = 'Matti & Piet'; $('l-p').textContent = 'Kein Internet?'; UI.show('lade'); setTimeout(() => UI.show('title'), 2200); }); }).finally(() => $('b-play').classList.remove('wart')); }); on('h-matti', () => { Save.d.hero = 'matti'; UI.wahlSet(); }); on('h-piet', () => { Save.d.hero = 'piet'; UI.wahlSet(); }); for (const b of $('u-two').children) b.onclick = () => { Sound.play('ui'); Save.d.two = b.dataset.v === '1'; Save.d.wechsel = b.dataset.v === '2'; UI.wahlSet(); }; for (const s of document.querySelectorAll('.stufe')) for (const b of s.querySelectorAll('button')) b.onclick = () => { const w = s.dataset.wer, n = GRADE.length; Sound.play('ui'); Save.d.grade[w] = (Save.d.grade[w] + +b.dataset.d + n) % n; Save.put(); UI.gradSet(w); };
+  on('b-play', async () => {
+    const seit = UI.seit, aktiv = () => UI.cur === 'title' && UI.seit === seit;
+    const knopf = $('b-play');
+    if (!aktiv() || knopf.classList.contains('wart')) return;
+    knopf.classList.add('wart'); // UI.show entfernt die Markierung beim Verlassen des Titels.
+    try {
+      await UI.menu;
+    } catch {
+      if (!aktiv()) return;
+      try {
+        UI.menu = loadMenu();
+        await UI.menu;
+      } catch {
+        if (!aktiv()) return;
+        $('l-i').hidden = true; $('l-b').style.width = '0%';
+        $('l-t').textContent = 'Matti & Piet'; $('l-p').textContent = 'Menü konnte nicht geladen werden. Internet prüfen und erneut versuchen.';
+        UI.show('lade'); const ladeSeit = UI.seit;
+        setTimeout(() => { if (UI.cur === 'lade' && UI.seit === ladeSeit) UI.show('title'); }, 2600);
+        return;
+      }
+    }
+    if (aktiv()) { UI.vonKarte = false; UI.wahl(); }
+  }); on('h-matti', () => { Save.d.hero = 'matti'; UI.wahlSet(); }); on('h-piet', () => { Save.d.hero = 'piet'; UI.wahlSet(); }); for (const b of $('u-two').children) b.onclick = () => { Sound.play('ui'); Save.d.two = b.dataset.v === '1'; Save.d.wechsel = b.dataset.v === '2'; UI.wahlSet(); }; for (const s of document.querySelectorAll('.stufe')) for (const b of s.querySelectorAll('button')) b.onclick = () => { const w = s.dataset.wer, n = GRADE.length; Sound.play('ui'); Save.d.grade[w] = (Save.d.grade[w] + +b.dataset.d + n) % n; Save.put(); UI.gradSet(w); };
   on('b-hs', () => UI.punkte()); on('b-einst', () => UI.einst()); on('o-weg', () => UI.loeschen()); on('b-ton', () => { const an = !(Save.d.music || Save.d.sfx); Save.d.music = Save.d.sfx = an; Save.put(); Sound.setVol(); UI.sw(); });
-  on('b-los', () => { if (!Save.d.intro) UI.intro(() => { Save.d.intro = true; Save.put(); UI.karte(); }, () => UI.wahl()); else UI.karte(); }); on('b-wer', () => { UI.vonKarte = true; UI.wahl(); }); for (const [k, von] of [['b-hut', 'karte'], ['b-schrank', 'wahl'], ['e-kauf', 'erg']]) on(k, () => (von !== 'erg' || UI.ergTipp()) && loadImg('vor', 'fig/vorschau.webp').then(() => { UI.vonHut = von; UI.hut(von === 'erg' ? G.P[0].who : Save.d.hero); }).catch(() => { })); for (const i of ['b-wahlz', 'b-kartz', 'b-hutz', 'st-z', 'b-hsz', 'b-einz', 'b-codez']) $(i).onclick = () => { Sound.unlock(); UI.back(); };
+  on('b-los', () => { if (!Save.d.intro) UI.intro(() => { Save.d.intro = true; Save.put(); UI.karte(); }, () => UI.wahl()); else UI.karte(); }); on('b-wer', () => { UI.vonKarte = true; UI.wahl(); }); for (const [k, von] of [['b-hut', 'karte'], ['b-schrank', 'wahl'], ['e-kauf', 'erg']]) on(k, () => {
+    if (von === 'erg' && !UI.ergTipp()) return;
+    const seit = UI.seit;
+    loadImg('vor', 'fig/vorschau.webp').then(() => {
+      if (UI.cur !== von || UI.seit !== seit) return;
+      UI.vonHut = von; UI.hut(von === 'erg' ? G.P[0].who : Save.d.hero);
+    }).catch(() => { });
+  }); for (const i of ['b-wahlz', 'b-kartz', 'b-hutz', 'st-z', 'b-hsz', 'b-einz', 'b-codez']) $(i).onclick = () => { Sound.unlock(); UI.back(); };
   on('st-w', () => UI.seite(1)); on('st-x', () => UI.ende_()); on('a-w', () => UI.karte()); on('a-n', () => UI.load(G.id)); for (const b of $('hutwahl').children) b.onclick = () => { Sound.play('ui'); UI.hs = b.dataset.v === 'spez'; $('hutliste').scrollTop = 0; UI.hut(); }; on('b-frei', () => UI.code());
   addEventListener('keydown', e => { if (UI.cur === 'code' && !e.repeat) /^\d$/.test(e.key) ? UI.ziffer(e.key) : e.key === 'Backspace' && UI.ziffer('<'); });
   const tg = k => { Save.d[k] = !Save.d[k]; Save.put(); Sound.setVol(); UI.sw(); }; on('b-mus', () => tg('music')); on('b-sfx', () => tg('sfx')); for (const i of ['s-mus', 'o-mus']) on(i, () => tg('music')); for (const i of ['s-sfx', 'o-sfx']) on(i, () => tg('sfx')); on('b-dran', () => UI.dranLos()); druck('b-pause', () => { Sound.unlock(); Sound.play('ui'); UI.togglePause(); }); on('p-go', () => UI.togglePause()); on('p-neu', () => { if (!UI.nf) { UI.neuFrage(1); return; } if (performance.now() - UI.nz < 500) return;      // Doppeltipp zählt nicht als Bestätigung
@@ -253,5 +344,20 @@ window.UI = UI;
   // Zurück-Taste am Handy: ein Menü zurück statt die Seite zu verlassen
   addEventListener('popstate', () => { if (UI.cur === 'title') { history.back(); return; } UI.back(); if (UI.cur !== 'title') UI.merken(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && G.st === 'play' && !G.paused) UI.togglePause(); });
-  Save.heil(); UI.sw(); resize(); $('l-t').textContent = 'Matti & Piet'; $('l-p').textContent = ''; UI.show('lade'); Promise.all([UI.titleLoad(), document.fonts?.load('italic 800 30px "Barlow Condensed"').catch(() => { })]).then(() => { UI.show('title'); requestAnimationFrame(frame); }).catch(() => { $('l-t').textContent = 'Bild fehlt'; $('l-p').textContent = 'Das Titelbild konnte nicht geladen werden. Bitte die Seite neu laden.'; UI.show('lade'); });
+  Save.heil(); UI.sw(); resize();
+  UI.cur = 'startbild';
+  // Ein fehlgeschlagener Vorabruf darf den Hinweis nicht vorzeitig schließen.
+  const hoch = portrait, vorab = UI.titleLoad().catch(() => { });
+  startsignal.then(async () => {
+    if (hoch === portrait) await vorab;
+    // Bei einer Drehung während des Ladens auf das jetzt passende Titelbild warten.
+    let lage;
+    do { lage = portrait; await UI.titleLoad(); } while (lage !== portrait);
+    if (UI.cur === 'startbild') { UI.show('title'); UI.titleDraw(0); }
+    requestAnimationFrame(frame);
+  }).catch(() => {
+    $('l-t').textContent = 'Bild fehlt';
+    $('l-p').textContent = 'Das Titelbild konnte nicht geladen werden. Bitte die Seite neu laden.';
+    UI.show('lade');
+  }).finally(() => $('startbild')?.remove());
 }

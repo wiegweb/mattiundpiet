@@ -1,21 +1,77 @@
-# Übergabe · Matti & Piet, Zweig `korsika`
+# Übergabe · Matti & Piet
 
-Der Zweig `korsika` enthält den großen Umbau vom 27.12. Live ist weiterhin `main`. Zusammengeführt wird erst nach Freigabe durch den Besitzer.
+GitHub Pages veröffentlicht [das Spiel](https://wiegweb.github.io/mattiundpiet/) aus `main`.
+
+Der [Abnahmebericht](ABNAHME.md) fasst die Änderungen an Spielphysik, Weltgestaltung und Bedienung zusammen. Das Spiel ist für iPad-Querformat ausgelegt. Das Startbild in `bg/querformat.webp` ist anhand der gezeigten Vorlage neu erstellt. `index.html` zeigt es sofort und lädt das Spiel parallel.
 
 ## Start und Prüfung
 
-Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123/ öffnen. In der Konsole lädt `UI.load('kor')` ein Level, `UI.load('kor',1)` das Bonuslevel dazu (ost, dus, atl, kor, lan, tha, boss). Nach jeder Änderung die Kennung hinter `?v=` in index.html überall erhöhen und zuletzt `python3 offline.py` ausführen. `python3 -B tests/korsika.py` prüft Freischaltung, Levelstarts, Eingaben, Luft, Haupt- und Tauchstrecke.
+Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123/ öffnen. Die Konsole lädt mit `UI.load('kor')` die Hauptstrecke und mit `UI.load('kor',1)` den Bonus. Die Level heißen `ost`, `dus`, `atl`, `kor`, `lan`, `tha` und `boss`.
 
-## Stand
+- `python3 -B tests/abnahme.py` prüft den Start, gespeicherte Spielstände, Shop, 28 Levelvarianten, Sterne, Fundkisten, Aufhängungen, Zapfis Ziel, Koop und die Tauchroute.
+- `python3 -B tests/atlantik.py` prüft unter anderem die Extras, die Sichtbarkeit der Stege, Zapfi, den Sprung vom Pickup zur Wache, beide Bunkerwege, die Stranddächer und die Jetski-Fahrt.
+- `python3 -B tests/korsika.py` prüft Freischaltung, Eingaben, Rutschen, Wasserlinie, Kiesel, Hauptstrecke, Luftvorrat, Treffer und Rückkehr aus dem Tauchbonus. Alle Tests verwenden Python mit Playwright und Chromium.
+- `python3 -B tests/wege.py` prüft die Monsterkarten im Koop, die gezeichneten Plattformen, die beiden Lichträtsel, Tiere, Fähren, Skatepark und sechs Spielweisen auf drei Bonusstrecken. Geprüft werden auch die gemeinsame Ringserie und die Rückkehr aus dem Bonus.
+- `python3 -B tests/drachen.py` vergleicht den sicheren Überflug mit den Wegen zu den Ringen und zur Teetasse. Ab Schwer folgt ein Sinkflug unter der hohen Wolke.
+- `python3 -B tests/kletterwege.py` prüft die drei zusätzlichen Wege auf Korsika mit beiden Kindern auf allen vier Stufen.
+- `python3 -B tests/physik.py` prüft stehende und bewegte Plattformen, späte Sprünge und das Durchfallen bei fünf Schrittweiten.
+- `python3 -B tests/grummel.py` prüft beide Kämpfe, den Phasenwechsel, Spielwechsel, Koop und die vier Schwierigkeitsstufen.
+- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `fahrt4`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
 
-- **Alle Level** sind länger und haben eine hohe Stelle mit Aufzug, Schwingseil, Schaukel oder Klippe (`weg.js`). `b.neu(...)` in `levels.js` fügt Abschnitte ein und verschiebt die festen Fahnen mit.
-- **Kristall** steht auf einer bewachten Empore. Turbo-Sprint und Croc-Wurf laden drei Sekunden (`KRAFTZEIT`). Für 2800 Sterne gibt es einen zweiten Platz für Extras (`Save.d.slot2`, `spez2`). Bonuslevel starten nur noch über ihr Versteck im Level.
-- **Atlantik**: Düne mit Holzsteg, Rettungswache, Strand mit Chichi-Verkäufer, zweiter Wasserteil mit Jetski (`jet: 1` an der Zone). Es gibt keine rollenden Wellen: Die Dünung des Wassers (`sea(Länge, Höhe)`) ist selbst die Welle, mit Schaumkronen ab Höhe 55.
-- **Korsika** ist gemalt. Panoramen `bg/kor1` bis `kor4`, Kulissenwald `kor2_1`, Bodentexturen `t_granit`, `t_grau`, `t_kalk`, `t_ksand`, `t_kfels`, Bögen `fig/p_kor*.webp`. `korsika.js` malt jedes Bodenstück einmal und behält es als Bild (`malen`). Die Bepflanzung entsteht aus den Listen `GRUEN` je Landschaft. Kollision und Strecke kommen unverändert aus `bauen`.
-- Einzelne Felsen und die Brücke sind gemalte Bilder: `felsbild` verschiebt sie spaltenweise, bis die Oberkante auf der Lauflinie liegt. `PROFIL` enthält die gemessenen Oberkanten und muss nach jedem Neupacken der Bögen neu gemessen werden. Das Meer liegt überall auf Höhe `NN`.
-- Jeder Ort hat seine Felsform (`form`): Palombaggia flache Kuppeln, Aufstieg rotbraunes Massiv, Bavella Türme, Solenzara runde Flusssteine, Porto-Vecchio Schiefer, Bonifacio Kalk, Santa Giulia Riesenblöcke. Große Wahrzeichen stehen in `pflanzen` (`nah`). Panoramen `kor5` (Bucht) und `kor6` (Bonifacio). Das Bonusportal `E.spalte` öffnet sich mit ↓ im Becken von Santa Giulia. In der Tauchgrotte malt `decke` den Fels rund um die Luftkammer.
-- **Tauchen**: 20 Bilder je Bruder (`tm0`–`tm19`, `tp0`–`tp19`), Zuordnung über `haltung`, Bezugspunkt ist die Kopfmitte. Acht Sekunden Luft, 2,5 Sekunden zum Füllen. Muränen (`art: 'mur'`) schnappen im festen Takt.
+## Gemeinsame Spielwelt
 
-## Stil
+- `ufer.js` zeichnet die Übergänge zwischen Bodenarten, die Felswände an Schluchten und die auslaufenden Ufer. Die Sprungkante bleibt an der Kollisionsgrenze. `world.js` mischt überlappende Texturen beim Vorberechnen der Bodenstücke. `game.js` zeichnet die Ränder an den Lücken. Die gemalten Granitstücke auf Korsika haben zusätzliche Übergänge in `korsika.js`.
+- Hohe Wege und Schaukeln stehen in `weg.js`. Die Methode `b.neu(...)` in `levels.js` fügt Abschnitte ein und verschiebt die festen Fahnen mit. Die Sichtprüfung der Kristallempore berücksichtigt ihre volle Breite. `tragwerk` zeichnet die Aufhängungen für Schaukeln und Aufzüge. Zweige, Seilwicklungen und Knoten müssen in jeder Pendelphase übereinstimmen.
+- Turbo-Sprint und Croc-Wurf laden drei Sekunden (`KRAFTZEIT`). „Zweites Extra“ steht für 1.200 Sterne am Ende der Extras (`Save.d.slot2`, `spez2`). Bonuslevel erreicht man im Spiel über ihr Versteck.
 
-Gemalte Comicbilder mit dicker dunkelblauer Kontur (#191e3f), weicher Zellschattierung und Licht von links oben. Keine Fotos, kein 3D, keine Pixelgrafik. Neue Dinge kommen als Bild in den Bogen ihres Levels (`props.js`, `useSets`), nicht als gezeichneter Code. Echte Fotos gehören weder ins Repository noch zu einer Bild-KI.
+## Verfolgung, Hochwege und Verstecke
+
+- In `bonus.js` setzt `sprungsterne` nach der Probefahrt drei feste Flugbahnen mit eigenen Ringen. Nur diese zählen zur Serie. Der letzte Treffer gibt dem Team zehn zusätzliche Sterne. Die normale Ringwertung bleibt erhalten. Bei neuen Bonusfahrten die Markierungen mit beiden Geschwindigkeiten prüfen.
+- Bonus und Hauptstrecke haben getrennte Uhren, Ausrüstung und Wartezeiten. Beim Ergänzen von Fähigkeiten auch `bonusRein`, `bonusNeu` und `bonusRaus` prüfen.
+- In `game.js` erlaubt `dachteil` den nahtlosen Wechsel zwischen zusammenhängenden Dachteilen. Springt Matti beim automatischen Abbremsen, nimmt er den Schwung mit und behält seinen Salto.
+
+- Die erste Arena in `levels.js` gibt nach der Flucht den Weg frei. `feinde.js` hält die verbleibenden Herzen je Arena fest. Die zweite beginnt mit vollen Herzen. Bei Änderungen auch Wechselspiel, Fahnen und den gleichzeitigen Sprung beider Kinder auf einen Stern prüfen.
+- In `korsika.js` tragen die mit `granit` markierten Plattformen den oberen Weg. `sims` zeichnet Stege oder Granit an der realen Schräge. Die untere Route bleibt durchgängig. Die Kamera zeigt die Berge ohne mitgezogene Wolken.
+- In `versteck.js` aktivieren beide Kinder gemeinsam die Lichter im Leuchtturm und in der Grotte. `bonus.js` prüft, wer tatsächlich im Versteck steht. Die Aufgaben sind auch allein lösbar.
+- Die Geschwindigkeit des Skateboards steht in `stepRide`. Der Hafen nutzt gezielte Absprünge, der Bonus zusätzlich die automatische Probefahrt für die Sternspuren. `bildbreite` in `world.js` dient der Bildauswahl beim Laden und Zeichnen.
+
+## Atlantik
+
+- Auf dem Campingplatz gibt es zwei Zapfis mit getrennten Baumgruppen (`e.gebiet` in `pinien.js`). Jeder braucht zwei Treffer. Nach der Landung bleiben 1,85 Sekunden für den Gegensprung. Die vorderen Pinien bleiben blickdicht. Zwischen den Gruppen führen drei Schaukeln und zwei bewegliche Holzplattformen durch die Bäume. Die erste Fahne steht hinter dem Van von Anne und Martin.
+- Der obere Bunkergang führt geradeaus weiter. Zuerst die Dose vor dem Bunker holen. Am Bodenpfeil mit ↓ ins Untergeschoss steigen und unter „Psssst!“ wieder ↓ drücken. Ohne Farbe zeigt die Luke zusätzlich das Spraydosensymbol. `versteck.js` verwaltet den Schacht und die Geheimklappe getrennt.
+- Vom Pickup führt ein Sprung nach links zu den Sternen auf der Rettungswache. Am Strand beim Stern vor dem ersten Windzelt springen und rechts halten. Die Sprungflächen der sieben Schirme und fünf Windzelte stehen in `STRANDDACH` in `weg.js`. Das Jetski startet am Ufer mit einer Speicherboje in der ruhigen Bucht. Die Geschwindigkeit steht in `stepRide` in `game.js`. Der Grundwert fürs Surfbrett an der Atlantikküste liegt bei 550, der fürs Jetski bei 835.
+
+## Korsika
+
+- `bauen` in `korsika.js` erzeugt Strecke und Kollisionen. `tritt` zeichnet die hellen begehbaren Kanten. Die Brücke liegt früh im Aufstieg. `k.loch` ist der Mittelpunkt des Kanonenlochs. Der Sprung durch das Felsenfenster löst den Lichtkranz aus.
+- `E.rotte` und `E.echse` flüchten bei Annäherung. `E.kiesel` fixiert beim Ausholen sein Ziel, wirft einen Stein (`E.wurfstein`) und geht hinter dem Granit in Deckung.
+- `Korsika.rutschen` verbindet zwölf Abfahrten in neun Abschnitten über die Beckenkanten hinweg. Drei Wasserfälle bleiben freie Sprünge ins tiefe Becken. An vier Rinnenenden trägt der Schwung bis zum ersten Flussstein. Die Wasserhöhe für Stürze steht in `g.see`. `imWasser` unterdrückt Sand und Schatten im Wasser.
+- Die runden Fluss- und Küstensteine in `rundstein` folgen der begehbaren Kontur. Bei den übrigen gemalten Felsen und der Brücke legt `felsbild` die Oberkante auf die Lauflinie. Nach dem Neupacken der Bildbögen die gemessenen Konturen in `PROFIL` prüfen.
+- Der Zugang zum Tauchgang liegt am flach abfallenden Strand von Santa Giulia. Am Felsen mit ↓ in die Blasen tauchen oder für die Hauptroute auf die trockene Stufe springen. `tauchen.js` steuert den Flossenschlag, das Gleiten und die Trefferbereiche. Acht Sekunden Luft, 2,5 Sekunden zum Füllen. Muränen schnellen bei Annäherung aus Felslöchern. Ein ungeschützter Treffer kostet ein halbes Herz und bis zu drei Sterne aus dem laufenden Tauchgang.
+
+## Grafik
+
+Gemalte Comicbilder mit dunkelblauer Kontur (#191e3f), weicher Zellschattierung und Licht von links oben. Die Bildbögen sind in `props.js` und `useSets` zugeordnet. Übergänge, Äste und fließendes Wasser werden am tatsächlichen Verlauf der Spielwelt im Canvas gezeichnet. Echte Fotos gehören weder ins Repository noch zu einer Bild-KI.
+
+## Weiterarbeit mit Claude
+
+Stand `fahrt4`. Der [Spieltest](ABNAHME.md) enthält Messwerte für die Tempomessung, den Feuerstern und die Lotusblüten. In `bonus.js` setzt der Streckenbau die drei Arten von `fahrziel`. Jede Aufgabe lässt sich einmal pro Fahrt gemeinsam erfüllen. Beim Ändern der Strecke die Höhe des Feuersterns von der tatsächlichen Basis des zweiten Geysirs aus messen. Auf einem echten iPad im Querformat prüfen, ob Kinder die Pfeile, den Salto und den Sinkflug ohne Erklärung verstehen. Die bisherigen Versuche liefen in Chromium mit simulierten Eingaben.
+
+### Rollen und Prüfziele
+
+Die Namen bezeichnen frühere Prüfaufträge. Claude kann die Rollen je nach Aufgabe bündeln. Zuerst die betroffenen Spielabschnitte prüfen, dann die Änderung einbauen und unabhängig gegenprüfen.
+
+| Rolle | Auftrag |
+|---|---|
+| Spielleitung | Prioritäten setzen, widersprüchliche Befunde klären und den Stand vor der Veröffentlichung prüfen. |
+| Leveldesign (`astra_leveldesign`, `leveltest`) | Für jede Reise und die Gewitterburg einen eigenen Höhepunkt, einen verständlichen Hauptweg und lohnende Nebenwege prüfen. Bonuszugänge auch ohne Extras testen. |
+| Spielmechanik (`astra_mechanik`, `spieltest`) | Fähigkeiten, Gegner, Grummel, Koop und faire Belohnungen prüfen. Erreichbare Sterne mit den Shoppreisen vergleichen. |
+| Physik (`physiktest`, `kritik_plattform`) | Sprungweiten, Trägheit, Landungen, Kollisionen und bewegte Plattformen mit beiden Figuren bei mehreren Bildraten prüfen. |
+| Spielgefühl (`astra_fluss`, `rhythmus`) | Leerlauf, Wiederholungen, Kameraführung und Wirkung von Tempo, Treffern und Belohnungen beurteilen. |
+| Entdecken (`entdecker`, `kritik_bonus`) | Verstecke, Überraschungen und Wiederspielwert prüfen. Beim Rückweg Ausrüstung, Herzen und Sterne vergleichen. |
+| Einstieg (`erstspieler`) | Nur den sichtbaren Hinweisen folgen und protokollieren, wo Kinder raten müssen. Auch langsames Spielen und Dauertippen ausprobieren. |
+| Grafikleitung (`art_director`, `artneu`) | Konturen, Licht, Perspektive und Größenverhältnisse vergleichen. Aufträge für Landschaft, 2D-Grafik, Animation und Bedienoberfläche ableiten. |
+| Umgebung und Animation | Standflächen, Übergänge, Tiefenwirkung und Bewegungsabläufe im Spiel prüfen. Störende Überdeckungen und unpassende Grafiken korrigieren. |
+| Abnahme (`abnahme_physik`, `abnahme_grafik`, `abnahme_bedienung`) | Geänderte Stellen unabhängig nachspielen. Touch, Koop, Spielstände, Offline-Update und Geräteleistung prüfen. |
+
+Für jeden Befund Welt, Ort, Figur, Schwierigkeit, Eingabe, sichtbare Folge und Gegenprobe festhalten. Spielspaß, Abwechslung, Überraschung, faire Herausforderung, Logik und Kreativität getrennt beurteilen. Automatisierte Tests können die Machbarkeit belegen. Für Aussagen über den erlebten Spielspaß braucht es zusätzlich Rückmeldungen von Spielern.

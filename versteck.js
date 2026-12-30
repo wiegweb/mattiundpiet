@@ -11,18 +11,21 @@ Object.assign(Bau.prototype, {
   // Bunkerkeller: Luke im Boden, darunter drei Etagen; das Tor steht ganz unten
   keller() {
     const X = this.x, y = this.y, v = this.hohl('keller', 600, y + 886, () => y), O = y + 24, L = [430, 124]; Object.assign(v, { yo: y, haus: this.ents.filter(e => e.type === 'bunker').pop(), luke: { x: X + L[0], w: L[1] }, }); const o = (x0, x1) => this.plats.push({ x: X + x0, y, w: x1 - x0, kind: 'unsichtbar', haut: v });
+    // Die obere Ebene ist durchgängig. Über der abgenutzten Bohle kann man hinuntersteigen.
+    this.plats.push(v.schacht={ x:X+292, y:y-191, w:194, kind:'unsichtbar' });
     o(-22, L[0]); o(L[0] + L[1], 622); this.plats.push(v.klappe = { x: X + L[0] - 6, y, w: L[1] + 12, kind: 'unsichtbar', haut: v });
     for (const [q, a, b] of [[295, 248, 350], [583, 478, 588]]) { this.rein(v, -10, O + q, a + 10, 'unsichtbar').rein(v, b, O + q, 610 - b, 'unsichtbar'); v.decken.push([X, X + a, O + q + 18], [X + b, X + 600, O + q + 18]); }
     v.decken.push([X, X + L[0], y + 26], [X + L[0] + L[1], X + 600, y + 26]);
     this.rein(v, 392, O + 145, 190, 'holz').rein(v, 204, O + 440, 190, 'holz').rein(v, 392, O + 730, 190, 'holz');
-    this.wink([X + 492, y - 204], [X + 492, y - 138], [X + 492, y - 72]);
-    return this.drinsterne(v, [492, y + 70], [492, y + 120], [410, O + 245], [330, O + 245], [299, O + 330], [299, O + 385], [380, O + 535], [450, O + 535], [533, O + 620], [533, O + 675], [440, O + 815], [370, O + 815], [300, O + 815]).tor(v, 130, y + 886, [X + 660, y]);
+    return this.drinsterne(v, [492, y + 70], [492, y + 120], [410, O + 245], [330, O + 245], [299, O + 330], [299, O + 385], [380, O + 535], [450, O + 535], [533, O + 620], [533, O + 675], [440, O + 815], [370, O + 815], [300, O + 815]).tor(v, 130, y + 886, [X + 660, y-191]);
   },
   // Lagune mit Wasserfall: Felsen stehen im Becken, oben geht es von Säule zu Säule, unten watet man durch das Wasser in die Höhle
   wasserfall() {
     const y = this.y, T = 300, W = 710, G0 = this.x; this.y = y + T; this._p(W - 10, () => this.y); const v = this.hohl('hoehle', 800, y + T, () => y, { yo: y }), X = v.x0; Object.assign(v, { fall: X - 84, g0: G0, yw: y + T - 42 }); v.decken.push([X, X + 800, y + 26]); this.plats.push({ x: X - 4, y, w: 826, kind: 'unsichtbar', haut: v });
     v.felsen = [[82, 146, 2, 0], [226, -4, 0, 0], [474, -4, 1, 0], [350, 226, 3, .4]].map(([x, h, n, ph]) => ({ x: G0 + x, y: y + h, n, ph }));      // Mitte, Oberkante, Bild, Takt der Schaumringe
     for (const f of v.felsen) { const w = [140, 140, 112, 92][f.n]; this.plats.push({ x: f.x - w / 2, y: f.y, w, kind: 'unsichtbar' }); }
+    // Zwei Glühwürmchen unter der Höhlendecke, hoch genug für einen Sprung.
+    v.lichter = [195, 484].map((dx,i) => ({x:X+dx,y:v.yu-182,phase:i*Math.PI}));
     this.wink([G0 + 82, y + 78], [G0 + 350, y + 156], [G0 + 520, y + 214]);
     return this.drinsterne(v, [60, y + 240], [130, y + 240], [200, y + 240], [270, y + 240], [340, y + 215], [410, y + 200], [480, y + 215], [550, y + 240]).tor(v, 690, y + T, [X + 860, y]);
   },
@@ -33,13 +36,22 @@ Object.assign(Bau.prototype, {
     const o = (x, w, y0, sl) => this.plats.push({ x: X + x, y: y0, w, kind: 'unsichtbar', haut: v, sl }); o(-4, 164, R + 164 * k, -k); o(160, 142, R); o(488, 142, R); o(630, 166, R, k);
     for (const [x, h, w] of [[150, 140, 160], [470, 270, 160], [170, 395, 160], [420, 510, 130]]) h === 270 || h === 510 ? this.rein(v, x + (w - 120) / 2, v.yu - h, 120, 'broesel') : this.rein(v, x, v.yu - h, w, 'basalt');
     this.wink([X + 395, R - 96], [X + 395, R + 10], [X + 395, R + 116], [X + 395, R + 210]);
-    return this.drinsterne(v, [395, R + 280], [395, R + 346], [395, R + 412], [395, R + 478], [400, R + 544], [470, v.yu - 60], [540, v.yu - 60], [600, v.yu - 60]).tor(v, 660, v.yu, [X + 1230, y]);
+    // Die tiefste Stelle bleibt begehbar. Der Sternbogen weist zurück zur Grotte im linken Sims.
+    return this.drinsterne(v, [395, R + 280], [395, R + 346], [395, R + 412], [395, R + 478],
+      [395, R + 544], [470, v.yu - 60], [540, v.yu - 60], [600, v.yu - 60],
+      [524, R + 321], [445, R + 290], [365, R + 316], [330, R + 375])
+      .tor(v, 230, v.yu - 140, [X + 1230, y]);
   },
   // Leuchtturm: durch die offene Tür springen, dann innen Absatz für Absatz hinauf ins Lampenzimmer
   leuchtturm(dx) {
     const c = this.x + dx, y = this.y, v = { art: 'turm', x0: c - 200, x1: c + 200, c, yu: y, yo: y - 960, a: 1, decken: [] }; this.verst.push(v);
     for (const [x, h, o] of [[45, 134], [230, 264], [130, 394, { ax: 66, ay: 0, T: 4.6 }], [205, 524]]) this.rein(v, x - (o ? 5 : 0), y - h, 130, 'holz', o); this.rein(v, 84, y - 654, 232, 'unsichtbar');
-    this.wink([c, y - 104], [c, y - 170]);
+    // Der Schalter fährt direkt mit dem Brett. Ein Sprung quer durch den
+    // Leuchtturm reicht nicht aus, zum Einschalten muss man wirklich landen.
+    v.lichter = this.plats.filter(q=>q.nur===v && q.kind==='holz' && (q.T || q.y===y-134))
+      .map(brett=>({brett}));
+    // Beim Vorbeilaufen bleibt der Stern über der Tür als Sprunghinweis stehen.
+    this.wink([c, y - 170]);
     return this.drinsterne(v, [110, y - 190], [285, y - 320], [122, y - 450], [270, y - 580]).tor(v, 200, y - 654, [c + 260, y]);
   },
   // Riesenwolke: von unten durch die kleine Öffnung hineinspringen
@@ -71,8 +83,13 @@ function versteckSchritt(dt) {
       }
     }
     v.a = lerp(v.a, da ? 0 : 1, 1 - Math.exp(-(da ? 11 : 6) * dt)); if (da && !v.da) { v.da = 1; Sound.play('trick'); Sound.play('item'); const p = G.P.find(q => q.innen === v); pop(p.x, p.y - 150, 'Geheimversteck!', '#8ff0ff', 34); }
-    if (v.luke && !v.offen) for (const p of G.P) if (p.on === v.klappe && v.haus && v.haus.mal < .9 && p.pad.d) { if (!(v.zu > G.t)) { v.zu = G.t + 2; Sound.play('hurt'); pop(v.luke.x + 62, v.yo - 150, 'Zu! Erst sprühen!', '#fff', 30); } } else if (p.on === v.klappe && (p.pad.d && (Math.abs(p.vx) < 170 || p.slide < .15) || p.st)) { v.offen = 1; v.klappe.gone = 1; p.on = null; p.gr = false; p.vx *= .15; p.st = 0; p.slide = 0; Sound.play('crate'); Sound.play('check'); shake(5); burst(v.luke.x + 62, v.yo, 18, ['#ffe14a', '#fff', '#ffb01f'], { k: 'star', v: 340 }); }
-    if (v.luke && !v.offen && v.haus.a < .4 && Math.random() < dt * 9) part({ x: v.luke.x + rand(6, v.luke.w - 6), y: v.yo - 8, vy: rand(-90, -30), l: .8, r: rand(3, 5), c: '#ffe14a', k: 'star' });
+    if(v.schacht) for(const p of G.P) {
+      if(p.on===v.schacht && p.pad.d && p.x>v.x0+370 && p.x<v.x0+470) {
+        p.gr=false; p.on=null; p.y+=10; p.vx=0; p.drop=.22;
+        Sound.play('land');
+      }
+    }
+    if (v.luke && !v.offen) for (const p of G.P) if (p.on === v.klappe && v.haus && v.haus.mal < .9 && p.pad.d) { if (!(v.zu > G.t)) { v.zu = G.t + 2; Sound.play('hurt'); pop(v.luke.x + 62, v.yo - 150, 'Erst sprühen!', '#fff', 30, 1.8, 'dose'); } } else if (p.on === v.klappe && (p.pad.d && (Math.abs(p.vx) < 170 || p.slide < .15) || p.st)) { v.offen = 1; v.klappe.gone = 1; p.on = null; p.gr = false; p.vx *= .15; p.st = 0; p.slide = 0; Sound.play('crate'); Sound.play('check'); shake(5); burst(v.luke.x + 62, v.yo, 18, ['#ffe14a', '#fff', '#ffb01f'], { k: 'star', v: 340 }); }
     if (v.art === 'vulkan' && Math.random() < dt * 16) { const X = (v.x0 + v.x1) / 2, n = Math.random() < .2; part({ x: X + rand(-70, 70), y: v.rand + rand(20, 120), vx: rand(-16, 16), vy: rand(-170, -80), l: rand(.8, 1.7), r: n ? rand(9, 15) : rand(4, 7), c: n ? '#e8dfe6' : pick(['#ffe14a', '#fff', '#8ff0ff', '#ffb0e0']), k: n ? 'puff' : 'star' }); }
     if (v.fall && Math.random() < dt * 7) { const h = rand(260, 400); part({ x: v.fall + rand(-80, 50), y: v.yw - 6, vx: rand(-150, 60), vy: -h, g: 900, l: h / 450, r: rand(3, 6), c: pick(['#fff', '#bdf3ff', '#5fd9f0']), k: 'spray' }); }
   }
@@ -119,7 +136,29 @@ function versteckMitte(c, t) {
     if (v.art === 'keller') {
       if (a > .015) { c.globalAlpha = a; c.fillStyle = '#3f3f78'; c.fillRect(v.luke.x, v.yo + 1, v.luke.w, 30); put(c, 'vkeller', v.x0, v.yo + 24); const R = new Path2D(); R.moveTo(v.x0 - 8, v.yo + 26); R.lineTo(v.x0 - 8, v.yo + 929); R.lineTo(v.x1 + 8, v.yo + 929); R.lineTo(v.x1 + 8, v.yo + 26); c.lineJoin = 'round'; for (const [w, q] of [[28, INK], [19, '#8e8cc4'], [7, '#a9a7dc']]) { c.lineWidth = w; c.strokeStyle = q; c.stroke(R); }      // Betonwand rundum
         for (const s of [0, 1]) ln(c, INK, 4, v.luke.x + s * v.luke.w, v.yo + 2, v.luke.x + s * v.luke.w, v.yo + 26); c.globalAlpha = 1; }
-      const X = v.luke.x + v.luke.w / 2; c.globalAlpha = sat(1.1 - v.haus.a * 1.1); if (v.haus.a > .97); else if (v.offen) put(c, 'luke', X, v.yo + 6, 1); else { glow(c, X, v.yo - 10, 100, '#ffd23e', .5 + .25 * Math.sin(t * 4)); put(c, 'luke', X, v.yo + 6); const y = v.yo - 62 + Math.sin(t * 5) * 7; toon(c, [[pa(`M${X - 13} ${y - 26} H${X + 13} V${y - 4} H${X + 28} L${X} ${y + 24} L${X - 28} ${y - 4} H${X - 13}Z`), '#ffc928']], 5); } c.globalAlpha = 1;
+      if (v.haus.a < .99) {
+        // Der Hinweis im Obergeschoss ist erst beim Betreten des Bunkers sichtbar.
+        c.save(); c.globalAlpha=1-v.haus.a;
+        c.translate(v.x0+421,v.yo-191);
+        toon(c,[[rr(-64,-4,128,14,4),'#957d70']],2.5);
+        ln(c,'#f3d9a1',3,-57,0,56,0);
+        ln(c,'#ffc471',4,-12,-44,0,-31,12,-44);
+        c.restore();
+        const X = v.luke.x + v.luke.w/2;
+        c.save(); c.globalAlpha = 1-v.haus.a;
+        if (v.offen) put(c,'luke',X,v.yo+6,1);
+        else {
+          c.globalAlpha *= .56; put(c,'luke',X,v.yo+7);
+          c.globalAlpha = .9*(1-v.haus.a);
+          c.translate(X-165,v.yo-90); c.rotate(-.16);
+          c.font='italic 800 43px "Barlow Condensed", sans-serif';
+          c.lineJoin='round'; c.lineWidth=7; c.strokeStyle=INK; c.strokeText('Psssst!',0,0);
+          c.fillStyle='#ffce5b'; c.fillText('Psssst!',0,0);
+          const p=pa('M96 -14 Q137 -11 145 59 M124 45 L146 62 L156 38');
+          for(const [w,col] of [[11,INK],[5,'#ffce5b']]){c.lineWidth=w;c.strokeStyle=col;c.stroke(p);}
+        }
+        c.restore();
+      }
     }
     if (v.art === 'hoehle' && a > .015) { c.globalAlpha = a; put(c, 'vhoehle', v.x0, v.yo); hoehlenfall(c, v.x0, v.yo, t); c.globalAlpha = 1; }
     if (v.fall) for (const f of v.felsen) { put(c, 'vsaeule', f.x, f.y, f.n); put(c, 'vring', f.x, v.yw + 2, Math.floor(t * 2.6 + f.ph * 4) % 4, [1, 1, .84, .7][f.n]); }
@@ -134,7 +173,7 @@ function versteckGlitzern(c, t) {
 }
 // Kamera schaut an den Öffnungen ein Stück nach unten
 function versteckBlick() {
-  const p = G.P.find(q => !q.bub && !q.ko) || G.P[0], k = 1; for (const v of G.L.verst) { if (p.innen || !v.top || p.x < v.x0 - 560 || p.x > v.x1) continue;
+  const p = G.P.find(q => !q.bub && !q.ko) || G.P[0], k = portrait ? .6 : 1; for (const v of G.L.verst) { if (p.innen || !v.top || p.x < v.x0 - 560 || p.x > v.x1) continue;
     if (v.art === 'vulkan' && p.x > v.x0 + 60 && p.x < v.x1 - 200 && p.y < v.rand + 90) return 130 * k; if (v.fall && p.x > v.g0 - 120 && p.x < v.x0 + 60 && p.y < v.yo + 60) return 120 * k; if (v.offen && Math.abs(p.x - v.luke.x - 62) < 190 && p.y < v.yo + 20) return 130 * k; }
   return 0;
 }
@@ -145,4 +184,75 @@ function versteckVorn(c, t) { // das Wasser fällt vor den Figuren herunter
     for (const p of G.P) if (!p.bub && imBecken(p.x, p.y)) put(c, 'vring', p.x, v.yw + 2, Math.floor(t * (Math.abs(p.vx) > 60 ? 9 : 3)) % 4, .52);
     for (const oben of [1, 0]) { c.save(); c.beginPath(); c.rect(v.g0 - 20, v.yw - 60, 740, oben ? 58 : 0); if (!oben) c.rect(v.g0 - 20, v.yw - 2, 740, 200); else c.globalAlpha = v.a; c.clip(); put(c, 'vbecken', v.g0, v.yw); c.restore(); } for (const [q, b, d] of [['rgba(20,120,170,.55)', 3, 3], ['rgba(255,255,255,.9)', 3.4, 0]]) { c.strokeStyle = q; c.lineWidth = b; c.lineCap = 'round'; c.beginPath(); for (let x = 74; x <= 630; x += 8) c.lineTo(v.g0 + x, v.yw + d + Math.sin(x * .035 + t * 2.4) * 2.2 + Math.sin(x * .09 - t * 1.7) * 1.1); c.stroke(); }      // gewellte Wasserlinie; steht jemand in der Höhle, ist die Mauer nur noch eine Schwelle
   }
+}
+
+// Der Schaltzustand gehört dem Versteck und bleibt beim Verlassen erhalten.
+// Im Koop kann jeder der beiden ein Licht wecken.
+function lichtOrt(l,t) {
+  const b=l.brett;
+  if (b) return [b.x+b.w/2,b.y-8];
+  const a=2.2*t+l.phase;
+  return [l.x+Math.sin(a)*31,l.y+Math.cos(a*1.5)*22];
+}
+function lichtProbe(e) {
+  const v=e.nur;
+  if (v.hell) return true;
+  const turm=v.art==='turm';
+  for (const p of G.P) {
+    if (p.ko || p.bub || p.innen!==v) continue;
+    for (const l of v.lichter) {
+      if (l.an) continue;
+      const [x,y]=lichtOrt(l,G.t);
+      if (turm ? !p.gr || p.on!==l.brett : Math.hypot(p.x-x,p.y-55-y)>57) continue;
+      l.an=true;
+      burst(x,y,10,['#fff9ce','#fecc45','#7dffdc'],{k:'star',v:130});
+      v.hell=v.lichter.every(a=>a.an);
+      Sound.play(v.hell?'check':'item');
+      if (v.hell) {
+        burst(e.x,e.y-74,18,FARBEN,{k:'star',v:170});
+        return true;
+      }
+    }
+    if (p.y<e.y+165 && Math.abs(p.x-e.x)<120 && !(v.erinnert>G.t)) {
+      v.erinnert=G.t+5;
+      pop(e.x,e.y-148,turm?'Auf die Lichtbretter!':'Fang die Glühwürmchen!','#fff2a1',27);
+    }
+  }
+  return false;
+}
+function lichtBild(c,e,t) {
+  const v=e.nur;
+  c.save();
+  for (const l of v.lichter) {
+    const [x,y]=lichtOrt(l,t);
+    if (l.brett) {
+      const col=l.an?'#84ffd1':'#ffce44';
+      glow(c,x,y,70,col,.55+.25*Math.sin(t*5));
+      toon(c,[[rr(x-43,y+1,86,10,5),l.an?'#2ba385':'#c1792b'],
+              [rr(x-37,y-3,74,8,4),col]],2.6);
+      if (!l.an) {
+        const h=y-21+4*Math.sin(t*5);
+        ln(c,INK,9,x-10,h-8,x,h,x+10,h-8);
+        ln(c,'#fff8a0',4.5,x-10,h-8,x,h,x+10,h-8);
+      }
+    } else if (!l.an) {
+      glow(c,x,y,82,'#e1fd6a',.6+.2*Math.cos(t*6));
+      const a=.65+.5*Math.sin(20*t);
+      toon(c,[[el(x-11,y-8,8,14,-a),'#9dfff3'],[el(x+11,y-8,8,14,a),'#cbfff4'],
+              [el(x,y+5,11,13),'#ffdf40'],[el(x,y-7,8),'#264064']],2.4);
+      c.fillStyle='#fffee3'; dot(c,x-3,y+4,4);
+    }
+  }
+  if (!v.hell) {
+    const x=e.x,y=e.y-62;
+    toon(c,[[rr(x-58,y-56,116,118,53),'#44506a'],[rr(x-46,y-44,92,106,42),'#202640'],
+            [rr(x-65,y+52,130,13,5),'#d09345']],3.5);
+    v.lichter.forEach((l,i)=>{
+      const X=x+(i?20:-20);
+      toon(c,[[el(X,y,17),'#ffc565'],[el(X,y,13),l.an?'#74ffce':'#485479']],2.5);
+      if(l.an){glow(c,X,y,40,'#76ffc1',.8);c.fillStyle='#fff';dot(c,X-3,y-3,5);}
+    });
+  }
+  c.restore();
+  return v.hell;
 }

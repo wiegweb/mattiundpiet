@@ -3,17 +3,17 @@ const cvs = $('game'), ctx = cvs.getContext('2d', { alpha: false });
 const SIZE = { matti: 1.05, piet: .9 };          // Matti ist zwei Jahre älter und etwas größer
 const NAMES = { matti: 'Matti', piet: 'Piet' };
 const G = { st: 'title', t: 0, L: null, P: [], parts: [], pops: [], shots: [], cam: { x: 0, y: 0, sh: 0 }, zoom: 1, stars: 0, items: [0, 0, 0], time: 0, paused: false, bgA: null, bgB: null, bgT: 1 };
-let W = 1, HH = 1, VW = 1280, VH = 720, S = 1, GL = .8, cap = 1080;
+let W = 1, HH = 1, VW = 1280, VH = 720, S = 1, GL = .8, portrait = false, cap = 1080;
 
 function resize() {
-  const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, 3), hoch = h > w * 1.05; document.body.classList.toggle('hoch', hoch); if (hoch && G.st === 'play' && !G.paused) UI.togglePause();      // gespielt wird nur im Querformat, sonst bittet #dreh ums Drehen
+  const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, 3); portrait = h > w * 1.05; document.body.classList.toggle('hoch', portrait);
   const k = Math.min(dpr, cap / Math.min(w, h), Math.sqrt(2.2e6 / (w * h))); W = cvs.width = Math.round(w * k); HH = cvs.height = Math.round(h * k); view();
   const want = clamp(W / VW, .8, 1.6); if (want / RS > 1.12 || want / RS < .5) { RS = want; chunks.clear(); }
   if (G.zone && ['play', 'win', 'aus'].includes(G.st)) render(0);          // das Verstellen der Größe leert das Bild, auch in der Pause
 }
 function view() { // Ausschnitt der Welt; beim Fahren etwas weiter weg
   if (G.bonus?.dive) { S = Math.min(HH / 760, W / 560); VW = W / S; VH = HH / S; return; }
-  VH = (innerHeight < 500 ? 610 : 720) * G.zoom; VW = VH * W / HH; if (VW < 900 * G.zoom) { VW = 900 * G.zoom; VH = VW * HH / W; } GL = innerHeight < 500 ? .74 : .79; if (document.body.classList.contains('touch') && G.st !== 'title') GL -= innerHeight >= 500 ? .06 : Save.d.two ? .1 : 0;      // Platz für die Tasten
+  if (portrait) { VW = 580 * G.zoom; VH = VW * HH / W; GL = .56; } else { VH = (innerHeight < 500 ? 610 : 720) * G.zoom; VW = VH * W / HH; if (VW < 900 * G.zoom) { VW = 900 * G.zoom; VH = VW * HH / W; } GL = innerHeight < 500 ? .74 : .79; if (document.body.classList.contains('touch') && G.st !== 'title') GL -= innerHeight >= 500 ? .06 : Save.d.two ? .1 : 0; }      // Platz für die Tasten
   S = W / VW;
 }
 addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(() => dispatchEvent(new Event('resize')), 300));
@@ -21,11 +21,11 @@ addEventListener('resize', resize); addEventListener('orientationchange', () => 
 // ---------- Partikel ----------
 function part(o) { if (G.parts.length > 420) G.parts.shift(); G.parts.push({ vx: 0, vy: 0, g: 0, t: 0, l: .6, r: 5, c: '#fff', k: 'dot', a: 0, w: 0, ...o }); }
 const burst = (x, y, n, cols, o = {}) => { for (let i = 0; i < n; i++) { const a = rand(0, TAU), v = rand(.3, 1) * (o.v || 260); part({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (o.up || 0), g: o.g ?? 500, l: rand(.4, .9) * (o.l || 1), r: rand(3, 7) * (o.s || 1), c: pick(cols), k: o.k || 'star', w: rand(-9, 9), a: rand(0, 6) }); } };
-const dust = (x, y, n = 4, d = 0) => { if (imBecken(x, y)) return; const m = G.L.M[clamp(Math.round(x / ST), 0, G.L.M.length - 1)], col = { grass: '#c9e8a0', mud: '#d9cbb2', sand: '#ffeec2', asche: '#8d9098', steg: '#e0c49a', lava: '#8a8284', bogen: '#ffe9ff', cloud: '#ffffff', sea: '#ffffff' }[G.L.raw(x) - y > 24 ? 'steg' : m] || '#dcd9d6'; n = Math.ceil(n * .6); if (m === 'sea') { for (let i = 0; i < n; i++) part({ x: x + rand(-20, 20), y: y - 4, vx: rand(-130, 130) - d * 90, vy: rand(-280, -120), g: 900, l: .5, r: rand(4, 7), c: G.L.lavasee ? '#ffd25e' : '#fff', k: 'spray' }); return; } for (let i = 0; i < n; i++) part({ x: x + rand(-10, 10), y: y - rand(0, 6), vx: rand(-50, 50) - d * 90, vy: rand(-70, -10), g: -40, l: rand(.3, .6), r: rand(5, 11), c: col, k: 'puff', land: m !== 'sea' }); };
+const dust = (x, y, n = 4, d = 0) => { if (imBecken(x, y) || G.L.kor && Korsika.imWasser(x,y+7)) return; const m = G.L.M[clamp(Math.round(x / ST), 0, G.L.M.length - 1)], col = { grass: '#c9e8a0', mud: '#d9cbb2', sand: '#ffeec2', asche: '#8d9098', steg: '#e0c49a', lava: '#8a8284', bogen: '#ffe9ff', cloud: '#ffffff', sea: '#ffffff' }[G.L.raw(x) - y > 24 ? 'steg' : m] || '#dcd9d6'; n = Math.ceil(n * .6); if (m === 'sea') { for (let i = 0; i < n; i++) part({ x: x + rand(-20, 20), y: y - 4, vx: rand(-130, 130) - d * 90, vy: rand(-280, -120), g: 900, l: .5, r: rand(4, 7), c: G.L.lavasee ? '#ffd25e' : '#fff', k: 'spray' }); return; } for (let i = 0; i < n; i++) part({ x: x + rand(-10, 10), y: y - rand(0, 6), vx: rand(-50, 50) - d * 90, vy: rand(-70, -10), g: -40, l: rand(.3, .6), r: rand(5, 11), c: col, k: 'puff', land: m !== 'sea' }); };
 // Untergrund an der Stelle x → gemalte Fontäne dazu
 const fahneArt = x => { const L = G.L; if (L.isSea(x)) return L.lavasee ? 'lavag' : 'gischt'; if (L.raw(x) === Infinity) return null; return { grass: 'grasw', sand: 'sandw', asche: 'aschw' }[L.M[clamp(Math.round(x / ST), 0, L.M.length - 1)]] || null; };
 const platsch = (x, y, art, r = .8) => { if (art) part({ x, y, art, r, k: 'platsch', l: .42, v: Math.floor(Math.random() * 4) }); };
-const pop = (x, y, s, c = '#ffd23e', z = 30, l = 0) => G.pops.push({ x, y, s, c, z, l, t: 0 });
+const pop = (x, y, s, c = '#ffd23e', z = 30, l = 0, icon = null) => G.pops.push({ x, y, s, c, z, l, icon, t: 0 });
 const shake = v => { G.cam.sh = Math.max(G.cam.sh, v); };
 const puffR = p => { const u = p.t / p.l; return p.k === 'spray' ? p.r * (1 - u * .6) : p.r * (.7 + u * 1.2) * Math.min(1, (1 - u) * 2.2); };
 const heiss = q => q.length === 7 && parseInt(q.slice(1, 3), 16) > 190 && parseInt(q.slice(5), 16) < 150;   // Lavatropfen statt Wassertropfen
@@ -33,7 +33,7 @@ const heiss = q => q.length === 7 && parseInt(q.slice(1, 3), 16) > 190 && parseI
 const TON = ['#ffffff', '#cfeaa2', '#ffdf9c', '#dcbf9a', '#9da0aa', '#8a90a8', '#cdd6ee', '#ffe184', '#9a96c6'].map(hex), tonC = {}, ton = q => tonC[q] ??= TON.map((t, i) => [hex(q.length < 7 ? '#' + [...q.slice(1)].map(z => z + z).join('') : q).reduce((a, w, k) => a + (w - t[k]) ** 2, 0), i]).sort((a, b) => a[0] - b[0])[0][1];
 const TROPF = [2.7, 2.45, 2.45];      // Flugrichtung der gemalten Tropfen: der Kopf zeigt nach links unten
 // Gras, Erde und Sand gibt es nur über festem Boden
-const ueberWasser = p => G.L.isSea(p.x) || (p.k === 'gras' && G.L.raw(p.x) === Infinity);
+const ueberWasser = p => G.L.isSea(p.x) || (G.L.kor && Korsika.imWasser(p.x,p.y)) || (p.k === 'gras' && G.L.raw(p.x) === Infinity);
 function flug(c, p) { // gemalte Tropfen, Körner, Grasbüschel
   c.globalAlpha = Math.min(1, (1 - p.t / p.l) * 4);
   if (p.k === 'gras') put(c, 'grasf', p.x, p.y, p.v, p.r, 1, p.a); else if (p.k === 'korn') put(c, p.asche ? 'akorn' : 'korn', p.x, p.y, p.v, p.r, 1, p.a);
@@ -63,7 +63,7 @@ function drawParts(c, dt) {
 const HPM = p => GR(p.who).herz + ORDER.filter(k => Save.d.done[k]).length / 2 + (kraft(p.who, 'herz') ? 1 : 0);
 const zuFuss = p => ['foot', 'boss'].includes(p.mode), kann = (p, k) => !G.bonus && zuFuss(p) && kraft(p.who, k), extra = (p, id) => zuFuss(p) && hat(p, id);      // auf Brett, Tier und Drachen sind Kostümkräfte und Sprung-Extras aus
 const flott = p => kann(p, 'flink') || kann(p, 'sprung') ? 1.15 : 1, hoch = p => Math.sqrt(kann(p, 'sprung') ? 1.5 : kann(p, 'hops') ? 1.2 : flott(p));      // Ninja, Superheld und Batman: Tempo und Sprunghöhe
-const ZAEH = new Set(['wisp', 'knuff', 'spuck', 'hover', 'flitz', 'wirbel', 'wache', 'rumpel', 'hopsi', 'kuller', 'bolt', 'kugel', 'woge', 'bombs']);      // Gegner und Geschosse: laufen beim Ninja 15 % langsamer (eigene Uhr G.ft)
+const ZAEH = new Set(['zapfi', 'kiesel', 'wurfstein', 'wisp', 'knuff', 'spuck', 'hover', 'flitz', 'wirbel', 'wache', 'rumpel', 'hopsi', 'kuller', 'bolt', 'kugel', 'woge', 'bombs']);      // Gegner und Geschosse: laufen beim Ninja 15 % langsamer (eigene Uhr G.ft)
 class Player {
   constructor(who, i) { Object.assign(this, { who, i, x: 160 - i * 70, y: 560, vx: 0, vy: 0, f: 1, w: 17, h: 96, gr: false, on: null, coy: 0, flug: 0, dj: true, ph: 0, rot: 0, rv: 0, hp: HPM({ who }), inv: 0, hurt: 0, ko: 0, dash: 0, dcd: 0, croc: null, land: 0, sq: 0, slide: 0, duck: 0, br: 0, nach: 0, wir: 0, bub: null, safe: { x: 160, y: 560 }, tilt: 0, k: 0, mode: 'foot', trail: [], idle: 0, trick: 0, thr: 0, air: 0, grind: 0, kx: 0, ky: 0, tj: false, st: 0, dl: 1, schirm: 0, stark: 0, blase: 1, lade: 0 }); }
   get pad() { return Input.pads[this.i]; }
@@ -93,23 +93,26 @@ function fellIn(p, g) {
   const wet = g.kind === 'water'; Sound.play(wet ? 'splash' : g.kind === 'lava' ? 'boom' : 'hurt'); if (g.kind !== 'void') burst(p.x, g.yb + g.sp, 24, wet ? ['#fff', '#8fe6f5', '#4fc0e8'] : ['#ffd25e', '#ff7a28', '#fff'], { up: 420, v: 220, g: 1100, k: wet ? 'spray' : 'glow' });
   const lag = p.ko > 0; p.inv = 0; p.dash = 0; p.tr = null; if (!(p.stark > 0) && !G.bonus && !lag) p.hp -= .5;      // hineinfallen kostet nur ein halbes Herz
   UI.hud(); const aus = p.hp <= 0; if (aus && !lag) ruhig(); p.inv = 2.6; const ride = !['foot', 'boss'].includes(zoneAt(p.x).mode), x = ride ? weiter(g) : p.safe.x;
-  bubble(p, x, ride ? G.L.ground(x, G.t) - 60 : p.safe.y - 50, { w: .9, d: 2.5, h: .5, ko: aus ? 3.4 : 0 });      // in Ruhe wieder herausfischen
+  // Bei einem tiefen Sturz kann der untere Kamerarand noch oberhalb der Wasserlinie liegen.
+  bubble(p, x, ride ? G.L.ground(x, G.t) - 60 : p.safe.y - 50, {
+    w: .9, d: 2.5, h: .5, ko: aus ? 3.4 : 0, ...(G.L.kor && wet ? {sy:p.y} : {})
+  });
 }
 function respawn(p) { // Herzen leer: zu zweit holt der Bruder einen zurück, sonst rettet jede erreichte Fahne genau einmal
   if (G.tausch && !G.bonus) { wechseln(p); return; }
   const other = G.P.find(q => q !== p && !q.ko && !q.bub), k = G.check; if (!other && G.P.some(q => q !== p && q.bub && q.hp > 0)) { p.ko = .15; return; } if (!other && (!k || k.weg)) { gameOver(); return; }
   p.ko = 0; p.inv = 2.2; p.hurt = 0; p.vx = p.vy = 0;
-  if (other) { p.hp = 2; bubble(p, other.x - 40, other.y - 120, { d: 2, h: .4 }); } else { p.ko = 9; blende(p.x, Math.min(p.y, G.cam.y + VH) - 60, () => zurFahne(k)); return; }
+  if (other) { p.hp = 2; bubble(p, other.x - 40, other.y - 120, { d: 2, h: .4, partner: other.i }); } else { p.ko = 9; blende(p.x, Math.min(p.y, G.cam.y + VH) - 60, () => zurFahne(k)); return; }
   Sound.play('bubble'); UI.hud();
 }
 function zurFahne(k) { // an der letzten Fahne sanft in einer Blase herunterschweben
-  { k.weg = G.t; for (const q of G.P) { q.x = k.x - q.i * 60; q.y = k.y - 300; q.vx = q.vy = 0; q.on = null; q.bub = null; q.mode = zoneAt(q.x).mode; q.trail = []; q.hp = HPM(q); q.inv = 2; q.ko = 0; q.hurt = 0; q.sq = 0; q.st = 0; q.schirm = 0; q.innen = null; q.safe = { x: k.x, y: k.y }; q.bub = { sx: q.x, sy: k.y - 300, tx: q.x, ty: k.y - 60, d: 1.7, h: .2, t: -.1 }; } if (k.x < G.wallL) G.wallL = G.wallR = 0; G.lava = null; G.zone = null; G.shots = []; G.hail = []; G.buddy && (G.buddy.i = 0); if (G.boss && G.boss.hp > 0) { G.boss.st = 'hover'; G.boss.t = 0; G.boss.z = null; G.boss.y = G.boss.gy - 340; } camSnap(); pop(k.x + 60, k.y - 190, 'Letzte Chance!', '#ffe14a', 40); }
+  { k.weg = G.t; for (const q of G.P) { q.x = k.x - q.i * 60; q.y = k.y - 300; q.vx = q.vy = 0; q.on = null; q.bub = null; q.mode = zoneAt(q.x).mode; q.trail = []; q.hp = HPM(q); q.inv = 2; q.ko = 0; q.hurt = 0; q.sq = 0; q.st = 0; q.schirm = 0; q.innen = null; q.safe = { x: k.x, y: k.y }; q.bub = { sx: q.x, sy: k.y - 300, tx: q.x, ty: k.y - 60, d: 1.7, h: .2, t: -.1 }; } bossPause(); G.lava = null; G.zone = null; G.shots = []; G.hail = []; G.buddy && (G.buddy.i = 0); camSnap(); pop(k.x + 60, k.y - 190, 'Letzte Chance!', '#ffe14a', 40); }
   Sound.play('bubble'); UI.hud();
 }
 function gameOver() { if (G.st !== 'play' || ['sad', 'friend'].includes(G.boss?.st)) return; G.st = 'aus'; let weit = 0; for (const q of G.P) { if (!q.gr || !q.on) { const x = q.x, y = q.y; if (G.L.ground(q.x, G.t) === Infinity) q.x = q.safe.x; q.y = obenauf(q.x, q.y); if (Math.hypot(q.x - x, q.y - y) > 160) weit = 1; } q.vx = q.vy = 0; q.bub = q.on = q.croc = null; q.mode = 'foot'; q.rot = q.rv = q.sq = 0; q.inv = 0; } if (weit) camSnap(); Sound.loop(0, 500); const n = G.halb = Math.floor(G.stars / 2); Save.d.bank += n; Save.put(); [[67, 0], [64, .2], [60, .4], [55, .62]].forEach(([m, d]) => { Sound.tone({ f: hz(m), t: .5, v: .16, type: 'square', lp: 1600, d }); Sound.tone({ f: hz(m - 12), t: .5, v: .14, type: 'triangle', d }); }); UI.aus(); }
 const near = (p, e, rx, ry, oy = 0) => Math.abs(p.x - e.x) < rx + p.w && p.y > e.y - ry - oy && p.y - (p.duck ? 56 : p.h) < e.y + oy;
 const MAGNET = 120;                                                 // so weit zieht der Sternenmagnet
-const STAMPFBAR = ['wisp', 'knuff', 'wirbel', 'flitz', 'hover', 'wache', 'spuck', 'rumpel', 'hopsi', 'kuller'];
+const STAMPFBAR = ['kiesel', 'wisp', 'knuff', 'wirbel', 'flitz', 'hover', 'wache', 'spuck', 'rumpel', 'hopsi', 'kuller'];
 // zwei Bodenwellen, nach links und rechts; stehen sie auf einer Plattform, bleiben sie dort
 const WOGE = { grass: 'grass', mud: 'sand', sand: 'sand', asche: 'asche', lava: 'asche', pflaster: 'stein', promenade: 'stein', cloud: 'wolke', bogen: 'wolke', steg: 'holz' }, PLWOGE = { basalt: 'asche', fels: 'stein', balkon: 'stein', wolke: 'wolke', puff: 'wolke' };   // Bodenwelle passend zum Untergrund
 function wogen(x, y, weit, v, gut) { const pl = G.near.find(q => !q.gone && !q.T && x > q.x && x < q.x + q.w && Math.abs(oben(q, x) - y) < 14) || null; if (!pl && Math.abs(G.L.raw(x) - y) > 30) return; for (const f of [-1, 1]) G.L.ents.push({ type: 'woge', x: x + f * 26, y, x0: x, y0: y, f, v, weit, pl, gut, hit: new Set() }); }
@@ -168,12 +171,52 @@ function bremsen(p, dt) { // true: steht oder rutscht gerade auf den Hacken
   return true;
 }
 const RUTSCH = 390;                                                 // Laufen: 345
+// Auch die Mitnahme durch eine Plattform endet an Wänden und Kisten.
+function schrittX(p, dx) {
+  const nx = p.x + dx, d = Math.sign(dx);
+  let ok = !wandStopp(p, nx);
+  if (d && ok) { const gy = G.L.ground(nx + d * p.w, G.t); if (gy < p.y - 32) { ok = false; } else for (const e of G.solid) if (!e.dead && Math.abs(nx - e.x) < 28 + p.w && p.y > e.y - 50 && p.y - 88 < e.y - 2 && Math.abs(p.x - e.x) > Math.abs(nx - e.x)) { if (p.dash > 0) breakCrate(e, p); else ok = false; } }
+  if (ok) p.x = nx; else { p.vx = 0; }
+  if (p.x < 30) { p.x = 30; p.vx = 0; } if (G.wallL && p.x < G.wallL) { p.x = G.wallL; p.vx = Math.max(0, p.vx); } if (G.wallR && p.x > G.wallR) { p.x = G.wallR; p.vx = Math.min(0, p.vx); }
+}
+function traegt(q, p) {
+  return !q.gone && !q.dead && (q.kind !== 'puff' || q.sol) && (!q.nur || p.innen === q.nur);
+}
+// Der Toleranzrand einer Schräge darf den Fuß nicht über der benachbarten
+// Dachhälfte tragen. Das gilt beim Überqueren und schon beim ersten Aufsetzen.
+function dachteil(q,p) {
+  if (q.kind !== 'unsichtbar' || !q.sl || (p.x >= q.x && p.x <= q.x+q.w)) return q;
+  const links = p.x < q.x, rand = links ? q.x : q.x+q.w;
+  return G.near.find(r => r !== q && r.kind === q.kind && r.sl && traegt(r,p)
+    && (links ? r.x+r.w : r.x) === rand && Math.abs(oben(r,rand)-oben(q,rand)) < .01) || q;
+}
+// Kurz vor dem Aufsetzen den Tastendruck für den Bodensprung aufheben.
+// Über einer Lücke oder neben dem Sims muss der Luftsprung sofort reagieren.
+function kurzVorLandung(p) {
+  if (p.vy <= 0 || p.pad.d || p.pad.jp >= .06) return false;
+  const weg = Math.min(24, p.vy * .04), x = p.x + p.vx * .04;
+  const nah = y => y >= p.y && y <= p.y + weg;
+  if (nah(boden(p, p.y, G.t)) && nah(G.L.ground(x, G.t))) return true;
+  for (const q of G.near) {
+    if (!traegt(q, p) || (p.drop > 0 && !q.haut)) continue;
+    if (Math.min(x, p.x) >= q.x - rd(q) && Math.max(x, p.x) <= q.x + q.w + rd(q) && dachteil(q,p) === q && nah(oben(q, p.x))) return true;
+  }
+  return G.solid.some(e => !e.dead && Math.max(Math.abs(x - e.x), Math.abs(p.x - e.x)) < 28 + p.w - 4 && nah(e.y - 56));
+}
 function stepFoot(p, dt) {
   if (G.L.kor && Korsika.rutschen(p, dt)) return;
   const fl = flott(p), hh = hoch(p), L = G.L, pad = p.pad, t = G.t, mv = p.hurt > 0 ? 0 : pad.r - pad.l; const eng = p.gr && !p.on && unterWand(p.x, p.y); p.duck = (pad.d || eng) && p.gr && (p.hurt <= 0 || eng); if (eng && !pad.d && !p.slide) p.slide = .01; if (p.duck && p.slide <= 0 && (mv || Math.abs(p.vx) > 220)) p.slide = .01; if (!p.duck) p.slide = 0; else if (p.slide > 0) p.slide += dt;
-  saebel(p, dt); special(p, dt); if (p.dash <= 0) p.flug = 0; const br = !p.flug && bremsen(p, dt);
+  saebel(p, dt); special(p, dt); if (p.dash <= 0) p.flug = 0;
+  // Ein bewusster Absprung hat Vorrang vor der automatischen Kantenbremse.
+  // Nur am Boden den Turbo lösen. Salto, Schwung und Aufladezeit bleiben.
+  if (p.dash > 0 && !p.flug && p.mode === 'foot' && p.gr && !p.wir && !eng && !p.hurt && pad.jp === 0) {
+    p.vx = p.f * 880;
+    p.dash = p.nach = p.br = 0;
+  }
+  const br = !p.flug && bremsen(p, dt);
+  if (p.dash > 0 && !p.flug && !br) p.vx = p.f * (p.wir ? 640 : 880);
   if (br) p.vy = 0; else if (p.flug) fliegen(p, dt);
-  else if (p.dash > 0) { p.dash -= dt; p.vx = p.f * (p.wir ? 640 : 880); p.vy = 0; p.ph += dt * 6; if (!p.wir && Math.random() < .6) p.ghost = 1; if (p.wir) { if (Math.random() < .7) part({ x: p.x + rand(-60, 60), y: p.y - rand(10, 100), k: 'star', c: pick(['#fff', '#bfe9ff', '#ffe14a']), r: rand(3, 6), l: .35, vx: p.f * rand(-60, 200), vy: rand(-90, 40) }); if (p.dash <= 0) p.wir = 0; } }
+  else if (p.dash > 0) { p.dash -= dt; p.vy = 0; p.ph += dt * 6; if (!p.wir && Math.random() < .6) p.ghost = 1; if (p.wir) { if (Math.random() < .7) part({ x: p.x + rand(-60, 60), y: p.y - rand(10, 100), k: 'star', c: pick(['#fff', '#bfe9ff', '#ffe14a']), r: rand(3, 6), l: .35, vx: p.f * rand(-60, 200), vy: rand(-90, 40) }); if (p.dash <= 0) p.wir = 0; } }
   else {
     const slope = p.gr && !p.on ? (L.ground(p.x + 9, t) - L.ground(p.x - 9, t)) / 18 : 0, s = isFinite(slope) ? clamp(slope, -1, 1) : 0, max = 345 * fl + s * p.f * 60; if (mv && !p.duck) { p.f = mv; const a = p.gr ? 2700 : 2000; if (p.vx * mv < max) p.vx = Math.min(max, p.vx * mv + a * (p.vx * mv < 0 ? 1.7 : 1) * dt) * mv; else p.vx = lerp(p.vx, mv * max, 1 - Math.exp(-6 * dt)); } else { const fr = p.duck ? 420 - Math.abs(s) * 900 : p.gr ? 2600 : 700; if (p.duck && Math.abs(s) > .12) p.vx = clamp(p.vx + s * 1500 * dt, -760, 760); else p.vx = Math.abs(p.vx) < fr * dt ? 0 : p.vx - Math.sign(p.vx) * fr * dt; const rasch = p.duck && ((p.slide > 0 && p.slide < .7) || G.sper.some(q => (q.x - p.x) * p.f > -80 && (q.x - p.x) * p.f < 190)), zu = mv || (rasch ? p.f : 0); if (p.duck && zu && p.hurt <= 0) { const v = (rasch ? RUTSCH : 345) * fl; p.f = zu; if (p.vx * zu < v) p.vx = Math.min(v, Math.max(0, p.vx * zu) + 2700 * dt) * zu; } }      // rutschen: immer etwas schneller als laufen
     p.coy = p.gr ? .12 : p.coy - dt;
@@ -181,36 +224,50 @@ function stepFoot(p, dt) {
       if (p.coy > 0) { if (pad.d && p.on && p.on.kind !== 'schiff' && !p.on.haut && !(p.on.nur && p.on.kind === 'unsichtbar') && !p.on.solid) { p.drop = .22; p.on = null; p.gr = false; p.y += 8; } else { p.vy = -875 * hh; jumpFx(p); if (p.on) p.vx += (p.on.dx || 0) / Math.max(dt, .001) * .5; } p.coy = 0; p.gr = false; p.on = null; pad.jp = 9; p.dj = true; p.cut = true; }
       else if (!p.dj && p.hs && !p.gr && !p.st) heldenflug(p);
       else if (!p.dj && p.tj && !p.gr && !p.st) { p.vy = -1040 * hh; dritterSprung(p); p.rv = -TAU / .4 * p.f; p.cut = true; pad.jp = 9; }
-      else if (p.dj && !p.gr && !p.st) { p.vy = -770 * hh; p.dj = false; p.tj = hat(p, 'drei'); p.hs = kraft(p.who, 'start'); p.rv = TAU / .42 * p.f; p.rot = 0; p.cut = true; pad.jp = 9; Sound.play('salto'); burst(p.x, p.y - 20, 6, ['#fff', '#ffe9a0'], { k: 'star', v: 150 }); part({ x: p.x, y: p.y - 4, k: 'ring', r: 8, w: 5, l: .3, c: '#fff' }); if (Save.d.hat[p.who] === 'astro') { Sound.hiss({ f: 700, f2: 2600, t: .35, v: .25 }); for (let i = 0; i < 16; i++) part({ x: p.x + rand(-12, 12), y: p.y - 20, vx: rand(-60, 60), vy: rand(180, 520), l: rand(.25, .5), r: rand(5, 11), c: pick(['#ffd25e', '#ff8a2a', '#8fe6ff']), k: 'glow' }); } }
+      else if (p.dj && !p.gr && !p.st && !kurzVorLandung(p)) { p.vy = -770 * hh; p.dj = false; p.tj = hat(p, 'drei'); p.hs = kraft(p.who, 'start'); p.rv = TAU / .42 * p.f; p.rot = 0; p.cut = true; pad.jp = 9; Sound.play('salto'); burst(p.x, p.y - 20, 6, ['#fff', '#ffe9a0'], { k: 'star', v: 150 }); part({ x: p.x, y: p.y - 4, k: 'ring', r: 8, w: 5, l: .3, c: '#fff' }); if (Save.d.hat[p.who] === 'astro') { Sound.hiss({ f: 700, f2: 2600, t: .35, v: .25 }); for (let i = 0; i < 16; i++) part({ x: p.x + rand(-12, 12), y: p.y - 20, vx: rand(-60, 60), vy: rand(180, 520), l: rand(.25, .5), r: rand(5, 11), c: pick(['#ffd25e', '#ff8a2a', '#8fe6ff']), k: 'glow' }); } }
     }
     if (p.cut && !pad.j && p.vy < -260) { p.vy *= .52; p.cut = false; } p.vy = Math.min(p.vy + (p.vy > 0 ? 2650 : 2300) * dt, 1150);
   }
   luft(p, dt, 165);
-  // waagerecht mit Wänden und Kisten
-  const altX = p.x, nx = p.x + p.vx * dt, d = Math.sign(p.vx); let ok = !wandStopp(p, nx); if (d && ok) { const gy = L.ground(nx + d * p.w, t); if (gy < p.y - 32) { ok = false; } else for (const e of G.solid) if (!e.dead && Math.abs(nx - e.x) < 28 + p.w && p.y > e.y - 50 && p.y - 88 < e.y - 2 && Math.abs(p.x - e.x) > Math.abs(nx - e.x)) { if (p.dash > 0) breakCrate(e, p); else ok = false; } } if (ok) p.x = nx; else { p.vx = 0; }
-  if (p.x < 30) { p.x = 30; p.vx = 0; } if (G.wallL && p.x < G.wallL) { p.x = G.wallL; p.vx = Math.max(0, p.vx); } if (G.wallR && p.x > G.wallR) { p.x = G.wallR; p.vx = Math.min(0, p.vx); }
+  schrittX(p, p.vx * dt);
   vertical(p, dt, true);
-  if (L.kor) Korsika.fels(p);
+  if (L.kor && !Korsika.rutschen(p, 0)) Korsika.fels(p);
 }
 // Boden unter den Füßen: am Abgrund zählt der ganze Fuß, nicht nur die Körpermitte
 function boden(p, py, t) { const L = G.L, g = L.ground(p.x, t); if (g < 1e8) return g; for (const s of [-1, 1]) { const x = p.x + s * FUSS, x2 = p.x + s * 27; let k = L.ground(x, t); if (k === Infinity && L.M[clamp(Math.round(x2 / ST), 0, L.M.length - 1)] === 'cloud') k = L.ground(x2, t); if (k < 1e8 && py <= k + 14) return k; } return Infinity; }
 function vertical(p, dt, snap) { // Fallen, Landen, Mitfahren
   const L = G.L, t = G.t, py = p.y, wasGr = p.gr, vy0 = p.vy; p.drop = (p.drop || 0) - dt;
-  if (p.on) { const q = p.on; if (q.gone || (q.kind === 'puff' && !q.sol) || p.x < q.x - rd(q) - 2 || p.x > q.x + q.w + rd(q) + 2 || q.dead) { p.on = null; p.gr = false; } else { p.x += q.dx || 0; p.y = oben(q, p.x); p.vy = 0; p.gr = true; return; } }
+  if (p.on) {
+    let q = p.on;
+    if (traegt(q, p)) {
+      // Erst beide in dasselbe Bezugssystem bringen, dann den Rand prüfen.
+      if (q.dx) schrittX(p, q.dx);
+      p.on = q = dachteil(q,p);
+      if (p.x >= q.x - rd(q) - 2 && p.x <= q.x + q.w + rd(q) + 2) {
+        p.y = oben(q, p.x); p.vy = 0; p.gr = true; return;
+      }
+    }
+    p.on = null; p.gr = false;
+  }
   p.y += p.vy * dt; p.gr = false; const gy = boden(p, py, t);
   if (p.vy >= 0) {
-    let best = null, by = 1e9; for (const q of G.near) { if (q.gone || (q.kind === 'puff' && !q.sol) || (p.drop > 0 && !q.haut) || (q.nur && p.innen !== q.nur)) continue; const o = oben(q, p.x); if (p.x > q.x - rd(q) && p.x < q.x + q.w + rd(q) && py <= o + 10 + Math.max(0, -(q.dy || 0)) + 6 + Math.abs(q.sl || 0) * 14 && p.y >= o && o < by) { best = q; by = o; } }
+    let best = null, by = 1e9; for (const q of G.near) { if (!traegt(q, p) || (p.drop > 0 && !q.haut)) continue; const o = oben(q, p.x); if (p.x > q.x - rd(q) && p.x < q.x + q.w + rd(q) && py <= o + 10 + Math.max(0, -(q.dy || 0)) + 6 + Math.abs(q.sl || 0) * 14 && p.y >= o && o < by && dachteil(q,p) === q) { best = q; by = o; } }
     for (const e of G.solid) if (!e.dead && Math.abs(p.x - e.x) < 28 + p.w - 4 && py <= e.y - 56 + 14 && p.y >= e.y - 56 && e.y - 56 < by) { best = e.top || (e.top = { solid: 1, w: 56, dx: 0, get x() { return e.x - 28; }, get y() { return e.y - 56; }, get dead() { return e.dead; } }); by = e.y - 56; }
     if (best && by <= gy) { p.y = by; p.on = best; p.gr = true; } else if (p.y >= gy && p.y < gy + 70 + Math.abs(p.vx) * dt * 2) { p.y = gy; p.gr = true; } else if (snap && wasGr && gy < 1e8 && gy - p.y < 6 + Math.abs(p.vx) * dt * 1.6 && gy > p.y) { p.y = gy; p.gr = true; }
     if (p.gr) { if (p.st) stampfen(p); else if (!wasGr && vy0 > 260) { p.sq = clamp(vy0 / 2600, .1, .34); p.land = .09; Sound.play('land'); dust(p.x, p.y, 6); if (p.on && p.on.kind === 'broesel') p.on.br = .55; } if (p.on && p.on.kind === 'broesel' && !p.on.br) p.on.br = .55; p.vy = 0; p.dj = true; p.rot = 0; p.rv = 0; if (!p.on && gy < 1e8) { p.sf = (p.sf || 0) + dt; if (p.sf > .15 && !unterWand(p.x, p.y, 60) && L.ground(p.x - 50, t) < 1e8 && L.ground(p.x + 50, t) < 1e8 && !L.isSea(p.x)) { p.safe = { x: p.x, y: p.y }; p.sf = 0; } } }
   } else for (const e of G.solid) if (!e.dead && Math.abs(p.x - e.x) < 30 && p.y - 104 < e.y - 2 && py - 104 >= e.y - 12) { p.vy = 120; breakCrate(e, p); }
   if (p.vy < 0 && ['foot', 'boss'].includes(p.mode) && gy < 1e8 && unterWand(p.x, p.y)) { p.y = gy; p.vy = 0; p.gr = true; }
-  if (gy === Infinity) { const g = L.gaps.find(q => p.x >= q.x0 - 2 && p.x <= q.x1 + 2); if (g && p.y > g.yb + (g.kind === 'void' ? 330 : 74)) fellIn(p, g); } else if (p.y > gy + 90) p.y = gy;
+  if (gy === Infinity) { const g = L.gaps.find(q => p.x >= q.x0 - 2 && p.x <= q.x1 + 2); if (g) {
+    const grenze=L.kor && g.kind==='water' ? g.see+61 : g.yb+(g.kind==='void' ? 330 : 74);
+    if(p.y>grenze) fellIn(p,g);
+  } } else if (p.y > gy + 90) p.y = gy;
 }
 function stepRide(p, dt, m) { // Skateboard, Surfbrett, Dromedar, Sandboard; im Bonuslevel schneller und mit höheren Sprüngen
   if (p.loop) return loopFahrt(p, dt); const B = G.bonus;
   untergrund(p, dt, m);
-  const L = G.L, t = G.t, pad = p.pad, lead = G.P[0], base = (m === 'camel' ? 560 : m === 'surf' ? 500 : 520) * (B ? B.tempo : GR().tempo * flott(p)), hh = hoch(p) * (m === 'surf' && zoneAt(p.x).jet ? 1.16 : 1); let want = base + pad.r * 110 - pad.l * 130; if (p !== lead) want += clamp((lead.x - 110 - p.x) * 1.4, -220, 260);
+  const L = G.L, t = G.t, pad = p.pad, lead = G.P[0], jet = m === 'surf' && zoneAt(p.x).jet;
+  const base = (jet ? 835 : m === 'camel' ? 560 : m === 'surf' ? (G.id === 'atl' && !B ? 550 : 500) : m === 'skate' ? 676 : 520) * (portrait && !B ? .88 : 1) * (B ? B.tempo : GR().tempo * flott(p)), hh = hoch(p) * (jet ? 1.16 : 1);
+  let want = base + (pad.r * 110 - pad.l * 130) * (m === 'skate' ? 1.3 : 1); if (p !== lead) want += clamp((lead.x - 110 - p.x) * 1.4, -220, 260);
   special(p, dt); if (p.dash > 0) { p.dash -= dt; want = Math.max(1000, p.vx); p.vx = lerp(p.vx, want, 1 - Math.exp(-14 * dt)); if (Math.random() < .6) p.ghost = 1; } p.boost = Math.max(0, (p.boost || 0) - dt); const zug = B?.zug || 1; if (p.boost > 0) want += B ? 330 * zug : 240;
   p.duck = pad.d && p.gr; if (p.gr) { const s = p.slope || 0; want += B ? clamp(s * 520 * zug, -70, 430 * zug) : clamp(s * 260, -90, 200); if (p.duck) want += B ? 120 : 60; p.dl = pad.d; p.schirm = 0; } p.vx = lerp(p.vx, want, 1 - Math.exp(-(p.gr ? 2.6 : 1.2) * dt)); p.f = 1; p.coy = p.gr ? .13 : p.coy - dt;
   if (B && ((p.gr && !p.on && (p.gvy || 0) < -250) || (!p.gr && p.sch && p.air < .3))) pad.jp = 9;      // Bonuslevel: Von der Schanze fliegt man immer dieselbe schöne Bahn, die Sprungtaste zählt erst wieder in der Luft
@@ -268,6 +325,12 @@ function stepKite(p, dt) { // Springen halten = steigen, loslassen = gleiten, ru
   p.gr = false; p.dj = false; p.tilt = lerp(p.tilt, clamp(p.vy / 1100, -.34, .4), 1 - Math.exp(-7 * dt)); p.rot = 0;
   const kx = p.x + 124 + Math.max(0, p.vy) * .10 + Math.min(0, p.vy) * .05 + Math.sin(G.t * 1.7) * 12, ky = p.y - 292 + Math.max(0, p.vy) * .15 + Math.cos(G.t * 2.3) * 10; p.kx = p.kx ? lerp(p.kx, kx, 1 - Math.exp(-16 * dt)) : kx; p.ky = p.ky ? lerp(p.ky, ky, 1 - Math.exp(-11 * dt)) : ky;
 }
+function schildLaden(p,dt) {
+  if (p.lade > 0 && (p.lade -= dt) <= 0) {
+    p.lade = 0; p.blase = 1; Sound.play('bubble');
+    if (!G.bonus?.dive) part({ x: p.x, y: p.y - 55, k: 'ring', r: 50, w: 5, l: .4, c: '#bfeaff' });
+  }
+}
 function stepPlayer(p, dt) {
   p.inv -= dt; p.stark = Math.max(0, p.stark - dt); p.land -= dt; p.hurt = Math.max(0, p.hurt - dt); p.sq = lerp(p.sq, 0, 1 - Math.exp(-13 * dt)); if (p.rv) { p.rot += p.rv * dt; if (Math.abs(p.rot) >= TAU) { p.rot = 0; p.rv = 0; } }
   if (p.ko > 0) { // ausruhen: liegen, durchatmen, dann geht es weiter
@@ -275,20 +338,40 @@ function stepPlayer(p, dt) {
     if (['foot', 'boss'].includes(p.mode)) vertical(p, dt, true); else { p.y += p.vy * dt; const g = G.L.ground(p.x, G.t); p.gr = p.y >= g - 8 && p.vy >= 0; if (p.gr) { p.y = g; p.vy = 0; } else if (g === Infinity) { const q = G.L.gaps.find(q => p.x >= q.x0 - 2 && p.x <= q.x1 + 2); if (q && p.y > q.yb + 74) fellIn(p, q); } }
     if (p.bub) return; if (p.gr) { p.vx *= Math.exp(-9 * dt); p.sq = Math.sin(G.t * 2.4) * .035; } if (vor > 1 && p.ko <= 1) { Sound.play('heart'); burst(p.x, p.y - 40, 14, ['#ffe14a', '#fff', '#ff9ab0'], { k: 'star', v: 210 }); } if (p.ko <= 0) respawn(p); return;
   }
-  if (p.bub) { const b = p.bub; b.t += dt / (b.d || 1.15); const e = ease(sat(b.t)); p.x = lerp(b.sx, b.tx, e); p.y = lerp(b.sy, b.ty, e) - Math.sin(e * Math.PI) * 120 + (b.w || b.h ? Math.sin(G.t * 3.2) * 7 : 0); if (b.t >= 1 + (b.h || 0) / (b.d || 1.15)) { p.bub = null; p.inv = Math.max(p.inv, b.h ? 2.4 : 1.4); p.ko = b.ko || 0; p.mode = zoneAt(p.x).mode; p.gr = false; p.vx = ['foot', 'boss'].includes(p.mode) || p.ko ? 0 : 420; Sound.play('pop'); burst(p.x, p.y - 50, 10, ['#fff', '#bfeaff'], { v: 200, k: 'spray' }); } return; }
+  if (p.bub) {
+    const b = p.bub, ziel = G.P[b.partner];
+    // Bis zur Ankunft dem fahrenden Partner folgen. Ein fester Zielpunkt
+    // läge im Drachenflug bereits wieder hinter dem linken Bildrand.
+    if (ziel && !ziel.bub && !ziel.ko) {
+      const fuss = zuFuss(ziel);
+      b.tx = fuss ? festland(ziel.x - 45) : ziel.x - 45;
+      if (Math.abs(b.tx - ziel.x) > 160) b.tx = ziel.x;
+      b.ty = Math.min(ziel.y - (fuss ? 110 : 48), G.L.ground(b.tx, G.t) - 48);
+      p.innen = ziel.innen;
+    }
+    b.t += dt / (b.d || 1.15); const e = ease(sat(b.t)); p.x = lerp(b.sx, b.tx, e); p.y = lerp(b.sy, b.ty, e) - Math.sin(e * Math.PI) * 120 + (b.w || b.h ? Math.sin(G.t * 3.2) * 7 : 0); if (b.t >= 1 + (b.h || 0) / (b.d || 1.15)) { p.bub = null; p.inv = Math.max(p.inv, b.h ? 2.4 : 1.4); p.ko = b.ko || 0; p.mode = zoneAt(p.x).mode; p.gr = false; p.vx = zuFuss(p) || p.ko ? 0 : (ziel?.vx || 420); Sound.play('pop'); burst(p.x, p.y - 50, 10, ['#fff', '#bfeaff'], { v: 200, k: 'spray' }); } return; }
   if (G.st === 'win') { p.br = p.wir = p.flug = 0; p.vx = lerp(p.vx, 0, 1 - Math.exp(-6 * dt)); if (G.L.raw(p.x + p.vx * dt * 8) < 1e8 && Math.abs(G.L.raw(p.x + p.vx * dt * 4) - G.L.raw(p.x)) < 20) p.x += p.vx * dt; if (p.gr) p.ph += Math.abs(p.vx) * dt / 128 / SIZE[p.who]; p.mode = 'foot'; p.dash = 0; vertical(p, dt, true); if (!p.gr) p.vy += 2300 * dt; else if (G.winT > .5 + p.i * .25) { p.vy = -560; p.gr = false; p.on = null; } return; }
-  const m = zoneAt(p.x).mode; if (m !== p.mode) { enterMode(p, m); p.mode = m; } if (p.lade > 0 && (p.lade -= dt) <= 0) { p.blase = 1; Sound.play('bubble'); part({ x: p.x, y: p.y - 55, k: 'ring', r: 20, w: 5, l: .4, c: '#bfeaff' }); }
-  if (m === 'foot' || m === 'boss') { p.tilt = lerp(p.tilt, 0, .2); stepFoot(p, dt); if (p.gr && Math.abs(p.vx) > 30) { p.ph += Math.abs(p.vx) * dt / (Math.abs(p.vx) > 170 ? 128 : 88) / SIZE[p.who]; const h = Math.floor(p.ph * 2); if (h !== p.lh && Math.abs(p.vx) > 280) dust(p.x - p.f * 12, p.y, 1, p.f); p.lh = h; } p.idle = p.gr && Math.abs(p.vx) < 20 ? p.idle + dt : 0; }
+  const m = zoneAt(p.x).mode; if (m !== p.mode) { enterMode(p, m); p.mode = m; } schildLaden(p,dt);
+  if (m === 'foot' || m === 'boss') { p.tilt = lerp(p.tilt, 0, .2); stepFoot(p, dt); if (!p.bach && p.gr && Math.abs(p.vx) > 30) { p.ph += Math.abs(p.vx) * dt / (Math.abs(p.vx) > 170 ? 128 : 88) / SIZE[p.who]; const h = Math.floor(p.ph * 2); if (h !== p.lh && Math.abs(p.vx) > 280) dust(p.x - p.f * 12, p.y, 1, p.f); p.lh = h; } p.idle = p.gr && Math.abs(p.vx) < 20 ? p.idle + dt : 0; }
   else if (m === 'kite') stepKite(p, dt); else stepRide(p, dt, m);
 }
-function enterMode(p, m) { p.br = p.wir = p.flug = p.dash = 0; p.wade = 0; p.nass = undefined; p.on = null; p.tr = null; p.st = 0; p.schirm = 0; p.duck = 0; p.trick = 0; p.air = 0; p.rot = p.rv = 0; if (m === 'foot' || m === 'boss') { p.kx = 0; if (p.mode === 'kite') p.vy = -200; if (!zuFuss(p)) { burst(p.x, p.y - 40, 18, ['#ffe14a', '#fff', '#8ff0ff'], { k: 'star', v: 320 }); for (let i = 0; i < 6; i++) part({ x: p.x + rand(-50, 50), y: p.y - rand(10, 60), vx: rand(-60, 60), vy: rand(-70, -10), l: .5, r: rand(9, 16), c: '#fff', k: 'puff' }); Sound.play('trick'); } return; } p.kx = 0; if (m === 'kite') { p.vy = -520; Sound.play('trick'); } else { p.vy = -520; p.gr = false; Sound.play('trick'); } burst(p.x, p.y - 40, 18, ['#ffe14a', '#fff', '#8ff0ff'], { k: 'star', v: 320 }); }
-function addStars(p, n) { G.stars += n; UI.hud(); }
+function enterMode(p, m) {
+  p.br = p.wir = p.flug = p.dash = 0; p.wade = 0; p.nass = undefined; p.on = null; p.tr = null; p.st = 0; p.schirm = 0; p.duck = 0; p.trick = 0; p.air = 0; p.rot = p.rv = 0; p.kx = 0;
+  if (m === 'foot' || m === 'boss') { if (p.mode === 'kite') p.vy = -200; if (!zuFuss(p)) { burst(p.x, p.y - 40, 18, ['#ffe14a', '#fff', '#8ff0ff'], { k: 'star', v: 320 }); for (let i = 0; i < 6; i++) part({ x: p.x + rand(-50, 50), y: p.y - rand(10, 60), vx: rand(-60, 60), vy: rand(-70, -10), l: .5, r: rand(9, 16), c: '#fff', k: 'puff' }); Sound.play('trick'); } return; }
+  if (m === 'surf' && zoneAt(p.x).jet) {
+    // Am Ufer direkt aufs Wasser gleiten. Beim Hineinspringen bleibt die Flugbahn erhalten.
+    p.vx = Math.max(650, p.vx); p.gvy = p.slope = p.tilt = 0;
+    if (p.gr) { p.vy = 0; p.y = G.L.ground(p.x, G.t); Sound.play('splash'); }
+    return;
+  }
+  if (m === 'kite') { p.vy = -520; Sound.play('trick'); } else { p.vy = -520; p.gr = false; Sound.play('trick'); } burst(p.x, p.y - 40, 18, ['#ffe14a', '#fff', '#8ff0ff'], { k: 'star', v: 320 }); }
+function addStars(p, n) { if (G.st !== 'play') return; G.stars += n; UI.hud(); }
 
 // ---------- Darstellung der Spieler ----------
 function poseOf(p) {
   const o = { ele: p.mode === 'camel' && G.id === 'tha', who: p.who, x: p.x, y: p.y, f: p.f, ph: p.ph, rot: p.rot, tilt: p.tilt, k: p.k, sx: 1 + p.sq * .6, sy: 1 - p.sq, t: G.t + p.i, cv: ['foot', 'boss'].includes(p.mode) ? Math.abs(p.vx) / 380 : .95, cvy: p.gr ? 0 : p.vy / 900, m: p.mode === 'surf' || p.mode === 'sand' ? (p.nass || zoneAt(p.x).jet ? 'surf' : 'sand') : p.mode, jet: p.mode === 'surf' && zoneAt(p.x).jet, wade: p.mode === 'camel' ? p.wade || 0 : 0, sch: p.schirm, cape: kraft(p.who, 'segel'), gr: p.gr && !p.on, tr: p.tr && p.tr.t < p.tr.d ? { a: p.tr.a, u: p.tr.t / p.tr.d } : null, gz: p.mode === 'skate' && p.on?.kind === 'rail' ? p.gz : '', kx: p.kx - p.x, ky: p.ky - p.y, an: 'idle', lu: !p.gr && !p.on, du: !!p.duck, la: p.land > 0 };
   if (G.st === 'aus') o.an = 'ko'; else if (p.ko > 0) o.an = p.gr ? 'ko' : 'hurt'; else if (p.bub) { o.an = 'land'; o.bub = 1; o.m = 'foot'; o.tilt = Math.sin(G.t * 3) * .1; } else if (p.mode === 'kite') o.an = 'kite'; else if (p.mode === 'skate' || p.mode === 'surf' || p.mode === 'sand') { o.an = p.rv ? 'salto' : p.hurt > 0 ? 'hurt' : 'board'; if (!p.gr && !p.on) o.k = .75; } else if (p.mode === 'camel') { o.an = 'ride'; }
-  else if (G.st === 'win') o.an = p.gr ? Math.abs(p.vx) > 90 ? 'run' : 'idle' : 'win'; else if (p.hurt > 0) o.an = 'hurt'; else if (p.flug) { o.an = 'flug'; o.fl = p.flug; } else if (p.wir && p.dash > 0) { o.an = 'wirbel'; o.wir = 1; } else if (p.dash > 0) o.an = 'dash'; else if (p.br && p.br < 1.3) { o.an = 'brems'; o.br = p.br; } else if (p.st) o.an = 'duck'; else if (p.schirm > .3) o.an = o.cape ? 'segel' : 'gleit'; else if (!p.gr) o.an = p.rv ? 'salto' : p.vy < -180 ? 'up' : p.vy < 180 ? 'top' : 'down'; else if (p.duck) o.an = p.slide > 0 && Math.abs(p.vx) > 60 ? 'slide' : 'duck'; else if (p.thr > 0) o.an = 'throw'; else if (Math.abs(p.vx) > 170) o.an = 'run'; else if (Math.abs(p.vx) > 24) o.an = 'walk'; else if (p.land > 0) o.an = 'land';
+  else if (G.st === 'win') o.an = p.gr ? Math.abs(p.vx) > 90 ? 'run' : 'idle' : 'win'; else if (p.bach) o.an = 'slide'; else if (p.hurt > 0) o.an = 'hurt'; else if (p.flug) { o.an = 'flug'; o.fl = p.flug; } else if (p.wir && p.dash > 0) { o.an = 'wirbel'; o.wir = 1; } else if (p.dash > 0) o.an = 'dash'; else if (p.br && p.br < 1.3) { o.an = 'brems'; o.br = p.br; } else if (p.st) o.an = 'duck'; else if (p.schirm > .3) o.an = o.cape ? 'segel' : 'gleit'; else if (!p.gr) o.an = p.rv ? 'salto' : p.vy < -180 ? 'up' : p.vy < 180 ? 'top' : 'down'; else if (p.duck) o.an = p.slide > 0 && Math.abs(p.vx) > 60 ? 'slide' : 'duck'; else if (p.thr > 0) o.an = 'throw'; else if (Math.abs(p.vx) > 170) o.an = 'run'; else if (Math.abs(p.vx) > 24) o.an = 'walk'; else if (p.land > 0) o.an = 'land';
   return o;
 }
 function drawActor(c, o, a = 1) {
@@ -318,7 +401,7 @@ function drawActor(c, o, a = 1) {
   if (o.bub) { const r = 74 + Math.sin(o.t * 6) * 3; c.globalAlpha = 1; c.fillStyle = 'rgba(190,235,255,.28)'; c.fill(el(0, -44, r)); c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 4; c.stroke(el(0, -44, r)); c.fillStyle = 'rgba(255,255,255,.85)'; c.fill(el(-r * .42, -44 - r * .5, 13, 7, -.7)); }
   c.restore();
 }
-function shadow(c, x, y, r = 34, max = 380) { const g = G.L.ground(x, G.t); let sy = g; for (const q of G.near) if (!q.gone && x > q.x - rd(q) && x < q.x + q.w + rd(q) && oben(q, x) >= y - 6 && oben(q, x) < sy) sy = oben(q, x); if (sy > 1e8 || G.L.isSea(x)) return; const d = sat(1 - (sy - y) / max); c.fillStyle = `rgba(18,16,48,${.3 * d})`; dot(c, x, sy + 3, r * (.5 + .5 * d), 6 * (.5 + .5 * d)); }
+function shadow(c, x, y, r = 34, max = 380) { const g = G.L.ground(x, G.t); let sy = g; for (const q of G.near) if (!q.gone && x > q.x - rd(q) && x < q.x + q.w + rd(q) && oben(q, x) >= y - 6 && oben(q, x) < sy) sy = oben(q, x); if (sy > 1e8 || G.L.isSea(x) || G.L.kor && Korsika.imWasser(x,sy)) return; const d = sat(1 - (sy - y) / max); c.fillStyle = `rgba(18,16,48,${.3 * d})`; dot(c, x, sy + 3, r * (.5 + .5 * d), 6 * (.5 + .5 * d)); }
 
 // ---------- Der Bruder läuft im Einzelspiel mit ----------
 // Höhe zum Stehen an der Stelle x, wenn sie ungefähr auf Höhe y liegt, sonst null
@@ -356,7 +439,7 @@ function eigen(o, who) { // geliehene Haltung ohne geliehene Kraft
 function drawBuddy(c) {
   const b = G.buddy; if (!b || !b.o || (b.a ?? 1) < .03) return; const s = b.o, o = { ...s, who: b.who, t: G.t + 1.7, x: s.x, y: s.y }; if (s.bub || s.an === 'hurt' || s.an === 'ko') { o.an = 'up'; o.bub = 0; } if (o.an === 'dash') o.an = 'run';
   { const k = Math.exp(-14 * (b.idle || 0)); o.sx = 1 + (o.sx - 1) * k; o.sy = 1 + (o.sy - 1) * k; }      // steht er, federt er selbst wieder hoch
-  const g = G.L.ground(o.x, G.t); if (s.gr && (g < 1e8)) o.y = g; if (b.idle > .08 && ['foot', 'boss'].includes(o.m)) { o.an = G.st === 'win' ? (Math.sin(G.t * 7) > 0 ? 'win' : 'idle') : unterWand(o.x, o.y) ? 'duck' : 'idle'; o.f = Math.sign(G.P[0].x - o.x) || o.f; if (G.st === 'win') o.y -= Math.max(0, Math.sin(G.t * 7)) * 40; } o.ph = s.ph; eigen(o, b.who); if (s.cape && !o.cape) o.sch = 0;
+  const g = G.L.ground(o.x, G.t); if (s.gr && (g < 1e8)) o.y = g; if (o.an !== 'slide' && b.idle > .08 && ['foot', 'boss'].includes(o.m)) { o.an = G.st === 'win' ? (Math.sin(G.t * 7) > 0 ? 'win' : 'idle') : unterWand(o.x, o.y) ? 'duck' : 'idle'; o.f = Math.sign(G.P[0].x - o.x) || o.f; if (G.st === 'win') o.y -= Math.max(0, Math.sin(G.t * 7)) * 40; } o.ph = s.ph; eigen(o, b.who); if (s.cape && !o.cape) o.sch = 0;
   const p = G.P[0], k = b.halt || 0; if (k > .02 && b.wo) { // Griff sitzt an den Füßen, der Körper schwingt nach
     const z = SIZE[p.who], [kx, ky, kr] = KLAMMER[b.wo], e = ease(k); o.x = lerp(o.x, p.x + p.f * kx * z, e); o.y = lerp(o.y + (k < 1 ? -118 * e * (1 - e) : 0), p.y + ky * z, e); o.f = p.f; o.sch = 0; o.rot = 0; o.tilt = k > .45 ? p.f * kr + Math.sin(G.t * 5) * .09 - clamp(p.vx, -300, 300) * .00035 * (b.wo === 'segel') + (b.wo === 'flug' ? 0 : p.f * .06) : 0; o.an = k > .45 ? 'haengt' : 'up'; o.m = 'foot'; o.gr = false; if (k <= .45) o.y = Math.min(o.y, p.y + 40); }
   else shadow(c, o.x, o.y, 28);
@@ -364,7 +447,7 @@ function drawBuddy(c) {
 }
 
 // ---------- Sterne, Kisten, Gegner ----------
-function takeStar(s, p) { s.got = 1; G.stars++; Sound.play('star'); for (let i = 0; i < 4; i++) part({ x: s.x, y: s.yy, vx: rand(-130, 130), vy: rand(-150, 50), g: 300, k: 'star', r: 4, l: .45, c: pick(['#ffe14a', '#fff6b0', '#ffb01f']) }); UI.hud(); }
+function takeStar(s, p) { if (G.st !== 'play' || s.got) return; s.got = 1; G.stars++; Sound.play('star'); for (let i = 0; i < 4; i++) part({ x: s.x, y: s.yy, vx: rand(-130, 130), vy: rand(-150, 50), g: 300, k: 'star', r: 4, l: .45, c: pick(['#ffe14a', '#fff6b0', '#ffb01f']) }); UI.hud(); }
 function breakCrate(e, p) { if (e.dead) return; e.dead = 1; Sound.play('crate'); shake(4); for (let i = 0; i < 9; i++) part({ x: e.x + rand(-20, 20), y: e.y - rand(6, 50), vx: rand(-260, 260), vy: rand(-420, -80), g: 1500, k: 'crate', bod: e.y, bx: e.x, r: rand(6, 10), l: .8, w: rand(-14, 14), a: rand(0, 6), c: pick(['#c98544', '#e3a55f', '#a8682f']) }); kisteLeeren(e, p); }
 // Was steckt drin? Zufall: nichts, Sterne, Herz (nur wenn eins fehlt), Extra für dieses Level oder ein neues Kostüm
 function kistenInhalt(e, p) {
@@ -378,6 +461,7 @@ function kisteLeeren(e, p, i = kistenInhalt(e, p)) {
 }
 const fundMitte = e => e.y - (e.fahrt ? 0 : 36);                    // am Boden zählt der Fußpunkt, bei der Fahrt die Mitte
 function fundNehmen(e, p) {
+  if (G.st !== 'play') return;
   if (e.was === 'stern') { e.dead = 1; takeStar({ x: e.x, yy: fundMitte(e) }, p); return; }
   e.dead = 1; burst(e.x, e.y, 24, e.was === 'herz' ? ['#ff7d92', '#fff'] : ['#ffe14a', '#fff', '#8ff0ff', '#ff8ad0'], { k: 'star', v: 340 });
   if (e.was === 'herz') { Sound.play('heart'); if (p.hp < HPM(p)) { UI.zeig(p, 'herz', 0, Math.floor(p.hp)); p.hp = Math.min(HPM(p), p.hp + 1); } else addStars(p, 3); UI.hud(); return; }
@@ -385,9 +469,26 @@ function fundNehmen(e, p) {
   if (e.was === 'stark') { p.stark = p.starkM = GR(p.who).stark[1]; UI.zeig(p, 'stark'); if (!UI.karteZeigen('stark', .9)) UI.hint('Superkraft!'); part({ x: p.x, y: p.y - 55, k: 'ring', r: 30, w: 14, l: .5, c: '#ffe14a' }); return; }
   if (e.was === 'spez') { const s = SPEZ.find(q => q.id === e.id), alt = SPEZ.find(q => q.id === p.sz); p.sz = e.id; if (!hat(p, 'drei')) p.tj = false; if (e.id === 'schild') { p.blase = 1; p.lade = 0; } UI.hudNeu(); UI.zeig(p, e.id); part({ x: p.x, y: p.y - 55, k: 'ring', r: 30, w: 14, l: .5, c: '#8ff0ff' }); if (!UI.karteZeigen(e.id, .9)) UI.hint(`${s.n}!`); return; }
   const o = OUTFITS.find(q => q.id === e.id); if (!Save.d.hats.includes(e.id)) Save.d.hats.push(e.id); Save.put(); UI.hint(`${o.n}!`);
-  loadFig(p.who, e.id).then(() => { const alt = Save.d.hat[p.who], m = HPM(p); Save.d.hat[p.who] = e.id; p.hp = Math.min(HPM(p), p.hp + Math.max(0, HPM(p) - m)); Save.put(); UI.hudNeu(); UI.zeig(p, 'kost'); if (G.L.zones.some(z => z.mode === 'skate')) loadTrick(p.who).catch(() => { }); if (alt !== 'none' && alt !== e.id) delete IMG[`f_${p.who}_${alt}`]; part({ x: p.x, y: p.y - 55, k: 'ring', r: 30, w: 12, l: .5, c: '#ff8ad0' }); }).catch(() => { });
+  const d = Save.d, auftrag = UI.anziehen[p.who] = {};
+  loadFig(p.who, e.id).then(() => {
+    // Ein späteres Kostüm oder ein neuer Spielstand hat Vorrang vor diesem Fund.
+    if (d !== Save.d || auftrag !== UI.anziehen[p.who] || !d.hats.includes(e.id)) return;
+    if (G.st !== 'play' || !G.P.includes(p) || G.bonus) return;
+    const alt = d.hat[p.who], m = HPM(p);
+    d.hat[p.who] = e.id;
+    if (!p.ko && !p.bub?.ko) p.hp = Math.min(HPM(p), p.hp + Math.max(0, HPM(p) - m));
+    Save.put(); UI.hudNeu(); UI.zeig(p, 'kost');
+    if (G.L.zones.some(z => z.mode === 'skate')) loadTrick(p.who).catch(() => { }); if (alt !== 'none' && alt !== e.id) delete IMG[`f_${p.who}_${alt}`]; part({ x: p.x, y: p.y - 55, k: 'ring', r: 30, w: 12, l: .5, c: '#ff8ad0' }); }).catch(() => { });
 }
-const bounceOn = (e, rx, top, v, fn) => { for (const p of G.P) if (!p.bub && !p.ko && p.vy > 0 && Math.abs(p.x - e.x) < rx + 10 && p.y > e.y - top - 6 && p.y < e.y - top + 34) { p.y = e.y - top; p.vy = -v * (p.st ? 1.22 : 1); p.st = 0; p.gr = false; p.on = null; p.dj = true; p.cut = false; p.sq = -.3; e.sq = 1; Sound.play('boing'); burst(p.x, p.y, 7, ['#fff', '#ffe14a'], { k: 'star', v: 190 }); fn && fn(p); } };
+const bounceOn = (e, rx, top, v, fn) => {
+  for (const p of G.P) {
+    if (p.bub || p.ko || p.vy <= 0 || Math.abs(p.x - e.x) >= rx + 10) continue;
+    const y = e.y - (typeof top === 'function' ? top(p) : top);
+    if (p.y <= y - 6 || p.y >= y + 34) continue;
+    p.y = y; p.vy = -v * (p.st ? 1.22 : 1); p.st = 0; p.gr = false; p.on = null; p.dj = true; p.cut = false; p.sq = -.3; e.sq = 1;
+    Sound.play('boing'); burst(p.x, p.y, 7, ['#fff', '#ffe14a'], { k: 'star', v: 190 }); fn && fn(p);
+  }
+};
 const HINTEN = { mill: 1, whale: 1, bunker: 1, turm: 1, badeturm: 1 };
 // Wassersäule aus dem gemalten Strahl: vom Punkt (X, Y) h hoch
 function saeule(c, X, Y, h, v, t, art = 'ejet') {
@@ -400,8 +501,16 @@ const E = {
   sheep: { u(e, dt) { e.sq = lerp(e.sq || 0, 0, 1 - Math.exp(-6 * dt)); e.f = e.f || 1; if ((G.t + e.x0) % 6 < 3) { e.walk = 1; const nx = e.x + e.f * 26 * dt, g = G.L.ground(nx + e.f * 40, G.t); if (Math.abs(nx - e.x0) > 60 || g === Infinity || Math.abs(g - e.y) > 40) e.f *= -1; else { e.x = nx; e.y = G.L.ground(nx, G.t); } } else e.walk = 0; bounceOn(e, 44, 66, 1190, () => Sound.play('maeh', rand(260, 400))); }, d(c, e, t) { shadow(c, e.x, e.y - 2, 42); drawSheep(c, e, t); } },
   cone: { u(e) { haz(e, 13, 42); }, d(c, e) { put(c, 'cone', e.x, e.y); } }, barrier: { u(e) { haz(e, 34, 48); }, d(c, e) { put(c, 'barrier', e.x, e.y); } },
   cactus: { u(e) { haz(e, 20, 88); }, d(c, e, t) { const p = .5 + .5 * Math.sin(t * 5 + e.x0); glow(c, e.x, e.y - 52, 96, '#ff2f3c', .34 + .3 * p); put(c, 'stachel', e.x, e.y + 1, 0, .92 + p * .02, 1, Math.sin(t * 1.6 + e.x0) * .02); } }, lavastein: { u(e) { haz(e, 36, 46); }, d(c, e) { put(c, 'lavastein', e.x, e.y + 4, 1, .92); } },
-  buoy: { // im Wasser: abwechselnd Bojen und kleine Schiffe
-    u(e) { if (e.v === undefined) e.v = G.L.ents.filter(q => q.type === 'buoy').indexOf(e) % 4; e.y = G.L.ground(e.x, G.t); e.k = clamp((G.L.ground(e.x + 40, G.t) - G.L.ground(e.x - 40, G.t)) / 80, -.3, .3); e.v % 2 ? haz(e, 32, 48) : haz(e, 16, 58); },
+  buoy: { // Auf dem Atlantik markieren nur rote und grüne Bojen den Kurs.
+    u(e) {
+      if (e.v === undefined) {
+        const i = G.L.ents.filter(q => q.type === 'buoy').indexOf(e);
+        e.v = G.id === 'atl' ? 2 * (i % 2) : i % 4;
+      }
+      e.y = G.L.ground(e.x, G.t);
+      e.k = clamp((G.L.ground(e.x + 40, G.t) - G.L.ground(e.x - 40, G.t)) / 80, -.3, .3);
+      e.v % 2 ? haz(e, 32, 48) : haz(e, 16, 58);
+    },
     d(c, e, t) { const w = Math.atan(e.k || 0) * .7 + Math.sin(t * 2 + e.x0) * (e.v % 2 ? .085 : .12); if (e.v % 2) { put(c, 'boot', e.x, e.y + 17, e.v >> 1, 1, -1, w); if (G.id === 'tha') welleVorn(c, e.x, e.y + 7, 60, t); return; } put(c, 'buoy', e.x, e.y - 1, e.v >> 1, .92, 1, w); glow(c, e.x + Math.sin(w) * 100, e.y - 81, 40, e.v ? '#8affb0' : '#ffb0a0', .5 + .5 * Math.sin(t * 6)); } },
   whale: { u(e, dt) { e.y = G.L.ground(e.x, G.t); e.sp = Math.max(0, (e.sp || 0) - dt); for (const p of G.P) if (!p.bub && Math.abs(p.x - e.x + 20) < 90 && p.y > e.y - 60 && p.vy > -500) { p.vy = -1260; p.gr = false; p.on = null; p.dj = true; p.air = .3; e.sp = 1.1; Sound.play('geyser'); Sound.play('boing'); shake(6); } e.hh = lerp(e.hh || 0, e.sp > 0 ? 250 : (G.t + e.x0) % 3 < .6 ? 85 : 0, 1 - Math.exp(-11 * dt)); if (e.sp > 0 && Math.random() < .5) part({ x: e.x - 31 + rand(-20, 20), y: e.y - 30 - e.hh * .8, vx: rand(-160, 160), vy: rand(-260, -80), g: 1100, l: .7, r: rand(4, 8), c: '#c9f5ff', k: 'spray' }); }, d(c, e, t) { drawWhale(c, e, t); if (e.hh > 14) { const [x, y] = walLoch(e, t); saeule(c, x, y, e.hh, 0, t); } } },
   geyser: {
@@ -430,7 +539,18 @@ const E = {
   parasol: { u(e, dt) { e.sq = lerp(e.sq || 0, 0, 1 - Math.exp(-7 * dt)); bounceOn(e, 58, 104, 1130); }, d(c, e) { c.save(); c.translate(e.x, e.y); c.scale(1 + (e.sq || 0) * .12, 1 - (e.sq || 0) * .22); put(c, 'parasol', 0, 0, e.v || 0); c.restore(); } },
   markise: { u(e, dt) { e.sq = lerp(e.sq || 0, 0, 1 - Math.exp(-7 * dt)); bounceOn(e, 62, 8, 1100); }, d(c, e, t) { c.save(); c.translate(e.x, e.y + (e.cloud ? Math.sin(t * 2) * 5 : 0)); c.scale(1 + (e.sq || 0) * .1, 1 - (e.sq || 0) * .4); if (e.cloud) froh(c, 0, 12, 1.25); else put(c, 'markise', 0, 0, e.v || 0); c.restore(); } },
   mill: { u() { }, d(c, e, t) { for (let k = 0; k < 4; k++) put(c, 'wing', e.x, e.y, 0, e.s * .92, 1, G.millA + k * TAU / 4 + Math.PI / 2); toon(c, [[el(e.x, e.y, 13), '#d9dfea']], 3.4); } },
-  ring: { u(e, dt) { e.got = Math.max(0, (e.got || 0) - dt); if (e.done) return; for (const p of G.P) if (!p.bub && Math.abs(p.x - e.x) < 34 && Math.abs(p.y - 60 - e.y) < 92) { e.done = 1; e.got = .5; p.boost = .8; addStars(p, 3); Sound.play('trick'); pop(e.x, e.y - 80, '+3', '#8ff0ff'); burst(e.x, e.y, 18, ['#8ff0ff', '#fff', '#ffe14a'], { k: 'star', v: 380 }); } }, d(c, e, t, back) { const a = e.done ? e.got * 2 : 1; if (a <= 0) return; c.globalAlpha = a; glow(c, e.x, e.y, 110, '#4fe3e0', .5 * a); const s = 1 + (e.done ? (1 - a) * .8 : Math.sin(t * 4) * .04); put(c, 'wring', e.x, e.y, 0, .9 * s); c.globalAlpha = 1; } },
+  ring: { u(e, dt) {
+    e.got = Math.max(0, (e.got || 0) - dt);
+    if (e.done || G.st !== 'play') return;
+    const p = G.P.find(p => !p.ko && !p.bub && Math.abs(p.x - e.x) < 34 && Math.abs(p.y - 60 - e.y) < 92);
+    if (!p) return;
+    const wert = e.wert || 3;
+    e.done = 1; e.got = .5; p.boost = .8; addStars(p, wert);
+    Sound.play('trick');
+    if (e.sprungring) sprungTreffer(e,p,wert);
+    else pop(e.x, e.y - 80, '+' + wert, '#8ff0ff');
+    burst(e.x, e.y, 18, ['#8ff0ff', '#fff', '#ffe14a'], { k: 'star', v: 380 });
+  }, d(c, e, t, back) { const a = e.done ? e.got * 2 : 1; if (a <= 0) return; c.globalAlpha = a; glow(c, e.x, e.y, 110, '#4fe3e0', .5 * a); const s = 1 + (e.done ? (1 - a) * .8 : Math.sin(t * 4) * .04); put(c, 'wring', e.x, e.y, 0, .9 * s); if(e.sprungring) ringKrone(c,e); c.globalAlpha = 1; } },
   // Fund aus der Kiste: fliegt heraus, bleibt liegen und muss eingesammelt werden; bei der Fahrt schwebt er vor einem her
   fund: {
     u(e, dt) {
@@ -454,14 +574,28 @@ const E = {
     d(c, e, t) { const w = Math.sin(t * 1.7 + e.x0) * 7; glow(c, e.x, e.y - 40, 110, '#ffe9a0', .5); ln(c, INK, 3, e.x - 18, e.y - 50, e.x + w, e.y - 92, e.x + 18, e.y - 50); toon(c, [[el(e.x + w, e.y - 124, 27, 32), '#ff4a5a'], [pl(e.x + w - 6, e.y - 90, e.x + w + 6, e.y - 90, e.x + w, e.y - 97), '#c81f3a']], 3); c.fillStyle = 'rgba(255,255,255,.75)'; c.fill(el(e.x + w - 10, e.y - 136, 6, 10, .4)); put(c, 'crate', e.x, e.y); } },
   dove: { u(e, dt) { if (!e.fl && G.P.some(p => Math.abs(p.x - e.x) < 170)) { e.fl = 1; e.vx = rand(120, 260); Sound.hiss({ f: 1200, t: .3, v: .12 }); } if (e.fl) { e.x += e.vx * dt; e.y -= (e.v2 = Math.min(420, (e.v2 || 100) + 500 * dt)) * dt; if (e.y < G.cam.y - 200) e.dead = 1; } }, d(c, e, t) { put(c, 'dove', e.x, e.y + 2, e.fl ? 1 + (Math.floor(t * 11) & 1) : 0, 1, e.fl ? 1 : (Math.sin(t + e.x0) > 0 ? 1 : -1), e.fl ? -.3 : Math.max(0, Math.sin(t * 6 + e.x0)) * .14); } }
 };
-function haz(e, rx, ry) { for (const p of G.P) { if (near(p, e, rx, ry) && !p.bub && !p.ko) { if (p.dash > 0 || p.stark > 0) { e.dead = 1; Sound.play('crate'); burst(e.x, e.y - 30, 12, ['#fff', '#ffb01f', '#ff7a28'], { v: 340, up: 150 }); addStars(p, 1); } else if (hurt(p, Math.sign(p.x - e.x) || -1, KLEIN) && p.mode !== 'foot') { e.hit = 1; } } const k = p.croc; if (k && ['cone', 'barrier', 'cactus', 'lavastein', 'sbrett', 'seeigel', 'felsen'].includes(e.type) && Math.abs(k.x - e.x) < rx + 26 && k.y > e.y - ry - 28) { e.dead = 1; Sound.play('crate'); burst(e.x, e.y - 30, 12, ['#fff', '#ffb01f'], { v: 320, up: 150 }); } } }
-
+function haz(e, rx, ry) {
+  const treffer = p => !p.ko && !p.bub && near(p, e, rx, ry);
+  // Zerstörung zuerst auswerten, damit die Reihenfolge der beiden Kinder egal ist.
+  for (const p of G.P) {
+    const stark = (p.dash > 0 || p.stark > 0) && treffer(p), k = p.croc;
+    const wurf = k && ['cone','barrier','cactus','lavastein','sbrett','seeigel','felsen'].includes(e.type)
+      && Math.abs(k.x - e.x) < rx+26 && k.y > e.y-ry-28 && k.y < e.y+28;
+    if (stark || wurf) {
+      e.dead = 1; Sound.play('crate');
+      burst(e.x,e.y-30,12,['#fff','#ffb01f','#ff7a28'],{v:340,up:150});
+      if (stark) addStars(p,1);
+      return;
+    }
+  }
+  for (const p of G.P) if (treffer(p) && hurt(p,Math.sign(p.x-e.x)||-1,KLEIN) && p.mode!=='foot') e.hit=1;
+}
 // ---------- Ablauf ----------
 function setBG(th) { if (G.bgB === th) return; G.bgA = G.bgB || th; G.bgB = th; G.bgT = G.bgA === th ? 1 : 0; }
 function camSnap() { const p = G.P[0]; G.cam.x = p.x - VW * .32; G.cam.gy = p.y; G.cam.y = p.y - VH * GL; }
 function strecken(L) { const R = {}; L.zones.forEach((z, i) => { const e = L.zones[i + 1]?.x ?? L.len, r = R[z.bg]; R[z.bg] = r ? [r[0], e] : [z.x, e]; }); return R; }   // welcher Hintergrund von wo bis wo
 function startLevel(id, wer) { // wer: nur beim Abwechseln, wenn der andere zum ersten Mal drankommt
-  if (!wer) { G.tausch = Save.d.wechsel && !Save.d.two ? {} : null; wer = Save.d.hero; } G.wer = wer; G.bossRest = 0;
+  if (!wer) { G.tausch = Save.d.wechsel && !Save.d.two ? {} : null; wer = Save.d.hero; } G.wer = wer; G.hoch = 0;
   const D = LEVELS[id]; G.id = id; G.bonus = G.haupt = G.blende = null; document.body.classList.remove('bonus'); G.L = buildLevel(id); if (G.L.kor) G.L.mittel = mittelHoehe(G.L); chunks.clear(); G.rng = strecken(G.L); if (id === 'boss') G.rng.boss2 = G.rng.boss1;
   G.P = [new Player(wer, 0)]; const o = wer === 'matti' ? 'piet' : 'matti'; if (Save.d.two) G.P.push(new Player(o, 1)); G.buddy = Save.d.two || G.tausch ? null : { who: o, i: 0 };
   Object.assign(G, { parts: [], pops: [], kq: [], shots: [], hail: [], stars: 0, items: [0, 0, 0], time: 0, check: null, lava: null, malZeit: 0, boss: null, wallL: 0, wallR: 0, goal: null, winT: 0, zone: null, bgA: null, bgB: null, act: [], zoom: 1, stop: 0, millA: 0, paused: false, fr: 0 });
@@ -472,7 +606,8 @@ function startLevel(id, wer) { // wer: nur beim Abwechseln, wenn der andere zum 
 const tauschSterne = () => G.tausch ? Object.values(G.tausch).reduce((a, h) => a + (h.p === G.P[0] ? 0 : Math.floor(h.stars / 2)), 0) : 0;      // im Ziel: die Hälfte der Sterne des anderen, wie beim Game Over
 const wieWeit = (p, L) => Math.round(sat(p.x / (L.goalX < 1e8 ? L.goalX : L.bossX)) * 100);
 function wechseln(p) {
-  const T = G.tausch, o = p.who === 'matti' ? 'piet' : 'matti', h = T[p.who] = { p, bossRest: G.boss ? Math.max(1, G.boss.hp) : G.bossRest }; for (const k of MERKEN) h[k] = G[k]; h.weit = wieWeit(p, G.L); p.ko = 9;
+  bossPause();
+  const T = G.tausch, o = p.who === 'matti' ? 'piet' : 'matti', h = T[p.who] = { p }; for (const k of MERKEN) h[k] = G[k]; h.weit = wieWeit(p, G.L); p.ko = 9;
   blende(p.x, Math.min(p.y, G.cam.y + VH) - 60, () => {
     const n = T[o]; if (!n) { startLevel(G.id, o); G.st = 'play'; } else {
       const { p: q, weit, ...rest } = n; G.wer = o; umzug({ ...rest, bgA: null, bgB: null, zone: null, lava: null }); G.P = [q]; const m = zoneAt(q.x).mode, fuss = m === 'foot' || m === 'boss', x0 = fuss ? q.safe.x : q.x, x = festland(x0), g = G.L.ground(x, G.t), y = (fuss && x === x0 ? Math.min(q.safe.y, g) : g) - 50;
@@ -491,42 +626,81 @@ function sim(dt) {
   const L = G.L; G.t += dt; G.zl = G.P.some(p => kann(p, 'zeit')) ? .85 : 1; G.ft = (G.ft || 0) + dt * G.zl; hatT = G.t; G.bgT = Math.min(1, G.bgT + dt / 1.5); const lead = G.P[0];
   if (G.st === 'play') G.time += dt; else if (G.st === 'win') { G.winT += dt; if (Math.random() < .5) part({ x: G.cam.x + rand(0, VW), y: G.cam.y - 10, vx: rand(-40, 40), vy: rand(120, 260), g: 30, l: 4, r: rand(5, 9), k: 'conf', w: rand(-6, 6), c: pick(['#ff4560', '#ffd23e', '#3fb8ff', '#4fd37a', '#a67bff', '#ff8a3c']) }); if (G.winT > (G.bonus ? 2.8 : 3.4) && !G.shown) { G.shown = 1; G.bonus ? bonusRaus() : UI.result(); } }
   // Bereich, Musik, Hintergrund
-  const z = zoneAt(lead.x); if (z !== G.zone) { G.zone = z; if (L.kor && !G.skip && z.x) UI.hint(z.name); setBG(z.bg); Music.hot = z.hot ? 1 : 0; if (z.karte) UI.karteZeigen(z.karte); if (z.mode === 'boss') mkBoss(); if (z.chase && !G.lava) G.lava = { x: Math.max(z.x + 100, lead.x) - 860 }; if (z.safe && G.lava) G.lava.stop = z.x + 60; }
+  const z = L.bossX != null ? bossZone() : zoneAt((G.P.find(q => !q.ko && !q.bub) || lead).x);
+  if (z !== G.zone) { G.zone = z; if (L.kor && !G.skip && z.x) UI.hint(z.name); setBG(z.bg); Music.hot = z.hot ? 1 : 0; if (z.karte) UI.karteZeigen(z.karte); if (z.mode === 'boss') mkBoss(); if (z.chase && !G.lava) G.lava = { x: Math.max(z.x + 100, lead.x) - 860 }; if (z.safe && G.lava) G.lava.stop = z.x + 60; }
   // Plattformen
   G.millA -= dt * .42; for (const q of L.plats) { const ox = q.x, oy = q.y; if (q.T && q.ax !== undefined) { const s = Math.sin(TAU * (G.t / q.T + (q.ph || 0))); q.x = q.x0 + q.ax * s; q.y = q.y0 - q.ay * (s + 1) / 2; } else if (q.pend) { const e = q.pend, a = e.a * Math.sin(TAU * (G.t / e.T + e.ph)); q.x = e.x + Math.sin(a) * e.r - q.w / 2; q.y = e.y + Math.cos(a) * e.r; } else if (q.rot) { const a = G.millA + q.rot.a, r = q.rot; q.x = r.x + Math.cos(a) * r.r - q.w / 2; q.y = r.y + Math.sin(a) * r.r; } q.dx = q.x - ox; q.dy = q.y - oy; if (q.kind === 'puff') { const u = ((G.t / q.T + (q.ph || 0)) % 1 + 1) % 1; q.sol = u < .68; q.warn = u > .5 && u < .68; } if (q.br) { q.br -= dt; if (q.br <= .0 && !q.gone) { q.br = .001; q.fall = (q.fall || 0) + 900 * dt; q.y = q.y0 + q.fall * 0; if (q.fall > 30) { q.gone = 1; q.bk = 2.6; Sound.play('crate'); burst(q.x + q.w / 2, q.y + 20, 10, ['#6b5062', '#ff8a2a'], { k: 'crate', v: 200, g: 1300 }); } } if (q.gone) { q.br = .001; q.bk -= dt; if (q.bk <= 0) { q.gone = 0; q.br = 0; q.fall = 0; } } } }
-  const cx = G.cam.x, x0 = Math.min(cx, lead.x) - 500, x1 = Math.max(cx + VW, lead.x) + 700; G.near = L.plats.filter(q => q.x < x1 && q.x + q.w > x0); G.act = L.ents.filter(e => !e.dead && ((e.x > x0 && e.x < x1) || e.type === 'bombs')); G.solid = G.act.filter(e => e.solid); G.sper = G.act.filter(e => e.type === 'sperre'); G.nstars = L.stars.filter(s => !s.got && s.x > x0 && s.x < x1);
+  const cx = G.cam.x, x0 = Math.min(cx, lead.x) - 500, x1 = Math.max(cx + VW, lead.x) + 700; G.near = L.plats.filter(q => q.x < x1 && q.x + q.w > x0);
+  // Auch wenn die Mitte weit außerhalb liegt, müssen Stege und Bunker bis zum letzten Brett sichtbar bleiben.
+  G.act = L.ents.filter(e => {
+    const r = (e.bw || 0) / 2;
+    return !e.dead && ((e.x + r > x0 && e.x - r < x1) || e.type === 'bombs');
+  });
+  G.solid = G.act.filter(e => e.solid); G.sper = G.act.filter(e => e.type === 'sperre'); G.nstars = L.stars.filter(s => !s.got && s.x > x0 && s.x < x1);
   for (const p of G.P) { stepPlayer(p, dt); if (p.ghost && G.fr % 3 === 0) { p.ghosts = p.ghosts || []; p.ghosts.push({ o: poseOf(p), t: .28 }); p.ghost = 0; } }
   if (L.verst.length) versteckSchritt(dt);
   for (const e of G.act) if (!e.dead) E[e.type].u(e, ZAEH.has(e.type) && !e.gut ? dt * G.zl : dt); if (G.boss) bossStep(dt * G.zl); if (G.kq.length) UI.karteDran();
-  for (const s of G.nstars) { s.yy = (s.fl ? L.ground(s.x, G.t) - s.hug : s.y) + Math.sin(G.t * 3 + s.x * .02) * 4; if (s.got) continue; for (const p of G.P) { if (p.bub || p.ko || (s.nur && p.innen !== s.nur)) continue; let d = Math.hypot(s.x - p.x, s.yy - p.y + 52); if (d < MAGNET && hat(p, 'magnet')) { if (!s.mag) { s.mag = .1; s.y = s.yy; s.fl = 0; } s.mag = Math.min(1, s.mag + dt * 2.6); const v = Math.min(d, (260 + 1100 * s.mag) * dt); s.x += (p.x - s.x) / d * v; s.y += (p.y - 52 - s.yy) / d * v; s.yy = s.y; d -= v; if (Math.random() < dt * 12) part({ x: s.x, y: s.y, l: .3, r: 3, c: '#fff6b0', k: 'star' }); } if (d < (G.bonus ? 76 : 60)) { takeStar(s, p); break; } if (p.croc && Math.hypot(s.x - p.croc.x, s.yy - p.croc.y) < 54) { takeStar(s, p); break; } if (p.dash > 0 && d < 130) { takeStar(s, p); break; } } }
-  L.items.forEach((k, i) => { if (!G.items[i]) for (const p of G.P) if (!p.bub && Math.hypot(k.x - p.x, k.y - p.y + 52) < 72 || (p.croc && Math.hypot(k.x - p.croc.x, k.y - p.croc.y) < 56)) { if (G.items[i]) break; G.items[i] = 1; Sound.play('item'); addStars(p, 5); burst(k.x, k.y, 24, ['#ffe14a', '#fff', '#8ff0ff'], { k: 'star', v: 360 }); pop(k.x, k.y - 50, `${G.items.reduce((a, b) => a + b)}/3`, '#ffe14a', 32); UI.hud(); } });
-  for (const k of L.checks) if (!k.on && G.P.some(p => p.x > k.x && p.x < k.x + 400 && !p.bub && !p.ko)) { k.on = G.t; G.check = k; for (const p of G.P) { for (let i = Math.floor(p.hp), n = 0; i < HPM(p); i++) UI.zeig(p, 'herz', n++, i); if (p.hp < HPM(p)) { Sound.play('heart'); part({ x: p.x, y: p.y - 55, k: 'ring', r: 30, w: 14, l: .5, c: '#ff7d92' }); } p.hp = HPM(p); } Sound.play('check'); burst(k.x, k.y - 100, 20, ['#ffc928', '#fff', '#3fb8ff'], { k: 'star', v: 300 }); UI.hud(); }
-  if (G.st === 'play' && L.goalX < 1e8 && G.P.some(p => p.x > L.goalX - 40 && !p.bub)) goalWin();
+  for (const s of G.nstars) { s.yy = (s.fl ? L.ground(s.x, G.t) - s.hug : s.y) + Math.sin(G.t * 3 + s.x * .02) * 4; if (s.got || G.st !== 'play') continue; for (const p of G.P) { if (p.bub || p.ko || (s.nur && p.innen !== s.nur)) continue; let d = Math.hypot(s.x - p.x, s.yy - p.y + 52); if (d > 0 && d < MAGNET && hat(p, 'magnet')) { if (!s.mag) { s.mag = .1; s.y = s.yy; s.fl = 0; } s.mag = Math.min(1, s.mag + dt * 2.6); const v = Math.min(d, (260 + 1100 * s.mag) * dt); s.x += (p.x - s.x) / d * v; s.y += (p.y - 52 - s.yy) / d * v; s.yy = s.y; d -= v; if (Math.random() < dt * 12) part({ x: s.x, y: s.y, l: .3, r: 3, c: '#fff6b0', k: 'star' }); } if (d < (G.bonus ? 76 : 60)) { takeStar(s, p); break; } if (p.croc && Math.hypot(s.x - p.croc.x, s.yy - p.croc.y) < 54) { takeStar(s, p); break; } if (p.dash > 0 && d < 130) { takeStar(s, p); break; } } }
+  if (G.st === 'play') L.items.forEach((k, i) => { if (!G.items[i]) for (const p of G.P) if (!p.bub && !p.ko && (Math.hypot(k.x - p.x, k.y - p.y + 52) < 72 || (p.croc && Math.hypot(k.x - p.croc.x, k.y - p.croc.y) < 56))) { if (G.items[i]) break; G.items[i] = 1; Sound.play('item'); addStars(p, 5); burst(k.x, k.y, 24, ['#ffe14a', '#fff', '#8ff0ff'], { k: 'star', v: 360 }); pop(k.x, k.y - 50, `${G.items.reduce((a, b) => a + b)}/3`, '#ffe14a', 32); UI.hud(); } });
+  if (G.st === 'play') for (const k of L.checks) if (!k.on && G.P.some(p => p.x > k.x && p.x < k.x + 400 && !p.bub && !p.ko)) { k.on = G.t; G.check = k; for (const p of G.P) {
+    if (p.ko || p.bub?.ko) {
+      // Die Fahne heilt auch den Bruder. Seine alte K.-o.-Zeit darf
+      // die vollen Herzen nach der Wiederbelebung nicht überschreiben.
+      const ziel = G.P.find(r => r !== p && !r.ko && !r.bub);
+      if (ziel) bubble(p,k.x,k.y-80,{partner:ziel.i});
+    }
+    for (let i = Math.max(0,Math.floor(p.hp)), n = 0; i < HPM(p); i++) UI.zeig(p, 'herz', n++, i); if (p.hp < HPM(p)) { Sound.play('heart'); part({ x: p.x, y: p.y - 55, k: 'ring', r: 30, w: 14, l: .5, c: '#ff7d92' }); } p.hp = HPM(p); } Sound.play('check'); burst(k.x, k.y - 100, 20, ['#ffc928', '#fff', '#3fb8ff'], { k: 'star', v: 300 }); UI.hud(); }
+  // Das gemeinsame Maximum ist eine Spielregel und gilt auch zwischen zwei Bildern.
+  if (L.jubel!=null && G.time-L.jubel<2.4 && G.st==='play') sternenschweif(dt);
+  if (G.st === 'play' && G.bonus) G.spitze = Math.max(G.spitze, bonusTempo());
+  if (G.st === 'play' && L.goalX < 1e8 && G.P.some(p => p.x > L.goalX - 40 && !p.bub && !p.ko && p.hp > 0)) goalWin();
   // Lavawelle
   if (G.lava) { const l = G.lava, nah = G.P.reduce((a, p) => p.x < a.x ? p : a), px = nah.x, wart = nah.ko > 0 || nah.bub; if (l.stop && l.x > l.stop - 900) { l.x = lerp(l.x, l.stop - 900, .02); l.fade = (l.fade || 0) + dt; } else { const gap = px - l.x; if (l.rueck > 0) { const d = Math.min(l.rueck, 900 * dt); l.rueck -= d; l.x -= d; } else if (!wart || gap > 320) l.x += clamp((gap - 360) * 1.6 + 480, 300, 1100) * dt; if (!wart && gap < 120 && !(l.rueck > 0)) { let tr = false; for (const p of G.P) if (p.x - l.x < 160) tr = hurt(p, 1) || tr; if (tr) l.rueck = 260; else l.x = Math.min(l.x, px - 118); } } if (Math.random() < .7) part({ x: l.x + rand(-60, 60), y: L.ground(Math.max(0, l.x), G.t) - rand(100, 380), vx: rand(60, 340), vy: rand(-340, 0), g: 700, l: .9, r: rand(4, 9), c: pick(['#ff7a28', '#ffd25e']), k: 'glow' }); shake(1.6); }
   // zu zweit: wer zurückbleibt, kommt in der Blase nach
-  if (G.P[1] && G.st === 'play') { const [a, b] = G.P; const ok = !a.bub && !b.bub && !a.ko && !b.ko && !G.wallL; G.hoch = ok && zuFuss(a) && zuFuss(b) && Math.abs(a.y - b.y) > VH * .72 ? (G.hoch || 0) + dt : 0; if (G.hoch > 1) { G.hoch = 0; const q = a.idle > b.idle || (a.idle === b.idle && a.y > b.y) ? a : b, r = q === a ? b : a; q.innen = r.innen; bubble(q, r.x - 50, r.y - 130); } else if (ok && Math.abs(a.x - b.x) > VW * .8) { const q = a.x < b.x ? a : b, r = a.x < b.x ? b : a; bubble(q, r.x - 50, r.y - 130); } }
+  if (G.P[1] && G.st === 'play') {
+    const [a,b] = G.P, ok = !a.bub && !b.bub && !a.ko && !b.ko && !G.wallL;
+    G.hoch = ok && zuFuss(a) && zuFuss(b) && Math.abs(a.y - b.y) > VH * .72 ? (G.hoch || 0) + dt : 0;
+    if (G.hoch > 1 || (ok && Math.abs(a.x - b.x) > VW * .8)) {
+      const q = G.hoch > 1 ? (a.idle > b.idle || (a.idle === b.idle && a.y > b.y) ? a : b) : (a.x < b.x ? a : b);
+      const r = q === a ? b : a;
+      G.hoch = 0; bubble(q, r.x - 50, r.y - 130, { partner:r.i });
+    }
+  }
   buddyStep(dt);
   if (G.st !== 'play' || lead.ko > 0 || lead.bub) Sound.loop(0, 500); else if (L.kor) Korsika.ton(lead,dt); else if (lead.mode === 'skate' && (lead.gr || lead.loop)) Sound.loop(.1, 420 + lead.vx * .3); else if (lead.mode === 'sand') Sound.loop(lead.gr ? .14 : .05, 500 + lead.vx * 1.1); else if (lead.mode === 'surf') Sound.loop(lead.gr ? .13 : .05, 900); else if (lead.mode === 'kite') Sound.loop(.07, 700 + Math.abs(lead.vy)); else if (G.lava) Sound.loop(.2, 130); else Sound.loop(0, 500);
   camera(dt);
 }
 function camera(dt) {
   if (!G.zone) G.zone = zoneAt(G.P[0].x);
-  const A = G.P.filter(p => !p.ko), P = A.length ? A : G.P, ride = !['foot', 'boss'].includes(G.zone.mode), z = G.zone.mode === 'boss' ? (innerHeight < 500 ? 1.27 : 1.2) : ride ? 1.16 * (G.bonus ? 1.14 : 1) : G.L.kor ? Korsika.zoom() : 1, k = 1 - Math.exp(-1.6 * dt), oz = VW; G.zoom = lerp(G.zoom, z, k); view(); const c = G.cam, kx = c.x, ky = c.y; c.x -= (VW - oz) * .3;
-  const px = P.reduce((s, p) => s + (p.loop ? lerp(p.loop.x, p.x, .3) : p.x), 0) / P.length, p = P[0]; c.f = lerp(c.f ?? 1, p.f, 1 - Math.exp(-1.5 * dt)); let tx = ride ? px - VW * .27 + clamp((p.vx - 480) * .12, -20, 60) : px - VW * (.5 - .12 * c.f) + clamp(p.vx * .12, -60, 60); if (G.zone.mode === 'boss') tx = G.L.bossX + 650 - VW / 2 + clamp((px - G.L.bossX - 650) * .7, -Math.max(0, 680 - VW / 2), Math.max(0, 680 - VW / 2));
-  if (G.st === 'win') tx = (G.goal || { x: G.L.goalX }).x - VW * .5; c.x = lerp(c.x, tx, 1 - Math.exp(-(ride ? 7 : 5) * dt)); if (ride && p.dash <= 0) c.x = lerp(c.x, tx, 1 - Math.exp(-6 * dt)); c.x = clamp(c.x, 0, G.L.len - VW - 20);
+  const A = G.P.filter(p => !p.ko), P = A.length ? A : G.P, ride = !['foot', 'boss'].includes(G.zone.mode), z = G.zone.mode === 'boss' ? (portrait ? 1.5 : innerHeight < 500 ? 1.27 : 1.2) : ride ? (portrait ? 1.36 : 1.16) * (G.bonus ? 1.14 : 1) : G.L.kor ? Korsika.zoom() : 1, k = 1 - Math.exp(-1.6 * dt), oz = VW; G.zoom = lerp(G.zoom, z, k);
+  // Ein gemeinsamer Bildausschnitt für die gesamte Breite der Arena.
+  const gemeinsam = G.zone.mode === 'boss' && (G.P.length > 1 || G.boss?.finale);
+  if (gemeinsam) {
+    const basis = portrait ? 580 : Math.max(900,(innerHeight < 500 ? 610 : 720) * W / HH);
+    G.zoom = Math.max(G.zoom, 1360 / basis);
+  }
+  view(); const c = G.cam, kx = c.x, ky = c.y; c.x -= (VW - oz) * .3;
+  const px = P.reduce((s, p) => s + (p.loop ? lerp(p.loop.x, p.x, .3) : p.x), 0) / P.length, p = P[0]; c.f = lerp(c.f ?? 1, p.f, 1 - Math.exp(-1.5 * dt)); let tx = ride ? px - VW * (portrait ? .24 : .27) + clamp((p.vx - 480) * .12, -20, 60) : px - VW * (.5 - .12 * c.f) + clamp(p.vx * .12, -60, 60); if (G.zone.mode === 'boss') tx = G.zone.x + 650 - VW / 2 + clamp((px - G.zone.x - 650) * .7, -Math.max(0, 680 - VW / 2), Math.max(0, 680 - VW / 2));
+  if (G.st === 'win') tx = (G.goal || { x: G.L.goalX }).x - VW * .5; c.x = lerp(c.x, tx, 1 - Math.exp(-(ride ? 7 : 5) * dt)); if (ride && p.dash <= 0) c.x = lerp(c.x, tx, 1 - Math.exp(-6 * dt)); if (gemeinsam && G.wallL) c.x = clamp(c.x, G.wallR + 70 - VW, G.wallL - 70);
+  else if (P.length === 2 && G.st === 'play') {
+    // Auch beim Auseinanderlaufen am schmalen Bildschirm beide Kinder im Blick behalten.
+    const links = Math.min(P[0].x,P[1].x), rechts = Math.max(P[0].x,P[1].x);
+    const rand = Math.min(64,(VW - rechts + links)/2);
+    if (rand >= 0) c.x = clamp(c.x,rechts + rand - VW,links - rand);
+  }
+  c.x = clamp(c.x, 0, Math.max(0, G.L.len - VW - 20));
   // senkrecht: Boden als Bezug, ruhig bei Sprüngen
-  const py = P.reduce((s, q) => s + q.y, 0) / P.length, gr = G.L.raw(p.x); let ref; if (G.zone.mode === 'kite') ref = Math.min(gr === Infinity ? c.gy : gr, py + VH * (GL - .46)); else if (G.zone.mode === 'boss') ref = G.L.raw(G.L.bossX + 100); else if (ride) { const vor = G.bonus ? G.L.raw(p.x + 320) : gr, m = vor === Infinity || gr === Infinity ? gr : (gr + clamp(vor, gr - 200, gr + 300)) / 2; ref = Math.min(m === Infinity ? c.gy : m, py + VH * .34); if (G.bonus && p.gr && !p.loop) ref += clamp((p.gvy || 0) * .28, 0, 330); } else { ref = p.gr ? py : Math.max(Math.min(c.gy, py + VH * .3), py - 30); if (py > c.gy) ref = py; if (G.t < G.malZeit) ref += 120; if (G.L.kor && p.vy > 340) ref += Math.min(155, (p.vy - 340) * .2); if (G.L.verst.length) ref += versteckBlick(); }
+  const py = P.reduce((s, q) => s + q.y, 0) / P.length, gr = G.L.raw(p.x); let ref; if (G.zone.mode === 'kite') ref = Math.min(gr === Infinity ? c.gy : gr, py + VH * (GL - .46)); else if (G.zone.mode === 'boss') ref = G.L.raw(G.zone.x + 100); else if (ride) { const vor = G.bonus ? G.L.raw(p.x + 320) : gr, m = vor === Infinity || gr === Infinity ? gr : (gr + clamp(vor, gr - 200, gr + 300)) / 2; ref = Math.min(m === Infinity ? c.gy : m, py + VH * .34); if (G.bonus && p.gr && !p.loop) ref += clamp((p.gvy || 0) * .28, 0, 330); } else { ref = p.gr ? py : Math.max(Math.min(c.gy, py + VH * .3), py - 30); if (py > c.gy) ref = py; if (G.t < G.malZeit) ref += 120; if (G.L.kor && p.vy > 340) ref += Math.min(155, (p.vy - 340) * .2); if (G.L.verst.length) ref += versteckBlick(); }
   // beim Heldenflug bleibt das Bild stehen, damit er wirklich bis zur Oberkante kommt
   c.gy = lerp(c.gy, ref, 1 - Math.exp(-(ride ? 6 : 4.5) * dt)); c.y = c.gy - VH * GL; const fl = P.some(q => q.flug); if (fl && c.y < ky) { c.y = ky; c.gy = ky + VH * GL; } const rnd = 190 + VH * .06; c.rand = lerp(c.rand ?? rnd, fl ? 112 : rnd, 1 - Math.exp(-(fl ? 14 : 1.7) * dt)); const hi = py - (G.zone.mode === 'kite' ? 385 : c.rand); if (c.y > hi) c.y = hi; if (G.bonus) for (const q of G.pops) { q.x += (c.x - kx) * .9; q.y += (c.y - ky) * .9; } c.sh = Math.max(0, c.sh - dt * 34); if (c.sh > 14) c.sh = 14;
 }
 
 // ---------- Bild ----------
-let vig; function vignette(c, col, a) { if (!vig || vig.k !== col) { vig = mk(256, 144); vig.k = col; const q = vig.getContext('2d'), [R, Gc, B] = hex(col); const g = q.createRadialGradient(128, 62, 50, 128, 72, 168); g.addColorStop(0, 'rgba(10,14,34,0)'); g.addColorStop(1, 'rgba(10,14,34,.30)'); q.fillStyle = g; q.fillRect(0, 0, 256, 144); q.fillStyle = lg(q, 0, 0, 0, 90, `rgba(${R},${Gc},${B},${a * 1.8})`, `rgba(${R},${Gc},${B},0)`); q.fillRect(0, 0, 256, 144); } c.drawImage(vig, 0, 0, VW, VH); }
+let vig; function vignette(c, col, a) { if (!vig || vig.k !== col + portrait) { vig = mk(256, 144); vig.k = col + portrait; const q = vig.getContext('2d'), [R, Gc, B] = hex(col); const g = q.createRadialGradient(128, 62, 50, 128, 72, 168); g.addColorStop(0, 'rgba(10,14,34,0)'); g.addColorStop(1, 'rgba(10,14,34,.30)'); q.fillStyle = g; q.fillRect(0, 0, 256, 144); q.fillStyle = lg(q, 0, 0, 0, 90, `rgba(${R},${Gc},${B},${a * 1.8})`, `rgba(${R},${Gc},${B},0)`); q.fillRect(0, 0, 256, 144); } c.drawImage(vig, 0, 0, VW, VH); }
 // Neuer Hintergrund schiebt sich mit weichem Verlauf von rechts herein (kein doppeltes Bild wie beim Überblenden)
 let wischCv;
-function hereinschieben(c, T, zeig) {
-  const cv = c.canvas, fw = VW * .3, x = VW - T * (VW + fw); if (!wischCv || wischCv.width !== cv.width || wischCv.height !== cv.height) wischCv = mk(cv.width, cv.height);
+function hereinschieben(c, T, zeig, fw = VW * .3) {
+  const cv = c.canvas, x = VW - T * (VW + fw); if (!wischCv || wischCv.width !== cv.width || wischCv.height !== cv.height) wischCv = mk(cv.width, cv.height);
   const q = wischCv.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-over'; q.globalAlpha = 1; q.clearRect(0, 0, cv.width, cv.height); q.setTransform(S, 0, 0, S, 0, 0); zeig(q);
   q.globalCompositeOperation = 'destination-in'; q.globalAlpha = 1; q.fillStyle = lg(q, x, 0, x + fw, 0, 'rgba(0,0,0,0)', '#000'); q.fillRect(0, 0, VW + 2, VH + 2); q.globalCompositeOperation = 'source-over';
   c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.drawImage(wischCv, 0, 0); c.restore();
@@ -540,20 +714,35 @@ function render(dt) {
   if (G.bonus?.dive) return Tauchen.bild(dt);
   const c = ctx, L = G.L, cam = G.cam, t = G.t; c.setTransform(S, 0, 0, S, 0, 0); const GY = VH * GL; const sx = cam.sh ? rand(-1, 1) * cam.sh : 0, sy = cam.sh ? rand(-1, 1) * cam.sh * .7 : 0;
   const dy = cam.gy - (L.mittel ? L.mittel(cam.x + VW * .4) : 600), zeig = (n, a, z = c) => { const r = G.rng[n] || [0, L.len]; drawBG(z, n, VW, VH, GY, cam.x + sx, (cam.x - r[0]) / Math.max(1, r[1] - r[0] - VW * .5), dy, t, a); };
-  if (L.kor) Korsika.hintergrund(c, zeig, cam); else if (G.bgT < 1) { zeig(G.bgA, 1); hereinschieben(c, ease(G.bgT), q => zeig(G.bgB, 1, q)); } else zeig(G.bgB, 1); if (L.kor) Korsika.himmel(c, cam, VW, VH, t); voegel(c, t, cam.x, VH * GL, 1); falter(c, t);
+  if (L.kor) Korsika.hintergrund(c, zeig, cam); else if (G.bgT < 1) { zeig(G.bgA, 1); hereinschieben(c, ease(G.bgT), q => zeig(G.bgB, 1, q)); } else zeig(G.bgB, 1); voegel(c, t, cam.x, VH * GL, 1); falter(c, t);
   c.save(); c.translate(-cam.x + sx, -cam.y + sy); const x0 = cam.x - 60, x1 = cam.x + VW + 60;
+  if (L.pinien) pinienBild(c, L.pinien, false, x0, x1);
   for (const d of L.deco) if (d.x > x0 - (d.lang || 380) && d.x < x1 + (d.lang || 380)) { c.globalAlpha = 1; if (d.n === 'seil') seil(c, d); else if (d.sockel) { toon(c, [[rr(d.x - 91, d.y - 6, 190, d.sockel + 6, 4), '#8d8791']], 4); c.fillStyle = 'rgba(30,24,44,.16)'; for (let y = 14, n = 0; y < d.sockel; y += 17, n++) { c.fillRect(d.x - 89, d.y + y, 186, 2.4); for (let x = -70 + (n & 1) * 19; x < 88; x += 38) c.fillRect(d.x + x, d.y + y, 2.4, 17); } put(c, d.n, d.x, d.y, d.v, d.s, d.f); } else if (d.watt) put(c, d.n, d.x, d.y, d.v, d.s, d.f, d.f * .14); else if (d.n === 'kutter' || d.n === 'yacht') put(c, d.n, d.x, d.y + Math.sin(t * 1.9 + d.x) * 1.8, d.v, d.s, d.f, Math.sin(t * 1.4 + d.x * .01) * .028); else put(c, d.n, d.x, d.y, d.v, d.s, d.f); if (d.n === 'leucht' || d.n === 'cordouan') glow(c, d.x, d.y - (d.n === 'leucht' ? 790 : 452) * d.s, 80 + Math.sin(t * 3) * 14, '#fff2b0', .8); }
   const back = G.act || []; for (const e of back) if (!e.dead && HINTEN[e.type]) E[e.type].d(c, e, t);
+  for (const q of L.plats) if (q.halt && q.halt.x > x0-600 && q.halt.x < x1+600) tragwerk(c,q.halt);
   if (L.verst.length) versteckHinten(c, t);
   if (L.kor) Korsika.boden(c, L, x0, x1, t); else {
-  for (const g of L.gaps) if (g.x1 > x0 && g.x0 < x1) drawGap(c, g, cam, VH, t);
-  for (let k = Math.floor((cam.x - 20) / CW); k * CW < cam.x + VW + 20; k++) { const q = chunk(L, k); if (!q.cv) continue; c.drawImage(q.cv, k * CW - 1, q.top, CW + 2, q.h); if (q.bot < cam.y + VH) { const X = clamp(k * CW + CW / 2, 0, L.len - 10); const m = L.M[Math.round(X / ST)]; c.fillStyle = MAT[m].deep; if (m !== 'sea') c.fillRect(k * CW - 1, q.bot - 2, CW + 2, cam.y + VH - q.bot + 20); for (const g of L.gaps) if (g.kind === 'void' && g.x1 > k * CW && g.x0 < k * CW + CW) { const a = Math.max(g.x0, k * CW), b = Math.min(g.x1, k * CW + CW); c.fillStyle = '#100e22'; c.fillRect(a, q.bot - 4, b - a, cam.y + VH - q.bot + 24); } } } const next = Math.floor((cam.x + VW) / CW) + 1; if (G.fr % 12 === 0 && next * CW < L.len) chunk(L, next);
+  const spalten = L.gaps.filter(g => g.x1 > x0 - 110 && g.x0 < x1 + 110);
+  for (const g of spalten) drawGap(c, g, cam, VH, t);
+  for (let k = Math.floor((cam.x - 20) / CW); k * CW < cam.x + VW + 20; k++) {
+    const q = chunk(L,k); if (!q.cv) continue;
+    const x = k*CW-1;
+    c.drawImage(q.cv,x,q.top,CW+2,q.h);
+    // Auch ganz unten im Hochformat den Materialverlauf und offene Spalten erhalten.
+    if (q.bot < cam.y + VH) c.drawImage(q.cv,0,q.cv.height-5,q.cv.width,3,x,q.bot-2,CW+2,cam.y+VH-q.bot+20);
+  }
+  const next = Math.floor((cam.x + VW) / CW) + 1;
+  if (G.fr % 12 === 0 && next * CW < L.len) chunk(L, next);
+  for (const g of spalten) Ufer.spalte(c,L,g,t);
+  Ufer.stufen(c,L,x0,x1,t);
   tufts(c, L, x0, x1, t); if (L.verst.length) versteckMitte(c, t);
+  // Das Strandtuch liegt flach über der Sandkante, aber unter den Füßen.
+  if (L.tuecher) for (const d of L.tuecher) if (d.x > x0-85 && d.x < x1+85) put(c, d.n, d.x, d.y, d.v, d.s, d.f);
   }
   for (const q of G.near) drawPlat(c, q, t);
   for (const k of L.checks) if (k.x > x0 && k.x < x1) { const see = L.isSea(k.x); if (see) { k.y = L.ground(k.x, t) - 12; const n = Math.sin(t * 1.7 + k.x) * .05; c.save(); c.translate(k.x, k.y); c.rotate(n); toon(c, [[rr(-44, -7, 88, 27, 12), '#e8323c'], [rr(-15, -7, 30, 27, 1), '#fff']], 4.4); c.fillStyle = 'rgba(20,14,50,.2)'; c.fill(rr(-44, 9, 88, 11, 6)); c.restore(); }      // auf dem Meer steht die Fahne auf einer Boje
   const an = k.on && !k.weg, u = an ? sat((t - k.on) * 2.4) : 0; if (k.weg) c.globalAlpha = .55; put(c, 'flag', k.x, k.y + 2, an ? 1 + (Math.floor(t * 8) % 3) : 0, 1 + Math.sin(u * Math.PI) * .22); c.globalAlpha = 1; }
-  if (L.goalX < 1e8 && L.goalX > x0 - 100 && L.goalX < x1 + 100) drawGoal(c, t); if (G.st === 'win' && G.boss) { const w = G.winT, x = G.goal.x, y = G.goal.y - ease(sat(w / 1.6)) * 60 + 20, s = ease(sat(w * 2)) * 1.5; if (s > .05) { glow(c, x, y, 260, GEM[4][0], .9); rays(c, x, y, 230, t * 14, .95); put(c, 'gem', x, y, 4, s, 1, Math.sin(t * 1.5) * .08); } }
+  if (L.goalX < 1e8 && L.goalX > x0 - 630 && L.goalX < x1 + 630) drawGoal(c, t); if (G.st === 'win' && G.boss) { const w = G.winT, x = G.goal.x, y = G.goal.y - ease(sat(w / 1.6)) * 60 + 20, s = ease(sat(w * 2)) * 1.5; if (s > .05) { glow(c, x, y, 260, '#ffdc56', .9); rays(c, x, y, 230, t * 14, .95); UI.sonnenkreis(c, x, y, s * .66, t * .45); } }
   L.items.forEach((k, i) => { if (!G.items[i] && k.x > x0 && k.x < x1) { const y = k.y + Math.sin(t * 2.4 + i) * 7; glow(c, k.x, y, 90, '#ffe9a0', .9); rays(c, k.x, y, 74, t * 12, .8); put(c, L.D.item, k.x, y, 0, 1.15, 1, Math.sin(t * 2) * .12); } });
   for (const s of G.nstars) if (!s.got && s.x > x0 && s.x < x1) { if (s.nur) { if (s.nur.a > .98) continue; c.globalAlpha = 1 - s.nur.a; } put(c, 'star', s.x, s.yy ?? s.y, Math.floor(t * 11 + s.x * .023) % 12); c.globalAlpha = 1; }
   for (const e of back) if (!e.dead && !HINTEN[e.type] && e.type !== 'sperre' && !(e.nur && e.nur.a > .98)) { if (e.nur) c.globalAlpha = 1 - e.nur.a; E[e.type].d(c, e, t); if (e.nur) c.globalAlpha = 1; }
@@ -571,8 +760,9 @@ function render(dt) {
   if (G.bonus) loopingVorn(c);
   if (L.verst.length) versteckVorn(c, t);
   for (const e of back) if (e.type === 'bunker' && !e.rampe) bunkerVorn(c, e, t);
+  if (L.pinien) pinienBild(c, L.pinien, true, x0, x1);
   if (L.kor) { Korsika.wasser(c,L,t); Korsika.vorn(c,L); } else drawSea(c, L, cam, VW, VH, t); for (const e of back) if (e.rampe) bunkerNass(c, e, t); drawParts(c, dt);
-  for (let i = G.pops.length - 1; i >= 0; i--) { const q = G.pops[i]; q.t += dt; const lf = q.l || 1.1 + q.s.length * .035; if (q.t > lf) { G.pops.splice(i, 1); continue; } const u = q.t / lf, k = q.t < .16 ? q.t / .16 * 1.15 : 1; const z = Math.min(q.z, (VW - 40) / (q.s.length * .52)); c.save(); c.font = `italic 800 ${z}px "Barlow Condensed", sans-serif`; const hw = c.measureText(q.s).width / 2 + 14; c.translate(clamp(q.x, cam.x + hw, cam.x + VW - hw), Math.max(q.y - u * 46, cam.y + 104)); c.scale(k, k); c.globalAlpha = Math.min(1, (1 - u) * 4); c.textAlign = 'center'; c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = 8; c.strokeText(q.s, 0, 0); c.fillStyle = q.c; c.fillText(q.s, 0, 0); c.restore(); }
+  for (let i = G.pops.length - 1; i >= 0; i--) { const q = G.pops[i]; q.t += dt; const lf = q.l || 1.1 + q.s.length * .035; if (q.t > lf) { G.pops.splice(i, 1); continue; } const u = q.t / lf, k = q.t < .16 ? q.t / .16 * 1.15 : 1; const z = Math.min(q.z, (VW - 40) / (q.s.length * .52)); c.save(); c.font = `italic 800 ${z}px "Barlow Condensed", sans-serif`; const halbe = c.measureText(q.s).width / 2, hw = halbe + (q.icon ? 58 : 14); c.translate(clamp(q.x, cam.x + hw, cam.x + VW - hw), Math.max(q.y - u * 46, cam.y + (portrait ? 190 : 104))); c.scale(k, k); c.globalAlpha = Math.min(1, (1 - u) * 4); c.textAlign = 'center'; c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = 8; c.strokeText(q.s, 0, 0); c.fillStyle = q.c; c.fillText(q.s, 0, 0); if (q.icon) put(c,q.icon,halbe+30,9,0,.68,1,.14); c.restore(); }
   c.restore(); { const alt = G.bgT < .5 && G.bgA, th = alt ? G.bgA : G.bgB, gr = BG[th].grade; c.save(); c.globalAlpha = G.bgT < 1 ? Math.abs(2 * G.bgT - 1) : 1; weather(c, t, th); vignette(c, gr[0], gr[1]); c.restore(); }      // Wetter und Tönung wechseln weich mit dem Hintergrund
   if (G.bonus) bonusBild(c, t);
 }
@@ -587,7 +777,7 @@ function liegt(c, p, t) {
   if (rettung) put(c, 'flag', x - 7, y + 25, 1 + Math.floor(t * 6) % 3, .42); else { c.translate(x, y + 2); c.scale(1.9, 1.9); c.translate(-12, -12.5); const P = pa('M12 21.500C5 16.500 2 12.500 2 8.500 2 5.300 4.300 3 7.200 3c2.100 0 3.800 1.100 4.800 3 1-1.900 2.700-3 4.800-3C19.700 3 22 5.300 22 8.500 22 12.500 19 16.500 12 21.500z'); c.fillStyle = '#5b6484'; c.fill(P); c.strokeStyle = '#fff'; c.lineWidth = 1.6; c.stroke(P); c.beginPath(); c.moveTo(12, 6); c.lineTo(9.6, 10.4); c.lineTo(14, 13.4); c.lineTo(12, 20); c.stroke(); } c.restore();
 }
 function weather(c, t, k = G.bgB) { // Stimmung in der Luft
-  const n = 26, X = (i, v, w) => ((hash(i) * 1.4 * VW + t * v - G.cam.x * w) % (VW + 40) + VW + 40) % (VW + 40);
+  const n = portrait ? 16 : 26, X = (i, v, w) => ((hash(i) * 1.4 * VW + t * v - G.cam.x * w) % (VW + 40) + VW + 40) % (VW + 40);
   if (k === 'lan2') { for (let i = 0; i < n * 1.5; i++) { const x = X(i, -(40 + hash(i + 9) * 60), .4), y = VH * GL - ((t * (50 + hash(i + 3) * 80) + hash(i + 7) * 900) % (VH * GL + 40)); if (i & 1 && SPR.glut0) { c.save(); c.globalAlpha *= .75; put(c, 'glut', x + Math.sin(t * 2 + i) * 8, y, i % 6, .55 + hash(i + 5) * .5, 1, Math.sin(t * 2.4 + i * 2) * .6); c.restore(); } } }
   else if (k === 'ost1' || k === 'atl1') { c.fillStyle = 'rgba(255,255,255,.75)'; for (let i = 0; i < n * .6; i++) dot(c, X(i, 14 + hash(i + 9) * 30, .5), VH * GL * (.2 + .7 * hash(i + 3)) + Math.sin(t + i) * 16, 1.5 + hash(i) * 1.6); }
   else if (k === 'tha2') for (let i = 0; i < n * .5; i++) glow(c, X(i, 10 + hash(i + 9) * 26, .5), VH * GL * (.15 + .75 * hash(i + 3)) + Math.sin(t * 1.3 + i) * 22, 13 + 5 * Math.sin(t * 3 + i), '#e8ff8a', .8);

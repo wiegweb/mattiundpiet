@@ -26,7 +26,7 @@ Object.assign(UI, {
   hb: 0,
   punkte() {
     this.show('punkte'); G.st = 'menu'; $('hsk').textContent = $('hsp').textContent = ''; this.menu = this.menu || loadMenu();
-    this.menu.then(() => { if (this.cur !== 'punkte') return; for (const [i, d] of [['b-hsl', -1], ['b-hsr', 1]]) if (!$(i).firstChild) { $(i).append(this.sym('ypf', 0, 90)); if (d < 0) $(i).firstChild.style.transform = 'scaleX(-1)'; } for (const id of ORDER) { const g = this.sym('gem', LEVELS[id].gem, 30); g.classList.toggle('offen', !Save.d.done[id]); $('hsp').append(g); } this.blatt(0); }).catch(() => { this.menu = null; });
+    this.menu.then(() => { if (this.cur !== 'punkte') return; for (const [i, d] of [['b-hsl', -1], ['b-hsr', 1]]) if (!$(i).firstChild) { $(i).append(this.sym('ypf', 0, 90)); if (d < 0) $(i).firstChild.style.transform = 'scaleX(-1)'; } for (const id of ORDER) { const g = id === 'boss' ? this.sym('ypokal', 0, 30) : this.sym('gem', LEVELS[id].gem, 30); g.classList.toggle('offen', !Save.d.done[id]); $('hsp').append(g); } this.blatt(0); }).catch(() => { this.menu = null; });
   },
   blatt(d) {
     if (this.cur !== 'punkte' || !$('hsp').firstChild) return; const n = ORDER.length; this.hb = (this.hb + d + n) % n; if (d) Sound.play('ui'); const t = this.tafel(ORDER[this.hb]); if (d) t.classList.add(d > 0 ? 'vonr' : 'vonl'); $('hsk').replaceChildren(t); [...$('hsp').children].forEach((g, i) => g.classList.toggle('hier', i === this.hb));

@@ -1,0 +1,116 @@
+# Matti & Piet · Spieltest der Fassung `fahrt4`
+
+## Drei unterschiedliche Bonusaufgaben
+
+Die drei Sprungringe bleiben das gemeinsame Ziel. Jede der drei Fahrten bietet jetzt eine eigene Zusatzaufgabe. Alle drei lassen sich auch ohne die Aufgabe beenden.
+
+| Fahrt | Aktion | Belohnung pro Fahrt | Matti | Piet |
+|---|---|---|---|---|
+| Dune du Pilat | Geduckt den Steilhang hinunter oder mit Anlauf und Vollgas durch die Messstelle. | 6 Sterne ab 210 km/h | 216 km/h | 228 km/h |
+| Lavasurfen | Am zweiten Geysir der Dreiergruppe in der Luft einen Salto zum Feuerstern machen. | 12 Sterne | getroffen | getroffen |
+| Dschungelrutsche | Beim Vorbeifahren an den rosa Lotusblüten ↓ halten. | 2 Sterne je Blüte | 3 von 3 | 3 von 3 |
+
+In `tests/wege.py` kommen zu den fünf unten beschriebenen Spielweisen sechs Fahrten mit Zusatzaufgabe hinzu. In allen sechs gelangen auch die drei Sprungringe ohne Rettung. Der Feuerstern brachte zuerst sechs Sterne. Beim Salto verpasst man bis zu sieben Sterne der unteren Bahn. Mit zwölf Sternen für den Feuerstern gewann Matti im Vergleich zum reinen Ringlauf sechs Sterne hinzu, Piet fünf.
+
+Die Wertung gilt gemeinsam für beide Kinder. Beim Neustart sind die Aufgaben wieder offen. Die Resultate stammen aus simulierten Eingaben in Chromium im iPad-Querformat. Für den nächsten Spieltest mit Kindern ist besonders interessant, ob das Zeitfenster am zweiten Geysir verständlich ist.
+
+## Vorheriger Spieltest · `sprung3`
+
+Vergleich mit [abenteuer2](https://github.com/wiegweb/mattiundpiet/commit/01a37318050a8a912b9fcabac32732c50fb83647). Die Tester haben in Chromium verschiedene Spielweisen simuliert und die Bilder im Querformat geprüft. Die Einschätzung zum Spielspaß ist eine Designkritik. Wie Kinder die Stellen beim ersten Versuch erleben, bleibt offen.
+
+## Wo lohnt sich eigenes Timing?
+
+| Stelle | Beobachtung | Änderung und Gegenprobe |
+|---|---|---|
+| Drachenflug über dem Watt | Wer die Sprungtaste hielt, flog rund 22 Sekunden ohne einen Stern über die gesamte Strecke. | Der erste Bogen führt von der Flugdecke zu drei Ringen. Oben gibt es einen Abzweig zur Teetasse. Ab „Schwer“ kündigt eine sinkende Sternspur die hohe Wolke an. |
+| Leuchtturm | Der einzige Hinweisstern verschwand beim Vorbeilaufen, noch bevor die Tür entdeckt wurde. | Der Stern bleibt über der Tür stehen. Beide Kinder erreichen ihn mit dem Sprung ins Versteck. |
+| Korsika | Einige obere Simse waren selbst mit Salto außer Reichweite. Viele Sterne lagen auf automatischen Abfahrten. | Zwei Holzstege quer über die Furt, fünf Stufen vor Santa Giulia und ein Weg mit einem Sprung auf den Wisp hinter dem Tauchzugang. Alle drei Varianten gelangen ohne Extra in 48 von 48 Versuchen ohne Schaden oder Rettungsblase. |
+| Bonusfahrten | Auf Sand, Lava und Wasser lohnte sich aktives Springen zu wenig. | Pro Strecke zwei einfache Sprünge und ein Salto. Die kleinen Sterne über den Ringen zeigen die gemeinsame Serie. Für alle drei gibt es einmalig zehn Sterne pro Fahrt und einen Sternenschweif. |
+| Grummel | In der ersten Arena musste man lange auf die erste Gelegenheit warten. Zu zweit konnte die Verstärkung direkt beim zweiten Kind auftauchen. | Kürzerer Auftakt, wechselnde Ziele, sichere Platzierung und ein Warnsignal vor der zweiten Bodenwelle. Beide Arenen lassen sich auf allen Stufen mit Laufen und Springen gewinnen. |
+
+### Fünf Spielweisen auf drei Bonusstrecken
+
+Die Tabelle zeigt die Zahl der getroffenen Sprungringe in jeweils einer Fahrt. Matti fuhr ohne zusätzliches Gas, Piet mit Vollgas. Beide hatten die Grundausrüstung. Das Dauertippen wiederholt sich alle 333 Millisekunden. Bei den gezielten Sprüngen wird am Pfeil kurz oder lang gedrückt und am Doppelpfeil ein zweites Mal gesprungen.
+
+| Fahrt | Ohne Sprung | Halten | Dauertippen | Gezielt lang | Gezielt kurz |
+|---|---:|---:|---:|---:|---:|
+| Dune du Pilat · Matti | 0 | 0 | 1 | 3 | 3 |
+| Dune du Pilat · Piet | 0 | 0 | 1 | 3 | 3 |
+| Lavasurfen · Matti | 0 | 0 | 2 | 3 | 3 |
+| Lavasurfen · Piet | 0 | 0 | 1 | 3 | 3 |
+| Dschungelrutsche · Matti | 0 | 0 | 1 | 3 | 3 |
+| Dschungelrutsche · Piet | 0 | 0 | 0 | 3 | 3 |
+
+Alle 30 Fahrten kamen ans Ziel. Dreimal half beim Dauertippen die Rettungsblase. Die zwölf gezielten Fahrten gelangen ohne Rettung. Bei den sechs Fahrten mit langen Sprüngen gab es einschließlich Tricks und Serienbonus zwischen 35 und 45 Sterne mehr als ohne Sprung. Die automatische Fahrt bleibt eine sichere Möglichkeit zum Kennenlernen. Beim zweiten Versuch stellen alle drei Fahrten eine ähnliche Aufgabe. Ob sich das auf Dauer wiederholt anfühlt, sollte ein Spieltest mit Kindern klären.
+
+### Was bewusst knifflig bleibt
+
+Im Düsseldorfer Versteck reicht es selten, sofort von Wolkenmitte zu Wolkenmitte zu springen. Die Fahrt der Wolken beobachten und den Rücksprung abpassen. In Thailand bleibt der Gegner hinter der letzten Schaukel. Wer den Salto bis zur Landung abpasst, kann vor ihm aufsetzen. Auf Korsika führt der untere Weg auch dann weiter, wenn man einen oberen Vorsprung verfehlt.
+
+## Wo lohnt sich ein Probespiel?
+
+| Stelle | Erwartetes Verhalten |
+|---|---|
+| Gewitterburg | Im ersten Kampf auf Grummel springen, sobald ihm schwindelig ist. Mit einem Herz flieht er über die Wolken. Im Finale hat er wieder volle Herzen. Bodenwellen überspringen, dann auf den großen Stern springen. Zwei gleichzeitige Treffer kosten ihn ein Herz. |
+| Düsseldorf | Die drei zuvor unsichtbaren Wolken tragen bis zum Rand. Das Skateboard fährt 30 % schneller. Im Medienhafen kurz vor dem Ende beider Fähren springen. |
+| Korsika, Wahlwege | Im Wald unten durchlaufen oder über die Stege zum Ring springen. Über Kiesel liegt eine Kiste. Am Meer führt der obere Weg zum Ring über der Sandbank. Die zwölf Eidechsen flüchten ohne Stein. |
+| Verstecke | Im Leuchtturm den unteren und den bewegten Tritt aktivieren. In der Höhle hinter dem Wasserfall beide Glühwürmchen berühren. Die Hauptwege bleiben offen. |
+| Thailand | Alle neun Affen rennen bei Annäherung los und verschwinden in einer Palme. Die Bambusplattformen enden an der sichtbaren Kante. |
+| Infokarten | Das Intro zeigt die sechs Gegner. Vor Hopsi, Zapfi und Kiesel erscheint je eine Karte, auch wenn der zweite Bruder vorausläuft. Nach dem Lesen bleibt sie gespeichert. |
+| Schaukeln | Teller und Bretter sind einschließlich ihrer Standfläche um 30 % verbreitert. |
+| Erster Aufruf | Die Illustration zeigt die Drehung ins Querformat. Das × oben rechts schließt sie sofort. Ohne Eingabe verschwindet sie nach fünf Sekunden. |
+| Atlantik, Campingplatz | Auf der oberen Route zwischen den Pinien schwingen. Seil und Sitz bleiben beim Richtungswechsel verbunden. Jeder der beiden Zapfis zielt auf die voraussichtliche Landestelle. Nach der Markierung kann man ausweichen und beim Taumeln kontern. |
+| Atlantik, Geheimbunker | Ohne Farbe geht es oben weiter. Unten zeigt der Hinweis die fehlende Spraydose. Die Dose vor dem Bunker holen und am Pfeil sowie bei „Psssst!“ jeweils ↓ drücken. |
+| Atlantik, Strand | Vom dunkelgrünen Pickup nach links auf die Wache springen. Beide Figuren stehen auf der Dachkante. Weiter rechts trägt der Schwung über zwölf federnde Dächer bis zum Jetski. |
+| Korsika, Gebirge | Die begehbare Brücke liegt im Aufstieg. Durch das Felsenfenster sieht man die Landschaft. Die helle Oberkante zeigt, welche Vorsprünge tragen. Kiesels Würfe haben einen eigenen Bereich. |
+| Korsika, Abstieg | Zwölf Rinnen ziehen beide Kinder in die Rutschbewegung. Die Sprünge über runde Flusssteine unterbrechen den Abstieg. Auf den drei hohen Stufen bleibt der Sprung in die tiefe Gumpe frei. |
+| Korsika, Santa Giulia | Den Strand hinunter ins flache Wasser laufen. Bei den Luftblasen startet ↓ den Tauchgang. Ein Sprung auf den Felsen rechts führt auf der Hauptstrecke weiter. |
+| Tauchgang | Loslassen lässt die Figur ausgleiten. Gegensteuern bremst. Bei einem ungeschützten Treffer gehen ein halbes Herz und bis zu drei Sterne aus diesem Tauchgang verloren. |
+| Zu zweit | Bei Fahrten bringt die Rettungsblase den Nachzügler zum fahrenden Partner. Ein Ring zählt einmal. Der Kampf gegen Grummel hält beide Kinder im Bild. |
+
+## Sterne und Preise
+
+Die Tabelle zählt die festen Sternplätze der Hauptstrecke und den Wert ihrer Ringe. Sie enthält weder Gegnerbelohnungen noch Bonussterne. Die Gewitterburg ist mit ihren beiden Kämpfen separat bewertet.
+
+| Welt | Bisher mit Ringen | Jetzt feste Sterne | Jetzt mit Ringen | Speicherpunkte auf Mittel |
+|---|---:|---:|---:|---:|
+| Ostfriesland | 367 | 334 | 367 | 2 |
+| Düsseldorf | 356 | 353 | 356 | 2 |
+| Atlantikküste | 382 | 349 | 382 | 4 |
+| Korsika | 377 | 362 | 377 | 5 |
+| Lanzarote | 354 | 345 | 354 | 2 |
+| Thailand | 357 | 345 | 357 | 2 |
+| Gewitterburg | 100 | 100 | 100 | 2 |
+
+Die Spanne zwischen den sechs Reiseleveln liegt damit bei 28 Sternen. Die Hälfte der festen Sterne einer Reise reicht für den Gleitschirm für 150 Sterne. Der Dreifachsprung kostet 200, der Donnerstampfer 250, der Magnet 300 und die Schutzblase 400. „Zweites Extra“ kostet jetzt 1.200 Sterne. Wer je Reise etwa 200 Sterne mitnimmt, kann es nach sechs Reisen kaufen. Bestehende Käufe und Guthaben bleiben unverändert. Die Tauchroute umfasst 78 Sterne mit doppeltem Wert.
+
+## Prüfungen wiederholen
+
+Im Projektverzeichnis mit Python, Playwright und Chromium ausführen. Die Skripte starten einen lokalen Server und benutzen eigene Browserprofile.
+
+| Befehl | Schwerpunkte |
+|---|---|
+| `python3 -B tests/wege.py` | Monsterkarten im Koop, sichtbare Plattformen, Lichträtsel mit beiden Kindern, Fluchttiere, Hafen, sechs Loopings, 36 Bonusfahrten, Serienbonus und Rückkehr mit Ausrüstung |
+| `python3 -B tests/drachen.py` | Flugdecke, Ringfolge, Teetasse und Ausweichen ab Schwer |
+| `python3 -B tests/kletterwege.py` | Drei Wege, zwei Kinder, vier Stufen und zwei Absprungstellen je Weg |
+| `python3 -B tests/physik.py` | Plattformränder, Mitfahrt, Turbo an der Kante, Dachwechsel, Sprungfenster und Durchfallen bei 20, 30, 60, 120 und 144 Hz |
+| `python3 -B tests/grummel.py` | Erste Arena, Verfolgung, Fahnen, Koop und Wechsel mit gezielt hergestellten Situationen. In beiden Arenen nach dem Eintritt nur noch Lauf- und Sprungeingaben auf allen vier Stufen. |
+| `python3 -B tests/abnahme.py` | Start, Schutz des Spielstands, 13 Kaufgrenzen, sieben Welten auf vier Stufen, 23 Schaukeln, sechs Aufzüge, Fundkisten, Zielwertung, Koop, Zapfis Sprung und Tauchroute |
+| `python3 -B tests/atlantik.py` | Extras, Stege, Zapfi, Dach, Bunker, Schirme, Windzelte und Jetski |
+| `python3 -B tests/korsika.py` | Eingabe, Hauptstrecke mit beiden Kindern, Rinnen, Wasser, Kiesel, Treffer, Luft und Bonusrückkehr |
+
+Bei der zusätzlichen Sichtprüfung reichten die Querformatfenster von 1024 × 640 bis 1366 × 1024. Die Tests simulieren Touch und Gamepads in Chromium. Die Tauchroute läuft mit beiden Figuren bei 20, 30, 60 und 120 Simulationsschritten pro Sekunde. Diese Werte messen keine Geräteleistung.
+
+### Frühere Gegenproben mit `abenteuer2`
+
+- Auf Korsika kamen beide Kinder auf allen vier Stufen mit zwei unterschiedlichen Absprungzeitpunkten ans Ziel. Auf Superschwer liegen bis zur ersten Fahne 31 Lücken. Die Gegenprobe setzt drei bereits abgeschlossene Reisen voraus.
+- Im Hafen kamen die Figuren in 120 gezielten Versuchen über das Wasser. Bei hohem Tempo und sehr spätem, gehaltenem Sprung gelang in vier Fällen die direkte Landung am Ufer. Im Skatepark gelangen alle sechs Loopings ohne Rettungsblase.
+### Aktualisierung und Offlinebetrieb
+
+- Beim Wechsel von `sprung3` auf `fahrt4` blieben 1.267 Sterne, die erste abgeschlossene Reise, die zwei gesammelten Schätze und der zweite Extraplatz erhalten. Atlantik und Korsika starteten offline.
+
+- Die ältere Fassung `abenteuer2` blieb bis zur Rückkehr aus den Einstellungen aktiv. Nach dem Wechsel zu `sprung3` blieben Guthaben, Freischaltung, Sammelobjekte und zweiter Extraplatz im Testprofil erhalten. Der Offline-Speicher umfasst 216 Dateien. Beide Küstenlevel starteten ohne Verbindung.
+
+## Grenzen der Prüfung
+
+Offen bleibt ein längerer Test auf einem echten iPad in Safari, besonders für die Daumenhaltung, Bildrate und das Spielgefühl bei zwei gleichzeitigen Spielern. Die Streckenwerte geben an, was platziert ist. Wie viele Sterne Kinder beim ersten Spielen tatsächlich mitnehmen, lässt sich erst im Spieltest mit ihnen beurteilen.

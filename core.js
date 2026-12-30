@@ -28,16 +28,39 @@ const punkte = (sterne, schaetze, zeit, g) => Math.round((sterne * 10 + schaetze
 const Save = {
   key: 'matti-piet-v2',          // v2: alles einmal auf Anfang; der alte Stand liegt unberührt unter v1
   neu: () => ({ done: {}, best: {}, items: {}, bank: 0, hats: ['none'], hat: { matti: 'none', piet: 'none' }, specials: [], weit: [], spez: { matti: null, piet: null }, spez2: { matti: null, piet: null }, slot2: false, hero: 'matti', two: false, wechsel: false, music: true, sfx: true, grade: { matti: 1, piet: 1 }, hs: {}, bonus: {}, all: false, eltern: false, lanfrei: false, bossfrei: false, intro: false, karten: {} }),
-  load() { this.d = this.neu(); try { const j = JSON.parse(localStorage.getItem(this.key)); if (j) { const N = { viking: 'knight', capt: 'astro', prop: 'ninja', shades: 'hero', crown: 'king' }, WEG = { xmas: 0, king: 90, astro: 300 }, alle = [...new Set((j.hats || []).map(h => N[h] || h))], u = h => { h = N[h] || h; return h in WEG ? 'none' : h; }; this.d = { ...this.d, ...j, hats: [...new Set(['none', ...alle.map(u)])], bank: (j.bank || 0) + alle.reduce((a, h) => a + (WEG[h] || 0), 0) /* abgeschaffte Kostüme: Sterne zurück */, hat: { matti: u(j.hat?.matti || 'none'), piet: u(j.hat?.piet || 'none') } }; const it = this.d.items.ost; if (it?.length > 3) this.d.items.ost = [it[0], it[1], it[3]];
-    const alt = j.grad ?? (j.easy === false ? 1 : 0); if (!j.grade) this.d.grade = { matti: alt, piet: alt }; delete this.d.easy; delete this.d.grad;          // früher nur 5 oder 3 Herzen
+  load() { this.d = this.neu(); try { const j = JSON.parse(localStorage.getItem(this.key)); if (j) { const N = { viking: 'knight', capt: 'astro', prop: 'ninja', shades: 'hero', crown: 'king' }, WEG = { xmas: 0, king: 90, astro: 300 }, alle = [...new Set((Array.isArray(j.hats) ? j.hats : []).map(h => N[h] || h))], u = h => { h = N[h] || h; return h in WEG ? 'none' : h; }; this.d = { ...this.d, ...j, hats: [...new Set(['none', ...alle.map(u)])], bank: (Number.isFinite(j.bank) ? j.bank : 0) + alle.reduce((a, h) => a + (WEG[h] || 0), 0) /* abgeschaffte Kostüme: Sterne zurück */, hat: { matti: u(j.hat?.matti || 'none'), piet: u(j.hat?.piet || 'none') } }; const it = this.d.items?.ost; if (Array.isArray(it) && it.length > 3) this.d.items.ost = [it[0], it[1], it[3]];
+    this.heil();
+    const alt = Number.isInteger(j.grad) && GRADE[j.grad] ? j.grad : j.easy === false ? 1 : 0; if (!j.grade) this.d.grade = { matti: alt, piet: alt }; delete this.d.easy; delete this.d.grad;          // früher nur 5 oder 3 Herzen
     if (!j.eltern) this.d.all = false;          // „Alle Level öffnen“ gibt es nur mit der Rechenaufgabe für Eltern
     if (j.lanfrei === undefined) this.d.lanfrei = !!this.d.done.atl;
     if (j.bossfrei === undefined) this.d.bossfrei = !!this.d.done.lan;          // früher stand Lanzarote direkt vor der Wolkenburg: wer sie schon offen hatte, behält sie
     if (!j.hs) { this.d.hs = {}; for (const k in this.d.best) { const b = this.d.best[k], z = b.time < 1e9 ? b.time : 300, n = (this.d.items[k] || []).filter(Boolean).length; this.d.hs[k] = [{ p: punkte(b.stars || 0, n, z, alt), w: this.d.two ? 'beide' : this.d.hero, z, g: alt }]; } } } } catch (e) { } this.heil(); },
   heil() { // kaputte oder fehlende Einzelwerte durch die Grundwerte ersetzen
-    const n = this.neu(), d = this.d, art = v => v === null ? 'null' : Array.isArray(v) ? 'liste' : typeof v; for (const k in n) if (art(d[k]) !== art(n[k])) d[k] = n[k]; if (!n.hat[d.hero]) d.hero = 'matti'; if (!(d.bank >= 0)) d.bank = 0;
-    for (const w of ['matti', 'piet']) { if (!GRADE[d.grade[w]]) d.grade[w] = 1; if (!d.hats.includes(d.hat[w]) || typeof OUTFITS !== 'undefined' && !OUTFITS.some(o => o.id === d.hat[w])) d.hat[w] = 'none'; for (const k of ['spez', 'spez2']) if (!d.specials.includes(d[k][w])) d[k][w] = null; if (d.spez2[w] && (!d.slot2 || d.spez2[w] === d.spez[w])) d.spez2[w] = null; }
-    for (const f of ['best', 'items', 'hs']) for (const k in d[f]) if (!d[f][k] || typeof d[f][k] !== 'object') delete d[f][k];
+    const n = this.neu(), d = this.d, art = v => v === null ? 'null' : Array.isArray(v) ? 'liste' : typeof v; for (const k in n) if (art(d[k]) !== art(n[k])) d[k] = n[k]; if (!['matti','piet'].includes(d.hero)) d.hero = 'matti';
+    d.bank = Number.isFinite(d.bank) ? Math.max(0, Math.floor(d.bank)) : 0;
+    if (d.two) d.wechsel = false;
+    for (const w of ['matti', 'piet']) { if (!Number.isInteger(d.grade[w]) || !GRADE[d.grade[w]]) d.grade[w] = 1; if (!d.hats.includes(d.hat[w]) || typeof OUTFITS !== 'undefined' && !OUTFITS.some(o => o.id === d.hat[w])) d.hat[w] = 'none'; for (const k of ['spez', 'spez2']) if (!d.specials.includes(d[k][w])) d[k][w] = null; if (d.spez2[w] && (!d.slot2 || d.spez2[w] === d.spez[w])) d.spez2[w] = null; }
+    // Ein beschädigter Eintrag darf weder die Rekordtafel noch den nächsten Zieleinlauf blockieren.
+    const zahl = x => Number.isFinite(x) ? Math.max(0, Math.floor(x)) : 0;
+    const wer = w => ['matti','piet','beide'].includes(w);
+    for (const [k,v] of Object.entries(d.items)) {
+      d.items[k] = [0,1,2].map(i => v?.[i] ? 1 : 0);
+    }
+    for (const [k,v] of Object.entries(d.hs)) {
+      d.hs[k] = Array.isArray(v) ? v.filter(q => wer(q?.w) && Number.isFinite(q.p) &&
+        q.p >= 0 && Number.isFinite(q.z) && q.z >= 0).sort((a,b) => b.p-a.p).slice(0,3) : [];
+    }
+    for (const [k,v] of Object.entries(d.best)) {
+      if (art(v) !== 'object') { delete d.best[k]; continue; }
+      v.stars = zahl(v.stars);
+      v.med = clamp(zahl(v.med),1,3);
+      if (!Number.isFinite(v.time) || v.time <= 0) v.time = 1e9;
+      for (const f of ['sw','tw']) if (!wer(v[f])) delete v[f];
+    }
+    for (const [k,v] of Object.entries(d.bonus)) {
+      if (!v) delete d.bonus[k];
+      else d.bonus[k] = { s: zahl(v.s), v: zahl(v.v) };
+    }
   },
   put() { try { localStorage.setItem(this.key, JSON.stringify(this.d)); this.voll = false; } catch (e) { this.voll = true; } }
 };
@@ -54,7 +77,10 @@ const Input = {
   },
   poll(dt, two) {
     const m = two ? this.maps.two : this.maps.one;
-    let gps = []; try { gps = [...(navigator.getGamepads?.() || [])].filter(Boolean); } catch (e) { }
+    let gps = [];
+    try { gps = [...(navigator.getGamepads?.() || [])]; } catch (e) { }
+    // Freie Plätze bleiben im Koop frei, wenn ein Controller abgesteckt wird.
+    if (!two) gps = gps.filter(Boolean);
     for (let i = 0; i < 2; i++) {
       const p = this.pads[i], t = this.touch[i], g = gps[i], q = this.prev[i], k = m[i];
       const on = a => (k && k[a].some(c => this.keys[c] || this.tipp[c])) || t[a] || this.ttipp[i][a];      // tipp: auch ganz kurze Drücker zwischen zwei Bildern zählen
@@ -63,7 +89,9 @@ const Input = {
       p.d = on('d') || (g && g.axes[1] > .5) || b(13) ? 1 : 0;
       p.j = (G.bonus?.dive && g && g.axes[1] < -.5) || on('j') || b(0) || b(12) ? 1 : 0; p.s = on('s') || b(1) || b(2) || b(5) ? 1 : 0;
       p.jp += dt; p.sp += dt;
-      const f = this.neu[i]; if (p.j && (!q.j || f.j)) p.jp = 0; if (p.s && (!q.s || f.s)) p.sp = 0;      // neu: frisch aufgesetzter Finger zählt immer, auch wenn der Knopf noch als gedrückt gilt
+      const f = this.neu[i], taste = aktion => k?.[aktion].some(code => this.tipp[code]);
+      if (p.j && (!q.j || f.j || taste('j'))) p.jp = 0;
+      if (p.s && (!q.s || f.s || taste('s'))) p.sp = 0;      // neu: frisch aufgesetzter Finger zählt immer, auch wenn der Knopf noch als gedrückt gilt
       q.j = p.j; q.s = p.s;
     }
     this.tipp = {}; this.ttipp = [{}, {}]; this.neu = [{}, {}];
@@ -72,7 +100,7 @@ const Input = {
   menu() { // Gamepad: Start = Pause, im Menü Steuerkreuz + A (wählen) und B (zurück)
     let g = []; try { g = [...(navigator.getGamepads?.() || [])].filter(Boolean); } catch (e) { } if (!g.length) return;
     const b = n => g.some(p => p.buttons[n]?.pressed), a = (i, v) => g.some(p => (p.axes[i] || 0) * v > .55), jetzt = { l: b(14) || a(0, -1), r: b(15) || a(0, 1), o: b(12) || a(1, -1), u: b(13) || a(1, 1), ok: b(0), zur: b(1), start: b(9) }, neu = k => jetzt[k] && !this.gm[k];
-    const start = neu('start'), l = neu('l'), r = neu('r'), o = neu('o'), u = neu('u'), ok = neu('ok'), zur = neu('zur'); this.gm = jetzt; if (start && (!UI.cur || UI.cur === 'pause')) { UI.togglePause(); return; } if (!UI.cur) return;
+    const start = neu('start'), l = neu('l'), r = neu('r'), o = neu('o'), u = neu('u'), ok = neu('ok'), zur = neu('zur'); this.gm = jetzt; if (start && (!UI.cur || UI.cur === 'pause')) { document.body.classList.add('tastatur'); UI.togglePause(); return; } if (!UI.cur) return;
     if (UI.cur === 'tk') { if (ok || start || zur) UI.karteZu(); return; }
     if (l || r || o || u || ok || zur) document.body.classList.add('tastatur'); if (l || r || o || u) UI.nav(r - l, u - o); else if (ok || start) UI.ok(); else if (zur) UI.back();
   }

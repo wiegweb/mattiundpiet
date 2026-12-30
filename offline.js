@@ -1,6 +1,6 @@
 // ============ Offline spielen: Dateien aufs Gerät laden, Updates unauffällig übernehmen ============
 {
-  const sw = navigator.serviceWorker, p = $('o-off'), stand = VERSION.replace(/^\?v=\d{6}/, ''), text = t => { p.textContent = `${t} (Fassung ${stand})`; };      // Fassung: Tag und Buchstabe, etwa 28d
+  const sw = navigator.serviceWorker, p = $('o-off'), stand = VERSION.replace(/^\?v=(?:\d{6})?/, ''), text = t => { p.textContent = `${t} (Fassung ${stand})`; };      // Fassung: Tag und Buchstabe, etwa 28d
   if (!sw || !isSecureContext) p.hidden = true;
   else {
     let hatte = !!sw.controller, reg = null, laeuft = false;

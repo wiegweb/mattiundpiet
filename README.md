@@ -2,9 +2,11 @@
 
 Jump-and-Run im Browser, allein oder zu zweit. Ohne Installation und ohne Build-Schritt: `index.html` über einen Webserver öffnen (z. B. GitHub Pages oder `python3 -m http.server`).
 
+Das Spiel ist fürs iPad im Querformat ausgelegt. Der Drehhinweis lässt sich oben rechts mit × schließen und verschwindet nach fünf Sekunden von selbst. [Die Abnahme](ABNAHME.md) hält die getesteten Spielwege und die Verteilung der Sterne fest.
+
 ## Als App auf iPad und iPhone, auch offline
 
-In Safari öffnen, Teilen, „Zum Home-Bildschirm“. Danach einmal mit Internet starten und offen lassen, bis in den Einstellungen „Offline spielbar“ steht (etwa 31 MB). Die App hat einen eigenen Spielstand, getrennt von Safari.
+In Safari öffnen, Teilen, „Zum Home-Bildschirm“. Danach einmal mit Internet starten und offen lassen, bis in den Einstellungen „Offline spielbar“ steht (rund 43 MB). Die App hat einen eigenen Spielstand, getrennt von Safari.
 
 `sw.js` legt alle Dateien auf dem Gerät ab, `offline.js` meldet ihn an. **Vor jeder Veröffentlichung `python3 offline.py` ausführen**, das schreibt die Dateiliste mit Prüfsummen in `sw.js`. Ohne diesen Schritt bekommen Geräte mit Offline-Speicher keine neue Fassung.
 
@@ -28,7 +30,9 @@ Menüs: Pfeiltasten und Enter, Esc = zurück. Auf Touch-Geräten erscheinen Tast
 
 ## Kräfte
 
-Zur eigenen Kraft (Matti Turbo-Sprint, Piet Croc-Wurf) kommen höchstens zwei Extras: ein gekauftes, das man unter „Extras“ zum Mitnehmen auswählt, und eins aus den Kisten, das bis zum Ende des Levels bleibt. Beide Plätze stehen im Spiel neben den Herzen: gelb = mitgenommen, blau = gefunden. Die kurze Unverwundbarkeit zählt nicht dazu.
+Matti hat seinen Turbo-Sprint, Piet seinen Croc-Wurf. Beide können ein gekauftes Extra mitnehmen. „Zweites Extra“ am Ende der Liste schaltet für 1.200 Sterne einen weiteren Platz frei. Ein Fund aus einer Kiste bleibt zusätzlich bis zum Levelende dabei. Gelbe Plätze neben den Herzen zeigen die mitgebrachten Extras, der blaue Platz zeigt den Fund. Kurze Unverwundbarkeit braucht keinen Platz.
+
+Der Gleitschirm kostet 150 Sterne, der Dreifachsprung 200, der Donnerstampfer 250, der Magnet 300 und die Schutzblase 400. Ein Ring ist drei Sterne wert. Im Inselflug bringen die vielen dicht aufeinanderfolgenden Ringe jeweils zwei. Tauchsterne zählen doppelt.
 
 Außerdem gibt es je Person ein Extra für immer, das keinen Platz braucht: „Langer Sprint“ für Matti und „Weitwurf“ für Piet (`WEIT` in `art.js`).
 
@@ -52,50 +56,71 @@ Sprint und Tornado enden immer mit einer Vollbremsung vor Wasser und Abgrund (`b
 
 ## Schwierigkeit
 
-Einstellbar in den Einstellungen und bei der Figurenwahl. Die Werte stehen in `core.js` unter `GRADE`, die Plätze der Fahnen in `levels.js` unter `FAHNEN`.
+Einstellbar in den Einstellungen und bei der Figurenwahl. Die Werte stehen in `core.js` unter `GRADE`, die Speicherpunkte in `levels.js` und für Korsika in `korsika.js`.
 
 | | Leicht | Mittel | Schwer | Superschwer |
 |---|---|---|---|---|
 | Herzen | 5 | 4 | 3 | 2 |
-| Speicherfahnen je Level | 3 | 2 | 2 | 1 |
+| Speicherfahnen in Ostfriesland, Düsseldorf, Lanzarote, Thailand und der Gewitterburg | 3 | 2 | 2 | 1 |
+| Speicherfahnen an der Atlantikküste | 5 | 4 | 4 | 3 |
+| Speicherfahnen auf Korsika | 6 | 5 | 4 | 3 |
 | Extras in den Kisten | viele | normal | wenige | kaum |
 | Superkraft „Unverwundbar“ | 10 s, häufiger | 8 s | 6 s, selten | 5 s, sehr selten |
 | Gegner | etwa halb so viele | etwas weniger | etwas mehr | viele |
-| Captain Grummel: nötige Treffer | 5 | 5 | 5 | 6 |
-| Captain Grummel: Wolken | 2 feste | 2 bewegte | 1 bewegte | 1 bewegte |
-| Captain Grummel: Kisten | 3 | 2 | 2 | 1 |
+| Grummel im ersten Kampf, Treffer bis zur Flucht | 4 | 4 | 4 | 5 |
+| Grummel im Finale, nötige Sternkonter | 5 | 5 | 5 | 6 |
+| Wolken im ersten Kampf | 2 feste | 2 bewegte | 1 bewegte | 1 bewegte |
+| Kisten bis zur Flucht | 2 | 1 | 1 | 1 |
 | Punkte | × 1 | × 1,5 | × 2 | × 3 |
+
+Die Zahlen enthalten die festen Speicherpunkte hinter dem Van von Anne und Martin und an der Boje während der Jetski-Fahrt.
 
 Jedes zum ersten Mal geschaffte Level gibt beiden dauerhaft ein halbes Herz dazu (`HPM` in `game.js`). Gegner, Bodenwellen, Blitze, die Lavawalze und Captain Grummel kosten ein ganzes Herz. Hindernisse, Kugeln, Lavabrocken, Kokosnüsse und ein Sturz in ein Loch kosten ein halbes.
 
 Matti und Piet haben je eine eigene Stufe. Spielen beide gleichzeitig, gilt für das gemeinsame Level die leichtere der beiden, Herzen und Kisteninhalt richten sich nach der Person.
 
+Grummel flieht mit seinem letzten Herz. Folgt ihm über die Wolken bis in die zweite Arena. Dort hat er wieder alle Herzen. Springt über die Bodenwellen und landet auf dem großen goldenen Stern, um ihn zurückzuschicken. Wenn ihr eine Fahne neu ansteuert, behält Grummel die verbleibenden Herzen des laufenden Kampfs.
+
+Jede der sechs Reisen hat einen eigenen Sonnenkristall. Beim Sieg in der Gewitterburg leuchten alle sechs um den Pokal.
+
 Nach dem Ziel läuft das Siegerbild (`sieg.js`) fast ohne Text ab: Kristall, Sterne, Schätze, Zeit, Medaille, halbes Herz. Antippen springt ans Ende.
 
-Punkte: 10 je Stern, 100 je Schatz und 2 je Sekunde unter fünf Minuten. Der Highscore zeigt je Level die besten drei Läufe auf diesem Gerät.
+Ein Stern gibt 10 Punkte, ein Schatz 100 und jede gesparte Sekunde unter fünf Minuten 2. Der Schwierigkeitsgrad bestimmt den Multiplikator. Der Highscore zeigt je Level die besten drei Läufe auf diesem Gerät.
 
 ## Kisten, Bunker, Tricks
 
 - Was in einer Kiste steckt, fliegt heraus und muss eingesammelt werden.
-- Bunker sind grau, bis jemand ihre Spraydose einsammelt. Zwei große Bunker haben innen zwei Etagen (`GROSS` in `levels.js`).
+- Vor jedem Bunker steht draußen eine Spraydose. Sie färbt das Graffiti und gibt beim Geheimbunker die Luke frei. Zwei große Bunker haben innen zwei Etagen (`GROSS` in `levels.js`).
 - Beim Skaten wird jeder zweite Sprung über eine Rampe oder von einer Stange zum Trick, abwechselnd Kickflip und 360. Die Bilderfolgen liegen je Figur und Kostüm in `fig/tricks_*.webp`, ihre Lage steht in `TRICK` in `atlas.js`.
 - Preise: `OUTFITS` und `SPEZ` in `art.js`. Wie oft Herzen in Kisten stecken: `kiste` in `core.js` (fehlt ein Herz, etwa 30, 25, 20 und 15 % von leicht bis superschwer). Batman gibt es nur als einen Bildersatz (`fig/matti_batman.webp`) für beide. Piet wird wie immer etwas kleiner gezeichnet.
 
+## Wege zum Ausprobieren
+
+- Beim Drachenflug zum Steigen halten und zum Sinken loslassen. Über dem Watt zeigt der erste Sternbogen den Weg zu drei Ringen. Wer weiter oben bleibt, kann zur Teetasse abbiegen.
+- Auf Korsika vom ersten Flussstein auf die Holzstege springen. Vor Santa Giulia liegt ein Ring über den Granitstufen. Hinter dem Tauchstrand lässt sich der Wisp als Sprungbrett nutzen, wenn er da ist.
+- Bei der Dune du Pilat, beim Lavasurfen und auf der Dschungelrutsche am Pfeil springen. Beim Doppelpfeil in der Luft ein zweites Mal drücken. Wer alle drei markierten Ringe schafft, bekommt zehn zusätzliche Sterne. Zu zweit zählt die gemeinsame Serie.
+
+### Drei freiwillige Aufgaben
+
+- **Atlantik** · Auf der steilen Düne ↓ halten und mit mindestens 210 km/h am Messschild vorbeifahren. Das bringt sechs Sterne.
+- **Lanzarote** · Bei den drei Geysiren auf den zweiten warten. Sobald er euch hochschleudert, in der Luft noch einmal springen. Der Feuerstern bringt zwölf Sterne.
+- **Thailand** · Auf dem Wasser neben den rosa Lotusblüten ↓ halten. Jede geöffnete Blüte bringt zwei Sterne.
+
 ## Geheime Bonuslevel
 
-In den bisherigen Welten gibt es ein verstecktes Tor (`versteck.js`). Zwei bis vier gewöhnliche Sterne am Eingang (`wink`) sind der einzige Hinweis. Dahinter gibt es keine Gegner und keinen Herzverlust. Die gesammelten Sterne werden direkt gutgeschrieben und zählen nicht für Medaille oder Highscore. Danach geht es am Tor weiter. Ein gefundenes Bonuslevel lässt sich auch von der Levelauswahl starten.
+Jede der sieben Welten hat einen verborgenen Abzweig. Kleine Sternspuren, Graffiti oder Luftblasen geben Hinweise. Die Bonussterne gehen direkt aufs Konto, getrennt von Medaille und Highscore der Hauptstrecke. Nach dem Ausflug geht es am Zugang weiter.
 
 | Welt | Bonuslevel | Das Tor steht |
 |---|---|---|
-| Ostfriesland | Inselflug: mit dem Drachen von Borkum bis Wangerooge | oben im Leuchtturm |
-| Düsseldorf | Skatepark am Rhein: Halfpipes, Loopings, Downhill | auf den Wolken über den Balkonen |
-| Atlantikküste | Dune du Pilat: Sandboarden | im Keller des Bunkers |
-| Korsika | Tauchen | in der gefluteten Spalte bei den Luftblasen, ↓ drücken |
-| Lanzarote | Lavasurfen den Vulkan hinunter | unten im Krater |
-| Thailand | Dschungelrutsche: vom Wasserfall bis ans Meer | in der Höhle hinter dem Wasserfall |
+| Ostfriesland | Inselflug: mit dem Drachen von Borkum bis Wangerooge | oben im Leuchtturm, nachdem ihr die beiden leuchtenden Tritte berührt habt |
+| Düsseldorf | Skatepark am Rhein: Halfpipes, Loopings, Downhill | hinter dem Rücksprung von der fahrenden Wolke über den Balkonen |
+| Atlantikküste | Dune du Pilat: Sandboarden | draußen die Dose einsammeln, im Bunker mit ↓ ins Untergeschoss und unter „Psssst!“ wieder ↓ drücken |
+| Korsika | Tauchen | am Strand von Santa Giulia zu den Blasen im flachen Wasser laufen und ↓ drücken |
+| Lanzarote | Lavasurfen den Vulkan hinunter | am linken Sims der Magmakammer |
+| Thailand | Dschungelrutsche: vom Wasserfall bis ans Meer | in der Höhle hinter dem Wasserfall, sobald ihr beide Glühwürmchen berührt habt |
 | Gewitterburg | Regenbogenbahn | in der Riesenwolke |
 
-Auf Korsika weisen Blasen auf den Einstieg hin. Mit ↑ oder der Sprungtaste holst du oben Luft, mit ↓ tauchst du ab. Links und rechts lassen sich mit beiden Richtungen kombinieren. Die Luft hält acht Sekunden und ist nach 2,5 Sekunden an der Oberfläche wieder voll. Bei leerer Anzeige kostet jede weitere Sekunde ein halbes Herz. Im großen Tunnel gibt es eine helle Luftkammer. Beim Tauchen gelten eigene Herzen. Die Sterne gibt es bei Erfolg. Nach dem Tauchgang geht es mit den bisherigen Herzen rechts der Spalte weiter. Wer direkt von der Karte startet, landet wieder auf der Karte.
+Wer den Tauchgang auslassen möchte, springt vom flachen Wasser auf die Felsstufe rechts. Mit ↑ oder der Sprungtaste holst du oben Luft, mit ↓ tauchst du ab. Links und rechts lassen sich mit beiden Richtungen kombinieren. Die Luft hält acht Sekunden und ist nach 2,5 Sekunden an der Oberfläche wieder voll. Bei leerer Anzeige kostet jede weitere Sekunde ein halbes Herz. Im großen Tunnel gibt es eine helle Luftkammer. Beim Tauchen gelten eigene Herzen. Die Sterne gibt es bei Erfolg. Nach dem Tauchgang geht es mit den bisherigen Herzen am rechten Ufer weiter. Ein Treffer kostet bis zu drei Tauchsterne. Beim Loslassen gleitet die Figur aus, durch Gegensteuern bremst sie schneller.
 
 Die Strecken stehen in `bonus.js` unter `BONUS`, die Verstecke in `versteck.js`, die Wolken in Düsseldorf in `levels.js` (`himmel`).
 

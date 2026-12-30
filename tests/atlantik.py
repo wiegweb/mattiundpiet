@@ -1,0 +1,219 @@
+"""Lokaler Integrationstest mit Python, Playwright und Chromium. Keine echten Spielstände."""
+from pathlib import Path
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import threading
+import shutil
+from playwright.sync_api import sync_playwright
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(Path(__file__).resolve().parents[1]), **kwargs)
+
+    def log_message(self, *args):
+        pass
+
+
+server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+a = sync_playwright().start()
+b = a.chromium.launch(executable_path=shutil.which('chromium'))
+p = b.new_page(viewport={'width':390, 'height':844}, has_touch=True, service_workers='block')
+errors = []
+p.on('pageerror', lambda e: errors.append(e.stack))
+p.on('response', lambda r: errors.append(r.url) if r.status >= 400 else None)
+p.goto('http://127.0.0.1:%s' % server.server_port)
+p.wait_for_timeout(450)
+ev = p.evaluate
+p.locator('#b-startbild').click()
+p.wait_for_function("UI.cur==='title'")
+
+# Einkauf per Touch für beide Kinder und über einen Neustart hinweg.
+ev("""async () => {
+    await loadImg('vor', 'fig/vorschau.webp');
+    UI.hs = true; Save.d.bank = 1199; UI.hut('matti');
+}""")
+# Der pulsierende Kaufknopf bewegt sich sonst auch bei der Stabilitätsprüfung.
+p.add_style_tag(content='#k-ja { animation: none !important }')
+extra = p.locator('#hutliste button').last
+assert extra.locator('span').text_content() == 'Zweites Extra'
+assert extra.locator('em').get_attribute('aria-label') == '1200 Sterne'
+extra.tap(timeout=3000)
+assert p.locator('#k-ja').is_disabled()
+p.locator('#k-nein').tap()
+ev("Save.d.bank = 1200; UI.hut('piet')")
+extra.tap()
+p.locator('#k-ja').tap()
+assert ev("Save.load(); Save.d.slot2 && Save.d.bank === 0")
+assert 'Zweites Extra' not in p.locator('#hutliste').text_content()
+ev("Save.d = Save.neu(); UI.load('atl')")
+p.wait_for_function("G.st === 'play'", timeout=15000)
+
+# Manuelle Simulationsschritte mit der normalen Spielphysik ab ausgewählten Startpunkten.
+ev("""() => {
+  window.atlTick = (p, dt = 1/120) => { G.fr++; sim(dt); p.pad.jp += dt; };
+  window.atlStart = (who, hat, ort) => {
+    Save.d.hero = who; Save.d.hat[who] = hat;
+    startLevel('atl'); G.st = 'play'; G.skip = G.paused = true;
+    UI.hudInit(); UI.hud(); UI.keys();
+    const p = G.P[0], x = ort(G.L), y = G.L.raw(x);
+    Object.assign(p, { x, y, gr: true, safe: { x, y } });
+    G.zone = zoneAt(x); G.bgA = G.bgB = G.zone.bg; G.bgT = 1;
+    camSnap();
+    return p;
+  };
+  window.atlJump = p => { p.pad.j = 1; p.pad.jp = 0; };
+  G.skip = G.paused = true;
+}""")
+
+assert ev("""() => {
+  const weg = G.L.ents.filter(e => e.type === 'sandsteg');
+  if (!weg.length || G.L.ents.filter(e => e.type === 'chichi').length !== 1) return false;
+  for (const q of weg) {
+    for (const links of [q.a + 15 - VW, q.z - 15]) {
+      const p = atlStart('matti', 'none', () => links + VW*.4);
+      G.cam.x = links; atlTick(p);
+      if (!G.act.some(e => e.type === 'sandsteg' && e.a === q.a)) return false;
+      render(0);
+    }
+  }
+  return true;
+}""")
+
+# Zwei unabhängige Reviere, keine Campingfahrzeuge am Strand.
+assert ev("""()=>{
+  const L=G.L,z=L.ents.filter(e=>e.type==='zapfi'), paar=L.ents.find(e=>e.type==='paar');
+  const ende=L.zones.find(q=>q.x>paar.x).x;
+  return z.length===2 && z[0].gebiet.bis<z[1].gebiet.von &&
+    L.plats.filter(q=>q.pend?.pinie).length===5 &&
+    L.checks.some(q=>q.x-paar.x===205) &&
+    !L.deco.some(q=>q.n==='cordouan'||q.n==='zelt' && q.x>ende) &&
+    !L.ents.some(e=>['iglu','camp'].includes(e.type) && e.x>ende);
+}""")
+
+for who in ('matti', 'piet'):
+    # Vom Pickup mit einem einzigen Sprung auf das Dach der Wache.
+    assert ev("""who=>{
+      const p=atlStart(who,'none',L=>L.deco.find(d=>d.n==='pickup').x-44);
+      const wagen=G.L.plats.find(q=>q.x<=p.x && q.x+q.w>p.x && q.y===p.y-178);
+      p.on=wagen; p.y=wagen.y; p.pad.l=1; atlJump(p);
+      for(let i=0;i<130;i++) { atlTick(p); if(p.gr && p.on!==wagen) break; }
+      const haus=G.L.deco.find(d=>d.n==='rstation');
+      // Die Oberkante des Streifendachs liegt im Bild 252 Einheiten über der Basis.
+      const dach=haus.y-252*haus.s;
+      return !!p.on && p.on!==wagen && Math.abs(haus.x-p.x)<146*haus.s && Math.abs(p.y-dach)<=4;
+    }""",who),who
+    # Ohne Dose geht es oben weiter. Mit der Dose draußen gelangt man durch die Luke.
+    bunker = ev("""who=>{
+      let p=atlStart(who,'none',L=>L.verst[0].x0-85),v=G.L.verst[0];
+      p.pad.r=1;
+      for(let i=0;i<350 && p.x<v.x1+40;i++) atlTick(p);
+      if(p.x<v.x1 || v.offen || v.haus.malt || p.y>v.yo-180) throw Error('Obergeschoss '+[p.x-v.x0,p.y-v.yo]);
+      const dose=G.L.ents.find(e=>e.type==='dose'&&e.b===v.haus);
+      if(!dose || dose.x>=v.haus.ox-50 || G.L.ents.some(e=>e.type==='dose' &&
+          e.x>e.b.ox-45 && e.x<e.b.ox+e.b.bw+45))throw Error('Dose im Bunker');
+      p=atlStart(who,'none',()=>dose.x-128);v=G.L.verst[0];
+      const wait=(test,n=450)=>{
+        for(let i=0;i<n&&!test();i++) atlTick(p);
+        if(!test())throw Error(test+' '+[p.x-v.x0,p.y-v.yo,p.gr,p.on===v.schacht,p.on===v.klappe]);
+      };
+      p.pad.r=1; wait(()=>p.x>v.x0+409);
+      p.pad.r=0; p.pad.d=1; wait(()=>p.y>v.yo-144); p.pad.d=0;
+      wait(()=>p.gr && p.y>v.yo-3);
+      if(!v.haus.malt)throw Error('Äußere Dose verfehlt');
+      wait(()=>v.haus.mal===1);render(0);
+      p.pad.r=1;wait(()=>p.x>v.x0+478);
+      p.pad.r=0;p.pad.d=1;wait(()=>v.offen);p.pad.d=0;
+      wait(()=>p.innen===v && p.y>v.yo+110);render(0);
+      return true;
+    }""",who)
+    assert bunker,who
+    fight = ev("""who => {
+      const p = atlStart(who, 'none', L => L.pinien.von + 400);
+      const e = G.L.ents.find(v => v.type === 'zapfi'), hp = p.hp;
+      const wait = test => {
+        for (let i=0; i<680 && !test(); i++) atlTick(p);
+        if (!test()) throw Error(e.z + ' bei ' + Math.round(p.x - e.x) + ', Leben ' + e.hp);
+        render(0);
+      };
+      wait(() => e.z === 'wechsel');
+      wait(() => e.z === 'baum');
+      if (e.stamm !== 1 || Math.abs(e.x - G.L.pinien.staemme[1].x) !== 43) return false;
+      wait(() => e.z === 'sturz');
+      wait(() => e.z === 'taumel');
+      if (hp <= p.hp || e.hp !== 2) return false;
+      for (let leben = 2; leben; leben--) {
+        wait(() => p.gr);
+        p.pad.l = +(p.x > e.x); p.pad.r = +(p.x < e.x);
+        wait(() => Math.abs(p.x - e.x) < 48);
+        p.pad.l = p.pad.r = 0;
+        atlJump(p); wait(() => e.hp !== leben);
+        if (e.hp !== leben - 1) return false;
+        p.pad.j = 0;
+        if (leben === 2) {
+          wait(() => e.z === 'zurueck');
+          wait(() => e.z === 'ziel');
+          p.pad.l = 1;
+          wait(() => p.x < e.zx - 96);
+          p.pad.l = 0;
+          wait(() => e.z === 'taumel');
+        }
+      }
+      atlTick(p); render(0);
+      return !!e.dead && G.L.ents.some(v => v.type === 'lieb' && v.b === 'z');
+    }""", who)
+    assert fight, who
+
+# Im Zweispielermodus folgt Zapfi dem näheren Kind. Zwei gleichzeitige Treffer zählen nur einmal.
+assert ev("""() => {
+  Save.d.two = true;
+  const m = atlStart('matti', 'none', L => L.pinien.von + 310);
+  const p = G.P[1], e = G.L.ents.find(v => v.type === 'zapfi');
+  Object.assign(p, { x: m.x+195, y: m.y, gr: true });
+  for (let i=0; i<300 && e.z !== 'ziel'; i++) atlTick(m);
+  const zielt = e.z === 'ziel' && Math.abs(e.zx - p.x) < 1;
+  for (let i=0; i<300 && e.z !== 'taumel'; i++) atlTick(m);
+  for (const q of G.P) {
+    Object.assign(q, { x: e.x, y: e.y-89, vy: 450, vx: 0, gr: false, stark: 1 });
+  }
+  atlTick(m); render(0);
+  Save.d.two = false;
+  return zielt && e.z === 'au' && e.hp === 1 && !e.dead;
+}""")
+
+for width, height in ((390, 844), (1024, 690)):
+    p.set_viewport_size(dict(width=width, height=height))
+    ev("resize()")
+    for who, hat in [('matti', 'knight'), ('piet', 'none'), ('matti', 'hero'),
+                     ('piet', 'ninja'), ('piet', 'batman')]:
+        ride = ev("""([who, hat]) => {
+          const jet = G.L.zones.find(q => q.jet).x, ende = G.L.zones.at(-1).x;
+          const p = atlStart(who, hat, () => jet - 5120);
+          const dach = G.L.ents.filter(e => e.type === 'stranddach' && e.x < jet);
+          let absprung = false, treffer = 0, fahrt = 0, startOK = false;
+          p.vx = 345*flott(p); p.pad.r = 1;
+          for (let i=0; i<7200 && G.st === 'play'; i++) {
+            if (!absprung && p.x >= jet - 5045) { atlJump(p); absprung = true; }
+            if (p.vy > 0) p.pad.j = 0;
+            atlTick(p);
+            for (const e of dach) if (e.sq === 1) treffer++;
+            if (p.mode === 'surf') {
+              if (!fahrt) {
+                startOK = p.x - jet < 12 && p.vx >= 500 && p.gr && Math.abs(p.vy) < 1;
+                p.pad.r = 0; render(0);
+              }
+              fahrt++;
+            } else if (fahrt) break;
+          }
+          render(0);
+          return [treffer, startOK, ende - jet, p.x >= ende && p.mode === 'foot',
+              G.check?.x > jet, p.hp, Math.round(fahrt/120)];
+        }""", [who, hat])
+        print(width, who, hat, ride)
+        assert ride[:5] == [12, True, 16850, True, True] and ride[5] > 0
+
+assert not errors, errors
+print('Atlantik, Zapfi und Extras OK')
+b.close()
+a.stop()
+server.shutdown()

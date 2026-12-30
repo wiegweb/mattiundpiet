@@ -1,0 +1,101 @@
+"""Lokaler Integrationstest mit Python, Playwright und Chromium. Keine echten Spielstände."""
+from pathlib import Path
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import threading
+import shutil
+from playwright.sync_api import sync_playwright
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(Path(__file__).resolve().parents[1]), **kwargs)
+
+    def log_message(self, *args):
+        pass
+
+
+server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+a = sync_playwright().start()
+b = a.chromium.launch(executable_path=shutil.which('chromium'))
+p = b.new_page(viewport={'width':1024, 'height':768}, has_touch=True, service_workers='block')
+errors = []
+p.on('pageerror', lambda e: errors.append(e.stack))
+p.on('response', lambda r: errors.append(r.url) if r.status >= 400 else None)
+p.goto('http://127.0.0.1:%s' % server.server_port)
+p.wait_for_timeout(450)
+ev = p.evaluate
+p.locator('#b-startbild').click()
+p.wait_for_function("UI.cur==='title'")
+ev("UI.load('ost')")
+p.wait_for_function("G.st === 'play' && G.id === 'ost'")
+ev("G.paused = G.skip = true")
+
+# Ab dem letzten Stück Deich läuft die normale Spielphysik. Die drei Wege
+# unterscheiden sich nur darin, wann die Sprungtaste losgelassen wird.
+for kind in ['matti', 'piet']:
+    for gas in [0, 1]:
+        daten = ev("""([wer, gas]) => ['oben', 'ringe', 'tee'].map(weg => {
+          Save.d = Save.neu(); Save.d.hero = wer; Save.d.grade[wer] = 1;
+          startLevel('ost'); G.st = 'play'; G.skip = G.paused = true;
+          Input.clear(); UI.hudInit(); UI.hud();
+          const p = G.P[0], L = G.L, start = L.zones.find(z => z.mode === 'kite').x;
+          const x = start - 180, tee = L.items[2], ringe = L.ents.filter(e => e.type === 'ring').slice(0, 3);
+          const ende = weg === 'oben' ? L.zones.find(z => z.x > start).x :
+                       weg === 'tee' ? tee.x + 60 : ringe[2].x + 60;
+          Object.assign(p, { x, y: L.raw(x), gr: true, vx: 345 });
+          camSnap();
+          const hp = p.hp;
+          for (let i = 0; i < 4500 && p.x < ende && G.st === 'play'; i++) {
+            const fliegt = p.mode === 'kite', dx = p.x - start;
+            // Die erste Spur am Scheitel verlassen, im ersten Ring kurz steigen.
+            const halten = weg === 'oben' || (weg === 'tee' ? p.x < tee.x - 510 :
+              dx < 700 || (p.x >= ringe[0].x && p.x < ringe[0].x + 90));
+            p.pad.r = fliegt ? gas : 1;
+            if (fliegt && halten && !p.pad.j) p.pad.jp = 0;
+            p.pad.j = +(fliegt && halten);
+            G.fr++; sim(1/120); p.pad.jp += 1/120;
+          }
+          return { ziel: p.x >= ende && p.hp === hp, zahl: L.stars.length,
+            sterne: L.stars.filter(s => s.got).length, tee: !!G.items[2],
+            ringe: ringe.filter(r => r.done).length };
+        })""", [kind, gas])
+        oben, ringe, tee = daten
+        print(kind, gas, daten)
+        assert all(q['ziel'] and q['zahl'] == 334 for q in daten)
+        assert oben['sterne'] >= 12 and not oben['tee'] and oben['ringe'] == 0
+        assert ringe['sterne'] >= 15 and ringe['ringe'] == 3
+        assert tee['tee'] and tee['sterne'] >= 15
+
+# Am Ende darf man auf Leicht und Mittel oben bleiben. Ab Schwer
+# rechtzeitig loslassen und unter der Wolke wieder an Höhe gewinnen.
+for stufe in range(4):
+    for gas in [0, 1]:
+        daten = ev("""([stufe, gas]) => [false, true].map(sinken => {
+          Save.d = Save.neu(); Save.d.hero = 'matti'; Save.d.grade.matti = stufe;
+          startLevel('ost'); G.st = 'play'; G.skip = G.paused = true;
+          Input.clear(); UI.hudInit(); UI.hud();
+          const p = G.P[0], L = G.L, hp = p.hp;
+          const landeplatz = L.zones.find(z => z.mode === 'foot' && z.x > 0).x;
+          const wolke = landeplatz - 2800 + 940, x = wolke - 1450;
+          Object.assign(p, { x, y: L.raw(x) - 860, mode: 'kite', vx: 385 + gas * 110 });
+          camSnap();
+          for (let i = 0; i < 1400 && p.x < landeplatz; i++) {
+            p.pad.r = gas;
+            const halten = !sinken || p.x < wolke - 880 || p.x > wolke + 40;
+            if (halten && !p.pad.j) p.pad.jp = 0;
+            p.pad.j = +halten;
+            G.fr++; sim(1/120); p.pad.jp += 1/120;
+          }
+          return [p.x >= landeplatz, L.stars.length, hp - p.hp, L.stars.filter(s => s.got).length];
+        })""", [stufe, gas])
+        oben, sinkflug = daten
+        print(stufe, gas, daten)
+        assert oben[:3] == [True, 334, int(stufe >= 2)]
+        if stufe >= 2:
+            assert sinkflug[:3] == [True, 334, 0] and sinkflug[3] >= 7
+
+assert not errors, errors
+b.close()
+a.stop()
+server.shutdown()

@@ -50,5 +50,5 @@ Object.assign(E, {
   camp: { u() { }, d(c, e) { shadow(c, e.x, e.y - 2, 112); put(c, 'camp', e.x, e.y + 3, e.v); } },      // Wohnwagen und Campervan: seitlich zu, oben begehbar (Dach kommt aus levels.js)
   iglu: { u(e, dt) { e.sq = lerp(e.sq || 0, 0, 1 - Math.exp(-7 * dt)); bounceOn(e, 48, 88, 1080); }, d(c, e) { shadow(c, e.x, e.y - 2, 80); c.save(); c.translate(e.x, e.y + 2); c.scale(1 + (e.sq || 0) * .12, 1 - (e.sq || 0) * .3); put(c, 'iglu', 0, 0, e.v); c.restore(); } },
   sbrett: { u(e) { haz(e, e.v === 2 ? 34 : 18, e.v === 2 ? 66 : 92); }, d(c, e, t) { glow(c, e.x, e.y - 60, 96, '#ff2f3c', .28 + .2 * Math.sin(t * 5 + e.x0)); put(c, 'sbrett', e.x, e.y + 3, e.v, 1, 1, Math.sin(t * 2 + e.x0) * .025); } },      // Surfbrett im Sand
-  tipp: { u(e) { if (G.P[0].x > e.x) { e.dead = 1; for (const k of e.txt === 'kraft' ? G.P.map(p => p.who) : [e.txt]) UI.karteZeigen(k); } }, d() { } }
+  tipp: { u(e) { if (G.P.some(p => !p.bub && !p.ko && p.x > e.x)) { e.dead = 1; for (const k of e.txt === 'kraft' ? G.P.map(p => p.who) : [e.txt]) UI.karteZeigen(k); } }, d() { } }
 });
