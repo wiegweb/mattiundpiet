@@ -40,7 +40,7 @@ const Korsika = (() => {
     weg(1050,0,'sand');
     // Brocken im klaren Wasser. Hinter der Mitte ragt die zerklüftete Felsgruppe auf:
     // oben über Schulter und Gipfel, unten von Brocken zu Brocken.
-    const lx=[[60,100],[90,150],[120,200],[150,250]], bx=[[200,280],[170,250],[140,210],[120,180]], hf=[1,1.2,1.5,1.8][s];
+    const lx=[[100,130],[130,170],[150,210],[170,260]], bx=[[200,280],[170,250],[140,210],[120,180]], hf=[1,1.2,1.5,1.8][s];
     [18,24,-22,-18,8,-6,26,-12].forEach((h,i)=>{
       if (i===3) k.gruppe={x:b.x-200,y:806};
       sprung(mass(lx,i),h*hf,mass(bx,i+2),'kuppel',true);
@@ -203,7 +203,7 @@ const Korsika = (() => {
     const ufer=(...wer)=>{ for(const [x,ab,warte] of wer) kiesel(x,ab,warte); weg(wer.length?860:560,0,'fels'); };
     const treppenfall=(n,los)=>{ let h=0; for(let j=0;j<n;j++) h+=j%[99,99,4,3][s]===[99,99,4,3][s]-1 && j<n-1?-[0,0,40,50][s]:mass(TAB,j+los); return h; };
     // Was Steine, Treppen und Wasserfälle nicht schaffen, teilen sich die drei langen Rinnen.
-    const RINNE=(600-b.y-2278-treppenfall(10,0)-treppenfall(11,3))/3;
+    const RINNE=(600-b.y-2278-treppenfall(7,0)-treppenfall(8,3))/3;
     // Runde 1
     reihe([28,-18,42],0);
     let von=b.x;
@@ -223,7 +223,7 @@ const Korsika = (() => {
     k.rutschen.push({von,bis:b.x});
     // Runde 3
     ufer([590,0],[250,3,1.8]);
-    treppe(10,0,[3,7]);
+    treppe(7,0,[3,5]);
     rast();
     // Runde 4: vom ersten Stein mit einem Doppelsprung auf die Stege. Die vier
     // Pfosten stehen auf Stein 1, 3, 4 und 6. Unten bleibt die Furt frei.
@@ -246,7 +246,7 @@ const Korsika = (() => {
     k.rutschen.push({von,bis:b.x});
     // Runde 5
     ufer([600,1],[240,2,1.8]);
-    treppe(11,3,[2,6,9]);
+    treppe(8,3,[2,4,6]);
     // Runde 6: der große Sprung. Drei Absprunghöhen an einer Wand, darunter das tiefe Becken.
     weg(480,0,'fels').kahl=1;
     b.star(-300,64).star(-200,64);
@@ -290,8 +290,8 @@ const Korsika = (() => {
     k.bonif = b.x; ort('Bonifacio','kor6');
     // Die Kalkstufen erobern und von oben über die Bucht springen.
     insel(120,108,210);
-    insel(140,212,190);
-    insel(80,318,330);
+    insel(170,212,190);
+    insel(140,318,330);
     b.star(-130,108);
     insel(weit+20,146,340);
     insel(170,38,250);
@@ -721,7 +721,7 @@ const Korsika = (() => {
   function gemalt(L,q,pts,mn,mx) {
     const {x,w,art:a}=q, k=L.kor, lauf=X=>{const u=clamp((X-x)/10,0,pts.length/2-1), i=Math.min(pts.length/2-2,Math.floor(u)); return pts[2*i+1]+(pts[2*i+3]-pts[2*i+1])*(u-i)-3;};
     const meer=x<k.berg||x>=k.meer, tal=x>=k.fluss&&x<k.meer, art=meer||a==='flussstein';
-    const h=a==='bogen'?w*.52:meer?Math.max(150,816-mn):a==='flussstein'?w*1.02:tal?330:w*1.75, r=w*.6+40;
+    const h=a==='bogen'?w*.52:meer?Math.max(150,1040-mn):a==='flussstein'?w*1.02:tal?330:w*1.75, r=w*.6+40;
     const cv=mk((w+2*r)*RS,(mx-mn+h+80)*RS), c=cv.getContext('2d'), top=mn-40, bot=mx+h+40; c.scale(RS,RS); c.translate(r-x,-top);
     const v=Math.floor(hash(x)*12);
     if(a==='bogen') felsbild(c,'kbruecke',0,x,w,lauf,h);

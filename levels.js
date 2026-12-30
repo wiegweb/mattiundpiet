@@ -272,12 +272,10 @@ const LEVELS = {
       b.tipp(380, 'ducken').badeturm(1020).row(960, 170, 3).ent('buoy', 1420, undefined, { sea: 1 }).sea(1600, 60);
       b.hug(40, 60, 20, 56).ent('buoy', 420, undefined, { sea: 1 }).ent('hover', 860, 215).ent('hover', 1240, 235).ent('ring', 640, 260).sea(1500, 95);
       b.ent('ballon', 180, 170).ent('whale', 420, undefined, { sea: 1 }).arc(500, 420, 480, 120, 11).item(830, 540).badeturm(1250).row(1190, 170, 3).sea(1600, 70);
-      b.hug(40, 60, 20, 56).spuck(700, undefined, { sea: 1 }).badeturm(1250).row(1190, 170, 3).ent('hover', 1600, 225).ent('buoy', 1900, undefined, { sea: 1 }).sea(2300, 80);
       b.hug(40, 60, 22, 56).ent('flitz', 500, 210).ent('hover', 820, 225).ent('flitz', 1150, 240).ent('buoy', 1420, undefined, { sea: 1 }).sea(1700, 120);
       b.bunker(330, 'surf', { rampe: 1, tief: 174, grau: 1, dose: -125 }).arc(350, 90, 300, 60, 6).arc(820, 200, 510, 155, 12).ent('ring', 1080, 400).sea(900, 26);
       b.ent('ballon', 1080, 260).ent('ring', 560, 300).ent('ring', 920, 240).ent('whale', 1250, undefined, { sea: 1 }).arc(1330, 420, 480, 120, 11).sea(2100, 90);
       b.ent('buoy', 300, undefined, { sea: 1 }).badeturm(780).spuck(1300, undefined, { sea: 1, erst: 1 }).ent('ring', 1700, 240).ent('flitz', 1900, 230).badeturm(2250).hug(1400, 60, 12, 56).sea(2700, 80);
-      b.badeturm(420).row(360, 170, 3).hug(700, 60, 16, 60).ent('hover', 860, 225).ent('buoy', 1180, undefined, { sea: 1 }).badeturm(1640).row(1580, 170, 3).sea(2100, 75);
       b.sternAbstand = 170;
       b.mat = 'sand'; b.zone({ mode: 'foot', bg: 'atl2', hot: 1 }); b.slope(300, 40).bunker(170, 'yeah', { grau: 1, dose: -108 }).hug(60, 215, 10, 46).d('ganiv', 640, 1).flat(1000);
       // lange Düne: Holzsteg hinauf zur Rettungswache mit grünem Wagen und wieder hinunter

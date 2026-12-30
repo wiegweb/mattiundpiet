@@ -94,6 +94,8 @@ Object.assign(E, {
       const L = G.L, a = L.raw(e.x - 121), b = L.raw(e.x + 136); e.y = (a + b) / 2; e.k = Math.atan2(b - a, 257); const s = Math.sin(e.k), k = Math.cos(e.k), P = (u, h) => [e.x + u * k + h * s, e.y + u * s - h * k];
       for (const [q, u0, u1, h] of [[e.q, -200, 54, 232], [e.h, 96, 214, 146]]) { const [x0, y0] = P(u0, h), [x1, y1] = P(u1, h); q.x = x0; q.w = x1 - x0; q.y = y0; q.sl = (y1 - y0) / q.w; for (const p of G.P) if (p.on === q) p.y = oben(q, p.x); }
       // Während der Fahrt schaut die Kamera voraus und zeigt den ganzen Wagen samt Boden
+      if (e.los && !e.v && an.includes(G.P[0])) { const c = G.cam; if (c.gy < e.y) c.gy += Math.min(e.y - c.gy, 4.5 * dt * 230); }
+      if (!e.los && !e.hup && G.P[0].gr && Math.abs(G.P[0].x - e.x) < 430) { e.hup = 1; for (const d of [0, .22]) Sound.tone({ f: 392, t: .15, v: .11, type: 'square', lp: 1300, d }); pop(e.x, e.y - 330, 'Tuut! Rauf aufs Dach!', '#ffe14a', 38); }
       if (e.v > 60 && an.includes(G.P[0])) { const c = G.cam, u = sat(e.v / 300); G.zoom = lerp(G.zoom, 1.3, 1 - Math.exp(-3 * dt)); c.x += 5 * dt * 210 * u; if (c.gy < e.y) c.gy += Math.min(e.y - c.gy, 4.5 * dt * 230 * u); }
       if (e.v > 150) {
         if (Math.random() < dt * 40) part({ x: e.x - rand(130, 190), y: e.y - 6 - Math.sin(e.k) * 150, vx: rand(-120, 40), vy: rand(-220, -60), g: 700, l: .55, r: rand(7, 15), c: pick(['#ffe9b0', '#f2cf86', '#fff6dc']), k: 'puff' });
@@ -105,7 +107,7 @@ Object.assign(E, {
       shadow(c, e.x, e.y - 2, 190); const v = sat((e.v || 0) / 300), K = 440 / 568; c.save(); c.translate(e.x, e.y + 4); c.rotate(e.k || 0); if (v < 1 && e.v > 20 && e.x < e.ziel - 400) c.rotate(-.035); 
       const w = Math.sin(t * 27) * 1.6 * v; put(c, 'jeep', 0, w);
       for (const x of [-121, 136]) { c.save(); c.translate(x, -46); c.beginPath(); c.arc(0, 0, 27, 0, TAU); c.clip(); c.rotate((e.weg || 0) / 46); c.translate(-x, 46); put(c, 'jeep', 0, 0); c.restore(); }
-      if (e.v > 20 && Math.sin(t * 16) > 0) glow(c, 26, -214, 90, '#5fb8ff', .95); c.restore();
+      if ((e.v > 20 || !e.los) && Math.sin(t * (e.los ? 16 : 7)) > 0) glow(c, 26, -214, 90, '#5fb8ff', .95); c.restore();
       if (!e.los && !e.wart) { const y = e.q.y - 74 + Math.sin(t * 5) * 7, x = e.x - 70; toon(c, [[pl(x - 9, y - 22, x + 9, y - 22, x + 9, y - 2, x + 21, y - 2, x, y + 20, x - 21, y - 2, x - 9, y - 2), '#ffe14a']], 3.4); }
     }
   },
@@ -136,6 +138,7 @@ Object.assign(E, {
       const weit = [96, 84, 76, 70][stufe()];
       for (const p of G.P) if (!p.bub && !p.ko && p.mode === 'surf' && Math.abs(p.x - e.x) < weit && p.y > e.y - (e.hoch ? 130 : 104) && p.y < e.y + 110) {
         e.auf = 1; e.dead = 1; R.n++; R.namen.push(e.n);
+        if (e.nochmal) addStars(p, 3);      // gleich beim ersten Mal erwischt
         // Zwei Plätze je Jetski; allein fährt der Bruder mit und nimmt den zweiten
         const o = G.P.length > 1 ? G.P.find(q => q !== p).who : G.buddy?.who, S = w => R.sitz[w] ||= []; (o && S(p.who).length > S(o).length ? S(o) : S(p.who)).push(e.n);
         Sound.play('trick'); Sound.play('item'); burst(e.x, e.y - 60, 22, ['#ffe14a', '#fff', '#8ff0ff'], { k: 'star', v: 340 }); pop(e.x + 60, e.y - 190, R.n + '/3', '#ffe14a', 46); return;

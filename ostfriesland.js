@@ -137,7 +137,7 @@ Object.assign(E, {
         if (e.zt > [2.4, 2, 1.7, 1.5][stufe()]) { e.st = 'los'; e.zt = 0; Sound.play('maeh', 300); }
       } else if (e.st === 'los') {
         // Die Herde wartet auf den Letzten und lässt sich vom Ersten nicht abhängen
-        const a = e.s[0].x, z = e.s.at(-1).x, V = [275, 295, 310, 325][stufe()], v = clamp(V - Math.max(0, a - 40 - hint) * .9 + Math.max(0, vorn - z) * .7, 90, 420) * sat(.3 + e.zt * .8); let alle = 1;
+        const a = e.s[0].x, z = e.s.at(-1).x, V = [275, 295, 310, 325][stufe()], v = clamp(V - Math.max(0, a - 40 - hint) * .9 + Math.max(0, vorn - z) * 1.1, 90, 520) * sat(.3 + e.zt * .8); let alle = 1;
         for (const s of e.s) {
           const ziel = e.bis - (e.zahl - 1 - s.i) * 118; const nach = s.i ? e.s[s.i - 1].x + e.ab - s.x : 0, vor = s.i < e.zahl - 1 ? s.x + e.ab - e.s[s.i + 1].x : 0; s.v = lerp(s.v, clamp((ziel - s.x) * 3, 0, v * clamp(1 + (nach - vor) / 500, .7, 1.3)), 1 - Math.exp(-6 * dt)); if (ziel - s.x < 6) { s.v = 0; if (!s.halt) { s.halt = 1; s.sq = 1; dust(s.x + 30, L.ground(s.x, G.t), 5); Sound.play('maeh', 260 + s.i * 40); } } else alle = 0;
           const boden = L.raw(s.x); if (boden === Infinity || E.herde.weg(e, s.x) < boden - 8) s.v = Math.max(s.v, 240);      // im Sprung bleibt kein Schaf stehen
