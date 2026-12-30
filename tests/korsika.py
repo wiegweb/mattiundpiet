@@ -85,24 +85,25 @@ assert ev("""()=>{
  Tauchen.aufraeumen();return true;
 }""")
 print('Luft, Schaden und Pause bei 20/30/60/120 Hz OK')
-# Über die Beckenkuppe gleiten, auch bei Gegensteuerung, Sprung oder Turbo.
+# Alle Rinnen tragen sicher hinab: ohne Eingabe im Rutschen, mit Gegensteuerung, Turbo und Dauersprung in Hüpfern.
 assert ev("""()=>{
   for(const who of ['matti','piet']){
     Save.d.hero=who;startLevel('kor');G.st='play';G.skip=true; UI.hudInit();UI.hud();
     const L=G.L,p=G.P[0], k=L.kor, rinnen=k.teile.filter(t=>['rutsche','strom'].includes(t.art));
-    if(rinnen.length!==12 || k.bruecken.some(q=>!q.hinten && q.x>=k.bavella)) return false;
+    if(rinnen.length!==7 || k.bruecken.some(q=>!q.hinten && q.x>=k.bavella)) return false;
     for(const q of rinnen) for(const luft of [false,true]) {
-      const x=q.x-(q.art==='strom' && !luft?120:0)+1;
+      const x=q.x-(q.art==='strom' && !luft && q.x<k.wand.x?120:0)+1;
       Object.assign(p,{x,y:L.raw(x)-(luft?120:0),gr:!luft,vx:0,vy:luft?-500:0,
           on:null,bach:false,bub:null,inv:0,slide:0,dash:luft ? .2 : 0});
       G.zone=zoneAt(x);camSnap();
       let boden=false;
-      for(let i=0;i<800 && p.x<q.x+q.w;i++) {
-        const alt=p.x;Object.assign(p.pad,{l:+luft,r:0,j:+luft,jp:luft?0:9,sp:luft?0:9});
+      for(let i=0;i<1800 && p.x<q.x+q.w;i++) {
+        // Gegensteuern im Strom, auf den Felsrücken der Gabelung läuft der Springer selbst weiter.
+        const alt=p.x, frei=i>30&&!p.bach;Object.assign(p.pad,{l:+(luft&&!frei),r:+frei,j:+luft,jp:luft?0:9,sp:luft?0:9});
         G.fr++;sim(1/120);
-        if(p.x<=alt || p.bub || !Number.isFinite(p.y)) throw Error('Rinne '+q.x);
+        if(p.bach && p.x<=alt || p.bub || !Number.isFinite(p.y)) throw Error('Rinne '+[q.x,p.x,p.y,!!p.bub]);
         if(p.x>=q.x+q.w) break;
-        if(!p.bach || poseOf(p).an!=='slide' || p.gr && Math.abs(L.raw(p.x)-p.y)>1)
+        if(!luft && (!p.bach || poseOf(p).an!=='slide') || p.bach && p.gr && poseOf(p).an!=='slide' || p.bach && p.gr && Math.abs(L.raw(p.x)-p.y)>1)
           throw Error('Haltung '+[q.x,p.x,p.y,L.raw(p.x),poseOf(p).an]);
         boden ||= p.gr;
       }
@@ -118,7 +119,37 @@ assert ev("""()=>{
   }
   Input.clear();return true;
 }""")
-print('12 Rinnen pro Figur, Landungen aus der Luft, Wasser und Rettungsblase OK')
+print('7 Rinnen pro Figur, Landungen aus der Luft, Wasser und Rettungsblase OK')
+
+# Der große Sprung: Höhe und volle Salti zählen, eine angebrochene Drehung nicht. Gezahlt wird nur die Verbesserung.
+assert ev("""()=>{
+  startLevel('kor');G.st='play';G.skip=true;UI.hudInit();UI.hud();
+  const p=G.P[0],w=G.L.kor.wand, rein=(hoehe,salti)=>{
+    for(const e of G.L.ents) if(e.type==='ring') e.done=1;
+    G.L.stars=[];
+    const x=w.kante+430, vor=G.stars;
+    Object.assign(p,{x,y:w.see-30,gr:false,on:null,bach:false,bub:null,inv:9,vx:0,vy:500,rv:0,rot:0,dj:false,
+      imPool:false,turm:{h:hoehe,n:salti,dreht:false}});
+    Object.assign(p.pad,{l:0,r:0,j:0,jp:9,sp:9});camSnap();
+    for(let i=0;i<60;i++){G.fr++;sim(1/120);}
+    return [w.best,G.stars-vor];
+  };
+  const r=[rein(175,0),rein(175,1),rein(456,1),rein(456,1),rein(175,0),rein(456,3)];
+  if(r.map(q=>q[0]).join()!=='1,3,5,5,5,9' || r[3][1] || r[4][1] || r[5][1]!==4) throw Error('Sprung '+JSON.stringify(r));
+  // Echter Flug von der untersten Kante: Der letzte Salto wird nicht fertig und zählt nicht.
+  w.best=0;G.pops.length=0;
+  Object.assign(p,{x:w.kante-90,y:G.L.raw(w.kante-90),gr:true,on:null,bach:false,bub:null,vx:0,vy:0,rv:0,rot:0,turm:null});
+  let n=0,offen=false;
+  for(let i=0;i<360 && !w.best;i++){
+    const tipp=p.gr?p.x>w.kante-14:p.vy>-200&&!p.rv;
+    Object.assign(p.pad,{r:1,j:1,jp:tipp?0:9});
+    if(p.turm){n=p.turm.n;offen=p.turm.dreht;}
+    G.fr++;sim(1/120);
+  }
+  if(n<1 || !offen || w.best!==1+2*n || !G.pops.some(q=>q.s==='Platsch!')) throw Error('Platsch '+[n,offen,w.best]);
+  return true;
+}""")
+print('Großer Sprung: Höhe, Salti und einmalige Belohnung OK')
 
 # Kiesel visiert einen festen Punkt an und zieht sich nach dem Wurf hinter den Stein zurück.
 assert ev("""()=>{
@@ -136,16 +167,36 @@ assert ev("""()=>{
 }""")
 print('Kiesel, Wurfziel, Treffer und Deckung OK')
 
+# Der Läufer schaut im Flug voraus wie ein Kind: Reicht es nicht bis zum Fels, folgt der Doppelsprung,
+# reicht es ohne Schwung, lässt er den Knopf los. Die Abstände sind jetzt zu verschieden für feste Zeiten.
 lauf=(ev("""()=>['matti','piet'].map(w=>{
 Save.d.hero=w;startLevel('kor');G.st='play';G.skip=true; UI.hudInit();UI.hud();
-const L=G.L,p=G.P[0], log=[];let sprung=-500,stuck=0,last=0;
-for(let i=0;i<38000 && G.st==='play';i++){
-  const g=L.gaps.find(g=>g.x0>=p.x-5), d=g?g.x0-p.x:1e5;
-  const e=L.ents.find(e=>e.type==='crate'&&!e.dead && e.x>p.x && e.x<p.x+115);
-  const ho=L.raw(p.x+44)<p.y-36;
-  if(p.gr&&(d<=33||e||ho)) {p.pad.jp=0;sprung=i;}
-  p.pad.j=1;p.pad.r=1;p.pad.jp+=1/120;
-  if(i-sprung===41&&!p.gr && L.gaps.some(a=>a.x1-a.x0>=195&&p.x>a.x0&&p.x<a.x1))p.pad.jp=0;
+const L=G.L,p=G.P[0], log=[];let stuck=0,last=0;
+const flug=(r)=>{
+  let {x,y,vx,vy}=p;
+  for(let i=0;i<100;i++){
+    const alt=y;vx=r?Math.min(345,vx+33):Math.max(0,vx-12);
+    if(L.raw(x+17)<y-32)vx=0;
+    x+=vx/60;vy=Math.min(1150,vy+(vy>0?2650:2300)/60);y+=vy/60;
+    if(vy<=0)continue;
+    const g=L.raw(x);
+    if(g<1e8&&y>=g)return L.raw(x+14)<1e8&&L.raw(x-14)<1e8;
+    if(L.plats.some(s=>x>s.x+6&&x<s.x+s.w-6&&alt<=oben(s,x)+8&&y>=oben(s,x)))return true;
+  }
+  return false;
+};
+for(let i=0;i<46000 && G.st==='play';i++){
+  let r=1,neu=false;
+  if(p.bach) neu=p.gr&&L.ents.some(e=>e.type==='treibholz'&&!e.dead&&e.x>p.x&&e.x-p.x<Math.max(120,p.vx*.27));
+  else if(p.gr) {
+    const g=L.gaps.find(g=>g.x0>=p.x-5), d=g?g.x0-p.x:1e5;
+    const e=L.ents.find(e=>['crate','wisp','knuff','hopsi'].includes(e.type)&&!e.dead && e.x>p.x && e.x<p.x+115 && Math.abs(e.y-p.y)<120);
+    neu=d<=26&&!p.on||e||L.raw(p.x+44)<p.y-36||p.on&&p.x>p.on.x+p.on.w-26;
+  } else if(!p.bub) {
+    const weit=flug(1),kurz=flug(0);
+    r=+(weit||!kurz);neu=!weit&&!kurz&&p.dj&&p.vy>-60;
+  }
+  p.pad.j=1;p.pad.r=r;p.pad.jp=neu?0:p.pad.jp+1/120;
   if(i%180===0) {if(Math.abs(last-p.x)<3)stuck++;else stuck=0;last=p.x;if(stuck>=3)break;}
   G.fr++;sim(1/120);
   if(p.bub) { log.push([Math.round(p.x),Math.round(p.y),p.safe.x]); if(log.length>6)break; }
