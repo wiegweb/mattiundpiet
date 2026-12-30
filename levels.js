@@ -208,9 +208,9 @@ const LEVELS = {
       b.ent('ballon', 500, 300).hug(100, 50, 7, 130).flat(120).mulde(960, 235).hochflug(-5).tief(14).row(130, 260, 3, 90).ent('ring', 400, 262).flat(760).kick(190, 90).flat(420).arc(-395, 154, 445, 83, 10);
       { const q = b.plats.length; b.uprail(140, 460, .24, 40).plat(700, 200, 640, 'rail').row(170, 86, 7, 60, .24).row(730, 238, 10, 58).ent('barrier', 420).ent('barrier', 760).ent('cone', 1050).ent('ballon', 1440, 190); b.superlinie(b.plats.slice(q), 10).flat(1500); }
       // Letzter Sprung: von der Hafenrampe im weiten Bogen zur Landematte vor dem Kristall
-      b.hug(60, 56, 5, 60).flat(420).ent('schwung', -150, undefined, { kante: b.x + 720 }).kick(300, 170).tief(260);
-      [[250, 455], [560, 520], [870, 400]].forEach(([x, h]) => b.ent('ring', x, h, { wert: 5 })); b.arc(140, 430, 860, 100, 9);
-      b.halteFrei(0, 1700).ent('landeplatz', 1180, undefined, { art: 'matte', koenig: 1 }).flat(1500);
+      b.hug(60, 56, 5, 60).flat(420).ent('schwung', -150, undefined, { kante: b.x + 300 }).kick(300, 170).tief(260);
+      [[240, 660], [570, 690], [880, 490]].forEach(([x, h]) => b.ent('ring', x, h, { wert: 5 })); b.arc(100, 540, 800, 130, 9);
+      b.halteFrei(0, 1700).ent('landeplatz', 1255, undefined, { art: 'matte', koenig: 1 }).flat(1500);
       b.zone({ mode: 'foot', bg: 'dus2', hot: 1 }); for (const [x, v] of [[60, 0], [480, 1], [1080, 0]]) b.d('baumgit', x, 0, { dy: 1 }).d('baum', x, v); b.d('laterne', 220).d('laterne', 860).row(60, 50, 6).arc(440, 110, 760, 120, 17).goal(1350).flat(2100);
     }
   },

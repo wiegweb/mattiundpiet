@@ -1323,14 +1323,19 @@ E.delfin={
     for(const p of G.P) { if(p.on===q) p.ritt=1; else if(p.gr || p.bub || p.ko || e.st!=='los') p.ritt=0; else if(p.ritt) p.x+=e.v*dt; }
     if(e.st==='da') {
       if(!drauf.length) e.z=0; else if(!e.ruf) { e.ruf=1; Sound.tone({f:1500,f2:2600,t:.16,v:.07,type:'sine'}); Sound.tone({f:1900,f2:3000,t:.2,v:.07,type:'sine',d:.2}); UI.hint('Festhalten!'); }
+      for(const p of drauf) p.x=Math.min(p.x,q.x+q.w-18);
       if(drauf.length && (drauf.length===W.length && e.z>.55 || e.z>3)) { e.st='los'; e.z=0; Sound.play('splash'); }
     } else if(e.st==='los') {
       e.v=lerp(e.v,clamp((e.b-e.px)*3.4,0,[390,420,450,480][stufe()]),1-Math.exp(-3*dt)); const vor=E.delfin.hoch(e,e.px); e.px+=e.v*dt; const h=E.delfin.hoch(e,e.px);
+      for(const p of drauf) p.x=clamp(p.x,q.x+16,q.x+q.w-18);      // beim Reiten fällt niemand vorn herunter, nur ein Sprung löst
       if(!vor!==!h) { Sound.play('splash'); burst(e.px,e.y0+60,26,['#fff','#c9fffe','#6fe0ea'],{k:'spray',v:240,up:420,g:1100}); }
       if(!h && e.v>120 && Math.random()<dt*26) part({x:e.px-110,y:e.y0+62,vx:-120,vy:rand(-190,-70),g:800,l:.45,r:rand(3,7),c:'#e6fbff',k:'spray'});
       if(e.b-e.px<8) { e.st='ufer'; e.z=0; if(!e.fertig) { e.fertig=1; for(const p of drauf) addStars(p,3); pop(e.px,e.y0-230,'Danke, Delfin!','#ffe14a',44); Sound.tone({f:1800,f2:2900,t:.25,v:.07,type:'sine'}); } }
       if(!drauf.length && e.z>2.6 && W.every(p=>p.gr && p.x<e.a+80)) e.st='heim';
-    } else if(e.st==='ufer') { if(!drauf.length && W.length && W.every(p=>p.gr && p.x<e.a+80)) e.st='heim'; }
+    } else if(e.st==='ufer') {
+      // Mit einem Schwung der Flosse geht es an Land
+      for(const p of drauf) { p.x=Math.min(p.x,q.x+q.w-18); if(e.z<=.12) continue; Korsika.federn(p,900); p.wohin=e.b+330; p.lenk=1.6; p.schwung=1; p.rv=TAU/.6; Sound.play('boing'); Sound.play('splash'); pop(p.x,p.y-140,'Hopp!','#ffe14a',40); }
+      if(!drauf.length && W.length && W.every(p=>p.gr && p.x<e.a+80)) e.st='heim'; }
     else { e.t=(e.t||0)+dt; if(e.t>.7) { e.px=e.a; e.v=0; e.st='da'; e.z=0; e.t=0; e.ruf=0; } }      // taucht ab und holt die Nächsten
     const wipp=e.st==='heim'?-240*sat(e.t/.6):E.delfin.hoch(e,e.px)||4*Math.sin(G.t*2.4); q.rot.x=e.px; q.rot.y=e.y0-wipp;
   },
@@ -1377,7 +1382,7 @@ E.adler={ // segelt quer durch die Schlucht; auf seinem Rücken geht es kurz wie
     for(const p of G.P) if(!p.ko && !p.bub && !p.durch && p.vy>0 && Math.abs(p.x-e.x)<105 && Math.abs(p.y-e.y)<46 && !(e.wer?.[p.i]>G.t-(p.sturz?4:1.2))) {
       (e.wer||={})[p.i]=G.t;
       e.zu=1.2; Korsika.federn(p,e.up||720); p.vx=(e.leicht?1:e.f)*380; if(e.leicht) { p.wohin=e.naechst||e.ziel; p.lenk=4; p.fest=1; } p.schwung=1; p.rv=TAU/.5*p.f; Sound.tone({f:1500,f2:2300,t:.35,v:.08}); Sound.play('boing');
-      if(!e.los) { e.los=1; addStars(p,5); pop(e.x,e.y-130,'Adlerflug!','#ffe14a',44); }
+      if(!e.los) { e.los=1; addStars(p,5); pop(e.x,e.y-130,'Hui, ein Adler!','#ffe14a',44); }
       burst(e.x,e.y-20,18,['#ffe14a','#fff','#d98a3a'],{k:'star',v:320});
     }
   },
