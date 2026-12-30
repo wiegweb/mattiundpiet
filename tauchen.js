@@ -46,6 +46,7 @@ const Tauchen = (() => {
       const x=460+i*343+52*j;
       L.schwarm.push({x,y:lerp(Math.max(208,dach(x)+30),grund(x)-59,.23+.5*hash(i))+(j%3-1)*21,f:i%2?1:-1,v:18});
     }
+    L.kiste={x:10850,y:grund(10850)+6,auf:0}; L.lotse={x:7900,y:300,n:8150};      // Fischschwarm, der zur Schatzkiste in der Grotte führt
     // Nach der ersten Welle weisen die Sterne durch die Lücken im Riff.
     // Die flachen Bögen sind vom Wasserspiegel aus beim Luftholen erreichbar.
     for(const [x,y] of [
@@ -195,6 +196,7 @@ const Tauchen = (() => {
         q.fund={x:s.x,y:s.y,t:G.t};
       }
     }
+    lotse(dt);
     if(!L.hinweis && G.P.some(p=>p.x>8730)) { L.hinweis=true; UI.hint('Jetzt tief Luft holen!'); }
     const aus=G.P.some(p=>p.hp<=0);
     if(aus || G.P.every(p=>p.x>=L.goalX)) {
@@ -220,6 +222,26 @@ const Tauchen = (() => {
     if(p.vy<-105) return 8+zwei(6); if(p.vy>105) return 10+zwei(6);
     return ZUG[p.who][Math.floor(q.zug*1.25)%8];
   }
+  // Der Lotse schwimmt voraus. Wer dicht dranbleibt, für den streut er Sterne bis zur Kiste.
+  const lotsenweg=x=>{ const o=Math.max(230,decke(x)+95), u=grund(x)-125; return u<o?(u+o)/2:clamp(lerp(o,u,.42+.3*Math.sin(x/260)),o,u); };
+  function lotse(dt) {
+    const L=G.L, l=L.lotse, k=L.kiste, v=G.P.reduce((a,p)=>p.x>a.x?p:a);
+    if(v.x>7700 && l.x<k.x) {
+      l.x=Math.min(k.x,Math.max(l.x,v.x+250)); l.y=lerp(l.y,lotsenweg(l.x),1-Math.exp(-5*dt));
+      if(l.x>=l.n) { l.n+=340; if(G.P.some(p=>Math.abs(p.y-l.y)<150)) L.stars.push({x:l.x,y:l.y}); }
+    }
+    const p=!k.auf && G.P.find(p=>Math.abs(p.x-k.x)<105 && p.y>k.y-150);
+    if(p) { k.auf=G.t; addStars(p,15); Sound.play('win'); UI.hud(); p.tauch.fund={x:k.x,y:k.y-60,t:G.t,n:15}; }
+  }
+  function lotseBild(c,t) {
+    const {lotse:l,kiste:k}=G.L;
+    if(Math.abs(k.x-G.cam.x-VW/2)<VW) {
+      glow(c,k.x,k.y-40,150,'#ffe14a',k.auf?.9:.45+.2*Math.sin(t*4)); if(!k.auf) put(c,'crate',k.x,k.y,0,1.15);
+      if(!k.auf) gpfeil(c,'unten',k.x,k.y-120,t);
+      else if(t-k.auf<1.6) for(let i=0;i<14;i++) { const u=(t-k.auf)/1.6, a=i*TAU/14; c.globalAlpha=1-u; put(c,'star',k.x+Math.cos(a)*u*190,k.y-50+Math.sin(a)*u*130-60*u,i%12,.6); } c.globalAlpha=1;
+    }
+    if(l.x>7900) for(let i=0;i<11;i++) { const x=l.x-(i%4)*34-Math.floor(i/4)*17+9*Math.sin(t*2+i), y=l.y+(Math.floor(i/4)-1)*30+8*Math.sin(t*4+i*1.7); put(c,'kfi',x,y,2+Math.floor(t*10+i)%2,.85,1); if(i%4===0) glow(c,x,y,34,'#ffe14a',.35); }
+  }
   function schwimmer(c,p) {
     const q=p.tauch, n=haltung(p);
     c.save(); if(p.inv>0 && Math.floor(G.t*10)%2) c.globalAlpha=.54;
@@ -229,7 +251,7 @@ const Tauchen = (() => {
       const f=(G.t-q.fund.t)/.55, {x,y}=q.fund;
       c.save(); c.globalAlpha=1-f*f;
       glow(c,x,y,43*(1+f),'#ffe75c',.75);
-      schrift(c,'+2',x,Math.max(134,y-35-42*f),30,'#ffe14a');
+      schrift(c,'+'+(q.fund.n||2),x,Math.max(134,y-35-42*f),30,'#ffe14a');
       c.restore();
     }
     const u=(G.t-q.treffer)/1.08;
@@ -338,6 +360,7 @@ const Tauchen = (() => {
       else put(c,'krot',o.x,o.y+42,1,.86);
     }
     for(const s of L.stars) if(!s.got && sichtbar(s)) put(c,'star',s.x,s.y,Math.floor(G.t*11+s.x*.023)%12,.82);
+    lotseBild(c,G.t);
     for(const p of G.P) {
       schwimmer(c,p);
       if(!p.tauch.oben) for(let j=0;j<4;j++) {

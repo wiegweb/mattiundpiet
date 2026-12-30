@@ -200,6 +200,9 @@ function sternDuell(b, p, dt, fly, go) {
     if (Math.random() < dt * 42) part({ x:s.x, y:s.y, k:'star', r:8, l:.32, c:'#ffe14a', w:8 });
     if (u >= 1) {
       burst(s.x, s.y, 26, ['#fff', '#ffe14a', '#bcd6ff'], { k: 'star', v: 480 });
+      if (b.hp === 1 && b.max > 1 && !b.abwehr) { // Beim letzten Herz schlägt er den Stern einmal zurück: noch ein Ballwechsel!
+        b.abwehr = 1; b.f = -b.f; b.stern = null; b.wellen = []; b.nachwelle = false; b.sq = .5; shake(12); Sound.play('boom'); pop(b.x, b.y - 190, 'Abgewehrt! Noch mal!', '#ffe14a', 46); go('stern'); return;
+      }
       b.stern = null;
       bossTreffer(b);
       if (b.hp <= 0) bossOver();

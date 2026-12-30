@@ -296,7 +296,7 @@ load('kor')
 dives = ev("""()=>[20,30,60,120].flatMap(hz=>['matti','piet'].map(w=>{
   Save.d=Save.neu(); Save.d.hero=w; startLevel('kor'); G.st='play'; G.skip=G.paused=true;
   UI.hudInit(); UI.hud(); bonusRein(null);
-  const p=G.P[0], L=G.L, hp=p.hp;
+  const p=G.P[0], L=G.L, hp=p.hp, spur=[...L.stars];      // Kiste und Sterne des Fischschwarms kommen als Zugabe obendrauf
   const route=[p,...L.stars,{x:L.goalX+60,y:152}].map(s=>({x:s.x,y:s.y<190?150:s.y}));
   let j=0, luft=8;
   for(let i=0;i<90*hz && G.st==='play';i++){
@@ -307,7 +307,7 @@ dives = ev("""()=>[20,30,60,120].flatMap(hz=>['matti','piet'].map(w=>{
     G.fr++; sim(1/hz);
     luft=Math.min(luft,p.tauch.luft);
   }
-  const ok=!!L.erfolg && p.hp===hp && luft>0 && G.stars===2*L.stars.length && L.stars.every(s=>s.got);
+  const ok=!!L.erfolg && p.hp===hp && luft>0 && G.stars>=2*spur.length && spur.every(s=>s.got);
   Tauchen.aufraeumen();
   return [w,hz,ok,G.stars];
 }))""")

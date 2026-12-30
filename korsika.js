@@ -38,9 +38,9 @@ const Korsika = (() => {
     // Pinie zum Hochfedern (weit: so weit trägt der Schwung) und eine Treppe aus segelnden Adlern
     const pinienfeder=(dx,weit,up=1010,n=6)=>{
       const x=b.x+dx, y=b.H[Math.round(x/ST)]-236; b.ents.push({type:'federast',x,y,x0:x,y0:y,up,v:0,bw:400,wohin:x+weit});
-      for(let i=0;i<n;i++) { const u=(i+1)/(n+1); b.star(dx+weit*u,b.y-y+up*up/4600*(.35+.6*Math.sin(Math.PI*u))); }
+      for(let i=0;i<n;i++) { const u=(i+1)/(n+1); if(n>4 || i) b.star(dx+weit*u,b.y-y+up*up/4600*(.35+.6*Math.sin(Math.PI*u))); }
     };
-    const adlertreppe=(dx,h,n,dh=135,abst=250)=>{ for(let i=0;i<n;i++) { const x=b.x+dx+i*abst, y=b.y-h-i*dh; b.ents.push({type:'adler',x,y,x0:x,y0:y,ph:i*1.7,r:70,bw:300,leicht:1}); } b.ent('ring',dx+n*abst-30,h+n*dh-10); };
+    const adlertreppe=(dx,h,n,dh=135,abst=250)=>{ for(let i=0;i<n;i++) { const x=b.x+dx+i*abst, y=b.y-h-i*dh; b.ents.push({type:'adler',x,y,x0:x,y0:y,ph:i*1.7,r:70,bw:300,leicht:1,erst:!i}); } b.ent('ring',dx+n*abst-30,h+n*dh-10,{wert:1}); };
     ort('Palombaggia','kor1');
     b.hug(360,64,6).crate(780);      // flache Trittsteine, danach hinauf auf das rotbraune Felsmassiv
     weg(1050,0,'sand');
@@ -49,7 +49,7 @@ const Korsika = (() => {
     const lx=[[100,130],[130,170],[150,210],[170,260]], bx=[[150,200],[125,175],[100,150],[90,130]], hf=[1,1.2,1.5,1.8][s];
     [18,24,-22,-18,8,-6,26,-12].forEach((h,i)=>{
       if (i===3) k.gruppe={x:b.x-200,y:806};
-      sprung(i===3 && s<2 ? 60 : mass(lx,i),h*hf,mass(bx,i+2),'kuppel',true);
+      sprung(i===3 && s<2 ? 60 : mass(lx,i),h*hf,mass(bx,i+2),'kuppel',true); if(i===5 || i===7) k.teile.at(-1).wackel=1;
     });
     const {x:gx,y:gy}=k.gruppe, stand=(q,x,y,w,o={})=>b.plats.push({x,y,w,kind:'unsichtbar',...o});
     for(const [x,h,w] of [[284,293,196],[498,392,58],[594,475,268],[936,255,206]]) stand(0,gx+x,gy-h,w);
@@ -57,6 +57,7 @@ const Korsika = (() => {
     // Die Kiste über einem Brocken, damit man sie auch von unten im Sprung erreicht.
     const kx=[735,775,695,815,655].find(d=>[-30,0,30].every(e=>Number.isFinite(b.H[Math.round((gx+d+e)/ST)])))||735;
     b.fundkiste(gx+kx-b.x,475+b.y-gy);
+    adlertreppe(gx+1330-b.x,330+b.y-gy,2,40,290);      // vom Gipfel über die letzten Brocken hinweg auf die Sandinsel
     b.ent('wisp',410); weg(720,26,'sand'); k.steil = b.x;
     for (const [i,h] of [95,105,100,112,105,108].entries()) {
       sprung([60,90,50,100,70,80][i],h,[165,140,185,130,170,260][i],'fels',true); b.star(-100,100);
@@ -73,7 +74,7 @@ const Korsika = (() => {
     // Ausweichen: Wer hier Kiesel kennenlernt, kann nicht in eine Lücke fallen.
     const rotte = (w,h) => {
       b.ent('rotte',335,undefined,{busch:b.x+w-10});
-      b.hug(80,65,7,90);
+      b.hug(80,65,5,120);
       weg(w,h,'pfad');
     };
     rotte(970,330);
@@ -83,7 +84,7 @@ const Korsika = (() => {
     sprung(90,84,310,'wurzel'); b.star(-130,90);
     sprung(130,100,210,'wurzel');
     b.crate(120);
-    kiesel(625);
+    kiesel(330);
     weg(970,0,'pfad');
 
     // Waldmulde: mit ↓ durch das Tal rutschen oder oben von Sims zu Sims.
@@ -94,6 +95,7 @@ const Korsika = (() => {
     platte(430,164,170,.10);
     b.ent('ring',755,260);
     platte(900,115,230,.15);
+    adlertreppe(420,190,3,60,300);      // Hochweg über das Tal
     b.hug(180,63,4,170); weg(860,-290,'pfad');
     weg(680,290,'pfad');
     sprung(150,90,280); b.star(-125,96);
@@ -112,7 +114,7 @@ const Korsika = (() => {
       .row(775,425,2).fundkiste(916,360);
     kiesel(690); kiesel(1170,3,1.9);
     weg(1320,0,'pfad');
-    b.hug(165,64,5,105); weg(810,348,'pfad');
+    b.hug(165,64,3,160); weg(810,348,'pfad');
     sprung(110,110,180);
     sprung(80,94,320);
     sprung(weit,60,350);
@@ -126,7 +128,7 @@ const Korsika = (() => {
     }
     b.ent('ring',110,315);
     sprung(weit+20,-142,430);
-    b.hug(120,66,5,86); weg(740,300);
+    b.hug(120,66,3,150); weg(740,300);
     rast();
 
     // Die Steilwand: Von Vorsprung zu Vorsprung klettern, das Mufflon stößt einen hinauf, morsche Tritte
@@ -188,7 +190,7 @@ const Korsika = (() => {
       k.wasser.push({x,w:b.x-x,y:k.bach,meer:true,bach:true});
     };
     // Eine Rinne mit Buckeln [Lage, Höhe, Breite] und Treibholz [Lage, ab Stufe]. Sterne zeigen die Bahn darüber.
-    const rinne=(w,fall,art,buckel=[],holz=[])=>{
+    const rinne=(w,fall,art,buckel=[],holz=[],ring=0)=>{
       const x=b.x, y=b.y, q={x,y,w,art};
       b.mat='sand'; k.teile.push(q);
       b._p(w,u=>y+fall*ease(u)-buckel.reduce((n,[l,h,g])=>n+(Math.abs(u-l)*w<g/2?h*Math.cos(Math.PI*(u-l)*w/g)**2:0),0));
@@ -196,7 +198,8 @@ const Korsika = (() => {
       for(const [u,ab] of holz) if(s>=ab) {
         const X=Math.round((x+w*u)/ST)*ST;
         b.ent('treibholz',X-b.x,undefined,{v:Math.round(X/ST)%2});
-        for(const [d,h] of [[-70,140],[60,150]]) b.star(X+d-b.x,b.y-H(X+d)+h);
+        if(ring && s>=ab) b.ent('ring',X+175-b.x,b.y-H(X+175)+175,{wert:1});
+        else for(const [d,h] of [[-70,140],[60,150]]) b.star(X+d-b.x,b.y-H(X+d)+h);
       }
       return q;
     };
@@ -228,7 +231,7 @@ const Korsika = (() => {
     // Runde 1
     let von=b.x;
     b.hug(130,64,3,90); rinne(1500,RINNE,'rutsche',[],[[.3,0],[.74,1]]); pool(0,460);
-    rinne(1120,445,'strom',[],[[.5,2]]);
+    rinne(1120,445,'strom',[],[[.22,0],[.52,1]],1);
     k.rutschen.push({von,bis:b.x,stein:true});
     // Runde 2: vom zweiten Buckel durch den Ring, danach frei in die Gumpe stürzen
     reihe([58,27,-34,52],1);
@@ -239,7 +242,7 @@ const Korsika = (() => {
     pool(0,460);
     k.rutschen.push({von,bis:b.x,fall:true});
     b.arc(0,90,210,65,4); pool(405,790);
-    von=b.x-300; rinne(1300,445,'strom',[],[[.25,1],[.66,2]]);
+    von=b.x-300; rinne(1300,445,'strom',[],[[.2,0],[.455,0],[.71,0]],1);
     k.rutschen.push({von,bis:b.x});
     // Runde 3
     ufer([590,0],[250,3,1.8]);
@@ -277,12 +280,13 @@ const Korsika = (() => {
     b.ent('ring',345,270);
     for(const [d,h] of [[90,470],[200,520],[290,430]]) b.star(d,h);
     for(const [d,n] of [[540,0],[700,1],[860,2]]) b.ent('badegast',d,-175,{n});
+    adlertreppe(400,390,2,20,280);
     b.step(-255);
     k.wasser.push(wand.q={x:b.x,y:wand.see,w:1100,pool:true,fall:255,still:true});
     // Am Fuß der Wand liegen zwei Brocken: Wer noch einmal springen will, klettert hier zurück.
     b.plats.push({x:b.x+4,y:wand.see-50,w:88,kind:'unsichtbar',tritt:1});
     weg(920,0,'becken'); weg(180,100,'becken');
-    von=b.x; b.hug(140,64,3,95); rinne(1600,445,'strom',[],[[.27,0],[.68,1]]);
+    von=b.x; b.hug(140,64,3,95); rinne(1600,445,'strom',[],[[.25,0],[.456,1],[.662,0]],1);
     k.rutschen.push({von,bis:b.x});
     k.meer = b.x;
     // Ein durchgehender Küstenblick. Erst vor Bonifacio kommen die Kalkklippen in Sicht.
@@ -312,11 +316,11 @@ const Korsika = (() => {
     insel(120,108,210);
     insel(170,212,190);
     insel(140,318,330);
-    b.star(-130,108);
+    pinienfeder(-90,weit+300,1250,4);      // von der höchsten Klippe weit über die Bucht
     insel(weit+20,146,340);
     insel(170,38,250); k.teile.at(-1).wackel=1;
     insel(weit,104,300);
-    insel(130,74,300);
+    insel(130,74,300); adlertreppe(-1010,230,3,70,290);
     k.granit = b.x;
     ort('Les rochers de Santa Giulia','kor1',true);
     rast();
@@ -346,6 +350,7 @@ const Korsika = (() => {
     k.riesen=b.x;
     [[96,300],[104,270],[46,240],[-110,300],[53,270],[-67,370],[-116,240],[94,300],[102,230],[-80,300],[80,270],[-105,370],[-90,300,1],[-40,340,1]].forEach(([h,w,flach],i)=>{
       meerfels(h,w,flach?'flach':'kugel');
+      if (i>11) k.teile.at(-1).wackel=1;
       if (i===7) k.grat=b.x;
       if (i===2) platte(-216,160,230,-.14);
       if (i===8) platte(-216,160,197,-.14);
@@ -362,6 +367,7 @@ const Korsika = (() => {
       if (i===11) platte(-310,174,290,.09);
     });
     k.wasser.push({x:k.meer+440,w:b.x-k.meer-440,y:NN,meer:true});
+    adlertreppe(-820,210,3,30,270);      // führen bis auf die Pinie am Ufer
     // Letzter Riesenhüpfer: Die Pinie am Ufer federt in hohem Bogen bis vor die Empore.
     { const x=b.x+290, y=600-236; b.ents.push({type:'federast',x,y,x0:x,y0:y,up:1010,v:0,bw:400,wohin:x+560}); for(let i=0;i<8;i++) b.star(330+i*62,b.y-600+290+230*Math.sin(Math.PI*(i+1.6)/9)); }
     weg(560,b.y-600,'platte');
@@ -404,8 +410,8 @@ const Korsika = (() => {
     k.flaechen=[];
     for(const q of k.teile) {
       const links=k.flaechen.at(-1);
-      if(q.art==='watt' && links?.art==='sand' && links.x+links.w===q.x)
-        k.flaechen[k.flaechen.length-1]={...links,w:links.w+q.w};
+      if(['watt','sand'].includes(q.art) && ['watt','sand'].includes(links?.art) && Math.abs(links.x+links.w-q.x)<ST && Math.abs(b.H[Math.round(q.x/ST)]-b.H[Math.round(q.x/ST)-1])<30)
+        k.flaechen[k.flaechen.length-1]={...links,art:'sand',w:q.x+q.w-links.x};
       else k.flaechen.push(q);
     }
   }
@@ -1340,11 +1346,16 @@ const Korsika = (() => {
   }
   function flut(c,q,a,e,t) { // klares, flaches Meer oder dunkler Bach vor den Felsen
     if(a>=e) return; const l=welle(q.y,t), p=new Path2D(); for(let i=a;i<=e+7;i+=8) p.lineTo(Math.min(i,e),l(Math.min(i,e)));
-    const f=new Path2D(p); f.lineTo(e,q.y+900); f.lineTo(a,q.y+900); f.closePath();
+    const f=new Path2D(p); 
+    // Über Sandboden endet das Wasser am Grund, sonst liefe der Sand als senkrechter Streifen aus.
+    const watt=q.bach?[]:G.L.kor.teile.filter(w=>w.art==='watt' && w.x<e && w.x+w.w>a), S=G.L.S;
+    f.lineTo(e,watt.some(w=>e>w.x && e<w.x+w.w)?q.y:q.y+900);
+    for(const w of [...watt].reverse()) { const u=Math.max(a,w.x), v=Math.min(e,w.x+w.w); if(v<w.x+w.w || v===e); else f.lineTo(v,q.y+900); for(let i=Math.floor(v/ST);i>=u/ST;i--) if(S[i]<1e8) f.lineTo(i*ST,S[i]+3); if(u===w.x) f.lineTo(u,q.y+900); }
+    if(!watt.some(w=>a>w.x && a<w.x+w.w)) f.lineTo(a,q.y+900); f.closePath();
     // Die Wasserfarbe verläuft am Ufer auf den Steinen. Im offenen Wasser reicht eine durchgehende Fläche.
     const breite=Math.min(q.bach?108:168,q.w*.3);
     const m=c.getTransform(), px=X=>(Math.round(X*m.a+m.e)-m.e)/m.a;
-    const links=px(q.x+breite), rechts=px(q.x+q.w-breite);
+    const sand=X=>!q.bach && G.L.kor.teile.some(o=>o.art==='sand' && (Math.abs(o.x-X)<ST*2 || Math.abs(o.x+o.w-X)<ST*2)), sl=sand(q.x), sr=sand(q.x+q.w), links=px(q.x+(sl?0:breite)), rechts=px(q.x+q.w-(sr?0:breite));
     c.save(); c.clip(f);
     c.fillStyle=wassertiefe(c,q.y,q.bach);
     c.fillRect(links,q.y-10,Math.max(0,rechts-links),910);
@@ -1354,6 +1365,12 @@ const Korsika = (() => {
       if(e>rechts) { c.save(); c.translate(q.x+q.w,0); c.scale(-1,1); c.drawImage(cv,0,q.y-10,q.x+q.w-rechts,910); c.restore(); }
     }
     c.restore();
+    // Wo Sandboden an Fels oder offenes Wasser grenzt, verliert sich die Wasserfarbe weich im Sand.
+    for(const [w,X,d,s] of [...watt.flatMap(w=>[[w,w.x,1],[w,w.x+w.w,-1]]),...(sl?[[0,q.x,-1,1]]:[]),...(sr?[[0,q.x+q.w,1,1]]:[])]) {
+      if(s ? G.L.kor.teile.some(o=>o.art==='watt' && (Math.abs(o.x-X)<ST*2 || Math.abs(o.x+o.w-X)<ST*2)) : watt.some(o=>o!==w && Math.abs((d>0?o.x+o.w:o.x)-X)<ST*2) || !s && G.L.kor.teile.some(o=>o.art==='sand' && Math.abs((d>0?o.x+o.w:o.x)-X)<ST*2)) continue;
+      const g=new Path2D(); for(let i=0;i<=11;i++) { const x=X+d*i*ST, h=S[Math.round(x/ST)]; g.lineTo(x,Math.max(q.y,h<1e8?h:q.y+44)+3); } g.lineTo(X+d*11*ST,q.y+900); g.lineTo(X,q.y+900); g.closePath();
+      c.save(); c.clip(g); c.translate(X+d*110,0); c.scale(-d,1); c.drawImage(saumWasser(false),0,q.y-10,110.5,910); c.restore();
+    }
     if(q.unter!==undefined) { c.save(); c.clip(f); c.globalAlpha=.2; c.translate(q.unter+380,2*q.y); c.scale(1,-1); put(c,'kbruecke',0,q.y-22,0,1); c.restore(); }
     c.strokeStyle='rgba(255,255,255,.95)'; c.lineWidth=4.5; c.stroke(p); glitzern(c,a,e,q.y,80,t);
   }
@@ -1530,7 +1547,7 @@ E.treibholz={
     e.sq=lerp(e.sq||0,0,1-Math.exp(-7*dt));
     for(const p of G.P) if(!p.ko && !p.bub && Math.abs(p.x-e.x)<72 && p.y>e.y-58 && p.y<e.y+30) {
       if(!p.gr && p.vy>60 && p.y<e.y-18) {
-        p.vy=p.pad.j?-640:-430; p.dj=true; p.rot=p.rv=0; e.sq=1; Sound.play('land'); dust(p.x,e.y-40,4);
+        p.vy=p.pad.j?-760:-560; p.dj=true; p.rot=p.rv=0; e.sq=1; Sound.play('land'); dust(p.x,e.y-40,4);
       } else if(p.gr && Math.abs(p.x-e.x)<58 && !(e.ruhe>G.t)) {
         e.ruhe=G.t+1.2; e.sq=1;
         // Auf Leicht bremst der Stamm nur.
@@ -1612,10 +1629,10 @@ E.adler={ // segelt quer durch die Schlucht; auf seinem Rücken geht es kurz wie
     e.t=(e.t||0)+dt; const a=e.ph+e.t*1.15; e.x=e.x0+Math.sin(a)*e.r; e.y=e.y0+Math.sin(a*2)*36; e.f=Math.cos(a)<0?-1:1; e.zu=Math.max(0,(e.zu||0)-dt);
     for(const p of G.P) if(!p.ko && !p.bub && !p.durch && !e.zu && p.vy>0 && Math.abs(p.x-e.x)<105 && Math.abs(p.y-e.y)<46 && !(p.sturz && e.wer?.[p.i]>G.t-4)) {
       (e.wer||={})[p.i]=G.t;
-      e.zu=1.2; Korsika.federn(p,720); p.vx=e.f*380; p.schwung=1; p.rv=TAU/.5*p.f; Sound.tone({f:1500,f2:2300,t:.35,v:.08}); Sound.play('boing');
+      e.zu=1.2; Korsika.federn(p,720); p.vx=(e.leicht?1:e.f)*380; p.schwung=1; p.rv=TAU/.5*p.f; Sound.tone({f:1500,f2:2300,t:.35,v:.08}); Sound.play('boing');
       if(!e.los) { e.los=1; addStars(p,5); pop(e.x,e.y-130,'Adlerflug!','#ffe14a',44); }
       burst(e.x,e.y-20,18,['#ffe14a','#fff','#d98a3a'],{k:'star',v:320});
     }
   },
-  d(c,e,t) { put(c,'kadler',e.x,e.y+(e.zu>.9?18:0),e.zu>.4?Math.floor(t*14)%3:[0,1,2,1][Math.floor(t*3.4+e.ph)&3],1,e.f); }
+  d(c,e,t) { if(e.erst && !e.los) gpfeil(c,'hoch',e.x,e.y-112,t); put(c,'kadler',e.x,e.y+(e.zu>.9?18:0),e.zu>.4?Math.floor(t*14)%3:[0,1,2,1][Math.floor(t*3.4+e.ph)&3],1,e.f); }
 };

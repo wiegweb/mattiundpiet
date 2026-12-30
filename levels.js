@@ -583,7 +583,7 @@ function buildLevel(id, D = LEVELS[id]) { // mit D aus BONUS: ein Bonuslevel, oh
   if (!D.bonus) wesenSetzen(L, GR().wesen, F);
   if (!D.bonus) { L.ents = L.ents.filter(e => !GEGNER.includes(e.type) || F.every(f => Math.abs(f - e.x) > 360)); gegnerAnpassen(L, GR().gegner, F); }      // rund um die Speicherfahnen ist es ruhig
   L.checks = F.map(x => ({ x, y: snap(x) }));
-  if (L.goalX < 1e8) { if (!D.bonus) emporeBauen(L); L.goalY = snap(L.goalX); }
+  if (L.goalX < 1e8) { if (!D.bonus) emporeBauen(L); if (L.kor) L.ents = L.ents.filter(e => !(e.posten && e.type === 'hopsi')); L.goalY = snap(L.goalX); }
   for (const p of L.plats) { p.x0 = p.x; p.y0 = p.y; p.dx = p.dy = 0; }
   // Kurz vor der ersten Begegnung, auch wenn Schwierigkeit oder Route die Position verschieben.
   if (!D.bonus) for (const txt of ['hopsi', 'zapfi', 'kiesel']) {
