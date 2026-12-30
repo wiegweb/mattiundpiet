@@ -229,7 +229,7 @@ function stepFoot(p, dt) {
       if (p.coy > 0) { if (pad.d && p.on && p.on.kind !== 'schiff' && !p.on.haut && !(p.on.nur && p.on.kind === 'unsichtbar') && !p.on.solid) { p.drop = .22; p.on = null; p.gr = false; p.y += 8; } else { p.vy = -875 * hh; jumpFx(p); if (p.on) { const v = (p.on.dx || 0) / Math.max(dt, .001); p.vx += v * (p.on.pend ? .9 : .5); if (p.on.pend && v * p.f > 90) schwungAb(p, v); } } p.coy = 0; p.gr = false; p.on = null; pad.jp = 9; p.dj = true; p.cut = true; }
       else if (!p.dj && p.hs && !p.gr && !p.st && (p.fcd || 0) <= 0) heldenflug(p);
       else if (!p.dj && p.tj && !p.gr && !p.st) { p.vy = -1040 * hh; dritterSprung(p); p.rv = -TAU / .4 * p.f; p.cut = true; pad.jp = 9; }
-      else if (p.dj && !p.gr && !p.st && !kurzVorLandung(p)) { p.vy = -770 * hh; p.dj = false; p.tj = hat(p, 'drei'); p.hs = kraft(p.who, 'start'); p.rv = TAU / .42 * p.f; p.rot = 0; p.cut = true; pad.jp = 9; Sound.play('salto'); burst(p.x, p.y - 20, 6, ['#fff', '#ffe9a0'], { k: 'star', v: 150 }); part({ x: p.x, y: p.y - 4, k: 'ring', r: 8, w: 5, l: .3, c: '#fff' }); if (Save.d.hat[p.who] === 'astro') { Sound.hiss({ f: 700, f2: 2600, t: .35, v: .25 }); for (let i = 0; i < 16; i++) part({ x: p.x + rand(-12, 12), y: p.y - 20, vx: rand(-60, 60), vy: rand(180, 520), l: rand(.25, .5), r: rand(5, 11), c: pick(['#ffd25e', '#ff8a2a', '#8fe6ff']), k: 'glow' }); } }
+      else if (p.dj && !p.gr && !p.st && !(p.lenk > 0 && p.vy < -300) && !kurzVorLandung(p)) { p.vy = -770 * hh; p.dj = false; p.tj = hat(p, 'drei'); p.hs = kraft(p.who, 'start'); p.rv = TAU / .42 * p.f; p.rot = 0; p.cut = true; pad.jp = 9; Sound.play('salto'); burst(p.x, p.y - 20, 6, ['#fff', '#ffe9a0'], { k: 'star', v: 150 }); part({ x: p.x, y: p.y - 4, k: 'ring', r: 8, w: 5, l: .3, c: '#fff' }); if (Save.d.hat[p.who] === 'astro') { Sound.hiss({ f: 700, f2: 2600, t: .35, v: .25 }); for (let i = 0; i < 16; i++) part({ x: p.x + rand(-12, 12), y: p.y - 20, vx: rand(-60, 60), vy: rand(180, 520), l: rand(.25, .5), r: rand(5, 11), c: pick(['#ffd25e', '#ff8a2a', '#8fe6ff']), k: 'glow' }); } }
     }
     if (p.cut && !pad.j && p.vy < -260) { p.vy *= .52; p.cut = false; } p.vy = Math.min(p.vy + (p.vy > 0 ? 2650 : 2300) * dt, 1150);
   }
@@ -666,8 +666,8 @@ function sim(dt) {
   if (G.lava) { const l = G.lava, nah = G.P.reduce((a, p) => p.x < a.x ? p : a), px = nah.x, wart = nah.ko > 0 || nah.bub; if (l.stop && l.x > l.stop - 900) { l.x = lerp(l.x, l.stop - 900, .02); l.fade = (l.fade || 0) + dt; } else { const gap = px - l.x; if (l.rueck > 0) { const d = Math.min(l.rueck, 900 * dt); l.rueck -= d; l.x -= d; } else if (!wart || gap > 320) l.x += clamp((gap - (L.nah || 360)) * 1.6 + 480, 300, 1100) * dt; if (!wart && gap < 120 && !(l.rueck > 0)) { let tr = false; for (const p of G.P) if (p.x - l.x < 160) tr = hurt(p, 1) || tr; if (tr) l.rueck = 260; else l.x = Math.min(l.x, px - 118); } } if (Math.random() < .7) part({ x: l.x + rand(-60, 60), y: L.ground(Math.max(0, l.x), G.t) - rand(100, 380), vx: rand(60, 340), vy: rand(-340, 0), g: 700, l: .9, r: rand(4, 9), c: pick(['#ff7a28', '#ffd25e']), k: 'glow' }); shake(1.6); }
   // zu zweit: wer zurückbleibt, kommt in der Blase nach
   if (G.P[1] && G.st === 'play') {
-    const [a,b] = G.P, ok = !a.bub && !b.bub && !a.ko && !b.ko && !G.wallL;
-    G.hoch = ok && zuFuss(a) && zuFuss(b) && Math.abs(a.y - b.y) > VH * .72 && !a.sturz && !b.sturz && !a.lenk && !b.lenk ? (G.hoch || 0) + dt : 0;
+    const [a,b] = G.P, ok = !a.bub && !b.bub && !a.ko && !b.ko && !G.wallL && !a.sturz && !b.sturz;
+    G.hoch = ok && zuFuss(a) && zuFuss(b) && Math.abs(a.y - b.y) > VH * .72 && !a.lenk && !b.lenk ? (G.hoch || 0) + dt : 0;
     if (G.hoch > 1 || (ok && Math.abs(a.x - b.x) > VW * .7)) {
       const q = G.hoch > 1 ? (a.idle > b.idle || (a.idle === b.idle && a.y > b.y) ? a : b) : (a.x < b.x ? a : b);
       const r = q === a ? b : a;

@@ -7,6 +7,7 @@ function gzeig(b, was, x, y, dt) { // Pfeil über der Gefahr
 }
 function grollen(b, dt) { // Donnerkugeln bewegen, Pfeile und Treffer
   for (const k of b.kug) {
+    if (k.t < 0) { k.t = Math.min(0, k.t + dt); if (!k.t) { const q = G.P.reduce((u, v) => Math.abs(v.x - k.x) < Math.abs(u.x - k.x) ? v : u); k.v = (q.x < k.x ? -1 : 1) * 360; k.t = .01; } continue; }
     k.t += dt; k.x += k.v * dt; k.y = lerp(k.y, k.hoch ? b.gy - 122 : b.gy - GKUGEL + 4, 1 - Math.exp(-7 * dt));
     if (k.t < 1.5) gzeig(b, k.hoch ? 'runter' : 'hoch', k.x, k.y - 98);
     if (Math.random() < dt * 16) part({ x: k.x, y: k.y + rand(-30, 30), vx: -k.v * .3, vy: rand(-60, 40), l: .3, k: 'star', r: 6, c: '#ffe14a', w: 8 });
@@ -85,7 +86,7 @@ const GA = {
     for (const q of G.P) {
       if (q.bub || q.ko || q.vy <= 0) continue; const f = b.falsch.find(o => !o.weg && Math.abs(q.x - o.x) < 105 && q.y > o.y - 270 && q.y < o.y - 60), feder = () => { q.vy = -760; q.st = 0; q.gr = false; q.on = null; q.dj = true; };
       if (Math.abs(q.x - b.x) < 118 && q.y > b.y - 290 && q.y < b.y - 50) { feder(); q.inv = Math.max(q.inv, 1); b.falsch = null; bossTreffer(b); burst(b.x, b.y - 150, 26, ['#fff', '#ffe14a', '#bcd6ff'], { k: 'star', v: 480 }); pop(b.x, b.y - 420, 'Erwischt!', '#ffe14a', 44); if (b.beute) { addStars(q, b.beute); b.beute = 0; } if (b.hp === 1) fluchtStart(b); else go('ouch'); return; }
-      if (f) { f.weg = 1; feder(); Sound.play('boing'); burst(f.x, f.y - 110, 24, ['#fff', '#8a93c8', '#d5dcf0'], { k: 'puff', v: 260 }); pop(f.x, f.y - 260, 'Puff!', '#fff', 36); if (stufe()) (b.kug ||= []).push({ x: f.x, y: b.gy - 90, hoch: false, v: (b.x < f.x ? 1 : -1) * 330, t: 0 }); }
+      if (f) { f.weg = 1; feder(); Sound.play('boing'); burst(f.x, f.y - 110, 24, ['#fff', '#8a93c8', '#d5dcf0'], { k: 'puff', v: 260 }); pop(f.x, f.y - 260, 'Puff!', '#fff', 36); if (stufe()) (b.kug ||= []).push({ x: f.x, y: b.gy - 90, hoch: false, v: 0, t: -1.1 }); }
     }
     if (b.kug) grollen(b, dt);      // wer den Falschen erwischt, muss über eine Donnerkugel springen
     if (T > zeit) { for (const o of b.falsch) if (!o.weg) burst(o.x, o.y - 110, 18, ['#fff', '#8a93c8'], { k: 'puff', v: 220 }); b.falsch = null; go('hover'); }

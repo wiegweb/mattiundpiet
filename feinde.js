@@ -178,6 +178,9 @@ function sternDuell(b, p, dt, fly, go) {
       burst(x, b.stern.y, 12, ['#ffe14a', '#fff'], { k: 'star' });
     }
     const s = b.stern;
+    if (s && rage) { // von Runde zu Runde lebhafter: erst rutscht der Stern hin und her, dann hüpft er auch
+      s.mx ??= s.x; s.t = (s.t || 0) + dt; s.x = s.mx + Math.sin(s.t * 1.7) * [0, 70, 110, 140, 150][Math.min(4, rage)] * (stufe() ? 1 : .5); s.y = b.gy - 64 - (rage > 1 ? Math.abs(Math.sin(s.t * 2.4)) * (stufe() ? 90 : 40) : 0);
+    }
     if (s) for (const q of G.P) if (drauf(q, s.x, s.y, 50)) {
       s.x0 = s.x; s.y0 = s.y;
       b.wellen = [];

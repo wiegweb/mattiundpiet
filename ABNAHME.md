@@ -19,6 +19,8 @@ Ein vierter Prüfer nahm `studio4` ab und fand unsichtbare Seilbahngondeln in Th
 
 Für `studio6` spielte ein Prüfer Korsika und den Kampf gegen Grummel vor den Nachbesserungen: Korsika 7,5 (Steilwand 8, Kanonenloch 8,5), Kampf 6,5. Danach behoben: Gewitterfeld ist für jedes Kind erreichbar (192 Proben ohne Treffer), breite Kamera bei Kugeln und Puster, Wirbel dreht durchgehend in eine Richtung, Stoß und Feder tragen sicher zum Ziel, gemeinsamer Sturz ohne Rettungsblase, kürzere Wege am Meer, Riesenhüpfer vor dem Ziel.
 
+Nachprüfung von `studio6`: Korsika 7,5–8, Kampf 7,5–8. Daraufhin in `studio7`: Sprung direkt nach Mufflon oder Pinie bricht den Flug nicht mehr ab, gemeinsamer Sturz ohne Blase und mit beiden Kindern im Bild, Wandkanten und Wasserfallquelle neu gezeichnet, Adlertreppen, Pinienfeder und Wackelsteine in ruhigen Abschnitten, der große Stern bewegt sich von Runde zu Runde mehr, die Kugel des falschen Klons rollt zum Kind. `studio7` wurde mit den automatischen Prüfungen getestet, aber nicht noch einmal benotet. Offen: Sandbänke bei x≈56700 und 57960 laufen im Wasser senkrecht verwaschen aus.
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`
