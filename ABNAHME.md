@@ -43,6 +43,9 @@ Spaßprüfung von `studio9`: Ostfriesland 7,5, Düsseldorf 8, Atlantik 7,8, Lanz
 
 **studio17:** „Lianenkönig“ wird jetzt wirklich vergeben (der Herzstand überschrieb den Zähler), ab Schwer erst Warnung, dann Loslassen. Duckwolke auf der Bahn trifft verlässlich und bekommt einen Pfeil. Keine Gegner mehr zwischen Landung und Ziel. Blaue Sterne sind wirklich blau, ein Sprung ohne blauen Stern beendet die Kette. Kettenanzeige auch auf dem Handy frei. Aufzüge halten oben kurz.
 
+**studio18:** Keine Wolke mehr zwischen Landung und Ziel, die Warnung an den Lianen gilt je Griff neu.
+Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika 9, Ostfriesland, Atlantik, Lanzarote und Thailand je 8,5, Wolkenburg 9. Boni 8 bis 8,5. Mehr lässt sich ohne Kindertest nicht belegen.
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`

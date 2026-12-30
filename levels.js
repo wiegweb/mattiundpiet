@@ -572,7 +572,7 @@ function emporeBauen(L) {
   const gelandet = L.ents.some(e => ['landeplatz', 'ankunft'].includes(e.type) && Math.abs(e.x - x) < 2600);
   if (!gelandet) wer(stufe() === 0 && WESEN[art] ? 'wisp' : art, -1120);      // nach der Landung wird gejubelt, nicht gekämpft
   if (!gelandet && n > 0 && stufe() > 0) wer('spuck', -700);
-  hoch(-330, 330);
+  if (!gelandet) hoch(-330, 330);
   if (!gelandet && n > 1 && stufe() >= 2) hoch(-560, 220);
 }
 

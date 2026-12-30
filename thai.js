@@ -140,7 +140,7 @@ E.liane = {
       } else if (druck) { if (stufe() > 1 && p.lwarn) { p.kran = null; p.lian = 0; p.lsperr = 1.2; p.lwarn = 0; p.vx = 160 * (vor ? 1 : -1); p.vy = -160; } else { if (stufe() > 1) { p.lwarn = 1; pop(p.x, p.y - 200, 'Erst nach vorn schwingen!', '#ffe0a0', 34); } Sound.tone({ f: 200, t: .08, v: .05, type: 'square', lp: 600 }); } }      // ab Schwer lässt zu frühes Springen beim zweiten Mal los
     }
   },
-  greif(e, p) { p.kran = e; p.lz = 0; p.lx = p.x; p.ly = p.y; p.kj = p.pad.j; Sound.play('land'); if (!e.nr && !e.gruss) { e.gruss = 1; pop(e.x0 - 120, e.boden - 420, 'Festhalten und schwingen!', '#ffe14a', 38); } },
+  greif(e, p) { p.kran = e; p.lwarn = 0; p.lz = 0; p.lx = p.x; p.ly = p.y; p.kj = p.pad.j; Sound.play('land'); if (!e.nr && !e.gruss) { e.gruss = 1; pop(e.x0 - 120, e.boden - 420, 'Festhalten und schwingen!', '#ffe14a', 38); } },
   d(c, e, t) {
     const { r, h } = LIANE; c.save(); c.translate(e.x0, e.boden - h); c.rotate(-(e.a || 0)); c.save(); c.beginPath(); c.rect(-14, -8, 28, r + 34); c.clip(); for (let y = r - 130; y > -165; y -= 158) put(c, 'tseil', 0, y); c.restore();
     for (let y = 34, i = 0; y < r - 40; y += 46, i++) { const f = i & 1 ? -1 : 1; toon(c, [[pa(`M0 ${y} Q${20 * f} ${y - 20} ${40 * f} ${y + 4} Q${20 * f} ${y + 14} 0 ${y}Z`), i % 3 ? '#4fae4a' : '#86cf52']], 3); }
