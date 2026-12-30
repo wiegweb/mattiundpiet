@@ -168,7 +168,7 @@ const LEVELS = {
         H(100, 12, 2); b.d('laterne', 215).d('laterne', 1376).d('baum', 2780, 1).ent('dove', 620).hug(560, 50, 8, 60).hug(1500, 50, 9, 60);
         const w = [290, 280, 250, 232][s];
         b.ent('markise', 330, 110, { v: 0 }).leine(680, 262, w).leine(985, 366, w, 1).arc(745, 470, 170, 60, 3);
-        b.plat(1206, 470, 190, 'balkon').row(1234, 540, 3, 54).fundkiste(1364, 470).ent('hover', 1270, 210, { amp: 30 });
+        b.plat(1206, 470, 190, 'balkon').row(1230, 540, 2, 58).crate(1364, 470).ent('hover', 1270, 210, { amp: 30 });
         b.leine(1630, 400, w, 2).leine(2005, 300, w, 3).arc(1735, 470, 170, 60, 3).ent('markise', 1723, 110, { v: 1 }).leine(2390, 220, w, 1);
         b.ent('wisp', 900).ent('wisp', 2350); if (s > 1) b.ent('wisp', 1180).ent('hover', 1915, 300, { amp: 44 });
         b.flat(2950);
