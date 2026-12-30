@@ -105,6 +105,25 @@ function ruesselStep(p, dt) {
   for (let i = 0; i < 2; i++) part({ x, y: y + rand(-6, 6), vx: p.vx + rand(640, 860), vy: rand(-190, -20), g: 900, l: rand(.4, .62), k: 'spray', c: '#bfeaff', r: rand(6, 10) });
   for (const e of G.act) { if (e.dead || e.x < x - 60 || e.x > x + weit) continue; if (e.type === 'lotus') { if (!e.auf) { e.auf = .001; Sound.play('pop'); addStars(p, 3); pop(e.x, e.y - 150, '+3', '#ffe14a', 40, 0, 'star'); burst(e.x, e.y - 60, 16, ['#ffd23e', '#ff9ccf', '#fff'], { k: 'star', v: 360 }); } } else if (GEGNER.includes(e.type) && Math.abs(e.y - 118 - y) < 200) kill(e, p); }
 }
+// Alle drei Blüten bespritzt: ein Steg aus Riesenblüten steigt aus dem Wasser und führt über den Spucker hinweg
+Bau.prototype.lotussteg = function (dx, von) {
+  const q = [0, 1, 2, 3, 4].map(i => { const h = [110, 200, 260, 200, 120][i]; this.plat(dx + i * 210, -900, 156, 'unsichtbar'); const p = this.plats.at(-1); p.ziel = this.y - h; p.tief = p.y; return p; });
+  return this.ent('lotussteg', dx + 420, undefined, { q, von: this.x + von, bis: this.x + dx - 60, gross: 1, bw: 1300 });
+};
+E.lotussteg = {
+  u(e, dt) {
+    e.b ||= G.L.ents.filter(l => l.type === 'lotus' && l.x > e.von && l.x < e.bis); const n = e.b.filter(l => l.auf).length;
+    if (n !== e.n) { if (n && n < e.b.length) { const l = e.b.findLast(l => l.auf); pop(l.x, l.y - 210, `${n}/${e.b.length} Blüten`, '#ffd0ea', 36); } if (n === e.b.length && !e.offen) { e.offen = 1; addStars(G.P[0], 5); pop(G.P[0].x + 160, G.P[0].y - 230, 'Blütenweg! +5', '#ffe14a', 44); Sound.play('win'); } e.n = n; }
+    if (!e.offen) return; e.k = Math.min(2, (e.k || 0) + dt * 1.5);
+    e.q.forEach((p, i) => {
+      const k = ease(sat(e.k - i * .2)); p.y = k > .02 ? p.ziel + (1 - k) * 330 : p.tief;
+      for (const r of G.P) if (r.on === p && !p.war) { p.war = 1; addStars(r, 3); pop(p.x + 78, p.y - 170, '+3', '#ffe14a', 34, 0, 'star'); Sound.tone({ f: 392 * 2 ** (i * 2 / 12), t: .35, v: .08, type: 'sine' }); burst(p.x + 78, p.y, 12, ['#ff9ccf', '#fff', '#ffd23e'], { k: 'star', v: 280 }); }
+    });
+  },
+  d(c, e, t) {
+    if (!e.offen) return; for (const p of e.q) { if (p.y === p.tief) continue; const x = p.x + p.w / 2, g = G.L.ground(x, t) + 10; toon(c, [[pl(x - 9, p.y + 40, x + 9, p.y + 40, x + 13, g, x - 13, g), '#4fae5a']], 4); put(c, 'lotus', x, p.y + 66, 2, 1.15); }
+  }
+};
 E.lotus = {
   u(e, dt) { if (e.auf) e.auf = Math.min(1, e.auf + dt * 2.6); else if (!G.lotusHinweis && G.P.some(p => p.mode === 'camel' && e.x - p.x < 620 && e.x > p.x)) { G.lotusHinweis = 1; UI.hint('↓ Wasser marsch!'); } },
   d(c, e, t) { const a = e.auf || 0, n = Math.sin(t * 1.6 + e.x0) * .04; if (a > .9) glow(c, e.x, e.y - 50, 95, '#ffc2e2', .5); c.save(); c.translate(e.x, G.L.ground(e.x, t) + 8); c.rotate(n); put(c, 'lotus', 0, 0, a ? a < .45 ? 1 : 2 : 0, 1 + Math.sin(a * Math.PI) * .18); c.restore(); }

@@ -226,14 +226,14 @@ for width, height in ((390, 844), (1024, 690)):
               G.check?.x > jet, p.hp, Math.round(fahrt/120)];
         }""", [who, hat])
         print(width, who, hat, ride)
-        assert ride[:5] == [12, True, 15150, True, True] and ride[5] > 0
+        assert ride[:5] == [12, True, 16550, True, True] and ride[5] > 0
 
 # Rettungseinsatz: Wer daran vorbeifährt, bekommt eine zweite Chance; drei Gerettete jubeln am Strand.
 rettung = ev("""()=>{
   const p=atlStart('matti','none',L=>L.zones.find(q=>q.jet).x+60), B=G.L.ents.filter(e=>e.type==='badender');
   p.mode='surf'; const orte=B.map(b=>b.x0), zweite=B.map(b=>b.nochmal);
   p.x=B[0].x+700; for(let i=0;i<3;i++) atlTick(p); const weiter=B[0].x===zweite[0] && !B[0].auf;
-  for(const b of B) { for(let i=0;i<4&&!b.auf;i++){ G.L.ents.forEach(e=>{if(e.type==='buoy')e.dead=1}); Object.assign(p,{x:b.x-8,vy:0,gr:false,mode:'surf'}); p.y=G.L.ground(b.x,G.t)-(b.wal?190:20); atlTick(p); } }
+  for(const b of B) { for(let i=0;i<4&&!b.auf;i++){ G.L.ents.forEach(e=>{if(e.type==='buoy')e.dead=1}); Object.assign(p,{x:b.x-8,vy:0,gr:false,mode:'surf'}); p.y=G.L.ground(b.x,G.t)-(b.wal?285:b.tonne?150:20); atlTick(p); } }
   const n=G.L.gerettet?.n, sitze=Object.values(G.L.gerettet.sitz).map(q=>q.length).sort().join(); render(0);
   const a=G.L.ents.find(e=>e.type==='ankunft'), vor=G.stars; Object.assign(p,{x:a.x-150,y:G.L.raw(a.x-150),mode:'foot',vx:0,vy:0,gr:true}); G.zone=zoneAt(p.x); camSnap();
   p.pad.r=1; for(let i=0;i<420;i++) atlTick(p); render(0);

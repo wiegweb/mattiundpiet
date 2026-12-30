@@ -31,6 +31,8 @@ Benotung von `studio9`: Korsika 8,5, Kampf gegen Grummel 9. Daraufhin in `studio
 
 Spaßprüfung von `studio9`: Ostfriesland 7,5, Düsseldorf 8, Atlantik 7,8, Lanzarote 8,4, Thailand 8,3. Auffällig: Der Jetski-Einsatz und alle Bonuslevel gelingen fast ohne eigenes Zutun.
 
+**studio12:** Atlantik: Rettungseinsatz verlangt gezielte Sprünge (Frau auf der Tonne, Einhorn auf der Fontäne), Surfstrecke kürzer, Kette für Absprünge vom Wellenkamm, Heimfahrt mit hohen Wellen und Ringen. Landeplatz mit Punktwertung am Ende von Ostfriesland, Düsseldorf (letzter Sprung von der Hafenrampe) und Lanzarote. Rollende Lavabrocken am Vulkan. Thailand: drei Lotusblüten öffnen den Blütenweg, ein Glühwürmchen hilft im Lagunenbecken weiter. Bonuslevel: ein Teil der Sterne liegt in Sprunghöhe.
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`

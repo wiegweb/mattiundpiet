@@ -35,3 +35,64 @@ Object.assign(E, {
     d(c, e, t) { glow(c, e.x, e.y, 40, '#3a8cff', .35); put(c, 'wball', e.x, e.y, 0, 1.12 + Math.sin(t * 14) * .06, Math.sign(e.vx) || 1); }
   }
 });
+
+// ============ Landeplatz: Wer nach dem letzten Flug die Mitte trifft, bekommt am meisten ============
+Object.assign(E, {
+  landeplatz: {
+    u(e, dt) {
+      e.sq = Math.max(0, (e.sq || 0) - dt * 2);
+      for (const p of G.P) {
+        if (p.bub || p.ko) continue;
+        if (p.x < e.x - 1500) { p.landung = 0; continue; }
+        if (p.landung === e) continue;
+        if (p.mode === 'kite') p.segelt = 1;      // vom Drachen oder Schirm: sanft hinuntergleiten, ↓ sinkt schneller
+        if (!p.gr) { p.fliegt = 1; if (p.segelt && p.mode === 'foot') { p.vy = Math.min(p.vy, p.pad.d ? 620 : 230); p.rv = p.rot = 0; } continue; }
+        if (p.segelt && p.mode === 'foot') p.segelt = 0;
+        if (!p.fliegt || p.x < e.x - 700) continue;
+        const d = Math.abs(p.x - e.x); p.landung = e; if (d > 330) continue;
+        const n = d < 60 ? 10 : d < 150 ? 5 : 2; e.sq = 1; addStars(p, n); pop(e.x, e.y - 210, n === 10 ? 'Punktlandung! +10' : n === 5 ? 'Stark! +5' : '+2', '#ffe14a', n === 10 ? 46 : 36); Sound.play(n === 10 ? 'win' : 'trick'); shake(n > 2 ? 5 : 2); burst(p.x, p.y - 40, n * 4, ['#ffe14a', '#fff', '#ff7d92'], { k: 'star', v: 420 });
+        if (e.art === 'sand') for (let i = 0; i < 5; i++) { Sound.tone({ f: i & 1 ? 392 : 523, t: .9, v: .07, type: 'sine', d: .2 + i * .34 }); Sound.tone({ f: i & 1 ? 1046 : 1396, t: .5, v: .025, type: 'sine', d: .2 + i * .34 }); }      // die Kirche läutet
+        if (e.art === 'decke') for (let i = 0; i < 3; i++) setTimeout(() => G.st === 'play' && Sound.play('maeh', 300 + i * 70), 200 + i * 190);
+      }
+    },
+    d(c, e, t) { // flache Scheibe in Bodenlage, von der Seite gesehen
+      const s = 1 + (e.sq || 0) * .12, F = { sand: ['#fff6dc', '#ff8a3c', '#fff6dc', '#ffe14a'], decke: ['#e8344a', '#fff', '#e8344a', '#ffe14a'], matte: ['#2f6fe0', '#fff', '#2f6fe0', '#ffe14a'] }[e.art], g = G.L.ground(e.x, G.t); e.y = g;
+      c.save(); c.translate(e.x, g - 3); if (e.art === 'matte') toon(c, [[rr(-152 * s, -20, 304 * s, 26, 9), '#1d3d86']], 4); c.translate(0, e.art === 'matte' ? -19 : 0);
+      [150, 104, 60, 26].forEach((r, i) => { const q = el(0, 0, r * s, r * .115); c.fillStyle = F[i]; c.fill(q); if (!i || i === 3) { c.strokeStyle = INK; c.lineWidth = 3; c.stroke(q); } }); c.restore();
+      if (!G.P.some(p => p.landung === e)) { const y = g - 118 + Math.sin(t * 5) * 9; toon(c, [[pl(e.x - 11, y - 28, e.x + 11, y - 28, e.x + 11, y - 4, e.x + 26, y - 4, e.x, y + 24, e.x - 26, y - 4, e.x - 11, y - 4), '#ffe14a']], 3.6); }
+    }
+  },
+  // Glühende Brocken rollen den Vulkan herunter; das Grollen und ein Leuchten am Rand warnen
+  steinroller: {
+    u(e, dt) {
+      e.s ||= []; const L = G.L, p = G.P[0], T = [3.4, 2.6, 2.1, 1.7][stufe()], nah = p.x > e.x0 - 1250 && p.x < e.x0 - 90 && p.y > L.raw(e.x0) - 60;
+      e.c = nah ? (e.c ?? T * .5) - dt : T * .5; if (nah && e.c < .7 && !e.warn) { e.warn = 1; shake(3); Sound.play('boom'); }
+      if (nah && e.c <= 0) { e.c = T; e.warn = 0; e.s.push({ x: e.x0, y: L.raw(e.x0) - 28, r: 0, v: -120, hop: 0 }); }
+      for (const q of e.s) {
+        q.v = Math.max(q.v - 420 * dt, -(270 + stufe() * 20)); q.x += q.v * dt; q.r += q.v * dt / 28; const g = L.raw(q.x); if (g === Infinity || q.x < e.x0 - 1150) { q.weg = 1; burst(q.x, q.y, 10, ['#ffd25e', '#ff7a28', '#5a3a48'], { v: 220, up: 140, g: 900 }); continue; } q.y = g - 26;
+        if (Math.random() < dt * 14) part({ x: q.x + 18, y: q.y + 12, vx: 60, vy: -60, l: .4, r: 5, c: pick(['#ffb03a', '#ff7a28']), k: 'glow' });
+        for (const k of G.P) if (!k.bub && !k.ko && Math.abs(k.x - q.x) < 38 && k.y > q.y - 12) hurt(k, -1, KLEIN);
+      }
+      e.s = e.s.filter(q => !q.weg);
+    },
+    d(c, e, t) {
+      if (e.warn) glow(c, e.x0, G.L.raw(e.x0) - 20, 130 + 30 * Math.sin(t * 20), '#ff9a2a', .8);
+      for (const q of e.s || []) { glow(c, q.x, q.y, 74, '#ff8a2a', .7); c.save(); c.translate(q.x, q.y); c.rotate(q.r); toon(c, [[pl(-28, -6, -17, -25, 6, -28, 26, -14, 28, 8, 13, 27, -12, 26, -27, 12), '#6b3547'], [pl(-17, -8, -5, -18, 9, -12, 3, -2, -9, 2), '#9c4d4a'], [pl(-10, 12, 4, 5, 16, 11, 5, 18), '#ff9a3a'], [pl(10, -8, 19, -5, 15, 3), '#ffcf4a']], 4); c.restore(); }
+    }
+  },
+  // Wer unten im Becken nicht weiterkommt, dem zeigt nach fünf Sekunden ein Glühwürmchen den Weg nach oben
+  lotse: {
+    u(e, dt) { const unten = G.P.some(p => !p.bub && !p.ko && p.x > e.von && p.x < e.bis && p.y > e.tief); e.n = unten ? (e.n || 0) + dt : 0; },
+    d(c, e, t) {
+      if (!(e.n > 5)) return; const W = e.weg, u = (e.n - 5) * .75 % (W.length + .6), i = Math.min(W.length - 2, Math.floor(u)), k = ease(sat(u - i)), x = lerp(W[i][0], W[i + 1][0], k), y = lerp(W[i][1], W[i + 1][1], k) + Math.sin(t * 7) * 6, r = Math.atan2(W[i + 1][1] - W[i][1], W[i + 1][0] - W[i][0]);
+      c.save(); c.globalAlpha = sat(e.n - 5) * sat((W.length + .6 - u) * 3); for (let j = 1; j < 6; j++) { const q = Math.max(0, k - j * .09); c.fillStyle = '#f4ff9a'; dot(c, lerp(W[i][0], W[i + 1][0], q), lerp(W[i][1], W[i + 1][1], q), 7 - j); }
+      glow(c, x, y, 90, '#e1fd6a', .85); toon(c, [[el(x - 11, y - 9, 8, 14, -.8), '#cbfff4'], [el(x + 11, y - 9, 8, 14, .8), '#cbfff4'], [el(x, y + 4, 12, 14), '#ffdf40'], [el(x, y - 9, 8), '#264064']], 3);
+      c.translate(x + Math.cos(r) * 52, y + Math.sin(r) * 52); c.rotate(r); toon(c, [[pl(-22, -8, 2, -8, 2, -21, 24, 0, 2, 21, 2, 8, -22, 8), '#ffe14a']], 3.6); c.restore();
+    }
+  },
+  // Anlauf für den letzten Sprung im Hafen: alle heben mit gleichem Schwung ab
+  schwung: {
+    u(e) { for (const p of G.P) if (!p.bub && !p.ko && p.gr && Math.abs(p.x - e.x) < 60 && p.anlauf !== e) { p.anlauf = e; p.vx = Math.max(p.vx, 980); p.boost = Math.max(p.boost || 0, 1.1); Sound.play('dash'); burst(p.x, p.y - 20, 10, ['#8ff0ff', '#fff'], { k: 'star', v: 300 }); } },
+    d(c, e, t) { const y = G.L.ground(e.x, G.t) - 3; for (let i = 0; i < 3; i++) { const x = e.x - 50 + i * 40, a = .5 + .5 * Math.sin(t * 9 - i * 1.2); c.globalAlpha = .45 + .55 * a; toon(c, [[pl(x - 14, y, x + 6, y, x + 24, y - 12, x + 6, y - 24, x - 14, y - 24, x + 4, y - 12), '#ffe14a']], 3); } c.globalAlpha = 1; }
+  }
+});

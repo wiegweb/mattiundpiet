@@ -143,10 +143,10 @@ Object.assign(E, {
   badender: {
     u(e) {
       const L = G.L, R = L.gerettet ||= { n: 0, sitz: {}, namen: [] }; if (e.auf) return; const w = e.wal && L.ents.find(q => q.type === 'whale' && Math.abs(q.x0 - e.x0) < 5);
-      e.wy = L.ground(e.x, G.t); e.hoch = w ? 178 + Math.sin(G.t * 2.4) * 16 : 0; e.y = e.wy - e.hoch; if (w) e.wx = walLoch(w, G.t);
-      if (e.nochmal && G.P.every(p => p.x > e.x + 520)) { e.x = e.nochmal; e.nochmal = 0; e.wal = 0; return; }
+      e.wy = L.ground(e.x, G.t); e.hoch = w ? 285 + Math.sin(G.t * 2.4) * 16 : e.tonne ? 168 : 0; e.y = e.wy - e.hoch; if (w) e.wx = walLoch(w, G.t);
+      if (e.nochmal && G.P.every(p => p.x > e.x + 520)) { e.x = e.nochmal; e.nochmal = 0; if (e.wal) e.tonne = 1; e.wal = 0; if (!stufe()) e.tonne = 0; return; }      // auf Leicht treibt die zweite Chance auf dem Wasser
       const weit = [96, 84, 76, 70][stufe()];
-      for (const p of G.P) if (!p.bub && !p.ko && p.mode === 'surf' && Math.abs(p.x - e.x) < weit && p.y > e.y - (e.hoch ? 130 : 104) && p.y < e.y + 110) {
+      for (const p of G.P) if (!p.bub && !p.ko && p.mode === 'surf' && Math.abs(p.x - e.x) < weit && p.y > e.y - (e.hoch ? 130 : 104) && p.y < e.y + (e.tonne ? 84 : 110)) {
         e.auf = 1; e.dead = 1; R.n++; R.namen.push(e.n);
         if (e.nochmal) addStars(p, 3);      // gleich beim ersten Mal erwischt
         // Zwei Plätze je Jetski; allein fährt der Bruder mit und nimmt den zweiten
@@ -156,11 +156,30 @@ Object.assign(E, {
     },
     d(c, e, t) {
       if (e.auf) return; const w = Math.sin(t * 2.2 + e.x0) * .06;
-      if (e.hoch && e.wx) saeule(c, e.wx[0], e.wx[1] + 10, Math.max(30, e.wx[1] - e.y + 6), 0, t);
-      const k = clamp((G.L.ground(e.x + 40, t) - G.L.ground(e.x - 40, t)) / 80, -.3, .3), x = e.hoch && e.wx ? e.wx[0] : e.x; glow(c, x, e.y - 50, 130, '#fff2b0', .55 + .2 * Math.sin(t * 5)); put(c, 'bad', x, e.y + [10, 46, 14][e.n] - (e.hoch ? 10 : 0), e.n, 1, 1, w + (e.hoch ? 0 : Math.atan(k) * .8));
+      if (e.wal && e.wx) saeule(c, e.wx[0], e.wx[1] + 10, Math.max(30, e.wx[1] - e.y + 6), 0, t);
+      if (e.tonne) { // gelbe Seetonne, schaukelt mit der Welle
+        const H = e.hoch; c.save(); c.translate(e.x, e.wy + 6); c.rotate(w * .6);
+        toon(c, [[pl(-52, 26, -34, -H * .52, 34, -H * .52, 52, 26), lg(c, -50, 0, 50, 0, '#ffe45a', '#ffc21f', '#d98a12')], [pl(-47, -8, -41, -34, 41, -34, 47, -8), '#e8344a'], [rr(-46, -H * .52 - 12, 92, 16, 6), '#ffd23e'], [pl(-24, -H * .52 - 12, -12, -H + 12, -5, -H + 12, -15, -H * .52 - 12), '#5d6786'], [pl(24, -H * .52 - 12, 12, -H + 12, 5, -H + 12, 15, -H * .52 - 12), '#5d6786'], [rr(-40, -H + 4, 80, 13, 6), '#ffd23e']], 4);
+        c.restore(); for (const [a, r] of [[-1, 30], [1, 26]]) dot(c, e.x + a * 40, e.wy + 12 + Math.sin(t * 3 + a) * 3, r, 9);
+      }
+      const k = clamp((G.L.ground(e.x + 40, t) - G.L.ground(e.x - 40, t)) / 80, -.3, .3), x = e.hoch && e.wx ? e.wx[0] : e.x; glow(c, x, e.y - 50, 130, '#fff2b0', .55 + .2 * Math.sin(t * 5)); put(c, 'bad', x, e.y + [10, e.tonne ? 6 : 46, 14][e.n] - (e.hoch && !e.tonne ? 10 : 0), e.n, 1, 1, w + (e.hoch ? 0 : Math.atan(k) * .8));
       // Noch außerhalb des Bildes: ein Gesicht am rechten Rand zeigt, wer als Nächstes wartet
       const X = G.cam.x + VW, d = e.x - X; if (d > 20 && d < 2300 && zoneAt(G.P[0].x).jet) { const x = X - 62, y = G.cam.y + VH * .33, r = 44 + 3 * Math.sin(t * 7); toon(c, [[pl(x + r - 6, y - 20, x + r + 20, y, x + r - 6, y + 20), '#ffd23e'], [el(x, y, r, r), '#fff']], 4); c.save(); c.beginPath(); c.arc(x, y, r - 3, 0, TAU); c.clip(); put(c, 'bad', x + [10, 6, 14][e.n], y + [62, 88, 78][e.n], e.n, .92); c.restore(); }
     }
+  },
+  // Genau vom Wellenkamm abspringen gibt eine Kette: +2, +4, +6
+  wellenkamm: {
+    start(e) { e.bis = G.L.zones.find(z => z.x > e.x0 + 50 && z.mode !== 'surf')?.x || e.x0; }, u(e) {
+      if (!e.bis) E.wellenkamm.start(e); e.x = clamp(G.P[0].x, e.x0, e.bis);
+      for (const p of G.P) {
+        if (p.mode !== 'surf' || p.bub || p.ko) { p.kammAb = false; continue; }
+        if (p.kammAb && !p.gr && p.vy < -300 && !p.on) {
+          const L = G.L, y = L.ground(p.x, G.t), a = y - L.ground(p.x - 150, G.t), b = y - L.ground(p.x + 150, G.t);
+          if (a < -14 && b < -14) { p.kammN = Math.min(3, (p.kammN || 0) + 1); addStars(p, p.kammN * 2); pop(p.x, p.y - 150, 'Wellenkamm! +' + p.kammN * 2, '#8ff0ff', 30 + p.kammN * 3); Sound.play('star'); burst(p.x, p.y, 12, ['#fff', '#8ff0ff'], { k: 'star', v: 300 }); } else p.kammN = 0;
+        }
+        p.kammAb = p.gr && !p.on;
+      }
+    }, d() { }
   },
   // Am Strand steigen alle ab, jubeln und werfen Sterne in Laufrichtung voraus
   ankunft: {

@@ -78,6 +78,7 @@ class Bau {
       .plat(870,1100,150,'puff',{T:3.6,ph:.62})
       .plat(647,1220,190,'wolke').ent('portal',742,1220);
   }
+  halteFrei(von, bis) { this.frei = [...(this.frei || []), [this.x + von, this.x + bis]]; return this; }      // hier setzt das Spiel keine Gegner dazu
   goal(dx) { this.goalX = this.x + dx; return this; }
 }
 
@@ -152,7 +153,7 @@ const LEVELS = {
       } else b.wave(60, 1200, 330, 200, 1.5, 24);
       b.spuck(620, 420, { luft: 1 }).ent('hover', 900, 180).ent('hover', 940, eng ? 880 : 730, { amp: eng ? 20 : 44 }).spuck(1300, 250, { luft: 1, erst: 1 }).d('seal', 400, 0, { dy: -12 }).ent('ring', 1180, 420).flat(1400);
       b.ent('ballon', 60, 300).ent('ring', 330, 300).ent('ring', 660, 460).ent('ring', 990, 620).wave(0, 1300, 420, 230, 1.5, 28).ent('hover', 500, 640).ent('hover', 830, 120, { amp: 50 }).ent('flitz', 1250, 680).flat(1400);
-      b.mat = 'grass'; b.zone({ mode: 'foot', bg: 'ost2', hot: 1 }); b.slope(260, 50).d('sf', 190, 0).d('oturm', 430, 0, { s: .85 }).d('sf', 640, 1).row(80, 50, 5).d('fence', 940).goal(1350).flat(2100);
+      b.mat = 'grass'; b.zone({ mode: 'foot', bg: 'ost2', hot: 1 }); b.slope(260, 50).halteFrei(-300, 700).ent('landeplatz', 150, undefined, { art: 'decke' }).d('sf', 40, 0).d('oturm', 430, 0, { s: .85 }).d('sf', 640, 1).row(700, 50, 4).d('fence', 940).goal(1350).flat(2100);
     }
   },
   dus: {
@@ -206,6 +207,10 @@ const LEVELS = {
       // Die große Halfpipe am Hafen, danach die letzte Linie
       b.ent('ballon', 500, 300).hug(100, 50, 7, 130).flat(120).mulde(960, 235).hochflug(-5).tief(14).row(130, 260, 3, 90).ent('ring', 400, 262).flat(760).kick(190, 90).flat(420).arc(-395, 154, 445, 83, 10);
       { const q = b.plats.length; b.uprail(140, 460, .24, 40).plat(700, 200, 640, 'rail').row(170, 86, 7, 60, .24).row(730, 238, 10, 58).ent('barrier', 420).ent('barrier', 760).ent('cone', 1050).ent('ballon', 1440, 190); b.superlinie(b.plats.slice(q), 10).flat(1500); }
+      // Letzter Sprung: von der Hafenrampe im weiten Bogen zur Landematte vor dem Kristall
+      b.hug(60, 56, 5, 60).flat(420).ent('schwung', -150).kick(300, 170).tief(260);
+      [[250, 455], [560, 520], [870, 400]].forEach(([x, h]) => b.ent('ring', x, h, { wert: 5 })); b.arc(140, 430, 860, 100, 9);
+      b.halteFrei(0, 1700).ent('landeplatz', 1130, undefined, { art: 'matte' }).flat(1500);
       b.zone({ mode: 'foot', bg: 'dus2', hot: 1 }); for (const [x, v] of [[60, 0], [480, 1], [1080, 0]]) b.d('baumgit', x, 0, { dy: 1 }).d('baum', x, v); b.d('laterne', 220).d('laterne', 860).row(60, 50, 6).arc(440, 110, 760, 120, 17).goal(1350).flat(2100);
     }
   },
@@ -264,14 +269,13 @@ const LEVELS = {
       b.ent('parasol', 150, undefined, { v: 2 }).arc(110, 280, 90, 120, 5).bunker(360, 'salut', { grau: 1, dose: 553 }).d('sign', 1120).d('ganiv', 1050, 1).flat(1200);
       b.hug(80, 50, 12).flat(420).slope(200, -30);
       b.sternAbstand = 260;
-      b.zone({ mode: 'surf', bg: 'atl2', hot: 1, karte: 'surf' });
+      b.zone({ mode: 'surf', bg: 'atl2', hot: 1, karte: 'surf' }).ent('wellenkamm', 0);
       b.bunker(330, 'surf', { rampe: 1, tief: 174, grau: 1, dose: -115 }).arc(350, 90, 300, 60, 6).arc(820, 200, 510, 155, 12).sea(900, 26);
       b.tipp(380, 'ducken').badeturm(1020).row(960, 170, 3).ent('buoy', 1420, undefined, { sea: 1 }).sea(1600, 60);
       b.hug(40, 60, 20, 56).ent('buoy', 420, undefined, { sea: 1 }).ent('hover', 860, 215).ent('hover', 1240, 235).ent('ring', 640, 260).sea(1500, 95);
       b.ent('ballon', 180, 170).ent('whale', 420, undefined, { sea: 1 }).arc(500, 420, 480, 120, 11).item(830, 540).badeturm(1250).row(1190, 170, 3).sea(1600, 70);
-      b.hug(40, 60, 22, 56).ent('flitz', 500, 210).ent('hover', 820, 225).ent('flitz', 1150, 240).ent('buoy', 1420, undefined, { sea: 1 }).sea(1700, 120);
       b.bunker(330, 'surf', { rampe: 1, tief: 174, grau: 1, dose: -125, bild: 'welle' }).arc(350, 90, 300, 60, 6).arc(820, 200, 510, 155, 12).ent('ring', 1080, 400).sea(900, 26);
-      b.ent('ballon', 1080, 260).ent('ring', 560, 300).ent('ring', 920, 240).ent('whale', 1250, undefined, { sea: 1 }).arc(1330, 420, 480, 120, 11).sea(2100, 90);
+      b.ent('ring', 560, 300).ent('ring', 1020, 280).hug(40, 60, 14, 80).sea(1300, 135);
       b.ent('buoy', 300, undefined, { sea: 1 }).badeturm(780).spuck(1300, undefined, { sea: 1, erst: 1 }).ent('ring', 1700, 240).ent('flitz', 1900, 230).badeturm(2250).hug(1400, 60, 12, 56).sea(2700, 80);
       b.sternAbstand = 170;
       b.mat = 'sand'; b.zone({ mode: 'foot', bg: 'atl2', hot: 1 }); b.slope(300, 40).bunker(170, 'yeah', { grau: 1, dose: -108 }).hug(60, 215, 10, 46).d('ganiv', 640, 1).flat(1000);
@@ -311,18 +315,20 @@ const LEVELS = {
       // mit dem roten Jetski über die hohe Dünung: das Wasser selbst ist die Welle
       b.sternAbstand = 260;
       b.zone({ mode: 'surf', jet: 1, bg: 'atl2', hot: 1 }).ent('jetstart', 0);
-      // Drei Badende treiben im Wasser. Wer sie berührt, nimmt sie mit. Verpasste winken später noch einmal.
+      // Drei Badende brauchen Hilfe: Opa treibt auf dem Wasser, die Frau klammert sich hoch oben an eine Tonne, das Einhorn sitzt auf der Fontäne. Verpasste winken später noch einmal.
       const w = (...x) => { for (const q of x) b.arc(q - 330, 130, 500, 140, 7); return b; }, sg = stufe(), boje = (ab, ...x) => { if (sg >= ab) for (const q of x) b.ent('buoy', q, undefined, { sea: 1 }); return b; };
       w(1050).hug(120, 60, 8, 56).badender(1500, 0, { nochmal: 3450 }).sea(1700, 110);
       w(420, 1250); boje(0, 1250).ent('ring', 880, 260).sea(2000, 150);
       // zwischen den Bojen landen und gleich wieder abspringen
-      w(500); boje(1, 480); boje(2, 1530).badender(1140, 1, { nochmal: 3950 }).ent('ballon', 2020, 260).sea(2300, 165);
+      w(500); boje(1, 480); boje(2, 1530).badender(1140, 1, { tonne: 1, nochmal: 3950 }).ent('ballon', 2020, 260).sea(2300, 165);
       // Kurze ruhige Bucht mit Speicherboje
       b.hug(100, 58, 12, 65).fahne(700,1).hug(900, 64, 8, 65).ent('ring', 1300, 100).sea(2200, 45);
       w(520, 1580); boje(0, 1580); boje(3, 700).ent('ring', 440, 265).ent('ballon', 2000, 275).sea(2250, 165);
       // das Einhorn auf der Fontäne: vorher über die Boje, dann vom Wal hochtragen lassen
-      b.hug(90, 60, 7, 60); boje(1, 640).ent('whale', 1340, undefined, { sea: 1 }).badender(1340, 2, { wal: 1, nochmal: 3650 }).arc(1420, 420, 480, 120, 9); boje(2, 2130).sea(2400, 110);
-      b.hug(90, 60, 7, 60).arc(780, 130, 840, 240, 11).ent('ring', 1880, 200); boje(2, 780).sea(2300, 150);
+      b.hug(90, 60, 7, 60); boje(1, 640).ent('whale', 1340, undefined, { sea: 1, sprung: 1 }).badender(1340, 2, { wal: 1, nochmal: 3650 }).arc(1420, 420, 480, 120, 9); boje(2, 2130).sea(2400, 110);
+      b.hug(90, 60, 7, 60).arc(780, 130, 840, 240, 11); boje(2, 780).sea(1700, 150);
+      // Heimfahrt: die höchsten Wellen, Ringe über den Kämmen und ein Satz auf den Strand
+      for (const [x, h] of [[330, 250], [900, 290], [1480, 330]]) b.ent('ring', x, h, { wert: 4 }); b.sea(2000, 190);
       b.sternAbstand = 170;
       b.mat = 'sand'; b.zone({ mode: 'foot', bg: 'atl2', hot: 1 }); b.slope(300, 40)
         .ent('strandfahne', -40, undefined, { rot: 1 }).ent('ankunft', 110).ent('retter', 440, undefined, { wer: 'retter', rolle: 'ankunft', f: -1 }).ent('retter', 530, undefined, { wer: 'retterin', rolle: 'ankunft', f: -1 }).flat(600);
@@ -344,7 +350,7 @@ const LEVELS = {
       // Der Vulkan erwacht
       if (s === 0) b.fahne(-40);
       b.zone({ mode: 'foot', bg: 'lan1', hot: 1 }); b.ent('grollen', 60).d('lavastein', 260, 1).d('wallv', 420, 0).flat(560);
-      b.vulkan().kruste().flat(160).d('casa', 160, 0, { s: 1.45 }).d('kandel', 420, 0, { s: .7 }).sperre(760).ent('spuck', 1250).ent('geyser', 1050, undefined, { up: 950 }).arc(1090, 365, 380, 103, 7).flat(1620);
+      b.vulkan().halteFrei(-2350, -1100).ent('steinroller', -1190, 300).kruste().flat(160).d('casa', 160, 0, { s: 1.45 }).d('kandel', 420, 0, { s: .7 }).sperre(760).ent('spuck', 1250).ent('geyser', 1050, undefined, { up: 950 }).arc(1090, 365, 380, 103, 7).flat(1620);
       b.gap(200, 'lava').arc(-215, 130, 230, 110, 5).ent('fire', -100, undefined, { up: 260, T: 2.4 }).flat(260).ent('cactus', -130);
       b.gap(620, 'lava').plat(-590, 20, 120, 'broesel').plat(-420, 60, 120, 'broesel').plat(-250, 40, 120, 'broesel').ent('fire', -340, undefined, { up: 300, T: 2.6, ph: .5 }).row(-560, 90, 2).row(-390, 130, 2).row(-220, 110, 2).flat(320).crate(-120).crate(-64);
       b.hug(0, 50, 6, 56).flat(260);
@@ -368,7 +374,7 @@ const LEVELS = {
       // Rettung nach oben: durch die Wand der Famara über die Wolken, dann mit dem Gleitschirm hinunter zum Strand
       b.zone({ mode: 'foot', bg: 'lan4', hot: 1, safe: 1 }); b.fahne(380, 1).row(80, 56, 5, 60).flat(560);
       b.aufstieg().step(FAMARA).famaraflug();
-      b.mat = 'sand'; b.row(60, 56, 6, 60).d('kandel', 780, 0, { s: .8 }).d('kirche', 1010, 0).goal(1720).d('casa', 2430, 1, { s: 1.45 }).flat(2480);
+      b.mat = 'sand'; b.halteFrei(-500, 700).ent('landeplatz', 300, undefined, { art: 'sand' }).row(610, 56, 3, 60).d('kandel', 780, 0, { s: .8 }).d('kirche', 1010, 0).goal(1720).d('casa', 2430, 1, { s: 1.45 }).flat(2480);
     }
   },
   tha: {
@@ -415,7 +421,7 @@ const LEVELS = {
       b.ent('felsen', 420, undefined, { sea: 1 }).ent('felsen', 1180, undefined, { sea: 1 }).ent('ring', 420, 180).ent('ring', 800, 180).plat(620, 150, 420, 'bambus').row(650, 200, 7, 52).item(830, 330).ent('buoy', 1560, undefined, { sea: 1 }).arc(1460, 80, 220, 90, 6); flach(2000);
       b.flat(200).gap(300, 'void').flat(480).gap(320, 'void').flat(480).gap(340, 'void').arc(-1920, 90, 300, 90, 6).arc(-1140, 90, 320, 90, 6).arc(-340, 90, 340, 90, 6).flat(340);
       b.neu(b => { b.hug(40, 60, 12, 56).ent('buoy', 520, undefined, { sea: 1 }).arc(420, 80, 220, 90, 6).ent('ring', 900, 180).ent('felsen', 1250, undefined, { sea: 1 }).arc(1150, 80, 220, 90, 6).ent('ballon', 1640, 110); flach(2000); b.kick(170, 60).gap(400, 'void').arc(-400, 130, 400, 90, 8).flat(420).ent('seeigel', 260); });
-      b.hug(40, 60, 24, 56).ent('lotus', 700, undefined, { sea: 1 }).ent('lotus', 1080, undefined, { sea: 1 }).ent('felsen', 480, undefined, { sea: 1 }).ent('buoy', 900, undefined, { sea: 1 }).spuck(1500, undefined, { sea: 1, erst: 1 }).ent('ballon', 1220, 110).ent('hover', 1900, 230); flach(2100);
+      b.hug(40, 60, 24, 56).ent('lotus', 700, undefined, { sea: 1 }).ent('lotus', 1080, undefined, { sea: 1 }).ent('lotus', 1400, undefined, { sea: 1 }).ent('felsen', 480, undefined, { sea: 1 }).ent('buoy', 900, undefined, { sea: 1 }).lotussteg(1760, 650).spuck(2060, undefined, { sea: 1, erst: 1 }).ent('ballon', 1240, 110); flach(2800);
       b.ent('seeigel', 120).flat(420).kick(190, 80).gap(430, 'void').arc(-430, 160, 430, 120, 9).flat(420);
       // zum Schluss wird es Nacht: über die Himmelslaternen zum Kristall (himmel.js)
       b.d('kopalme', 130, 1).d('liege', 420, 1).row(60, 50, 8).flat(620).laternenfest();

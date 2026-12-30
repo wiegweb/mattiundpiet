@@ -7,7 +7,11 @@ Object.assign(Bau.prototype, {
   mulde(w, d) { const y = this.y; return this._p(w, t => y + d * (1 - (2 * t - 1) ** 2)); },                  // Halfpipe: am Rand hebt man ab
   tief(d) { this.y += d; return this; },                                                                     // Absatz nach unten
   flug(n) { this.bahnen.push({ x: this.x, n }); return this; },                                              // n Sterne auf der Flugbahn hinter einer Schanze (probefahrt)
-  spur(w, n = 8, h = 50) { return this.hug(80, h, n, (w - 160) / Math.max(1, n - 1)); },                     // n Sterne auf den nächsten w Einheiten
+  // n Sterne auf den nächsten w Einheiten. Das letzte Drittel schwebt als Bogen in Sprunghöhe: Mitfahren allein genügt nicht
+  spur(w, n = 8, h = 50) {
+    const g = (w - 160) / Math.max(1, n - 1), hoch = n > 4 ? Math.round(n / 3) : 0, unten = n - hoch; this.hug(80, h, unten, g);
+    for (let i = 0; i < hoch; i++) this.hug(80 + unten * g + (g * (hoch - 1) - 95 * (hoch - 1)) / 2 + i * 95, 185 + 45 * Math.sin(Math.PI * (i + .5) / hoch), 1); return this;
+  },
   // Der Pfeil steckt im Boden. Die Sterne und der Ring liegen auf einer
   // festen Sprungbahn, unabhängig von der automatischen Fahrt darunter.
   sprungspur(dx,weite,doppelt=false) {
@@ -59,23 +63,23 @@ const BONUS = {
       b.sternAbstand = 250;
       b.mat = 'promenade'; b.zone({ mode: 'skate', bg: 'dus1', hot: 1 });
       b.d('laterne', 120).d('baum', 330, 0).turbo(420).flat(640).spur(520, 6).slope(520, -330).turbo(120).flat(420);
-      for (let i = 0; i < 3; i++) b.spur(900, 6).mulde(900, 170).flat(130);                                   // Halfpipes
+      for (let i = 0; i < 3; i++) b.spur(900, 5).mulde(900, 170).flat(130);                                   // Halfpipes
       b.d('laterne', 100).kick(200, 90).flug(5).flat(900).gelaender(60, 1700, 0).row(90, 112, 25, 66).d('baum', 500, 1).d('laterne', 1100).flat(2100);
       b.turbo(140).looping(620).d('laterne', 1000).flat(1250);
       b.turbo(60).uprail(330, 1000, .27).row(370, 84, 16, 58, .27).arc(1400, 330, 520, 60, 7).d('laterne', 200).d('baum', 1500, 0).flat(2150);      // Uprail: bergauf grinden, oben fliegt man ab
-      b.slope(260, 110).flat(260).slope(260, -110).flat(200).spur(800, 6).mulde(1000, 210).flat(620).kick(220, 110).flug(5).gap(420, 'void').flat(500);
+      b.slope(260, 110).flat(260).slope(260, -110).flat(200).spur(800, 5).mulde(1000, 210).flat(620).kick(220, 110).flug(5).gap(420, 'void').flat(500);
       b.turbo(80).looping(520).looping(1080).flat(1400);                                                    // Doppel-Looping
       b.plat(0, 74, 1500, 'rail').plat(1580, 150, 1500, 'rail').plat(3160, 226, 1700, 'rail').row(30, 112, 22, 66).row(1610, 188, 22, 66).row(3190, 264, 25, 66).ent('ballon', 5200, 180).flat(5400);
-      b.turbo(100).spur(460, 5).flat(460).treppe(18, 118, 48).turbo(120).flat(900);                          // riesiges Stufenset mit Handlauf
+      b.turbo(100).spur(460, 4).flat(460).treppe(18, 118, 48).turbo(120).flat(900);                          // riesiges Stufenset mit Handlauf
       for (let i = 0; i < 2; i++) b.spur(800, 5).mulde(800, 190).flat(90);
       b.kick(220, 110).flug(5).flat(700);
       // Downhill durch die Altstadt
       b.mat = 'pflaster'; b.zone({ mode: 'skate', bg: 'dus1', hot: 1 });
       const gasse = (w, v) => { for (let x = 100; x < w - 100; x += 178) b.d('haus', x, (v + Math.round(x / 178)) % 11, { gasse: 1 }); };
-      b.turbo(100).flat(300); gasse(2600, 0); b.spur(2600, 9).roll(2600, 780, 60, 3);
-      b.kick(200, 100).tief(120).flug(5).roll(1500, 420).turbo(100); b.gelaender(120, 1500, .28).row(140, 90, 22, 62, -.28).roll(2000, 560); gasse(1900, 5); b.spur(1900, 7).roll(1900, 800, 70, 2);
+      b.turbo(100).flat(300); gasse(2600, 0); b.spur(2600, 8).roll(2600, 780, 60, 3);
+      b.kick(200, 100).tief(120).flug(5).roll(1500, 420).turbo(100); b.gelaender(120, 1500, .28).row(140, 90, 22, 62, -.28).roll(2000, 560); gasse(1900, 5); b.spur(1900, 6).roll(1900, 800, 70, 2);
       b.kick(240, 130).tief(260).flug(5).gap(420, 'void').roll(1400, 420).flat(300).turbo(60).looping(520, 190).flat(1000);
-      gasse(3000, 3); b.spur(3000, 9).roll(3000, 1080, 110, 4).kick(240, 120).tief(200).flug(5).roll(1600, 520).flat(500);
+      gasse(3000, 3); b.spur(3000, 7).roll(3000, 1080, 110, 4).kick(240, 120).tief(200).flug(5).roll(1600, 520).flat(500);
       // Medienhafen
       b.mat = 'promenade'; b.zone({ mode: 'skate', bg: 'dus2', hot: 1 });
       b.d('baum', 200, 0).d('laterne', 420).turbo(500).flat(700).kick(200, 100).flug(5).gap(2130).plat(-1360, 0, 400, 'schiff', { ax: 0, ay: 10, T: 3 }).plat(-550, 10, 400, 'schiff', { ax: 0, ay: 10, T: 3, ph: .4 }).row(-1290, 56, 4, 80).arc(-910, 92, 495, 98, 5).row(-350, 66, 3, 70).flat(400);
