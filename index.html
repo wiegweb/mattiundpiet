@@ -14,46 +14,20 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" as="image" href="bg/querformat.webp?v=fahrt4" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=fahrt4">
+<link rel="preload" as="image" href="bg/titel.webp?v=studio1" fetchpriority="high">
+<link rel="stylesheet" href="style.css?v=studio1">
 </head>
 <body>
-<section id="startbild" aria-label="Im Querformat spielen">
-  <img src="bg/querformat.webp?v=fahrt4" fetchpriority="high" alt="Matti und Piet zeigen, wie du das iPad ins Querformat drehst.">
-  <button id="b-startbild" class="rund" aria-label="Hinweis schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-</section>
-<script>
-  // Das Bild ist bereits während des Ladens sichtbar. Das Menü lädt im Hintergrund.
-  const startsignal = new Promise(weiter => {
-    const hinweis = document.getElementById('startbild'), bild = hinweis.querySelector('img'), x = document.getElementById('b-startbild');
-    let timer;
-    function schliessen() {
-      clearTimeout(timer);
-      removeEventListener('keydown', taste, true);
-      bild.onload = bild.onerror = x.onclick = null;
-      hinweis.classList.add('wartet');
-      hinweis.setAttribute('aria-label', 'Titelbild wird geladen');
-      weiter();
-    }
-    function taste(e) {
-      if (!['Escape','Enter','Space'].includes(e.code)) return;
-      e.stopImmediatePropagation(); e.preventDefault(); schliessen();
-    }
-    x.onclick = schliessen;
-    addEventListener('keydown', taste, true);
-    const zeige = () => { timer = setTimeout(schliessen, 5000); };
-    if (bild.complete) bild.naturalWidth ? zeige() : schliessen();
-    else { bild.onload = zeige; bild.onerror = schliessen; }
-  });
-</script>
+<section id="dreh" role="img" aria-label="Matti und Piet zeigen, wie du das iPad quer drehst."></section>
+<div id="ladering" aria-label="Das Spiel lädt"></div>
 <canvas id="game" aria-label="Spielfeld"></canvas>
 
 <section class="bild" id="title">
   <h1 id="logo">Matti &amp; Piet gegen Captain Grummel</h1>
-  <button class="mal" id="b-play" aria-label="Spiel starten"></button>
-  <button class="mal" id="b-hs" aria-label="Highscore"></button>
-  <button class="mal" id="b-einst" aria-label="Einstellungen"></button>
-  <button class="mal" id="b-ton" aria-label="Ton an oder aus"></button>
+  <button class="mal" id="b-play"><svg viewBox="0 0 24 24"><path d="M6 3.5l14 8.500-14 8.500z"/></svg><span>Spiel starten</span></button>
+  <button class="mal" id="b-hs"><svg viewBox="0 0 24 24"><path d="M6 3h12v2h3.500v3.200A4.300 4.300 0 0 1 17 12.500a5.500 5.500 0 0 1-3.700 2.600V18H17v3H7v-3h3.700v-2.900A5.500 5.500 0 0 1 7 12.500a4.300 4.300 0 0 1-4.500-4.300V5H6zm0 4H4.500v1.200c0 1 .7 1.900 1.700 2.200A9 9 0 0 1 6 8.800zm12 0v1.800c0 .6-.1 1.100-.2 1.600 1-.3 1.700-1.200 1.700-2.200V7z"/></svg><span>Highscore</span></button>
+  <button class="mal" id="b-einst"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10 2h4l.6 2.900 1.900.8 2.500-1.700 2.900 2.900-1.700 2.500.8 1.900 2.900.6v4l-2.900.6-.8 1.900 1.700 2.500-2.900 2.900-2.500-1.700-1.900.8L14 24h-4l-.6-2.100-1.900-.8-2.500 1.700L2.100 19.900l1.700-2.500-.8-1.900L0 15v-4l3-.6.8-1.900L2.100 6 5 3.100l2.500 1.700 1.900-.8zM12 8.800a4.200 4.200 0 1 0 0 8.400 4.200 4.200 0 0 0 0-8.400z"/></svg><span>Einstellungen</span></button>
+  <button class="mal" id="b-ton" aria-label="Ton an oder aus"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" d="M16 8.500a5 5 0 0 1 0 7M18.700 5.800a9 9 0 0 1 0 12.400"/></svg></button>
 </section>
 <div class="ecke" id="ecke" hidden>
   <button class="rund" id="b-mus" aria-label="Musik an oder aus"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
@@ -149,28 +123,28 @@
 <section class="bild" id="story"><button class="knopf zwei zurueck" id="st-z" aria-label="Zurück"><span>◀&#xFE0E; Zurück</span></button><button class="knopf zwei" id="st-x"><span>Überspringen</span></button><canvas width="960" height="640"></canvas><p id="st-t"></p><button class="knopf haupt" id="st-w"><span>Weiter</span></button></section>
 <section class="bild" id="lade"><img id="l-i" src="fig/captain.webp" alt="Captain Grummel" loading="lazy" hidden><h2 id="l-t"></h2><div class="bar"><i id="l-b"></i></div><p id="l-p"></p></section>
 
-<script src="atlas.js?v=fahrt4"></script>
-<script src="props.js?v=fahrt4"></script>
-<script src="core.js?v=fahrt4"></script>
-<script src="art.js?v=fahrt4"></script>
-<script src="levels.js?v=fahrt4"></script>
-<script src="world.js?v=fahrt4"></script>
-<script src="ufer.js?v=fahrt4"></script>
-<script src="game.js?v=fahrt4"></script>
-<script src="feinde.js?v=fahrt4"></script>
-<script src="wesen.js?v=fahrt4"></script>
-<script src="strand.js?v=fahrt4"></script><script src="versteck.js?v=fahrt4"></script>
-<script src="mehr.js?v=fahrt4"></script>
-<script src="thai.js?v=fahrt4"></script>
-<script src="weg.js?v=fahrt4"></script>
-<script src="pinien.js?v=fahrt4"></script>
-<script src="bonus.js?v=fahrt4"></script>
-<script src="korsika.js?v=fahrt4"></script>
-<script src="tauchen.js?v=fahrt4"></script>
-<script src="ui.js?v=fahrt4"></script>
-<script src="karten.js?v=fahrt4"></script>
-<script src="sieg.js?v=fahrt4"></script>
-<script src="rekord.js?v=fahrt4"></script>
-<script src="offline.js?v=fahrt4"></script>
+<script src="atlas.js?v=studio1"></script>
+<script src="props.js?v=studio1"></script>
+<script src="core.js?v=studio1"></script>
+<script src="art.js?v=studio1"></script>
+<script src="levels.js?v=studio1"></script>
+<script src="world.js?v=studio1"></script>
+<script src="ufer.js?v=studio1"></script>
+<script src="game.js?v=studio1"></script>
+<script src="feinde.js?v=studio1"></script>
+<script src="wesen.js?v=studio1"></script>
+<script src="strand.js?v=studio1"></script><script src="versteck.js?v=studio1"></script>
+<script src="mehr.js?v=studio1"></script>
+<script src="thai.js?v=studio1"></script>
+<script src="weg.js?v=studio1"></script>
+<script src="pinien.js?v=studio1"></script>
+<script src="bonus.js?v=studio1"></script>
+<script src="korsika.js?v=studio1"></script>
+<script src="tauchen.js?v=studio1"></script>
+<script src="ui.js?v=studio1"></script>
+<script src="karten.js?v=studio1"></script>
+<script src="sieg.js?v=studio1"></script>
+<script src="rekord.js?v=studio1"></script>
+<script src="offline.js?v=studio1"></script>
 </body>
 </html>

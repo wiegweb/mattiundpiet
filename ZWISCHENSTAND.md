@@ -2,7 +2,7 @@
 
 GitHub Pages veröffentlicht [das Spiel](https://wiegweb.github.io/mattiundpiet/) aus `main`.
 
-Der [Abnahmebericht](ABNAHME.md) fasst die Änderungen an Spielphysik, Weltgestaltung und Bedienung zusammen. Das Spiel ist für iPad-Querformat ausgelegt. Das Startbild in `bg/querformat.webp` ist anhand der gezeigten Vorlage neu erstellt. `index.html` zeigt es sofort und lädt das Spiel parallel.
+Der [Abnahmebericht](ABNAHME.md) fasst die Änderungen an Spielphysik, Weltgestaltung und Bedienung zusammen. Das Spiel ist für iPad-Querformat ausgelegt. Hochkant liegt in jedem Zustand `#dreh` mit `bg/dreh.webp` über dem Spiel, eine laufende Runde pausiert. `bg/titel.webp` (4:3) füllt jeden Querformat-Bildschirm. `titleLage` in `ui.js` legt Ausschnitt und Knöpfe fest, `bg/titel_glut.webp` lässt die Lava glühen.
 
 ## Start und Prüfung
 
@@ -16,7 +16,7 @@ Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123
 - `python3 -B tests/kletterwege.py` prüft die drei zusätzlichen Wege auf Korsika mit beiden Kindern auf allen vier Stufen.
 - `python3 -B tests/physik.py` prüft stehende und bewegte Plattformen, späte Sprünge und das Durchfallen bei fünf Schrittweiten.
 - `python3 -B tests/grummel.py` prüft beide Kämpfe, den Phasenwechsel, Spielwechsel, Koop und die vier Schwierigkeitsstufen.
-- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `fahrt4`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
+- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `studio1`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
 
 ## Gemeinsame Spielwelt
 

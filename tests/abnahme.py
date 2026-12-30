@@ -22,46 +22,34 @@ p = b.new_page(viewport={'width':1024, 'height':768}, has_touch=True, service_wo
 errors = []
 p.on('pageerror', lambda e: errors.append(e.stack))
 p.on('response', lambda r: errors.append(r.url) if r.status >= 400 else None)
-# Die Sichtzeit im Browser messen, unabhängig davon, wann goto zurückkehrt.
-p.add_init_script("""document.addEventListener('load', e => {
-  const bild=e.target;
-  if (!bild.matches?.('#startbild img')) return;
-  const hinweis=bild.parentElement, anfang=performance.now();
-  const sichtbar=()=>bild.offsetWidth>0 && !!document.getElementById('b-startbild')?.offsetWidth;
-  window.hinweisAktiv=sichtbar();
-  const ende=new MutationObserver(()=>{
-    if (sichtbar()) return;
-    window.hinweisDauer=performance.now()-anfang;
-    ende.disconnect();
-  });
-  ende.observe(hinweis,{attributes:true,subtree:true});
-  ende.observe(hinweis.parentElement,{childList:true});
-}, true)""")
+p.emulate_media(reduced_motion="reduce")
 p.goto('http://127.0.0.1:%s' % server.server_port)
 ev = p.evaluate
-titel = "window.UI?.cur==='title' && !document.getElementById('startbild')"
+titel = "window.UI?.cur==='title' && !document.getElementById('ladering')"
 p.wait_for_function(titel)
-dauer = ev("window.hinweisDauer")
-assert ev("window.hinweisAktiv") and 4900 <= dauer <= 7500, dauer
-print('Querformat-Hinweis und automatischer Wechsel OK', round(dauer), 'ms')
+assert ev("!$('dreh').offsetWidth && !!$('b-play').offsetWidth")
+print('Titelbild direkt nach dem Laden OK')
 
-# Titelbild gezielt zurückhalten. Nach dem X dürfen nur Hintergrund und Ladering bleiben.
+# Ladering, solange das Titelbild fehlt.
 anfragen = []
-muster = '**/bg/titel_q0.webp*'
+muster = '**/bg/titel.webp*'
 p.route(muster, lambda route: anfragen.append(route))
 p.reload(wait_until='domcontentloaded')
-p.locator('#b-startbild').tap()
-assert ev("""()=>{
-  const h=$('startbild');
-  return h.classList.contains('wartet') && !h.querySelector('img').offsetWidth &&
-    !$('b-startbild').offsetWidth && getComputedStyle(h,'::after').content!=='none' &&
-    !$('lade').classList.contains('an');
-}""")
+assert ev("!!document.getElementById('ladering')?.offsetWidth && UI.cur==='startbild'")
 for route in anfragen:
     route.continue_()
 p.unroute(muster)
 p.wait_for_function(titel)
-print('X und Ladeanzeige OK')
+print('Ladeanzeige OK')
+
+# Hochkant liegt der Drehhinweis über allem. Tippen und Tasten lösen nichts aus.
+p.set_viewport_size({'width':768,'height':1024})
+assert ev("document.elementFromPoint(384,600).id") == 'dreh'
+p.keyboard.press('Enter')
+assert ev("UI.cur") == 'title'
+p.set_viewport_size({'width':1024,'height':768})
+assert ev("!$('dreh').offsetWidth")
+print('Drehhinweis OK')
 
 # Ein verspäteter Download darf weder die Einstellungen noch einen neu geöffneten Titel verlassen.
 for zurueck, fehler in [(False, False), (True, False), (False, True)]:
@@ -84,7 +72,6 @@ p.wait_for_function("UI.cur==='wahl'")
 assert not ev("$('b-play').classList.contains('wart')")
 p.locator('#b-wahlz').tap()
 print('Verzögerter Menüwechsel OK')
-p.emulate_media(reduced_motion="reduce")
 
 
 def load(world):

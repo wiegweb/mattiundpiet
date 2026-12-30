@@ -32,7 +32,7 @@ const UI = {
   cur: null, btns: [], ptr: new Map(), anziehen: {},
   show(id) {
     if (this.cur === 'title') $('b-play').classList.remove('wart');
-    clearTimeout(this.pruefung); clearTimeout(this.kartenRuecklauf); if (id && !['title', 'lade', 'wahl'].includes(id)) for (const k in IMG) if (/^t_[hq][\dr]/.test(k)) delete IMG[k]; for (const b of document.querySelectorAll('.bild')) b.classList.toggle('an', b.id === id); this.cur = id; this.wohin(); document.activeElement?.blur(); this.seit = performance.now(); if (document.body.classList.contains('tastatur')) { if (id === 'aus' || id === 'erg') setTimeout(() => this.cur === id && this.start(), 900); else this.start(); } $('ecke').hidden = id !== 'karte'; $('hud').classList.toggle('an', id === null || id === 'pause' || id === 'tk'); $('tasten').classList.toggle('an', id === null); if (id === 'title') { this.titleStart(); } if (id) Sound.loop(0, 500); if (id !== 'title' && id !== 'lade') this.merken(); },
+    clearTimeout(this.pruefung); clearTimeout(this.kartenRuecklauf); if (id && !['title', 'lade', 'wahl'].includes(id)) { delete IMG.t_bild; delete IMG.t_glut; } for (const b of document.querySelectorAll('.bild')) b.classList.toggle('an', b.id === id); this.cur = id; this.wohin(); document.activeElement?.blur(); this.seit = performance.now(); if (document.body.classList.contains('tastatur')) { if (id === 'aus' || id === 'erg') setTimeout(() => this.cur === id && this.start(), 900); else this.start(); } $('ecke').hidden = id !== 'karte'; $('hud').classList.toggle('an', id === null || id === 'pause' || id === 'tk'); $('tasten').classList.toggle('an', id === null); if (id === 'title') { this.titleStart(); } if (id) Sound.loop(0, 500); if (id !== 'title' && id !== 'lade') this.merken(); },
   // ---------- Zurück: Knopf oben links, Escape, Gamepad B und die Zurück-Taste des Geräts ----------
   // Führt der Zurück-Knopf zur Levelauswahl, steht das auch darauf
   wohin() { for (const [id, ja] of [['b-wahlz', this.vonKarte], ['b-hutz', this.vonHut === 'karte']]) $(id).firstChild.innerHTML = '◀\uFE0E ' + (ja ? '<img class="sy" src="fig/sy_level.webp" alt="">Level' : 'Zurück'); },
@@ -52,23 +52,21 @@ const UI = {
     const m = b => { const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, [x, y] = m(a); let best = null, w = 1e9; for (const b of B) { const [X, Y] = m(b), vor = (X - x) * dx + (Y - y) * dy, quer = Math.abs((X - x) * dy) + Math.abs((Y - y) * dx); if (b !== a && vor > 8 && vor * 5 > quer && vor + quer * 2.5 < w) { w = vor + quer * 2.5; best = b; } }
     if (best) { best.focus({ preventScroll: true }); best.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); } else if (dy) document.querySelector('.bild.an .rollt')?.scrollBy({ top: dy * 140, behavior: 'smooth' });
   },
-  // ---------- Titelbild: vier Bilder, die weich ineinander übergehen; außen läuft das Motiv unscharf weiter ----------
-  // m = Teil des Bildes, der immer zu sehen sein soll; r = Rand des weichen Rahmens; k = gemalte Knöpfe (darüber liegen die echten); e = Edelsteine
-  TB: {
-    h: { w: 539, h: 720, m: [4, 0, 535, 720], r: [300, 430, 300, 430], k: { 'b-play': [198, 437, 503, 512, 22], 'b-hs': [220, 519, 468, 568, 15], 'b-einst': [220, 571, 468, 622, 15], 'b-ton': [473, 6, 531, 63, 13] }, e: [[153, 72], [115, 121], [234, 141], [420, 72], [453, 121], [473, 163]] },
-    q: { w: 831, h: 466, m: [6, 0, 825, 466], r: [420, 240, 420, 240], k: { 'b-play': [236, 277, 591, 359, 24], 'b-hs': [307, 361, 531, 405, 13], 'b-einst': [307, 405, 531, 450, 13], 'b-ton': [767, 6, 824, 59, 12] }, e: [[277, 39], [240, 87], [369, 106], [563, 39], [599, 86], [600, 135]] }
-  },
-  titleLoad() { const o = portrait ? 'h' : 'q', L = i => loadImg(`t_${o}${i}`, `bg/titel_${o}${i}.webp`); return Promise.all([L(0), L('r')]).then(() => { [1, 2, 3].reduce((p, i) => p.then(() => this.cur === 'title' || this.cur === 'startbild' || this.cur === 'lade' ? L(i) : 0), Promise.resolve()).catch(() => { }); }); },
+  // ---------- Titelbild: füllt jeden Bildschirm ganz, die Mitte (Figuren, Logo, Knöpfe) bleibt immer im Bild ----------
+  TB: { w: 1448, h: 1086, oben: 104, e: [[482, 197], [417, 279], [983, 196], [1049, 276], [1049, 363], [645, 318]] },      // e = Edelsteine
+  titleLoad() { return Promise.all([loadImg('t_bild', 'bg/titel.webp'), loadImg('t_glut', 'bg/titel_glut.webp')]); },
   titleStart() { G.st = 'title'; G.boss = null; G.L = null; G.P = []; G.parts = []; G.pops = []; chunks.clear(); G.zoom = 1; view(); Music.hot = 0; Music.play('titel'); this.sw(); this.titleLage(); this.titleLoad().catch(() => { }); this.menu = loadMenu(); this.menu.catch(() => { }); },
-  titleLage() { // Bildausschnitt in CSS-Pixeln; die Knöpfe liegen genau auf den gemalten
-    const w = innerWidth, h = innerHeight, o = portrait ? 'h' : 'q', B = this.TB[o], [a, b, c, d] = B.m, s = Math.min(w / (c - a), h / (d - b)), x = (w - s * (c - a)) / 2 - a * s, y = (h - s * (d - b)) * .4 - b * s; this.tq = { o, s, x, y, w, h };
-    for (const id in B.k) { const [l, t, r, u, rund] = B.k[id]; $(id).style.cssText = `left:${x + l * s}px;top:${y + t * s}px;width:${(r - l) * s}px;height:${(u - t) * s}px;border-radius:${rund * s}px`; }
+  titleLage() {
+    const w = innerWidth, h = innerHeight, B = this.TB, s = Math.max(w / B.w, h / B.h), frei = B.h - h / s, oben = Math.min(frei, B.oben * sat(frei / 260)), x = (w - B.w * s) / 2, y = -oben * s; this.tq = { s, x, y, w, h };
+    const unten = Math.min(1000, oben + h / s) - 14, P = clamp((unten - 640) * .4, 72, 118), k = clamp((unten - 640 - P) * .5, 46, 72), l = 478, b = 560, Y = Math.max(622, Math.min(664, unten - P - k - 20));
+    for (const [id, X, T, W, H] of [['b-play', l, Y, b, P], ['b-hs', l, Y + P + 14, b / 2 - 8, k], ['b-einst', l + b / 2 + 8, Y + P + 14, b / 2 - 8, k]]) $(id).style.cssText = `left:${x + X * s}px;top:${y + T * s}px;width:${W * s}px;height:${H * s}px;font-size:${H * s * (id === 'b-play' ? .56 : .5)}px`;
   },
   titleDraw(dt) {
-    if (this.cur !== 'title') return; const c = ctx, o = portrait ? 'h' : 'q', B = this.TB[o]; G.t += dt; if (!IMG[`t_${o}r`] || !IMG[`t_${o}0`]) { if (!this.tlad) { this.tlad = 1; this.titleLoad().finally(() => { this.tlad = 0; }); } return; } if (!this.tq || this.tq.o !== o || this.tq.w !== innerWidth || this.tq.h !== innerHeight) this.titleLage();
-    const t = G.t, k = W / innerWidth, q = this.tq, bild = i => IMG[`t_${o}${i % 4}`] || IMG[`t_${o}0`]; c.setTransform(k * q.s, 0, 0, k * q.s, k * q.x, k * q.y); c.imageSmoothingQuality = 'high'; const [l, ob, r, un] = B.r; c.fillStyle = '#1b1238'; c.fillRect(-2000, -2000, 5000, 5000);
-    const u = t / .65, i = Math.floor(u), e = ease(sat((u - i - .55) / .45)); c.drawImage(bild(i), 0, 0, B.w, B.h); if (e > 0) { c.globalAlpha = e; c.drawImage(bild(i + 1), 0, 0, B.w, B.h); c.globalAlpha = 1; } c.drawImage(IMG[`t_${o}r`], -l, -ob, B.w + l + r, B.h + ob + un);
-    for (let i = 0; i < 6; i++) { const p = t * .6 + i / 6, n = Math.floor(p), z = p - n, [X, Y] = B.e[(i + n) % 6], x = X + (hash(n * 7 + i) - .5) * 34, y = Y + (hash(n + i * 3) - .5) * 26, R = 11 * Math.sin(z * Math.PI); if (R > .6) { c.fillStyle = '#fffbe0'; c.beginPath(); for (let j = 0; j < 8; j++) { const w = j * Math.PI / 4, m = j % 2 ? R * .24 : R; c.lineTo(x + Math.cos(w) * m, y + Math.sin(w) * m); } c.fill(); } }
+    if (this.cur !== 'title') return; const c = ctx, B = this.TB; G.t += dt; if (!IMG.t_bild || !IMG.t_glut) { if (!this.tlad) { this.tlad = 1; this.titleLoad().finally(() => { this.tlad = 0; }); } return; } if (!this.tq || this.tq.w !== innerWidth || this.tq.h !== innerHeight) this.titleLage();
+    const t = G.t, k = W / innerWidth, q = this.tq; c.setTransform(k * q.s, 0, 0, k * q.s, k * q.x, k * q.y); c.imageSmoothingQuality = 'high'; c.drawImage(IMG.t_bild, 0, 0, B.w, B.h);
+    c.globalCompositeOperation = 'lighter'; c.globalAlpha = .3 + .22 * Math.sin(t * 2.3) + .08 * Math.sin(t * 7.1); c.drawImage(IMG.t_glut, 0, 0, B.w, B.h); c.globalCompositeOperation = 'source-over';      // die Lava glüht
+    c.lineCap = 'round'; c.lineWidth = 4; c.strokeStyle = '#eafcff'; for (let i = 0; i < 16; i++) { const p = t * .32 + i / 16 * 5, n = Math.floor(p), z = p - n, y = 672 + hash(n * 7 + i * 3) * 230, x = lerp(400 + (y - 672) * .5, 1080 - (y - 672) * .75, hash(n * 13 + i)), l = 8 + (y - 660) * .11; c.globalAlpha = Math.sin(z * Math.PI) * .6; c.beginPath(); c.moveTo(x - l + z * 14, y); c.lineTo(x + l + z * 14, y); c.stroke(); } c.globalAlpha = 1;      // Glitzern auf dem Meer
+    for (let i = 0; i < 6; i++) { const p = t * .6 + i / 6, n = Math.floor(p), z = p - n, [X, Y] = B.e[(i + n) % 6], x = X + (hash(n * 7 + i) - .5) * 46, y = Y + (hash(n + i * 3) - .5) * 34, R = 20 * Math.sin(z * Math.PI); if (R > 1) { c.fillStyle = '#fffbe0'; c.beginPath(); for (let j = 0; j < 8; j++) { const w = j * Math.PI / 4, m = j % 2 ? R * .24 : R; c.lineTo(x + Math.cos(w) * m, y + Math.sin(w) * m); } c.fill(); } }
     c.setTransform(1, 0, 0, 1, 0, 0);
   },
   // ---------- Einstellungen ----------
@@ -263,7 +261,7 @@ const UI = {
   sw() { for (const [i, k] of [['s-mus', 'music'], ['s-sfx', 'sfx'], ['o-mus', 'music'], ['o-sfx', 'sfx']]) { $(i).classList.toggle('an', Save.d[k]); $(i).setAttribute('aria-pressed', Save.d[k]); $(i).innerHTML = (k === 'music' ? BILD.note : BILD.laut) + (k === 'music' ? 'Musik ' : 'Geräusche ') + (Save.d[k] ? 'an' : 'aus'); } $('b-mus').classList.toggle('aus', !Save.d.music); $('b-sfx').classList.toggle('aus', !Save.d.sfx); $('b-ton').classList.toggle('stumm', !Save.d.music && !Save.d.sfx); $('b-ton').setAttribute('aria-pressed', Save.d.music || Save.d.sfx); $('b-mus').setAttribute('aria-pressed', Save.d.music); $('b-sfx').setAttribute('aria-pressed', Save.d.sfx); },
   // ---------- Touch-Tasten ----------
   keys() {
-    const T = $('tasten'), w = innerWidth, h = innerHeight; T.textContent = ''; this.btns = []; const add = (p, k, x, y, r, ic) => { const e = document.createElement('div'); e.className = `tb ${k} p${p}`; e.style.cssText = `left:${x - r}px;top:${y - r}px;width:${2 * r}px;height:${2 * r}px`; e.innerHTML = SVGS[ic || k]; T.append(e); this.btns.push({ p, k, x, y, r, e }); }; const hero = i => G.P[i]?.who || Save.d.hero, hoch = h > w * 1.05;
+    const T = $('tasten'), w = innerWidth, h = innerHeight; T.textContent = ''; this.btns = []; const add = (p, k, x, y, r, ic) => { const e = document.createElement('div'); e.className = `tb ${k} p${p}`; e.style.cssText = `left:${x - r}px;top:${y - r}px;width:${2 * r}px;height:${2 * r}px`; e.innerHTML = SVGS[ic || k]; T.append(e); this.btns.push({ p, k, x, y, r, e }); }; const hero = i => G.P[i]?.who || Save.d.hero;
     // Tablet quer. Die Standlinie liegt bei 73 % der Höhe. Die Tasten bleiben
     // darunter und lassen unten Platz für den Home-Indikator, auch mit Safari-Leiste.
     if (w >= 960 && h >= 540 && w > h && document.body.classList.contains('touch')) {
@@ -280,8 +278,8 @@ const UI = {
       }
       return;
     }
-    if (!Save.d.two) { const b = hoch ? Math.min(w * .115, 50) : clamp(h * .105, 40, 56), y = hoch ? h - Math.max(92, h * .15) : h - b - 18; add(0, 'l', b + 14, y, b); add(0, 'r', b * 3 + 26, y, b); const J = b * 1.28, d = b * .74, dy = h - d - (hoch ? 26 : 10), jy = dy - d - J - 10; add(0, 'd', w - J - 14, dy, d); add(0, 'j', w - J - 14, jy, J); hoch ? add(0, 's', w - J * 1.75 - 14, jy - J * 1.9, b * .95, hero(0)) : add(0, 's', w - J * 2 - b - 26, jy + J * .55, b * .92, hero(0)); }
-    else for (let i = 0; i < 2; i++) { const b = hoch ? Math.min(w * .1, 44) : Math.min(w * .052, 50), x0 = hoch ? 0 : i * w / 2, ww = hoch ? w : w / 2, d = b * .66, yd = h - d - 10 - (hoch && !i ? b * 3.4 + 26 : 0), yj = yd - d - b - 8, y = yj + b * .7; add(i, 'l', x0 + b + 10, y, b); add(i, 'r', x0 + b * 3 + 18, y, b); add(i, 'd', x0 + ww - b - 12, yd, d); add(i, 's', x0 + ww - b * 3 - 24, y, b * .9, hero(i)); add(i, 'j', x0 + ww - b - 12, yj, b); }
+    if (!Save.d.two) { const b = clamp(h * .105, 40, 56), y = h - b - 18; add(0, 'l', b + 14, y, b); add(0, 'r', b * 3 + 26, y, b); const J = b * 1.28, d = b * .74, dy = h - d - 10, jy = dy - d - J - 10; add(0, 'd', w - J - 14, dy, d); add(0, 'j', w - J - 14, jy, J); add(0, 's', w - J * 2 - b - 26, jy + J * .55, b * .92, hero(0)); }
+    else for (let i = 0; i < 2; i++) { const b = Math.min(w * .052, 50), x0 = i * w / 2, ww = w / 2, d = b * .66, yd = h - d - 10, yj = yd - d - b - 8, y = yj + b * .7; add(i, 'l', x0 + b + 10, y, b); add(i, 'r', x0 + b * 3 + 18, y, b); add(i, 'd', x0 + ww - b - 12, yd, d); add(i, 's', x0 + ww - b * 3 - 24, y, b * .9, hero(i)); add(i, 'j', x0 + ww - b - 12, yj, b); }
   },
   knopf(q) { let best = null, bd = 1e9; for (const b of this.btns) { if (G.bonus?.dive && b.k === 's') continue; const d = Math.hypot(q.x - b.x, q.y - b.y) - b.r; if (d < (b.k === 'd' ? 62 : 26) && d < bd) { bd = d; best = b; } } return best; },
   liegen() { this.touchCalc(); for (const q of Input.touch) q.j = q.s = 0; for (const q of Input.ttipp) q.j = q.s = 0; },      // Finger, die beim Weiterspielen schon auf ◀ ▶ ▼ liegen, zählen sofort
@@ -346,18 +344,13 @@ window.UI = UI;
   document.addEventListener('visibilitychange', () => { if (document.hidden && G.st === 'play' && !G.paused) UI.togglePause(); });
   Save.heil(); UI.sw(); resize();
   UI.cur = 'startbild';
-  // Ein fehlgeschlagener Vorabruf darf den Hinweis nicht vorzeitig schließen.
-  const hoch = portrait, vorab = UI.titleLoad().catch(() => { });
-  startsignal.then(async () => {
-    if (hoch === portrait) await vorab;
-    // Bei einer Drehung während des Ladens auf das jetzt passende Titelbild warten.
-    let lage;
-    do { lage = portrait; await UI.titleLoad(); } while (lage !== portrait);
+  addEventListener('keydown', e => { if (document.body.classList.contains('hoch')) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);      // hinter dem Drehhinweis startet nichts
+  UI.titleLoad().catch(() => UI.titleLoad()).then(() => {
     if (UI.cur === 'startbild') { UI.show('title'); UI.titleDraw(0); }
     requestAnimationFrame(frame);
   }).catch(() => {
     $('l-t').textContent = 'Bild fehlt';
     $('l-p').textContent = 'Das Titelbild konnte nicht geladen werden. Bitte die Seite neu laden.';
     UI.show('lade');
-  }).finally(() => $('startbild')?.remove());
+  }).finally(() => $('ladering')?.remove());
 }

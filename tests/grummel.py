@@ -23,7 +23,6 @@ errors = []
 p.on('pageerror', lambda e: errors.append(e.stack))
 p.on('response', lambda r: errors.append(r.url) if r.status >= 400 else None)
 p.goto('http://127.0.0.1:%s' % server.server_port)
-p.locator("#b-startbild").click()
 ev = p.evaluate
 p.wait_for_function("UI.cur==='title'")
 def close():

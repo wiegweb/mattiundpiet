@@ -25,7 +25,6 @@ p.on('response', lambda r: errors.append(r.url) if r.status >= 400 else None)
 p.goto('http://127.0.0.1:%s' % server.server_port)
 p.wait_for_timeout(450)
 ev = p.evaluate
-p.locator('#b-startbild').click()
 p.wait_for_function("UI.cur==='title'")
 ev("UI.load('ost')")
 p.wait_for_function("G.st === 'play' && G.id === 'ost'")
