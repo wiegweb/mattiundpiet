@@ -41,6 +41,7 @@ Object.assign(E, {
   landeplatz: {
     u(e, dt) {
       e.sq = Math.max(0, (e.sq || 0) - dt * 2);
+      if (e.wandert && !e.steht) { const alt = e.x; e.tz = (e.tz || 0) + dt; e.x = e.x0 + Math.sin(e.tz * 1.1) * e.wandert; e.dreh = (e.dreh || 0) + (e.x - alt) / 13; }      // das Kissen rollt hin und her
       for (const p of G.P) {
         if (p.bub || p.ko) continue;
         if (p.x < e.x - 1500) { p.landung = 0; continue; }
@@ -49,15 +50,15 @@ Object.assign(E, {
         if (!p.gr) { p.fliegt = 1; if (p.segelt && p.mode === 'foot') { p.vy = Math.min(p.vy, p.pad.d ? 620 : 230); p.rv = p.rot = 0; if (!e.tipp) { e.tipp = 1; UI.hint('↓ schneller sinken'); } } continue; }
         if (p.segelt && p.mode === 'foot') p.segelt = 0;
         if (!p.fliegt || p.x < e.x - 700) continue;
-        const d = Math.abs(p.x - e.x); p.landung = e; const n = d < 60 ? 10 : d < 150 ? 5 : d < 330 ? 2 : 1; e.sq = 1; addStars(p, n); pop(e.x, e.y - 210, n === 10 ? 'Punktlandung! +10' : n === 5 ? 'Stark! +5' : n === 2 ? 'Gelandet! +2' : 'Knapp daneben! +1', '#ffe14a', n === 10 ? 46 : 36); Sound.play(n === 10 ? 'win' : 'trick'); shake(n > 2 ? 5 : 2); burst(p.x, p.y - 40, n * 4, ['#ffe14a', '#fff', '#ff7d92'], { k: 'star', v: 420 });
+        const d = Math.abs(p.x - e.x); p.landung = e; e.steht = 1; const n = d < 60 ? 10 : d < 150 ? 5 : d < 330 ? 2 : 1; e.sq = 1; addStars(p, n); pop(e.x, e.y - 210, n === 10 ? 'Punktlandung! +10' : n === 5 ? 'Stark! +5' : n === 2 ? 'Gelandet! +2' : 'Knapp daneben! +1', '#ffe14a', n === 10 ? 46 : 36); Sound.play(n === 10 ? 'win' : 'trick'); shake(n > 2 ? 5 : 2); burst(p.x, p.y - 40, n * 4, ['#ffe14a', '#fff', '#ff7d92'], { k: 'star', v: 420 });
         if (e.koenig && n === 10 && G.L.ents.filter(r => r.type === 'ring' && r.x > e.x - 1300 && r.x < e.x).every(r => r.done)) { addStars(p, 20); setTimeout(() => G.st === 'play' && pop(e.x, e.y - 330, 'Hafenkönig! +20', '#8ff0ff', 54), 500); Sound.tone({ f: 98, t: 1.5, v: .16, type: 'sawtooth', d: .3 }); Sound.tone({ f: 147, t: 1.5, v: .1, type: 'sawtooth', d: .3 }); }
-        if (e.art === 'sand') for (let i = 0; i < 5; i++) { Sound.tone({ f: i & 1 ? 392 : 523, t: .9, v: .07, type: 'sine', d: .2 + i * .34 }); Sound.tone({ f: i & 1 ? 1046 : 1396, t: .5, v: .025, type: 'sine', d: .2 + i * .34 }); }      // die Kirche läutet
+        if (e.glocke) for (let i = 0; i < 5; i++) { Sound.tone({ f: i & 1 ? 392 : 523, t: .9, v: .07, type: 'sine', d: .2 + i * .34 }); Sound.tone({ f: i & 1 ? 1046 : 1396, t: .5, v: .025, type: 'sine', d: .2 + i * .34 }); }      // die Kirche läutet
         if (e.art === 'decke') for (let i = 0; i < 3; i++) setTimeout(() => G.st === 'play' && Sound.play('maeh', 300 + i * 70), 200 + i * 190);
       }
     },
     d(c, e, t) { // flache Scheibe in Bodenlage, von der Seite gesehen
       const s = 1 + (e.sq || 0) * .12, F = { sand: ['#fff6dc', '#ff8a3c', '#fff6dc', '#ffe14a'], decke: ['#e8344a', '#fff', '#e8344a', '#ffe14a'], matte: ['#2f6fe0', '#fff', '#2f6fe0', '#ffe14a'] }[e.art], g = G.L.ground(e.x, G.t); e.y = g;
-      c.save(); c.translate(e.x, g - 3); if (e.art === 'matte') toon(c, [[rr(-152 * s, -20, 304 * s, 26, 9), '#1d3d86']], 4); c.translate(0, e.art === 'matte' ? -19 : 0);
+      c.save(); c.translate(e.x, g - 3); if (e.art === 'matte') toon(c, [[rr(-152 * s, -20, 304 * s, 26, 9), '#1d3d86']], 4); if (e.wandert) for (const x of [-104, 0, 104]) { c.save(); c.translate(x, 2); c.rotate(e.dreh || 0); toon(c, [[el(0, 0, 13), '#ffb23e'], [rr(-10, -2, 20, 4, 2), '#8a4b12']], 3.4); c.restore(); } c.translate(0, e.art === 'matte' ? -19 : 0);
       [150, 104, 60, 26].forEach((r, i) => { const q = el(0, 0, r * s, r * .115); c.fillStyle = F[i]; c.fill(q); if (!i || i === 3) { c.strokeStyle = INK; c.lineWidth = 3; c.stroke(q); } }); c.restore();
       if (!G.P.some(p => p.landung === e)) { const y = g - 118 + Math.sin(t * 5) * 9; toon(c, [[pl(e.x - 11, y - 28, e.x + 11, y - 28, e.x + 11, y - 4, e.x + 26, y - 4, e.x, y + 24, e.x - 26, y - 4, e.x - 11, y - 4), '#ffe14a']], 3.6); }
     }
@@ -120,8 +121,8 @@ Object.assign(E, {
       for (const p of G.P) {
         if (p.bub || p.ko) { p.hk = 0; continue; } const oben = G.L.raw(p.x) - p.y, drin = p.x > e.von + 60 && p.x < e.bis - 300;
         if (p.gr && !p.on) { if (p.hk && p.x > e.bis - 760 && !e.fertig) { e.fertig = 1; addStars(p, 10); pop(p.x, p.y - 220, 'Hochseilkünstler! +10', '#8ff0ff', 50); Sound.play('win'); burst(p.x, p.y - 90, 34, ['#ffe14a', '#fff', '#8ff0ff'], { k: 'star', v: 440 }); } else if (p.hk && p.hk.size > 2 && drin) { pop(p.x, p.y - 150, 'Nochmal!', '#ffe0a0', 30); Sound.tone({ f: 330, f2: 220, t: .25, v: .07, type: 'triangle' }); } p.hk = 0; }
-        else if (!p.hk && p.x > e.von && p.x < e.von + 900 && oben > 180) { p.hk = new Set(); if (!e.fertig) pop(p.x, p.y - 190, 'Schaffst du es ohne Boden?', '#8ff0ff', 36); }
-        if (p.hk && p.on && !e.fertig && drin && !p.hk.has(p.on)) { p.hk.add(p.on); const n = p.hk.size; if (n > 1) pop(p.x, p.y - 150, String(n), '#8ff0ff', 30 + n * 2); Sound.tone({ f: 392 * 2 ** ([0, 2, 4, 7, 9][(n - 1) % 5] / 12 + Math.floor((n - 1) / 5)), t: .2, v: .07, type: 'triangle' }); }
+        else if (!p.hk && p.x > e.von && p.x < e.von + 900 && p.on && oben > 180) { p.hk = new Set(); if (!e.fertig) pop(p.x, p.y - 190, 'Schaffst du es ohne Boden?', '#8ff0ff', 36); }
+        if (p.hk && p.on && !e.fertig && drin && !p.hk.has(p.on)) { p.hk.add(p.on); const n = p.hk.size; if (n > 1) UI.kette(n, 'Bretter!'); Sound.tone({ f: 392 * 2 ** ([0, 2, 4, 7, 9][(n - 1) % 5] / 12 + Math.floor((n - 1) / 5)), t: .2, v: .07, type: 'triangle' }); }
       }
     }, d() { }
   },

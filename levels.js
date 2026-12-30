@@ -246,7 +246,7 @@ const LEVELS = {
         // Mit der Bimmelbahn durch den Kiefernwald: über die Gewitterwolken springen, Sterne fangen
         b.halteFrei(0, 3700); if (stufe() < 2) b.fahne(230); b.ent('bahn', 520, 0, { von: b.x + 520, weit: 2150, gross: 1, bw: 6500 });
         // Springen, ducken, springen. Ab Schwer folgt die Wolke zum Ducken dichter
-        const st = stufe(); for (const [x, h] of [[1560, 205], ...st ? [[st > 1 ? 1960 : 2120, 292]] : [], ...st > 1 ? [[2330, 205]] : [], [2720, 205]]) { b.ent('hover', x, h, { amp: 6 }); if (h > 250) b.row(x - 90, 196, 4, 60); else b.arc(x - 170, 235, 340, 100, 5); }
+        const st = stufe(); for (const [x, h] of [[1560, 205], ...st ? [[st > 1 ? 1960 : 2120, 268]] : [], ...st > 1 ? [[2330, 205]] : [], [2720, 205]]) { b.ent('hover', x, h, { amp: 6 }); if (h > 250) b.row(x - 90, 196, 4, 60); else b.arc(x - 170, 235, 340, 100, 5); }
         b.ent('ring', 1840, 350).ent('ring', 2960, 350, { wert: 5 }).flat(3750);
         b.pinienwald();
       });
@@ -385,7 +385,7 @@ const LEVELS = {
       // Rettung nach oben: durch die Wand der Famara über die Wolken, dann mit dem Gleitschirm hinunter zum Strand
       b.zone({ mode: 'foot', bg: 'lan4', hot: 1, safe: 1 }); b.fahne(380, 1).row(80, 56, 5, 60).flat(560);
       b.aufstieg().step(FAMARA).famaraflug();
-      b.mat = 'sand'; b.halteFrei(-500, 1100).ent('landeplatz', 300, undefined, { art: 'sand' }).row(610, 56, 3, 60).d('kandel', 780, 0, { s: .8 }).d('kirche', 1010, 0).goal(1720).d('casa', 2430, 1, { s: 1.45 }).flat(2480);
+      b.mat = 'sand'; b.halteFrei(-500, 1100).ent('landeplatz', 300, undefined, { art: 'matte', glocke: 1, wandert: [0, 150, 220, 280][stufe()] }).row(610, 56, 3, 60).d('kandel', 780, 0, { s: .8 }).d('kirche', 1010, 0).goal(1720).d('casa', 2430, 1, { s: 1.45 }).flat(2480);
     }
   },
   tha: {
@@ -418,7 +418,7 @@ const LEVELS = {
       b.gap(1240).ent('wasserfall', -620, -18, { w: 300, h: 560 }).plat(-1170, 30, 150, 'fels').plat(-950, 90, 130, 'fels').plat(-685, 150, 130, 'fels').plat(-420, 90, 130, 'fels').plat(-200, 30, 150, 'fels').arc(-1160, 90, 1080, 130, 16).plat(-995, 330, 200, 'bambus').plat(-720, 470, 200, 'bambus').item(-620, 560).plat(-445, 330, 200, 'bambus').row(-940, 380, 2).row(-390, 380, 2).ent('hover', -330, 260).ent('hover', -860, 270).flat(420);
       b.kuerzer(750); b.d('banane', 90).affe(200, 430, 420).affe(300, 520, 440).plat(420, 247, 200, 'bambus').fundkiste(518, 247).ent('knuff', 640).d('brocken', 800, 1).flat(950);
       b.neu(b => { b.d('farn', 90, 1).row(60, 60, 6).flat(420).doppelschaukel().flat(500).ent('wisp', -140); });
-      b.astschaukel(40, { T: takt(3.4), zur: 85 }).flat(150).gap(510).arc(-490, 150, 470, -60, 9).flat(290).astschaukel(-60, { T: takt(3.4), ph: .5, zur: 55 }).flat(60).gap(510).arc(-490, 150, 470, -60, 9).flat(320).plat(-234,180,200,'bambus').crate(-184,180).crate(-128,180).fundkiste(-72,180);
+      b.kuerzer(1840); b.neu(b => { b.d('farn', 60, 0).row(120, 60, 5).d('banane', 330, 0).flat(520).lianen(4).halteFrei(0, 900).row(300, 60, 5).d('farn', 420, 1).plat(560, 180, 200, 'bambus').crate(610, 180).crate(666, 180).fundkiste(722, 180).flat(900); });
       b.elefant(490, { ph: .4 }).row(210, 230, 4).plat(610, 500, 200, 'bambus').row(630, 550, 4).ent('wirbel', 930, 196, { r: 82 }).d('farn', 960, 1).affe(1010, 440, 480).affe(1085, 370, 460).flat(1100);
       // vom Schaukelbaum auf die Gondel und über die breite Schlucht
       b.flat(460).seilbahn(-330, 1640, 670, 1250, { ph: .5 }).astschaukel(-130, { T: takt(3.5), zur: 70 }).arc(30, 150, 360, -60, 7).arc(680, 150, 580, 40, 9).gap(1500).flat(600).affe(-430, 370, 200).d('banane', -60).ent('knuff', -200).slope(500, -120).flat(420).d('brocken', -300, 0).ent('flitz', -320, 210).row(-400, 130, 5);
@@ -578,7 +578,7 @@ function emporeBauen(L) {
 // Rohbau → spielbare Daten
 function buildLevel(id, D = LEVELS[id]) { // mit D aus BONUS: ein Bonuslevel, ohne Gegner und ohne Fahnen
   const b = new Bau(); b.id = id; const F = D.bonus || id === 'kor' ? [] : [...FAHNEN[id][[0, 1, 1, 2][stufe()]]]; D.build(b); if (b.kor) F.push(...b.kor.fahnen); F.forEach((x, i) => F[i] = x + b.ein.reduce((a, [p, w]) => a + (p <= x ? w : 0), 0)); for (const [x, immer] of b.fah) if (immer || stufe() < 3) F.push(x); F.sort((a, z) => a - z);
-  const L = { id, D, kor: b.kor, sturm: b.sturm, pinien: b.pinien, H: Float32Array.from(b.H), M: b.M, A: Float32Array.from(b.A), len: b.x, gaps: b.gaps, plats: b.plats, zones: b.zones, items: b.items, goalX: b.goalX, bossX: b.bossX, stars: b.stars, ents: b.ents, deco: b.deco, verst: b.verst, bahnen: b.bahnen, frei: b.frei || [], nah: b.nah }; L.S = L.H; if (b.verst.length) { L.S = L.H.slice(); for (const i in b.S) L.S[i] = b.S[i]; }
+  const L = { id, D, knapp: b.knapp, kor: b.kor, sturm: b.sturm, pinien: b.pinien, H: Float32Array.from(b.H), M: b.M, A: Float32Array.from(b.A), len: b.x, gaps: b.gaps, plats: b.plats, zones: b.zones, items: b.items, goalX: b.goalX, bossX: b.bossX, stars: b.stars, ents: b.ents, deco: b.deco, verst: b.verst, bahnen: b.bahnen, frei: b.frei || [], nah: b.nah }; L.S = L.H; if (b.verst.length) { L.S = L.H.slice(); for (const i in b.S) L.S[i] = b.S[i]; }
   L.mn = 1e9; L.mx = -1e9; for (const h of L.H) if (h === h) { L.mn = Math.min(L.mn, h); L.mx = Math.max(L.mx, h); }
   const hoehe = H => x => { const i = clamp(Math.floor(x / ST), 0, H.length - 2), a = H[i], c = H[i + 1]; if (a !== a || c !== c) return Infinity; const d = c - a; if (Math.abs(d) > 24) return (x / ST - i) < .5 ? a : c; return lerp(a, c, x / ST - i); }; L.raw = hoehe(L.H); L.sicht = hoehe(L.S); L.sicht0 = hoehe;      // Boden für die Füße und Boden fürs Auge (versteck.js)
   L.seaAmp = x => L.A[clamp(Math.round(x / ST), 0, L.A.length - 1)];

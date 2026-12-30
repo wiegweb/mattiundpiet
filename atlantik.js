@@ -184,7 +184,7 @@ Object.assign(E, {
         if (e.v > 60) { e.takt = (e.takt || 0) + e.v * dt; if (e.takt > 190) { e.takt = 0; Sound.tone({ f: 130, t: .05, v: .05, type: 'square', lp: 500 }); } }
         if (vorn - e.px < 2) { e.st = 'ziel'; e.v = 0; for (const d of [0, .22, .44]) Sound.tone({ f: 1320, t: .3, v: .07, type: 'sine', d }); for (const p of an) addStars(p, 3); if (an.length) pop(e.px + 220, e.y0 - 290, 'Endstation! +3', '#ffe14a', 42); }
       }
-      if (e.st !== 'da' && W.length && W.every(p => p.x < e.x0 - 900)) { e.px = e.x0; e.v = 0; e.st = 'da'; e.z = 0; }      // zurück an der Fahne: die Bahn wartet wieder
+      if (e.st !== 'da' && W.length && !an.length && W.every(p => p.x < e.x0 - 900 || p.x < e.x0 && p.x < e.px - 700)) { e.px = e.x0; e.v = 0; e.st = 'da'; e.z = 0; }      // zurück an der Fahne: die Bahn wartet wieder
       q.rot.x = e.px + 220.5;
     },
     d(c, e, t) {

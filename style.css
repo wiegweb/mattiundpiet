@@ -192,6 +192,10 @@ button:focus-visible,.tastatur button:focus{outline:4px solid var(--himmel);outl
 #bossleiste i{width:26px;height:15px;border-radius:4px;background:#48527a}#bossleiste i.v{background:var(--rot)}
 #tipp{position:absolute;left:50%;top:22%;transform:translate(-50%,-14px);opacity:0;transition:.35s cubic-bezier(.3,1.5,.5,1);width:max-content;max-width:min(88vw,640px);text-align:center;font-size:clamp(20px,3.6vh,28px)}
 #tipp.an{opacity:1;transform:translate(-50%,0)}
+/* Laufende Kette (Ringe, blaue Sterne, Bretter) an fester Stelle oben in der Mitte */
+#kette{position:absolute;left:50%;top:11%;transform:translate(-50%,0) scale(.8);opacity:0;transition:.2s;pointer-events:none;font-weight:900;font-style:italic;font-size:clamp(26px,5vh,42px);color:#8ff0ff;-webkit-text-stroke:7px #1b2440;paint-order:stroke fill;white-space:nowrap}
+#kette.an{opacity:1;transform:translate(-50%,0) scale(1)}
+#kette.gold{color:#ffe14a}
 body.zwei #tipp{top:max(22%,118px)}
 body.kampf #tipp{top:15%;font-size:clamp(18px,3vh,24px)}      /* Grummel bleibt frei */
 #tempo{display:none;position:absolute;left:50%;top:38px;transform:translateX(-50%);font:italic 800 30px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 2px 6px rgba(6,20,60,.8)}

@@ -39,6 +39,8 @@ Spaßprüfung von `studio9`: Ostfriesland 7,5, Düsseldorf 8, Atlantik 7,8, Lanz
 
 **studio15:** Düsseldorf: Hafenkran, der die Kinder über das Hafenbecken schwingt (neue Bilder); Skatepark mit weniger Bodensternen, mehr blauen Sternen. Ostfriesland: Zähler für den Hochweg, Kettenzahl im Inselflug. Atlantik: Bahnfahrt mit Springen und Ducken, Fahne davor, Endstation zählt auch im Sprung, Rauch höher. Lanzarote: freie Bühne für die Lavabrocken. Thailand: Der Elefant bremst über der nächsten Blüte. Korsika: Lotse bleibt beim Kind.
 
+**studio16:** Thailand: Lianenschwung über den Dschungelfluss statt der zwei Astschaukeln. Lanzarote: Das Landekissen rollt hin und her (ab Mittel). Atlantik: Die zweite Wolke auf der Bahn zwingt zum Ducken, die Bahn kehrt nach dem Neustart zur Fahne zurück. Skatepark: Sterne auf der Flugbahn und Trickpunkte nur nach eigenem Sprung (Nichtstun 84, gut gesprungen etwa 250). Feste Kettenanzeige oben in der Mitte, die längste blaue Kette zählt am Ende. Ostfriesland: leichterer Einstieg in den Hochweg.
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`

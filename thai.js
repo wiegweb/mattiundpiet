@@ -106,6 +106,47 @@ function ruesselStep(p, dt) {
   for (const e of G.act) { if (e.dead || e.x < x - 60 || e.x > x + weit) continue; if (e.type === 'lotus') { if (!e.auf) { e.auf = .001; Sound.play('pop'); addStars(p, 3); pop(e.x, e.y - 150, '+3', '#ffe14a', 40, 0, 'star'); burst(e.x, e.y - 60, 16, ['#ffd23e', '#ff9ccf', '#fff'], { k: 'star', v: 360 }); } } else if (GEGNER.includes(e.type) && Math.abs(e.y - 118 - y) < 200) kill(e, p); }
 }
 // Alle drei Blüten bespritzt: ein Steg aus Riesenblüten steigt aus dem Wasser und führt über den Spucker hinweg
+// Lianenschwung: von Liane zu Liane über den Dschungelfluss. Man greift von selbst zu und springt nach vorn ab, am weitesten Punkt gibt es Extrasterne.
+const LIANE = { r: 340, h: 540, D: 620, A: .85, w: 2.15 };
+Bau.prototype.lianen = function (n) {
+  const { h, r, D } = LIANE, k = [];
+  for (let i = 0; i < n; i++) { const dx = 130 + i * D; this.d('spalme', dx - 492, 0, { s: 1.406, fy: this.y + 126 }); k.push(this.ent('liane', dx, 0, { boden: this.y, nr: i, gross: 1, bw: 1500 }) && this.ents.at(-1)); if (i) this.arc(dx - D + 190, 330, D - 420, 60, 4); }
+  k.forEach((e, i) => { e.naechste = k[i + 1]; e.land = this.x + 130 + (n - 1) * D + 540; e.anzahl = n; });
+  return this.gap(130 + (n - 1) * D + 340);
+};
+E.liane = {
+  hand(e, a = e.a) { return [e.x0 + Math.sin(a) * LIANE.r, e.boden - LIANE.h + Math.cos(a) * LIANE.r]; },
+  u(e, dt) {
+    const { A, w } = LIANE; e.z = (e.z || 0) + dt; e.a ??= 0; const W = wachP(), an = W.filter(p => p.kran === e);
+    // Frei schwingt sie sacht; kommt jemand, pendelt sie ihm entgegen
+    if (!an.length) { const kommt = W.some(p => p.lflug?.zu === e || !e.nr && !p.kran && !p.lflug && p.x > e.x0 - 520 && p.x < e.x0 + 40); e.a = lerp(e.a, kommt ? -.5 : Math.sin(e.z * 1.3) * .14, 1 - Math.exp(-(kommt ? 6 : 2) * dt)); }
+    for (const p of G.P) {
+      if (p.bub || p.ko) { p.lflug = null; if (p.kran === e) p.kran = null; p.lk = 0; continue; }
+      const s = SIZE[p.who]; if (p.lflug?.von === e) {      // Flug zur nächsten Liane oder ans Ufer
+        const f = p.lflug; f.t += dt; const u = sat(f.t / f.T), z = f.zu ? E.liane.hand(f.zu) : 0, x1 = f.zu ? z[0] - 16 * s : e.land, y1 = f.zu ? z[1] + 146 * s : e.boden - 6; p.x = lerp(f.x, x1, u); p.y = lerp(f.y, y1, u) - 4 * f.h * u * (1 - u); p.gr = false; p.on = null; p.vx = 420; p.vy = -190; p.f = 1; p.pad.jp = 9; p.air = 0;
+        if (u >= 1) { p.lflug = null; p.rot = p.rv = 0; if (f.zu) E.liane.greif(f.zu, p); else { p.vy = 120; if (p.lk >= e.anzahl) { addStars(p, 10); pop(p.x, p.y - 220, 'Lianenkönig! +10', '#8ff0ff', 52); Sound.play('win'); burst(p.x, p.y - 80, 34, ['#ffe14a', '#fff', '#8bff9a'], { k: 'star', v: 440 }); } p.lk = 0; } }
+        continue;
+      }
+      const [hx, hy] = E.liane.hand(e); if (!p.kran && !p.lflug && p.x < e.x0 + 60 && (Math.abs(p.x + 16 - hx) < 95 && Math.abs(p.y - 146 * s - hy) < 170 || an.length && p.x > e.x0 - 170 && p.y > e.boden - 330) && !(p.lsperr > 0)) { if (!e.nr) p.lk = 0; E.liane.greif(e, p); }
+      if (e.nr === 0) p.lsperr = Math.max(0, (p.lsperr || 0) - dt);
+      if (p.kran !== e) continue;
+      p.lz += dt; const a = A * Math.sin(p.lz * w - .63), vor = Math.cos(p.lz * w - .63) > 0; e.a = a; const [X, Y] = E.liane.hand(e), k = sat(p.lz / .16), druck = p.pad.j && !p.kj; p.kj = p.pad.j;
+      p.x = lerp(p.lx, X - 16 * s - p.i * 26, k); p.y = lerp(p.ly, Y + 146 * s + p.i * 30, k); p.vx = p.vy = p.gvy = 0; p.gr = false; p.on = null; p.rot = p.rv = 0; p.f = 1; p.dj = p.tj = false; p.coy = 0; p.air = 0; p.tilt = 0; p.pad.jp = 9;
+      if (p.lz > 5 && !e.rat && a > .5) { e.rat = 1; pop(p.x, p.y - 210, 'Jetzt springen!', '#ffe14a', 40); }
+      const reif = a > .12 && (vor || a > .45);
+      if (druck && reif) {
+        const q = 1 - Math.abs(a - .72) / .3, gut = q > .45; p.kran = null; p.lflug = { von: e, zu: e.naechste, t: 0, T: gut ? .82 : .72, h: gut ? 150 : 90, x: p.x, y: p.y }; p.rv = gut ? TAU / .6 : 0; p.lk = gut ? (p.lk || 0) + 1 : 0; Sound.play('jump'); Sound.tone({ f: 392 * 2 ** ((p.lk || 0) * 2 / 12), t: .3, v: .08, type: 'triangle' });
+        if (gut) { addStars(p, 3); pop(p.x, p.y - 190, 'Weit geschwungen! +3', '#8bff9a', 38); burst(p.x, p.y - 80, 14, ['#8bff9a', '#fff', '#ffe14a'], { k: 'star', v: 320 }); }
+      } else if (druck) { if (stufe() > 1) { p.kran = null; p.lk = 0; p.lsperr = 1.2; p.vx = 160 * (vor ? 1 : -1); p.vy = -160; } else Sound.tone({ f: 200, t: .08, v: .05, type: 'square', lp: 600 }); }      // ab Schwer lässt zu frühes Springen los
+    }
+  },
+  greif(e, p) { p.kran = e; p.lz = 0; p.lx = p.x; p.ly = p.y; p.kj = p.pad.j; Sound.play('land'); if (!e.nr && !e.gruss) { e.gruss = 1; pop(e.x0, e.boden - 300, 'Festhalten und schwingen!', '#ffe14a', 38); } },
+  d(c, e, t) {
+    const { r, h } = LIANE; c.save(); c.translate(e.x0, e.boden - h); c.rotate(-(e.a || 0)); c.save(); c.beginPath(); c.rect(-14, -8, 28, r + 34); c.clip(); for (let y = r - 130; y > -165; y -= 158) put(c, 'tseil', 0, y); c.restore();
+    for (let y = 34, i = 0; y < r - 40; y += 46, i++) { const f = i & 1 ? -1 : 1; toon(c, [[pa(`M0 ${y} Q${20 * f} ${y - 20} ${40 * f} ${y + 4} Q${20 * f} ${y + 14} 0 ${y}Z`), i % 3 ? '#4fae4a' : '#86cf52']], 3); }
+    toon(c, [[el(0, r + 24, 12, 15), '#c98a3c']], 3.6); const da = G.P.find(p => p.kran === e); if (da && e.a > .44) glow(c, 0, r + 30, 130, '#8bff9a', .8); c.restore();
+  }
+};
 Bau.prototype.lotussteg = function (dx, von) {
   const q = [0, 1, 2, 3, 4].map(i => { const h = [96, 140, 190, 150, 100][i]; this.plat(dx + [0, 490, 970, 1410, 1850][i], -900, [300, 300, 310, 320, 330][i], 'unsichtbar'); const p = this.plats.at(-1); p.ziel = this.y - h; p.tief = p.y; return p; });
   return this.ent('lotussteg', dx + 1070, undefined, { q, von: this.x + von, bis: this.x + dx - 60, gross: 1, bw: 2800 });
@@ -115,7 +156,7 @@ E.lotussteg = {
     e.b ||= G.L.ents.filter(l => l.type === 'lotus' && l.x > e.von && l.x < e.bis); const n = e.b.filter(l => l.auf).length;
     if (n !== e.n) { if (n && n < e.b.length) { const l = e.b.findLast(l => l.auf); pop(l.x, l.y - 210, `${n}/${e.b.length} Blüten`, '#ffd0ea', 36); } if (n === e.b.length && !e.offen) { e.offen = 1; addStars(G.P[0], 5); pop(G.P[0].x + 160, G.P[0].y - 230, 'Blütenweg! +5', '#ffe14a', 44); Sound.play('win'); } e.n = n; }
     // In der Luft über der nächsten Blüte bremst der Elefant sanft: So trägt ein langer Sprung nicht über sie hinweg
-    if (e.offen) for (const r of G.P) if (!r.gr && !r.bub && !r.ko) { const q = e.q.find(q => !q.war && r.x > q.x + q.w * .3 && r.x < q.x + q.w + 40); if (q && r.y < q.y && r.vx > 0) r.vx = Math.min(r.vx, Math.max(70, (q.x + q.w * .6 - r.x) * 5)); }
+    if (e.offen) for (const r of G.P) if (!r.gr && !r.bub && !r.ko) { const q = e.q.find(q => !q.war && r.x > q.x + q.w * .3 && r.x < q.x + q.w + 40); if (q && r.y < q.y && r.vx > 0) r.vx = Math.min(r.vx, Math.max([110, 150, 230, 300][stufe()], (q.x + q.w * .6 - r.x) * 5)); }
     if (!e.offen) return; e.k = Math.min(2, (e.k || 0) + dt * 1.5);
     e.q.forEach((p, i) => {
       const k = ease(sat(e.k - i * .2)); p.y = k > .02 ? p.ziel + (1 - k) * 330 : p.tief;

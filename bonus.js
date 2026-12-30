@@ -281,25 +281,25 @@ function probefahrt(L) {
     L.probe = 1; let neu = 0; for (const e of L.ents) { const i = bei(e.x), w = W[i]; if (!w || Math.abs(w.x - e.x) > 60 || !w.luft) continue; if (e.type === 'turbo') { let j = i; while (j < W.length - 1 && W[j].luft) j++; const x = W[j].x + 110; if (x - e.x < 1500 && [-70, 0, 70].every(d => L.raw(x + d) < 1e8) && !L.ents.some(q => q !== e && ['turbo', 'looping', 'katapult'].includes(q.type) && Math.abs(q.x - x) < 260)) { e.x = e.x0 = x; e.y = e.y0 = L.raw(x); neu = 1; } } else if (e.type === 'ring' && zoneAt(e.x).mode !== 'kite') e.y = e.y0 = hoch(e.x) - 60; }
     if (neu) return probefahrt(L);
   }
-  for (const s of L.stars) if (s.hug) { const w = W[bei(s.x)]; if (Math.abs(w.x - s.x) < 40 && w.luft && L.ground(s.x, 0) - w.y > 24) Object.assign(s, { y: hoch(s.x) - 52, hug: 0, fl: 0, bahn: 1 }); }
+  for (const s of L.stars) if (s.hug) { const w = W[bei(s.x)]; if (Math.abs(w.x - s.x) < 40 && w.luft && L.ground(s.x, 0) - w.y > 24) Object.assign(s, { y: hoch(s.x) - (L.knapp ? 190 : 52), hug: 0, fl: 0, bahn: 1 }); }
   for (const b of L.bahnen) {
     let i = bei(b.x);
     while (i < W.length && !W[i].luft && W[i].x < b.x + 200) i++;
     if (i >= W.length) continue;
     let j = i;
     while (j < W.length - 1 && W[j].luft) j++;
-    const a = W[i].x + 70, z = W[j].x - 50, n = Math.min(b.n, Math.floor((z - a) / 76) + 1);
+    const a = W[i].x + 70, z = W[j].x - 50, blau = L.knapp, n = Math.min(blau ? 3 : b.n, Math.floor((z - a) / 76) + 1);
     for (let k = 0; k < n; k++) {
-      const x = lerp(a, z, n > 1 ? k / (n - 1) : .5), y = hoch(x) - 52;
+      const x = blau ? lerp(a, z, .3 + k * .2) : lerp(a, z, n > 1 ? k / (n - 1) : .5), y = hoch(x) - (blau ? 190 : 52);      // im Skatepark liegt die Spur über der Flugbahn: nur mit eigenem Sprung zu holen
       // Eine bereits auf die Flugbahn gerückte Bodenspur hat Vorrang.
       if (L.raw(x) - y < 58 || L.stars.some(s => Math.hypot(s.x - x, s.y - y) < 34)) continue;
-      L.stars.push({ x, y, bahn: 1 });
+      L.stars.push({ x, y, bahn: 1, ...blau && { hoch: 1 } });
     }
   }
 }
 // Beim Abheben gleiten die Sterne der Flugbahn sanft auf die Bahn, die man wirklich fliegt (schneller, gebremst oder mit Absprung)
 function flugsterne(p, dt) {
-  if (p.gr || p.on || p.loop || p.bub) { p.fs = 0; p.fy = p.y; return; } p.fs = (p.fs || 0) + dt; if (p.fs < .5 && G.nstars.some(s => s.bahn && s.x > p.x)) { let x = p.x, y = p.y, v = p.vy, T = 0; const S = G.nstars.filter(s => s.bahn && !s.got && s.x > x).sort((a, b) => a.x - b.x); while (T < 1.9 && S.length) { T += 1 / 60; v += (v < 0 && p.pad.j ? 1750 : 2300) / 60; x += p.vx / 60; y += v / 60; const g = G.L.ground(x, G.t); if (y > (g === Infinity ? p.fy + 40 : g) || (v > 0 && G.near.some(q => !q.gone && x > q.x && x < q.x + q.w && y >= oben(q, x) && y - v / 60 <= oben(q, x) + 4))) break; while (S.length && S[0].x <= x) { const s = S.shift(); if (G.bonus || Math.abs(s.y - y + 52) < 260) s.zy = y - 52; } } }
+  if (p.gr || p.on || p.loop || p.bub) { p.fs = 0; p.fy = p.y; return; } if (G.L.knapp && !p.selbst) return; p.fs = (p.fs || 0) + dt; if (p.fs < .5 && G.nstars.some(s => s.bahn && s.x > p.x)) { let x = p.x, y = p.y, v = p.vy, T = 0; const S = G.nstars.filter(s => s.bahn && !s.got && s.x > x).sort((a, b) => a.x - b.x); while (T < 1.9 && S.length) { T += 1 / 60; v += (v < 0 && p.pad.j ? 1750 : 2300) / 60; x += p.vx / 60; y += v / 60; const g = G.L.ground(x, G.t); if (y > (g === Infinity ? p.fy + 40 : g) || (v > 0 && G.near.some(q => !q.gone && x > q.x && x < q.x + q.w && y >= oben(q, x) && y - v / 60 <= oben(q, x) + 4))) break; while (S.length && S[0].x <= x) { const s = S.shift(); if (G.bonus || Math.abs(s.y - y + 52) < 260) s.zy = y - 52; } } }
   for (const s of G.nstars) if (s.zy !== undefined && !s.mag) s.y = lerp(s.y, s.zy, 1 - Math.exp(-11 * dt));
 }
 function sprungsterne(L) {
@@ -461,6 +461,7 @@ function bonusZiel() {
   d.bank += gut; b.s = Math.max(b.s, G.stars); b.v = Math.max(b.v, v); Save.put(); G.ende = [`${gut} Sterne dazu!`, `${neu ? 'Neuer Rekord · ' : ''}Höchsttempo ${v} km/h`];
   if (ringe.length) G.ende.push(G.L.jubel!=null ? 'Alle drei Sprungringe!  +30' : `${ringe.filter(r => r.done).length} von ${ringe.length} Sprungringen`);
   const z=G.L.fahrziele, ziel=z[0];
+  const kette = G.L.bm || 0; if (kette > 4) { const n = Math.min(30, kette); G.ende.splice(1, 0, `Längste Kette: ${kette}  +${n}`); d.bank += n; Save.put(); }
   if (ziel?.art==='tempo') G.ende.push('Messpunkt · '+(ziel.messung??0)+' / '+ziel.min+' km/h');
   if (ziel?.art==='feuer') G.ende.push(ziel.done?'Feuerstern!  +12':'Feuerstern verpasst');
   if (ziel?.art==='lotus') G.ende.push(z.filter(e=>e.done).length+' von 3 Lotusblüten');
