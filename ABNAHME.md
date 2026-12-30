@@ -1,4 +1,23 @@
-# Matti & Piet · Spieltest der Fassung `fahrt4`
+# Matti & Piet · Spaßtest der Fassung `studio4`
+
+Drei Prüfer ohne Vorwissen haben alle Orte, Menüs, das Spiel zu zweit und die Bonuslevel in Chromium im iPad-Querformat angesehen und mit simulierten Tasten gespielt. Noten vor den Nachbesserungen:
+
+| Bereich | Note | Danach geändert |
+|---|---|---|
+| Ostfriesland | 8 | Schafherde hält mit, Duck-Hinweis erscheint in Worten, wenn jemand festhängt |
+| Düsseldorf | 8,5 Altstadt, 6,5 Skatepark | Skatepark gekürzt, mehr Sterne |
+| Atlantikküste | 8 | Surfstrecke kürzer, Pickup hupt und blinkt, Kamera zeigt nach dem Halt den Boden |
+| Korsika | 7 | Lücken zwischen den Felsen sichtbar, Felsen reichen bis zum Grund, Bachstrecken kürzer |
+| Lanzarote | 7 | Gleitschirmflug mit echter Aufgabe, Wolken verdecken die Simse nicht mehr |
+| Thailand | 8 | Schluchten statt Wasserlöcher beim Elefantenritt, Strahl kommt aus der Rüsselspitze |
+| Gewitterburg | 8 | Grummel lädt sich sichtbar auf und lässt sich auf der Flucht einholen, Andenken im Finale |
+| Menüs | 8 | Gesperrter Ort auf der Karte führt zum nächsten offenen |
+| Zu zweit | 7 | Tasten in Spielerfarbe mit Namen, Ablaufring auch für ein einzelnes müdes Kind |
+| Inselflug (Bonus) | 4 | Drachen sinkt schneller, niedrigere Flugdecke, Sterne auch oben |
+
+Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
+
+## Früherer Spieltest · `fahrt4`
 
 ## Drei unterschiedliche Bonusaufgaben
 

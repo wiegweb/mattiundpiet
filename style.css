@@ -193,7 +193,7 @@ button:focus-visible,.tastatur button:focus{outline:4px solid var(--himmel);outl
 #tipp{position:absolute;left:50%;top:22%;transform:translate(-50%,-14px);opacity:0;transition:.35s cubic-bezier(.3,1.5,.5,1);width:max-content;max-width:min(88vw,640px);text-align:center;font-size:clamp(20px,3.6vh,28px)}
 #tipp.an{opacity:1;transform:translate(-50%,0)}
 body.zwei #tipp{top:max(22%,118px)}
-body.kampf #tipp{top:auto;bottom:31%;font-size:clamp(18px,3vh,24px)}      /* Grummel bleibt frei */
+body.kampf #tipp{top:15%;font-size:clamp(18px,3vh,24px)}      /* Grummel bleibt frei */
 #tempo{display:none;position:absolute;left:50%;top:38px;transform:translateX(-50%);font:italic 800 30px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 2px 6px rgba(6,20,60,.8)}
 body.bonus #tempo{display:block}body.bonus #dinge,body.bonus .leben svg{display:none}body.bonus .leben{padding-right:3px}body.bonus .leben canvas{margin-right:0}
 /* Touch-Tasten */
@@ -451,3 +451,8 @@ body.tauchen #leben{grid-auto-flow:column;top:6px;gap:4px}
   body.touch #hutliste:not(:has(.spez)) :is(.marke,.st,.tun){grid-area:4/2;font-size:clamp(20px,3.2vh,28px)}
   body.touch #hutliste:not(:has(.spez)) .marke{font-size:clamp(17px,2.6vh,22px);padding:3px 8px 4px 5px}
 }
+
+/* Zu zweit: Tastenrand in der Farbe des Pfeils über der Figur, dazu der Name */
+body.zwei .tb.p0{border-color:#ffd23e}body.zwei .tb.p1{border-color:#6cc4ff}
+.tbn{position:absolute;transform:translateX(-50%);font-size:17px;line-height:1;color:#fff;text-shadow:0 2px 3px rgba(8,12,40,.9),0 0 3px rgba(8,12,40,.9);pointer-events:none}.tbn.p0{color:#ffe27a}.tbn.p1{color:#a9dcff}
+body.bonus:not(.tauchen) .leben .spz{display:none}

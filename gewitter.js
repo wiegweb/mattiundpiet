@@ -1,12 +1,15 @@
 // ============ Gewitterburg: der Erinnerungssturm. Grummel flieht durch sechs Urlaubserinnerungen und staunt ============
 // Diese Bildbögen anderer Orte lädt die Burg zusätzlich.
 const STURMBILDER = ['ost', 'dus_2', 'atl_6', 'kor_st', 'lan_3', 'tha_3'];
+const ANDENKEN = [['leucht', 0, .24], ['haus', 9, .42], ['sch', 0, .85], ['kflach', 1, .6], ['casa', 0, .62], ['kopalme', 0, .5]];
 Object.assign(Bau.prototype, {
   erinnerung(farbe, ruf, breite = 1000) { (this.sturm ||= []).push({ x: this.x, farbe, ruf, breite, y: this.y }); return this; },
   findling(dx, h, v, s = 1) { // flacher Bachstein auf einer kleinen Wolke
     const X = this.x + dx, fy = this.y - h + 142 * s; this.deco.push({ n: 'kflach', x: X, v, s, f: 1, fy }, { n: platName('wolke', 200), x: X, v: 0, s: 1.25 * s, f: 1, fy: fy - 22 * s });
     this.plats.push({ x: X - 128 * s, w: 256 * s, y: this.y - h, kind: 'unsichtbar' }); return this;
   },
+  // Hinter der letzten Arena schweben die Urlaubsorte blass im Dunst. Jeder Treffer holt einen davon zurück.
+  andenken() { ANDENKEN.forEach(([n, v, s], i) => this.ent('andenken', 130 + i * 208, [250, 380, 300][i % 3], { i, n, v, s, bw: 260 })); return this; },
   erinnerungssturm() {
     const s = stufe(), weit = [0, 0, 20, 45][s];
     this.flat(260);
@@ -44,3 +47,15 @@ function sturmLicht(c, L) {
 function staunen(b, vorn) {
   for (const e of G.L.sturm || []) if (!e.weg && vorn > e.x - 40) { e.weg = 1; b.staunt = 1.5; b.still = e === G.L.sturm.at(-1); pop(b.x, b.y + 62, e.ruf, '#fff', 30, 1.6); Sound.tone({ f: 330, f2: 520, t: .4, v: .07, type: 'triangle' }); }
 }
+E.andenken = {
+  u(e, dt) {
+    const b = G.boss; if (!b?.finale) { e.an = 0; e.k = 0; return; }
+    if (!e.an && (b.max - b.hp) * ANDENKEN.length / b.max > e.i) { e.an = 1; burst(e.x, e.y - 50, 26, ['#ffe14a', '#fff', '#8ff0ff'], { k: 'star', v: 340 }); Sound.play('trick'); }
+    e.k = lerp(e.k || 0, e.an, 1 - Math.exp(-4 * dt));
+  },
+  d(c, e, t) {
+    const k = e.k || 0, y = e.y + Math.sin(t * 1.3 + e.i * 1.7) * 9; c.save(); c.globalAlpha *= .2 + .8 * k; if (k > .3) glow(c, e.x, y - 60, 150, '#ffe9a0', .55 * k);
+    put(c, platName('wolke', 200), e.x, y - 6, 0, 1.05); put(c, e.n, e.x, y + 4, e.v, e.s * (1 + .25 * Math.sin(k * Math.PI))); c.restore();
+  }
+};
+HINTEN.andenken = 1;

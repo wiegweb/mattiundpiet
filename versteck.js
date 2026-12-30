@@ -82,7 +82,7 @@ function versteckSchritt(dt) {
         if (l || r) { p.x = l ? a - 8 : b + 8; p.vx = 0; } else { p.y = y + 98; p.vy = 60; p.cut = false; p.sq = .14; Sound.play('land'); } break;
       }
     }
-    v.a = lerp(v.a, da ? 0 : 1, 1 - Math.exp(-(da ? 11 : 6) * dt)); if (da && !v.da) { v.da = 1; Sound.play('trick'); Sound.play('item'); const p = G.P.find(q => q.innen === v); pop(p.x, p.y - 150, 'Geheimversteck!', '#8ff0ff', 34); }
+    v.a = lerp(v.a, da ? 0 : 1, 1 - Math.exp(-(da ? 11 : 6) * dt)); if (da && !v.da) { v.da = 1; v.seit = G.t; Sound.play('trick'); Sound.play('item'); const p = G.P.find(q => q.innen === v); pop(p.x, p.y - 150, 'Geheimversteck!', '#8ff0ff', 42); }
     if(v.schacht) for(const p of G.P) {
       if(p.on===v.schacht && p.pad.d && p.x>v.x0+370 && p.x<v.x0+470) {
         p.gr=false; p.on=null; p.y+=10; p.vx=0; p.drop=.22;
@@ -213,9 +213,9 @@ function lichtProbe(e) {
         return true;
       }
     }
-    if (p.y<e.y+165 && Math.abs(p.x-e.x)<120 && !(v.erinnert>G.t)) {
+    if (p.y<e.y+165 && Math.abs(p.x-e.x)<120 && G.t-(v.seit||0)>2 && !(v.erinnert>G.t)) {
       v.erinnert=G.t+5;
-      pop(e.x,e.y-148,turm?'Auf die Lichtbretter!':'Fang die Glühwürmchen!','#fff2a1',27);
+      pop(e.x,e.y-148,turm?'Auf die Lichtbretter!':'Fang die Glühwürmchen!','#fff2a1',40);
     }
   }
   return false;

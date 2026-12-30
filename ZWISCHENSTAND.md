@@ -16,7 +16,7 @@ Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123
 - `python3 -B tests/kletterwege.py` prüft die drei zusätzlichen Wege auf Korsika mit beiden Kindern auf allen vier Stufen.
 - `python3 -B tests/physik.py` prüft stehende und bewegte Plattformen, späte Sprünge und das Durchfallen bei fünf Schrittweiten.
 - `python3 -B tests/grummel.py` prüft beide Kämpfe, den Phasenwechsel, Spielwechsel, Koop und die vier Schwierigkeitsstufen.
-- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `studio3`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
+- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `studio4`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
 
 ## Gemeinsame Spielwelt
 
@@ -66,6 +66,12 @@ Gemalte Comicbilder mit dunkelblauer Kontur (#191e3f), weicher Zellschattierung 
 - `atlantik.js`: Rettungsstation mit gelber Fahne, Pickup-Fahrt die Düne hinunter, Rettungseinsatz mit dem Jetski, Leuchtturm, Dünenrutsche.
 - `himmel.js`: Thailand endet nachts. Die große Laterne am Ufer trägt hinauf, dann geht es von Laterne zu Laterne über die Bucht (`bg/tha4_0.webp`, `fig/p_tha_nacht.webp`).
 - `gewitter.js`: Erinnerungssturm auf der Verfolgung in der Gewitterburg. `STURMBILDER` nennt die zusätzlich geladenen Bildbögen anderer Orte. Grummel greift ab dem zweiten Treffer in gemischter Folge an, ab Schwer kommt beim Magnet ein Blitz dazu.
+
+- `ostfriesland.js`: Schafherde, auf der man über die Gräben reitet, Klappbrücke mit Poller, Schleuse mit Floß.
+- `duesseldorf.js`: Wäscheleinen in der Altstadt (auf Leicht und Mittel bremst der Flug über der nächsten Leine), Radschläger, Riesenrad der Rheinkirmes, Halfpipes und Schienen-Superlinien.
+- `thai.js`: Auf dem Elefanten spritzt ↓ Wasser. Es vertreibt Gegner und öffnet Lotusblüten. Flaches Wasser trägt den Elefanten, gefährlich sind nur trockene Schluchten.
+- `gewitter.js`, `andenken`: Im Finale holt jeder Treffer einen Urlaubsort aus dem Dunst zurück. Auf der Flucht geht Grummel alle paar Sekunden die Puste aus, ein Sprung auf ihn gibt 5 Sterne.
+- Gleitschirm auf Lanzarote: Dauerndes Halten führt in Wolken, Nichtstun in die Felsnadeln.
 
 ## Weiterarbeit mit Claude
 

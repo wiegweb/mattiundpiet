@@ -188,17 +188,15 @@ const LEVELS = {
       b.frei.push([b.x - 480, b.x + 1300]); b.d('kwimpel', 72, 0, { dy: -190 }).riesenrad(690).row(560, 60, 5, 60).d('laterne', 1080).star(1060, 560).star(1140, 440).star(1210, 300).flat(1250).flugstart(-10);
       // Rheinuferpromenade: aufs Brett!
       b.mat = 'promenade'; b.zone({ mode: 'skate', bg: 'dus1', hot: 1, karte: 'skate' });
-      b.hug(100, 50, 8).slope(700, -190).flat(400).ent('cone', 300).arc(200, 60, 220, 80, 6).ent('cone', 860); if (s === 0 || s === 3) b.fahne(-160, 1);
-      b.flat(900).kick().flat(340).arc(-310, 124, 350, 63, 7);
+      b.hug(100, 60, 14).slope(700, -190).flat(400).ent('cone', 300).arc(200, 60, 220, 80, 6).ent('cone', 860); if (s === 0 || s === 3) b.fahne(-160, 1);
+      b.hug(60, 60, 18, 46).flat(900).kick().flat(340).arc(-310, 124, 350, 63, 7);
       b.plat(120, 74, 820, 'rail').row(150, 110, 15, 52).ent('barrier', 300).ent('cone', 480).ent('barrier', 680).flat(1160);
       b.kick(180, 80).gap(330).arc(-310, 138, 380, 72, 8).flat(500);
       b.tipp(140, 'ducken').hug(60, 40, 8).sperre(620).ent('cone', 1050).sperre(1450); if (s > 1) b.ent('barrier', 1250); b.flat(1750);
-      b.spuck(790).arc(1040, 80, 240, 90, 6).kick(180, 80).gap(300).arc(-285, 138, 385, 72, 7).flat(560);
       // Skatepark: zwei Halfpipes. Am Rand springen trägt bis zu den oberen Sternen, durchrollen geht immer
       for (let i = 0; i < 2; i++) b.hug(120, 50, 6, 130).mulde(820, 200).hochflug(-5).tief(14).row(120, 236 + i * 10, 3, 84).ent('ring', 372, 240).flat(560);
       if (s < 3) b.fahne(-60);
       { const l = s > 1 ? 80 : 0, q = b.plats.length; b.plat(60, 74, 580 - l, 'rail').plat(700, 150, 580 - l, 'rail').plat(1340, 226, 620, 'rail').row(80, 112, 11, 52).row(720, 188, 11, 52).row(1360, 264, 12, 52).item(1930, 330).ent('cone', 300).ent('barrier', 640).ent('cone', 980).ent('barrier', 1320).ent('cone', 1660); b.superlinie(b.plats.slice(q), 10).flat(2100); }
-      b.hug(60, 50, 8).ent('cone', 520).sperre(980); if (s > 1) b.ent('cone', 300); b.flat(1200);
       // Rheintreppe: Anlauf, Uprail auf die obere Linie, dann das große Stufenset mit Handlauf hinunter zum Fluss
       b.flat(160).slope(420, 90).flat(160); { const q = b.plats.length, l = s > 1 ? 60 : 0; b.uprail(120, 560, .26, 40).plat(760, 190, 520 - l, 'rail').row(150, 88, 9, 58, .26).row(790, 228, 8, 56).ent('barrier', 420).ent('cone', 820).ent('barrier', 1140).plat(1390, 222, 430, 'rail').row(1420, 260, 6, 60).ent('ring', 1945, 265); b.superlinie(b.plats.slice(q), 15).flat(2050); }
       b.hug(-300, 50, 3).treppe(10, 118, 40).hug(80, 50, 6).flat(420); b.kick(180, 90).flat(560).arc(-530, 145, 395, 80, 8);
@@ -208,8 +206,7 @@ const LEVELS = {
       // Die große Halfpipe am Hafen, danach die letzte Linie
       b.ent('ballon', 500, 300).hug(100, 50, 7, 130).flat(120).mulde(960, 235).hochflug(-5).tief(14).row(130, 260, 3, 90).ent('ring', 400, 262).flat(760).kick(190, 90).flat(420).arc(-395, 154, 445, 83, 10);
       { const q = b.plats.length; b.uprail(140, 460, .24, 40).plat(700, 200, 640, 'rail').row(170, 86, 7, 60, .24).row(730, 238, 10, 58).ent('barrier', 420).ent('barrier', 760).ent('cone', 1050).ent('ballon', 1440, 190); b.superlinie(b.plats.slice(q), 10).flat(1500); }
-      b.kick(190, 96).gap(380).arc(-350, 155, 450, 94, 10).flat(300);
-      b.zone({ mode: 'foot', bg: 'dus2', hot: 1 }); for (const [x, v] of [[60, 0], [480, 1], [1080, 0]]) b.d('baumgit', x, 0, { dy: 1 }).d('baum', x, v); b.d('laterne', 220).d('laterne', 860).row(60, 50, 6).goal(1350).flat(2100);
+      b.zone({ mode: 'foot', bg: 'dus2', hot: 1 }); for (const [x, v] of [[60, 0], [480, 1], [1080, 0]]) b.d('baumgit', x, 0, { dy: 1 }).d('baum', x, v); b.d('laterne', 220).d('laterne', 860).row(60, 50, 6).arc(440, 110, 760, 120, 17).goal(1350).flat(2100);
     }
   },
   atl: {
@@ -346,7 +343,7 @@ const LEVELS = {
       // Der Vulkan erwacht
       if (s === 0) b.fahne(-40);
       b.zone({ mode: 'foot', bg: 'lan1', hot: 1 }); b.ent('grollen', 60).d('lavastein', 260, 1).d('wallv', 420, 0).flat(560);
-      b.vulkan().kruste().flat(160).d('casa', 160, 0, { s: 1.45 }).d('kandel', 420, 0, { s: .7 }).sperre(760).ent('spuck', 1250).ent('geyser', 1050, undefined, { up: 950 }).arc(1090, 365, 380, 103, 7).flat(1450);
+      b.vulkan().kruste().flat(160).d('casa', 160, 0, { s: 1.45 }).d('kandel', 420, 0, { s: .7 }).sperre(760).ent('spuck', 1250).ent('geyser', 1050, undefined, { up: 950 }).arc(1090, 365, 380, 103, 7).flat(1620);
       b.gap(200, 'lava').arc(-215, 130, 230, 110, 5).ent('fire', -100, undefined, { up: 260, T: 2.4 }).flat(260).ent('cactus', -130);
       b.gap(620, 'lava').plat(-590, 20, 120, 'broesel').plat(-420, 60, 120, 'broesel').plat(-250, 40, 120, 'broesel').ent('fire', -340, undefined, { up: 300, T: 2.6, ph: .5 }).row(-560, 90, 2).row(-390, 130, 2).row(-220, 110, 2).flat(320).crate(-120).crate(-64);
       b.hug(0, 50, 6, 56).flat(260);
@@ -412,13 +409,13 @@ const LEVELS = {
       const flach = w => { b.sea(w, 13); b.mat = 'sand'; return b; };
       b.hug(100, 60, 12).d('kopalme', 260, 1).flat(500).slope(400, -50).hug(40, 60, 20, 56); b.ent('lotus', 300, undefined, { sea: 1 }).ent('felsen', 640, undefined, { sea: 1 }).arc(540, 80, 220, 90, 6).ent('ballon', 1040, 110); flach(1300);
       b.ent('buoy', 360, undefined, { sea: 1 }).ent('lotus', 560, undefined, { sea: 1 }).ent('felsen', 760, undefined, { sea: 1 }).arc(660, 80, 220, 90, 6).ent('buoy', 1180, undefined, { sea: 1 }).arc(1080, 80, 220, 90, 6); flach(1500);
-      b.kick(170, 60).gap(400).arc(-400, 130, 400, 90, 8).flat(420).d('kopalme', -300, 0).ent('felsen', 340, undefined, { sea: 1 }).spuck(860, undefined, { sea: 1 }).hug(60, 60, 3, 56).ent('lotus', 1120, undefined, { sea: 1 }).ent('ring', 1080, 170).ent('buoy', 1330, undefined, { sea: 1 }).arc(1230, 80, 220, 90, 6); flach(1500);
-      b.hug(80, 60, 13).bumps(900, 80, 2).ent('seeigel', 260).arc(160, 80, 220, 90, 6).ent('seeigel', 700).arc(600, 80, 220, 90, 6).d('kopalme', 510, 0).ent('kokos', 480, undefined, { h: 292 }).flat(940).kick(170, 60).gap(420).arc(-420, 140, 420, 100, 8).flat(360);
+      b.kick(170, 60).gap(400, 'void').arc(-400, 130, 400, 90, 8).flat(420).d('kopalme', -300, 0).ent('felsen', 340, undefined, { sea: 1 }).spuck(860, undefined, { sea: 1 }).hug(60, 60, 3, 56).ent('lotus', 1120, undefined, { sea: 1 }).ent('ring', 1080, 170).ent('buoy', 1330, undefined, { sea: 1 }).arc(1230, 80, 220, 90, 6); flach(1500);
+      b.hug(80, 60, 13).bumps(900, 80, 2).ent('seeigel', 260).arc(160, 80, 220, 90, 6).ent('seeigel', 700).arc(600, 80, 220, 90, 6).d('kopalme', 510, 0).ent('kokos', 480, undefined, { h: 292 }).flat(940).kick(170, 60).gap(420, 'void').arc(-420, 140, 420, 100, 8).flat(360);
       b.ent('felsen', 420, undefined, { sea: 1 }).ent('felsen', 1180, undefined, { sea: 1 }).ent('ring', 420, 180).ent('ring', 800, 180).plat(620, 150, 420, 'bambus').row(650, 200, 7, 52).item(830, 330).ent('buoy', 1560, undefined, { sea: 1 }).arc(1460, 80, 220, 90, 6); flach(2000);
-      b.flat(200).gap(300).flat(480).gap(320).flat(480).gap(340).arc(-1920, 90, 300, 90, 6).arc(-1140, 90, 320, 90, 6).arc(-340, 90, 340, 90, 6).flat(340);
-      b.neu(b => { b.hug(40, 60, 12, 56).ent('buoy', 520, undefined, { sea: 1 }).arc(420, 80, 220, 90, 6).ent('ring', 900, 180).ent('felsen', 1250, undefined, { sea: 1 }).arc(1150, 80, 220, 90, 6).ent('ballon', 1640, 110); flach(2000); b.kick(170, 60).gap(400).arc(-400, 130, 400, 90, 8).flat(420).ent('seeigel', 260); });
+      b.flat(200).gap(300, 'void').flat(480).gap(320, 'void').flat(480).gap(340, 'void').arc(-1920, 90, 300, 90, 6).arc(-1140, 90, 320, 90, 6).arc(-340, 90, 340, 90, 6).flat(340);
+      b.neu(b => { b.hug(40, 60, 12, 56).ent('buoy', 520, undefined, { sea: 1 }).arc(420, 80, 220, 90, 6).ent('ring', 900, 180).ent('felsen', 1250, undefined, { sea: 1 }).arc(1150, 80, 220, 90, 6).ent('ballon', 1640, 110); flach(2000); b.kick(170, 60).gap(400, 'void').arc(-400, 130, 400, 90, 8).flat(420).ent('seeigel', 260); });
       b.hug(40, 60, 24, 56).ent('lotus', 700, undefined, { sea: 1 }).ent('lotus', 1080, undefined, { sea: 1 }).ent('felsen', 480, undefined, { sea: 1 }).ent('buoy', 900, undefined, { sea: 1 }).spuck(1500, undefined, { sea: 1, erst: 1 }).ent('ballon', 1220, 110).ent('hover', 1900, 230); flach(2100);
-      b.ent('seeigel', 120).flat(420).kick(190, 80).gap(430).arc(-430, 160, 430, 120, 9).flat(420);
+      b.ent('seeigel', 120).flat(420).kick(190, 80).gap(430, 'void').arc(-430, 160, 430, 120, 9).flat(420);
       // zum Schluss wird es Nacht: über die Himmelslaternen zum Kristall (himmel.js)
       b.d('kopalme', 130, 1).d('liege', 420, 1).row(60, 50, 8).flat(620).laternenfest();
     }
@@ -431,7 +428,7 @@ const LEVELS = {
       b.tipp(-240, 'blitz').ent('bolt', 160, undefined, { T: 2.6 }).ent('bolt', 380, undefined, { T: 2.6, ph: .5 }).row(80, 50, 7, 60).flat(600);
       b.gap(900, 'void').plat(-860, 20, 150, 'wolke').plat(-650, 90, 130, 'puff', { T: 3 }).plat(-450, 150, 130, 'puff', { T: 3, ph: .5 }).plat(-250, 90, 150, 'wolke').row(-830, 70, 3).row(-625, 140, 2).row(-425, 200, 2).row(-220, 140, 3).flat(320).item(-1090, 380).plat(-1160, 330, 140, 'wolke');
       b.ent('geyser', 150, undefined, { v: 2, up: 1050 }).plat(215, 430, 150, 'wolke').item(290, 530).riesenwolke(800, 350).ent('bolt', 440, undefined, { T: 2.2 }).ent('bolt', 600, undefined, { T: 2.2, ph: .33 }).ent('bolt', 960, undefined, { T: 2.2, ph: .66 }).flat(980);
-      b.tipp(20, 'ducken').sperre(420).tipp(620, 'spuck').spuck(1060).ent('bolt', 740, undefined, { T: 2.6 }).flat(1250);
+      b.tipp(20, 'ducken').sperre(420).tipp(620, 'spuck').spuck(1060).ent('bolt', 740, undefined, { T: 2.6 }).flat(1450);
       b.gap(170, 'void').arc(-180, 110, 190, 60, 5).ent('knuff', 390).sperre(655).spuck(980, undefined, { erst: 1 }).flat(1150);
       b.arc(360, 70, 460, 90, 8).flat(1250);
       // Die erste Arena öffnet sich nach der Flucht zum Wolkenparcours.
@@ -445,7 +442,7 @@ const LEVELS = {
       b.plat(270,317,200,'wolke').fundkiste(368,317).row(-160, 50, 4).ent('wirbel', 360, 185, { r: 75 }).item(760, 260).ent('markise', 640, 60, { v: 2, cloud: 1 }).flat(900);
       b.gap(170, 'void').arc(-180, 110, 190, 60, 5).flat(200);
       b.zone({ mode: 'boss', bg: 'boss1', hot: 1 });
-      b.bossX = b.x;
+      b.bossX = b.x; b.andenken();
       b.flat(1300); b.goalX = 1e9; b.flat(900);
     }
   }

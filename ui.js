@@ -258,6 +258,7 @@ const UI = {
       for (let i = 0; i < n; i++) {
         const x = i * feld + 22, rechts = (i + 1) * feld - 22 - b * 1.12;
         add(i, 'l', x + b, y, b);
+        if (n > 1) { const s = document.createElement('div'); s.className = 'tbn p' + i; s.textContent = hero(i) === 'piet' ? 'Piet' : 'Matti'; s.style.cssText = `left:${x + 2 * b + 6}px;top:${y + b + 4}px`; T.append(s); }
         add(i, 'r', x + 3 * b + 12, y, b);
         add(i, 'd', rechts - 1.5 * b, unten - .98 * b, .84 * b);
         add(i, 's', rechts - 2.95 * b, unten - 2.19 * b, .94 * b, hero(i));

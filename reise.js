@@ -78,7 +78,7 @@ Object.assign(UI, {
     const cv = $('o-b'); Promise.all([this.reiseDa, loadPosts([id])]).then(() => { if (this.ziel === id && this.cur === 'karte') this.scene(cv, id); }).catch(() => { });
   },
   los(id) {
-    if (!this.open(id)) { Sound.play('hurt'); const s = $('o-zu'); s.classList.remove('wackelt'); void s.offsetWidth; s.classList.add('wackelt'); return; }
+    if (!this.open(id)) { Sound.play('hurt'); const s = $('o-zu'); s.classList.remove('wackelt'); void s.offsetWidth; s.classList.add('wackelt'); const da = ORDER.findLast(o => this.open(o)); clearTimeout(this.fahrt); this.fahrt = setTimeout(() => this.cur === 'karte' && this.waehle(da), 420); return; }
     if ($('karte').classList.contains('ab')) return; clearTimeout(this.fahrt); Sound.play('ui'); $('karte').classList.add('ab');
     const [x, y, w] = REISE[id]; let weg = 0; const ab = () => { if (weg++ || this.cur !== 'karte') return; this.load(id); }; this.fliege({ x, y: y - w * .4, z: this.blick.z * 2.1 }, 620, ab); setTimeout(ab, 900);
   }

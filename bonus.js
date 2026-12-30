@@ -47,6 +47,8 @@ const BONUS = {
       insel('Spiekeroog', 1200, 100, w => { ringe(0, 300, 200, 300); b.d('baum', 300, 1).d('baum', 480, 0).d('ghaus', 720, 1).d('baum', 960, 2); });
       ringe(200, 300, 300, 300, 300, 300); b.d('seal', 500).d('seal', 900).d('seal', 960).row(330, 300, 3, 60).row(760, 300, 3, 60).row(1190, 300, 3, 60); watt(1400); see(900);
       insel('Wangerooge', 700, 90, w => { ringe(-200, 420, 300); b.d('sf', 260, 1).arc(200, 200, 420, 90, 6); });
+      // auch ganz oben gibt es etwas zu holen
+      for (let x = 1500; x < b.x - 1200; x += 2500) for (let i = 0; i < 4; i++) b.stars.push({ x: x + i * 62, hug: 690 + 18 * Math.sin(i * 1.05) });
       b.mat = 'sand'; b.zone({ mode: 'foot', bg: 'ost2', hot: 1 }); b.goal(90).d('leucht', 760, 0, { s: .60 }).d('ghaus', 1050, 0).flat(1500);
     }
   },

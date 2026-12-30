@@ -34,7 +34,7 @@ Object.assign(Bau.prototype, {
   // Oben anlaufen, abheben und über den Spiegelstrand segeln. Alle Höhen über dem Strand.
   famaraflug() {
     const s = stufe(), P = this.y; this.frei = [...(this.frei || []), [this.x - 100, this.x + 900 + FLUGWEITE]]; this.mat = 'famara'; this.ent('wolkband', 120, -70, { gross: 1, bw: 1000, s: .95, f: -1 }).d('windsack', 130).row(110, 56, 3, 60).ent('startschirm', 455).row(520, 56, 5, 62).flat(440);
-    this.zone({ mode: 'kite', bg: 'lan4', hot: 1, schirm: 1, oben: P - 330 }); this.flat(360); const Z = this.zones[this.zones.length - 1]; this.mat = 'spiegel'; this.step(-FAMARA); Z.land = this.x + FLUGWEITE; Z.strand = this.y;
+    this.zone({ mode: 'kite', bg: 'lan4', hot: 1, schirm: 1, oben: P - 235 }); this.flat(360); const Z = this.zones[this.zones.length - 1]; this.mat = 'spiegel'; this.step(-FAMARA); Z.land = this.x + FLUGWEITE; Z.strand = this.y;
     const T = s > 2 ? { T: 3.4 } : {}, auf = (x, ph = 0, h = 880) => { this.ent('aufwind', x, 0, { hoch: h, gross: 1, bw: 340, ...T, ph }); for (let i = 0; i < 4; i++) this.star(x + (i & 1 ? 26 : -26), 210 + i * 150); }, k = [.72, 1, 1.05, 1.1][s];
     // Sturzflug zum Strand, knapp über die Spiegelung, mit dem Schwung in den ersten Aufwind
     [[90, 800], [190, 700], [290, 575], [390, 440], [490, 310], [590, 200], [700, 130]].forEach(q => this.star(...q)); this.row(790, 96, 3, 62); auf(1050);
@@ -42,10 +42,12 @@ Object.assign(Bau.prototype, {
     [[1180, 860], [1280, 935], [1390, 975], [1510, 985], [1630, 960]].forEach(q => this.star(...q)); this.ent('ring', 1760, 900).ent('nadel', 1560, 0, { v: 0, s: .9 * k }).row(1860, 92, 4, 66);
     this.ent('nadel', 2370, 0, { v: 1, s: 1.05 * k }).arc(2170, 330, 420, 110, 5); auf(2790, .35, 960);
     // Eidechse ganz oben: im Aufwind weiter Springen halten
-    [[2920, 940], [3020, 1010]].forEach(q => this.star(...q)); this.item(3150, 1050); [[3290, 980], [3400, 880], [3500, 760]].forEach(q => this.star(...q)); this.ent('ring', 3620, 610).ent('wolkband', 3150, 830, { gross: 1, bw: 1000, s: .8 });
+    [[2920, 940], [3020, 1010]].forEach(q => this.star(...q)); this.item(3150, 1030); [[3290, 980], [3400, 880], [3500, 760]].forEach(q => this.star(...q)); this.ent('ring', 3620, 610).ent('wolkband', 3150, 830, { gross: 1, bw: 1000, s: .8 });
     this.ent('nadel', 3480, 0, { v: 0, s: 1 * k }); if (s > 0) this.ent('nadel', 3990, 0, { v: 1, s: 1.25 * k }); this.row(3700, 110, 3, 62); if (s > 0) auf(3790, .7, 700);
     [[4120, 640], [4260, 700], [4400, 700], [4540, 640]].forEach(q => this.star(...q)); this.row(4300, 96, 4, 64); if (s > 1) this.ent('nadel', 4640, 0, { v: 0, s: .8 });
     [[4790, 500], [4900, 420], [5010, 340], [5120, 270], [5230, 205], [5340, 155], [5450, 118], [5550, 100]].forEach(q => this.star(...q));
+    // Wolken in der Flughöhe: drüber hinweg, darunter durch oder von oben anspringen
+    for (const [ab, x, h, a] of [[0, 2080, 1060, 30], [1, 3780, 1050, 30], [0, 1500, 720, 40], [1, 2300, 620, 70], [2, 2560, 860, 60], [0, 3300, 640, 80], [1, 4000, 860, 70], [0, 4420, 500, 70], [2, 4720, 700, 60], [3, 5000, 560, 50]]) if (s >= ab) this.ent('hover', x, h, { amp: a });
     this.flat(FLUGWEITE).zone({ mode: 'foot', bg: 'lan4', hot: 1 }); return this;
   },
   // Lavabrücke: Basaltplatten, die hinter den Dromedaren in die Glut brechen. H: Höhen über dem Ufer
@@ -79,7 +81,7 @@ const Lanzarote = {
     special(p, dt); if (p.dash > 0) { p.dash -= dt; want = 900; p.vx = lerp(p.vx, 900, 1 - Math.exp(-12 * dt)); if (Math.random() < .5) p.ghost = 1; } p.boost = Math.max(0, (p.boost || 0) - dt); if (p.boost > 0) want += 200;
     const auf = pad.j && p.dash <= 0, ab = pad.d && !auf; if (ab) want += 240; p.vx = lerp(p.vx, want, 1 - Math.exp(-(p.vx > want ? .9 : 2.6) * dt)); const schwung = Math.max(0, p.vx - basis - 110);
     if (pad.jp < .1) { pad.jp = 9; p.vy = Math.min(p.vy, -120); Sound.tone({ f: 300, f2: 460, t: .2, v: .05, type: 'sine' }); }
-    p.vy = lerp(p.vy, p.dash > 0 ? 0 : auf ? -300 - schwung * 1.2 : ab ? 600 : 105, 1 - Math.exp(-(auf ? 4.4 : ab ? 4.6 : 2) * dt)); p.x += p.vx * dt; p.y += p.vy * dt; p.f = 1; p.on = null;
+    p.vy = lerp(p.vy, p.dash > 0 ? 0 : auf ? -270 - schwung * 1.2 : ab ? 600 : 150, 1 - Math.exp(-(auf ? 4.4 : ab ? 4.6 : 2) * dt)); p.x += p.vx * dt; p.y += p.vy * dt; p.f = 1; p.on = null;
     const q = G.P.find(r => r !== p && r.mode === 'kite' && !r.bub && !r.ko), h = q ? p.y - q.y : 0; if (Math.abs(h) > 240) p.y -= Math.sign(h) * (Math.abs(h) - 240) * 3 * dt;      // zu zweit bleiben beide im Bild
     const gy = L.ground(p.x, G.t), top = Math.min(this.decke(z, p.x), gy - 130); if (p.y < top + 90 && p.vy < 0) p.vy *= Math.exp(-9 * dt * (1 - sat((p.y - top) / 90))); if (p.y < top) p.y = p.y < top - 40 ? lerp(p.y, top, 1 - Math.exp(-4 * dt)) : top;
     if (p.y > gy - 2) { p.y = gy - 2; p.vy = -250; p.kuss = (p.kuss || 0) + 1; Sound.play('splash'); platsch(p.x, p.y, 'gischt', .8); burst(p.x, p.y, 7, ['#fff', '#cfe4f6'], { up: 190, v: 130, g: 800, k: 'spray' }); }
@@ -103,7 +105,7 @@ const Lanzarote = {
   vorn(c, t) { for (const e of G.act) if (e.type === 'wolkband') bandBild(c, e, t); else if (e.type === 'passat') windBild(c, e, t); }
 };
 function bandBild(c, e, t) { // Wolkenband vor der Wand; rund um die Figuren wird es durchsichtig
-  const nah = Math.min(...G.P.map(p => Math.hypot((p.x - e.x) / 520, (p.y - 50 - e.y) / 170))); e.a = lerp(e.a ?? .94, nah < 1 ? .42 : .94, .08); c.save(); c.globalAlpha *= e.a; put(c, 'wband', e.x + Math.sin(t * .22 + e.x0) * 46, e.y + Math.sin(t * .5 + e.x0) * 6, 0, e.s, e.f || 1); c.restore();
+  const nah = Math.min(...G.P.map(p => Math.hypot((p.x - e.x) / 700, (p.y - 50 - e.y) / 330))); e.a = lerp(e.a ?? .94, nah < 1 ? .28 : .94, .12); c.save(); c.globalAlpha *= e.a; put(c, 'wband', e.x + Math.sin(t * .22 + e.x0) * 46, e.y + Math.sin(t * .5 + e.x0) * 6, 0, e.s, e.f || 1); c.restore();
 }
 function windBild(c, e, t) { // helle Windstreifen und fliegender Sand
   const k = e.k || 0; if (k < .03) return; c.lineCap = 'round'; for (let i = 0; i < 20; i++) { const l = 90 + hash(i + 5) * 170, W = VW + 400, x = G.cam.x + VW + 200 - ((t * (900 + hash(i) * 500) + hash(i + 40) * W) % W), y = e.y - 24 - hash(i + 77) * 330 + Math.sin(t * 3 + i) * 7; if (x < e.x0 - e.w / 2 - 100 || x > e.x0 + e.w / 2 + 100) continue; c.strokeStyle = i % 3 ? `rgba(255,255,255,${.62 * k})` : `rgba(255,224,160,${.8 * k})`; c.lineWidth = 2.5 + hash(i + 9) * 3; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + l * .5, y - 9, x + l, y + 3); c.stroke(); }
@@ -150,7 +152,7 @@ Object.assign(E, {
   aufwind: { // Thermik an den Rippen; auf Superschwer setzt sie im Takt aus
     u(e, dt) {
       const u = e.T ? ((G.t / e.T + e.ph) % 1 + 1) % 1 : 0; e.k = lerp(e.k ?? 1, u < .62 ? 1 : 0, 1 - Math.exp(-5 * dt)); if (e.k < .35) return;
-      for (const p of G.P) if (!p.bub && !p.ko && p.mode === 'kite' && Math.abs(p.x - e.x) < 165 && p.y > e.y - e.hoch - 60) { p.vy = lerp(p.vy, p.pad.d ? -60 : p.pad.j ? -760 : -560, 1 - Math.exp(-7 * dt)); if (!(p.wt > G.t)) Sound.hiss({ f: 500, f2: 1900, t: .5, v: .2 }); p.wt = G.t + .5; }
+      for (const p of G.P) if (!p.bub && !p.ko && p.mode === 'kite' && Math.abs(p.x - e.x) < 165 && p.y > e.y - e.hoch - 60) { p.vy = lerp(p.vy, p.pad.d ? -60 : p.pad.j ? -760 : [-420, -150, -60, -30][stufe()], 1 - Math.exp(-7 * dt)); if (!(p.wt > G.t)) Sound.hiss({ f: 500, f2: 1900, t: .5, v: .2 }); p.wt = G.t + .5; }
       if (Math.random() < dt * 26) part({ x: e.x + rand(-140, 140), y: e.y - rand(0, e.hoch * .8), vy: rand(-460, -260), l: .8, r: rand(4, 9), c: pick(['#fff', '#ffe9c0']), k: 'puff' });
     },
     d(c, e, t) { const k = e.k ?? 1; for (let i = 0; i < 5; i++) { const u = (t * .42 + i / 5) % 1, a = Math.min(1, Math.sin(u * Math.PI) * 1.5) * (.12 + .7 * k); c.save(); c.globalAlpha *= a; c.translate(e.x + (i % 3 - 1) * 62, e.y + 30 - u * (e.hoch - 160)); c.scale((Math.floor(t * 7 + i) & 1 ? -1 : 1) * 1.15, 1.1); put(c, 'boee', 0, 0); c.restore(); } }
