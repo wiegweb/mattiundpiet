@@ -92,7 +92,7 @@ const GROSS = {
 
 // Speicherfahnen je Level: viele (leicht), mittlere (mittel und schwer), wenige (superschwer) (feste Stellen: eben, ohne Gegner und Loch daneben)
 const FAHNEN = {
-  ost: [[9510, 16140, 20720], [9510, 16140], [16140]], dus: [[12150, 16060, 22255], [12150, 22255], [16060]], atl: [[14940, 23180, 29940], [14940, 29940], [23180]],
+  ost: [[9510, 16140, 20720], [9510, 16140], [16140]], dus: [[12150, 16060, 22255], [12150, 22255], [16060]], atl: [[12250, 22380, 29140], [12250, 29140], [22380]],
   lan: [[9420, 13350, 24190], [13350, 24190], [18610]], tha: [[12830, 23605, 40430], [23605, 40430], [23605]], boss: [[4180, 6300, 9740], [6300, 9740], [9740]]
 };
 
@@ -202,7 +202,7 @@ const LEVELS = {
       b.zone({ x: 1580, mode: 'foot', bg: 'atl3' });
       b.ent('parasol', 130, undefined, { v: 0 }).plat(280, 300, 190, 'holz').row(300, 350, 4).ent('parasol', 560, undefined, { v: 1 }).arc(520, 260, 90, 120, 5).ent('knuff', 400).ent('wisp', 700).flat(860).item(-150, 520).plat(-230, 470, 160, 'wolke');
       b.turm(230).row(130, 200, 2, 200).row(182, 385, 3).crate(228, 293).bunker(560, 'piet', { grau: 1, dose: -134 }).d('ganiv', 470, 0).ent('wisp', 1080).flat(1400);
-      b.ent('sbrett', 300, undefined, { v: 0 }).arc(210, 80, 180, 80, 5).camp(620, 1).row(550, 182, 4, 46).ent('iglu', 880, undefined, { v: 0 }).arc(840, 240, 80, 110, 4).camp(1140, 0).row(1070, 182, 4, 46).ent('sbrett', 1430, undefined, { v: 1 }).arc(1330, 90, 200, 80, 5).ent('iglu', 1720, undefined, { v: 1 }).d('kiefer', 1860, 1).flat(1900);
+      b.ent('sbrett', 300, undefined, { v: 0 }).arc(210, 80, 180, 80, 5).camp(620, 1).row(550, 182, 4, 46).ent('iglu', 880, undefined, { v: 0 }).arc(840, 240, 80, 110, 4).camp(1140, 0).row(1070, 182, 4, 46).ent('sbrett', 1430, undefined, { v: 1 }).arc(1330, 90, 200, 80, 5).ent('iglu', 1720, undefined, { v: 1 }).d('pinie', 1860, 1, { s: .78 }).flat(1900);
       b.neu(b => {
         b.pinienwald();
         // Oberhalb der Zelte über eine Hängebrücke aus beweglichen Brettern und Seilen.
@@ -221,9 +221,11 @@ const LEVELS = {
       b.neu(b => { b.ent('paar', 520, 0).d('ganiv', 60, 1).fahne(725, 1).row(200, 60, 5).flat(1200); });
       b.zone({ mode: 'foot', bg: 'atl1' });
       b.gap(190).arc(-210, 100, 220, 70, 6).flat(300);
-      b.d('ganiv', -146, 0).d('kiefer', 340, 1).d('bush', -38, 0, { s: .74 }).hug(20, 50, 14).slope(760, 210).turm(210, { wache: 1 }).row(150, 345, 3).d('kiefer', 372, 2).flat(520);
-      b.plat(120, 150, 150, 'ast').plat(350, 270, 150, 'ast').row(365, 320, 3).plat(580, 390, 150, 'ast').item(655, 480).arc(740, 380, 300, 40, 7).d('kiefer', 200, 1).d('ganiv', 330, 1).d('kiefer', 430, 2, { s: 1.3 }).d('ganiv', 560, 0).d('kiefer', 660, 3, { s: 1.4 }).d('bush', 860).ent('flitz', 500, 200).ent('knuff', 780).flat(1050);
-      b.gap(160, 'void').flat(230).gap(160, 'void').arc(-560, 100, 570, 70, 10);
+      b.d('ganiv', -146, 0).d('pinie', 150, 2, { s: .82 }).d('bush', -38, 0, { s: .74 }).hug(20, 50, 14).slope(760, 210).turm(210, { wache: 1 }).row(150, 345, 3).d('pinie', 420, 0, { s: .8 }).flat(520);
+      b.plat(120, 150, 150, 'ast').plat(350, 270, 150, 'ast').row(365, 320, 3).plat(580, 390, 150, 'ast').star(655, 452).arc(740, 380, 300, 40, 7).d('pinie', 200, 1, { s: .84 }).d('ganiv', 330, 1).d('pinie', 430, 2, { s: .92 }).d('ganiv', 560, 0).d('pinie', 660, 0, { s: 1.04 }).d('bush', 860).ent('flitz', 500, 200).ent('knuff', 780).flat(1050);
+      // Ab Schwer statt der Insel zwei Wolken im Wechsel: abwarten, dann ohne Pause hinüber
+      if (stufe() > 1) b.gap(550, 'void').plat(-430, 26, 120, 'puff', { T: 3.4 }).plat(-240, 26, 120, 'puff', { T: 3.4, ph: .8 }); else b.gap(160, 'void').flat(230).gap(160, 'void');
+      b.arc(-560, 100, 570, 70, 10);
       // Über die obere Etage geht es weiter. Nur wer durch den Schacht ins Untergeschoss
       // steigt, findet dort die Geheimklappe. Die Dose steht vor dem Eingang.
       b.d('ganiv', 108, 1).flat(150);
@@ -231,13 +233,16 @@ const LEVELS = {
       b.step(-191).bunker(-175, 'doppel', { grau: 1, dose: -116 })
         .row(135,445,5,58).keller().step(191).flat(180);
       // Dünenklippe mit Aufzug
-      b.neu(b => { b.d('ganiv', 60, 1).d('kiefer', 170, 0).klippe(['wolke', 160]); });
-      b.tipp(20, 'ducken').d('kiefer', 80, 0).sperre(470).d('ganiv', 640, 0).tipp(700, 'spuck').spuck(1230).plat(833, 208, 190, 'holz').fundkiste(950,208).d('kiefer', 1330, 2).sperre(1540).flat(1720);
-      b.hug(20, 50, 16).slope(860, 250).turm(200, { wache: 1 }).row(140, 345, 3).d('sign', 380).flat(460);                      // Gipfel der Düne
-      b.hug(30, 50, 24, 56).slope(1400, -290).flat(200);
-      b.step(-190).bunker(0, 'hang', { grau: 1, dose: -145, gruss: 'Im Haifischbauch!' }).row(130, 242, 4).crate(235).row(470, 52, 8, 42).ent('wisp', 740).crate(870).ent('knuff', 1190).step(190).flat(90).step(-190).flat(1310);          // oben hinein, unten hinaus
-      b.gap(190).arc(-210, 100, 220, 70, 6).flat(270).gap(190).arc(-200, 100, 210, 70, 6).d('ganiv', 120, 1).ent('hover', 330, 242, { amp: 30 }).sperre(520).turm(960).spuck(1040, 151).row(890, 345, 3).ent('knuff', 1200).flat(1350);
-      b.d('kiefer', 60, 2).d('ganiv', 220, 1).plat(380,132,190).crate(436,132).fundkiste(492,132).ent('sbrett', 760, undefined, { v: 2 }).arc(680, 90, 170, 80, 5).ent('knuff', 960).plat(1150,132,190).row(1180, 182, 4, 46).ent('sbrett', 1480, undefined, { v: 0 }).flat(1600);
+      b.neu(b => { b.d('ganiv', 60, 1).klippe(['wolke', 160]); });
+      // Weiß-roter Leuchtturm mit Wärterhaus zwischen Pinien; daneben die Fahne
+      b.kletterturm(0).fundkiste(346, 198).ent('wisp', 790).d('ganiv', 1330, 1).flat(1720);
+      b.hug(20, 50, 16).slope(860, 320).turm(200, { wache: 1 }).row(140, 345, 3).d('rschild', 380).flat(460);                      // Gipfel der Düne
+      b.hug(60, 44, 20, 60).rutsche(1240, 360).arc(10, 150, 520, 170, 7).flat(200);
+      b.step(-190).bunker(0, 'hang', { grau: 1, dose: -290, gruss: 'Im Haifischbauch!' }).row(130, 242, 4).crate(235).row(470, 52, 8, 42).ent('wisp', 740).crate(870).ent('knuff', 1190).step(190).flat(90).step(-190).flat(1310);          // oben hinein, unten hinaus
+      b.gap(190).arc(-210, 100, 220, 70, 6).flat(270).gap(190).arc(-200, 100, 210, 70, 6).tipp(60, 'ducken').tipp(700, 'spuck').d('ganiv', 120, 1).ent('hover', 330, 242, { amp: 30 }).sperre(520).turm(960).spuck(1040, 151).row(890, 345, 3).ent('knuff', 1200).flat(1350);
+      b.d('ganiv', 60, 1).ent('sbrett', 200, undefined, { v: 2 }).arc(120, 90, 170, 80, 5).plat(350,132,190).crate(406,132).fundkiste(462,132).ent('knuff', 660);
+      if (stufe() > 1) b.ent('hover', 930, 150, { amp: 20 });
+      b.flat(800);
       b.ent('parasol', 150, undefined, { v: 2 }).arc(110, 280, 90, 120, 5).bunker(360, 'salut', { grau: 1, dose: 553 }).d('sign', 1120).d('ganiv', 1050, 1).flat(1200);
       b.hug(80, 50, 12).flat(420).slope(200, -30);
       b.sternAbstand = 260;
@@ -258,9 +263,15 @@ const LEVELS = {
       b.sandsteg(40, 1700).hug(60, 60, 26, 60).ent('wisp', 700, undefined).slope(1700, 390);
       // Dachkante 252 über der Bildbasis, Bild 3 im Sand. Die Sohlen enden 2,5 über dem Fußpunkt.
       const station = .82, dach = 252 * station - 3 - 2.5;
-      b.d('rstation', 420, 0, { s: station }).d('pickup', 770)
-        .plat(316, dach, 226, 'unsichtbar').row(342, dach + 66, 4, 52)
-        .plat(704, 178, 115, 'unsichtbar').star(755,240).ent('knuff', 1250).flat(1400).sandsteg(0, 1660).hug(40, 60, 25, 60).ent('flitz', 900, 200).slope(1700, -400);
+      // Rettungsstation: unter der gelben Fahne warten die Retter. Eine Wolke hat ihren Turm besetzt und rollt Rettungsringe herunter.
+      b.ent('strandfahne', 170, undefined, { s: 1.12 }).ent('retter', 400, undefined, { wer: 'retter', rolle: 'basis' })
+        .d('rstation', 810, 0, { s: station }).plat(706, dach, 226, 'unsichtbar').row(732, dach + 66, 4, 52)
+        .ent('retter', 1130, undefined, { wer: 'retterin', rolle: 'basis' }).turm(1470, { wache: 1 }).row(1410, 355, 3).plat(1630, 116, 120, 'holz', { fest: 1 });
+      b.flat(2250).sandsteg(0, 1660);
+      // Der Pickup fährt die Kinder auf dem Dach die Düne hinunter bis an den Badestrand
+      b.jeep(-290, 1880).hug(-230, 300, 3, 170).ent('wisp', 520).ent('wisp', 1240).slope(1700, -400);
+      for (const u of [[], [-900], [-1080, -600], [-1280, -850, -420]][stufe()]) b.dachgegner(u);
+      for (const [u, h] of [[-1500, 300], [-1290, 430], [-1080, 440], [-900, 430], [-640, 300], [-420, 430], [-230, 300]]) b.star(u, h + b.y - b.H[Math.round((b.x + u) / ST)]);
       // Vom niedrigen Windzelt aus reicht ein Sprung und dann Rechts halten.
       b.star(-45, 62);
       const daecher = [['smuschel'], ['sch', 0], ['sch', 2], ['ssegel'], ['sch', 3], ['smuschel'],
@@ -276,28 +287,29 @@ const LEVELS = {
       b.ent('chichi', 1795).ent('wisp', 745).ent('knuff', 3195);
       b.ent('sbrett', 2495, undefined, { v: 1 }).arc(2405, 100, 180, 80, 5);
       b.ent('sbrett', 3545, undefined, { v: 0 }).arc(3455, 100, 180, 80, 5);
+      // Rot-gelbe Fahnen am bewachten Badestrand, die gelbe am Jetski: draußen brauchen drei Leute Hilfe
+      b.ent('strandfahne', 640, undefined, { rot: 1 }).ent('strandfahne', 2760, undefined, { rot: 1 })
+        .ent('retter', 4440, undefined, { wer: 'retterin', rolle: 'strand' }).ent('strandfahne', 4570, undefined, { s: .86 });
       b.flat(4600).slope(300, -40).flat(100);
       // mit dem roten Jetski über die hohe Dünung: das Wasser selbst ist die Welle
       b.sternAbstand = 260;
       b.zone({ mode: 'surf', jet: 1, bg: 'atl2', hot: 1 }).ent('jetstart', 0);
-      const w = (...x) => {
-        x.forEach((q, i) => {
-          b.arc(q - 330, 130, 500, 140, 7);
-          if (i % 2) b.ent('buoy', q, undefined, { sea: 1 });
-        });
-        return b;
-      };
-      w(1050).hug(120, 60, 8, 56).sea(1700, 110);
-      w(420, 1250).ent('ring', 880, 260).sea(2000, 150);
-      w(350, 1150, 1910).ent('ballon', 700, 260).sea(2300, 165);
-      w(500, 1350).ent('ring', 820, 330).sea(2100, 140);
-      // Kurze ruhige Bucht mit Speicherboje, dann eine zweite Wellenfolge mit höheren Kämmen bis zum Strand.
-      b.hug(100, 58, 12, 65).fahne(910,1).hug(1100, 64, 15, 65).ent('ring', 1630, 100).sea(2200, 45);
-      w(520, 1580).ent('ring', 440, 265).ent('ballon', 1980, 275).sea(2250, 165);
-      b.hug(90, 60, 9, 60).arc(780, 130, 840, 240, 11).ent('ring', 1200, 365).ent('ring', 1830, 200).sea(2200, 185);
-      w(390, 1330).hug(1650, 60, 8, 52).sea(2100, 105);
+      // Drei Badende treiben im Wasser. Wer sie berührt, nimmt sie mit. Verpasste winken später noch einmal.
+      const w = (...x) => { for (const q of x) b.arc(q - 330, 130, 500, 140, 7); return b; }, sg = stufe(), boje = (ab, ...x) => { if (sg >= ab) for (const q of x) b.ent('buoy', q, undefined, { sea: 1 }); return b; };
+      w(1050).hug(120, 60, 8, 56).badender(1500, 0, { nochmal: 3450 }).sea(1700, 110);
+      w(420, 1250); boje(0, 1250).ent('ring', 880, 260).sea(2000, 150);
+      // zwischen den Bojen landen und gleich wieder abspringen
+      w(500); boje(1, 480); boje(2, 1530).badender(1140, 1, { nochmal: 3950 }).ent('ballon', 2020, 260).sea(2300, 165);
+      // Kurze ruhige Bucht mit Speicherboje
+      b.hug(100, 58, 12, 65).fahne(700,1).hug(900, 64, 8, 65).ent('ring', 1300, 100).sea(2200, 45);
+      w(520, 1580); boje(0, 1580); boje(3, 700).ent('ring', 440, 265).ent('ballon', 2000, 275).sea(2250, 165);
+      // das Einhorn auf der Fontäne: vorher über die Boje, dann vom Wal hochtragen lassen
+      b.hug(90, 60, 7, 60); boje(1, 640).ent('whale', 1340, undefined, { sea: 1 }).badender(1340, 2, { wal: 1, nochmal: 3650 }).arc(1420, 420, 480, 120, 9); boje(2, 2130).sea(2400, 110);
+      b.hug(90, 60, 7, 60).arc(780, 130, 840, 240, 11).ent('ring', 1880, 200); boje(2, 780).sea(2300, 150);
       b.sternAbstand = 170;
-      b.mat = 'sand'; b.zone({ mode: 'foot', bg: 'atl2', hot: 1 }); b.slope(300, 40).d('ganiv', 260, 0).stranddach(520, 'sch', 1).row(60, 50, 6).goal(1350).flat(2100);
+      b.mat = 'sand'; b.zone({ mode: 'foot', bg: 'atl2', hot: 1 }); b.slope(300, 40)
+        .ent('strandfahne', -40, undefined, { rot: 1 }).ent('ankunft', 110).ent('retter', 440, undefined, { wer: 'retter', rolle: 'ankunft', f: -1 }).ent('retter', 530, undefined, { wer: 'retterin', rolle: 'ankunft', f: -1 }).flat(600);
+      b.d('ganiv', 260, 0).stranddach(520, 'sch', 1).row(60, 50, 6).goal(1350).flat(2100);
     }
   },
   lan: {
