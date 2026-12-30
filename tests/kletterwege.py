@@ -36,9 +36,10 @@ for (const stufe of [0,1,2,3]) for (const who of ['matti','piet']) for (const we
   Save.d.grade[who]=stufe;
   startLevel('kor');G.st='play';G.skip=G.paused=true;UI.hudInit();UI.hud();
   const L=G.L,p=G.P[0], k=L.kor, tor=L.ents.find(e=>e.type==='spalte');
-  const simse=L.plats.filter(q=>weg===0?q.steg:q.x>k.granit && (q.x>tor.x)===(weg===2));
-  const erste=simse[0], letzte=simse.at(-1), luecke=L.gaps.filter(g=>g.x1<erste.x).at(-1);
-  const x=luecke.x0-145;
+  const simse=L.plats.filter(q=>weg===0?q.steg:q.x>k.granit && (q.x>k.grat)===(weg===2));
+  const erste=simse[0], letzte=simse.at(-1), luecke=L.gaps.filter(g=>weg===2?g.x0<erste.x:g.x1<erste.x).at(-1);
+  // Ab Superschwer sind die Felsen schmal: nie in der Lücke davor beginnen.
+  const x=Math.max(luecke.x0-145,...L.gaps.filter(g=>g.x1<luecke.x0).map(g=>g.x1+15));
   // Nur den Einstieg setzen. Alle Sprünge und Landungen folgen aus der Eingabe.
   Object.assign(p,{x,y:L.raw(x),gr:true,inv:0});
   G.zone=zoneAt(x); camSnap();
@@ -49,7 +50,7 @@ for (const stufe of [0,1,2,3]) for (const who of ['matti','piet']) for (const we
     if(q && q!==vorher)log.push([j,Math.round(p.x)]);
     vorher=q;
     if(p.gr && p.x>=(q?q.x+q.w-d:weg===0?luecke.x1+65:luecke.x0-d)){
-      sprung=i; doppelt=!q || naechste && naechste.x-q.x-q.w>225;
+      sprung=i; doppelt=!q || naechste && naechste.x-q.x-q.w>185;
       p.pad.jp=0;
     }
     if(i-sprung===41 && doppelt && !p.gr)p.pad.jp=0;
