@@ -170,5 +170,5 @@ HINTEN.paar = HINTEN.chichi = HINTEN.stranddach = HINTEN.jetstart = 1;
 // Jetski statt Surfbrett (Zone mit jet: 1)
 function jetBild(c, o, h) {
   c.rotate((o.tilt || 0) * .9); if (o.an === 'salto') { c.translate(0, -60); c.rotate(o.rot); c.translate(0, 60); } const v = (o.cvy || 0) * 900, n = o.lu ? v < -120 ? 1 : v > 160 ? 2 : 0 : 0, bat = Save.d.hat[o.who] === 'batman';
-  if (o.gr) put(c, 'jspray', -74, 14, Math.floor(o.t * 9) % 3, .8); put(c, 'jetski', 4, 14, n, 1.05); drawHero(c, o.who, { ...h, an: o.an === 'hurt' ? 'hurt' : 'ride', tilt: 0, rot: 0, x: -12 - (bat ? 10 : 0), y: -40 + (bat ? 27 : 0), sx: 1, sy: 1 });
+  if (o.gr) put(c, 'jspray', -74, 14, Math.floor(o.t * 9) % 3, .8); put(c, 'jetski', 4, 14, n, 1.05); mitfahrer(c, o); drawHero(c, o.who, { ...h, an: o.an === 'hurt' ? 'hurt' : 'ride', tilt: 0, rot: 0, x: -12 - (bat ? 10 : 0), y: -40 + (bat ? 27 : 0), sx: 1, sy: 1 });
 }

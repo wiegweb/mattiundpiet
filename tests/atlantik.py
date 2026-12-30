@@ -91,17 +91,34 @@ assert ev("""()=>{
 }""")
 
 for who in ('matti', 'piet'):
-    # Vom Pickup mit einem einzigen Sprung auf das Dach der Wache.
+    # Vom Boden mit Doppelsprung auf das Dach der Rettungsstation.
     assert ev("""who=>{
-      const p=atlStart(who,'none',L=>L.deco.find(d=>d.n==='pickup').x-44);
-      const wagen=G.L.plats.find(q=>q.x<=p.x && q.x+q.w>p.x && q.y===p.y-178);
-      p.on=wagen; p.y=wagen.y; p.pad.l=1; atlJump(p);
-      for(let i=0;i<130;i++) { atlTick(p); if(p.gr && p.on!==wagen) break; }
-      const haus=G.L.deco.find(d=>d.n==='rstation');
+      const p=atlStart(who,'none',L=>L.deco.find(d=>d.n==='rstation').x-60);
+      const haus=G.L.deco.find(d=>d.n==='rstation'); atlJump(p); let zwei=false;
+      for(let i=0;i<260;i++) { if(!zwei && p.vy>-60 && !p.gr) { p.pad.j=0; atlTick(p); atlJump(p); zwei=true; } atlTick(p); if(p.gr && i>5) break; }
       // Die Oberkante des Streifendachs liegt im Bild 252 Einheiten über der Basis.
       const dach=haus.y-252*haus.s;
-      return !!p.on && p.on!==wagen && Math.abs(haus.x-p.x)<146*haus.s && Math.abs(p.y-dach)<=4;
+      return !!p.on && Math.abs(haus.x-p.x)<146*haus.s && Math.abs(p.y-dach)<=4;
     }""",who),who
+    # Der Pickup fährt mit dem Kind auf dem Dach die Düne hinunter, auch ein Sprung unterwegs landet wieder darauf.
+    fahrt = ev("""who=>{
+      Save.d.grade={matti:0,piet:0};
+      const p=atlStart(who,'none',L=>L.ents.find(e=>e.type==='jeep').x-70), e=G.L.ents.find(e=>e.type==='jeep');
+      Object.assign(p,{on:e.q,y:e.q.y,gr:true}); let sprung=0,unten=0;
+      for(let i=0;i<1500 && !e.fertig;i++) {
+        if(i===260||i===430){atlJump(p);sprung++;} if(p.vy>0)p.pad.j=0; atlTick(p);
+        if(i>60 && G.L.raw(p.x)-p.y<120) unten++;
+      }
+      render(0); return [!!e.fertig, sprung, unten, p.on===e.q, Math.round(e.x-e.x0)];
+    }""",who)
+    assert fahrt[:4]==[True,2,0,True] and 1840<fahrt[4]<=1880,(who,fahrt)
+    # Leuchtturm: jede Stufe ist mit einem Sprung erreichbar, von der Galerie führen die Kronen hinunter.
+    assert ev("""()=>{
+      const T=G.L.ents.find(e=>e.type==='leuchtturm2'), h=[0,...LEUCHT.sims.map(q=>q[1]),LEUCHT.galerie];
+      return h.every((v,i)=>!i||v-h[i-1]<=125) && G.L.plats.filter(q=>q.sims).length===5 &&
+        LEUCHT.wipfel.every((q,i,a)=>q[1]<(i?a[i-1][1]:LEUCHT.galerie)) &&
+        G.L.items.some(e=>e.x===T.x && e.y<T.y-LEUCHT.galerie);
+    }""")
     # Ohne Dose geht es oben weiter. Mit der Dose draußen gelangt man durch die Luke.
     bunker = ev("""who=>{
       let p=atlStart(who,'none',L=>L.verst[0].x0-85),v=G.L.verst[0];
@@ -209,7 +226,21 @@ for width, height in ((390, 844), (1024, 690)):
               G.check?.x > jet, p.hp, Math.round(fahrt/120)];
         }""", [who, hat])
         print(width, who, hat, ride)
-        assert ride[:5] == [12, True, 16850, True, True] and ride[5] > 0
+        assert ride[:5] == [12, True, 15150, True, True] and ride[5] > 0
+
+# Rettungseinsatz: Wer daran vorbeifährt, bekommt eine zweite Chance; drei Gerettete jubeln am Strand.
+rettung = ev("""()=>{
+  const p=atlStart('matti','none',L=>L.zones.find(q=>q.jet).x+60), B=G.L.ents.filter(e=>e.type==='badender');
+  p.mode='surf'; const orte=B.map(b=>b.x0), zweite=B.map(b=>b.nochmal);
+  p.x=B[0].x+700; for(let i=0;i<3;i++) atlTick(p); const weiter=B[0].x===zweite[0] && !B[0].auf;
+  for(const b of B) { for(let i=0;i<4&&!b.auf;i++){ G.L.ents.forEach(e=>{if(e.type==='buoy')e.dead=1}); Object.assign(p,{x:b.x-8,vy:0,gr:false,mode:'surf'}); p.y=G.L.ground(b.x,G.t)-(b.wal?190:20); atlTick(p); } }
+  const n=G.L.gerettet?.n, sitze=Object.values(G.L.gerettet.sitz).map(q=>q.length).sort().join(); render(0);
+  const a=G.L.ents.find(e=>e.type==='ankunft'), vor=G.stars; Object.assign(p,{x:a.x-150,y:G.L.raw(a.x-150),mode:'foot',vx:0,vy:0,gr:true}); G.zone=zoneAt(p.x); camSnap();
+  p.pad.r=1; for(let i=0;i<420;i++) atlTick(p); render(0);
+  return [weiter,n,sitze,!!G.L.gerettet.voll,G.stars-vor];
+}""")
+print('Rettung', rettung)
+assert rettung[:4] == [True, 3, '1,2', True] and 20 <= rettung[4] <= 26, rettung
 
 assert not errors, errors
 print('Atlantik, Zapfi und Extras OK')

@@ -62,6 +62,11 @@ Gemalte Comicbilder mit dunkelblauer Kontur (#191e3f), weicher Zellschattierung 
 - Grummels Finale: Doppelwelle ab Schwer sofort, später von beiden Seiten, vor dem letzten Treffer drei Blitze (nicht auf Leicht).
 - `lanzarote.js` enthält Passatwind, Kraterdeckel, Basaltbrücken, den Aufstieg durch die Famara und den Gleitschirmflug als Finale.
 
+## Höhepunkte je Ort
+- `atlantik.js`: Rettungsstation mit gelber Fahne, Pickup-Fahrt die Düne hinunter, Rettungseinsatz mit dem Jetski, Leuchtturm, Dünenrutsche.
+- `himmel.js`: Thailand endet nachts. Die große Laterne am Ufer trägt hinauf, dann geht es von Laterne zu Laterne über die Bucht (`bg/tha4_0.webp`, `fig/p_tha_nacht.webp`).
+- `gewitter.js`: Erinnerungssturm auf der Verfolgung in der Gewitterburg. `STURMBILDER` nennt die zusätzlich geladenen Bildbögen anderer Orte. Grummel greift ab dem zweiten Treffer in gemischter Folge an, ab Schwer kommt beim Magnet ein Blitz dazu.
+
 ## Weiterarbeit mit Claude
 
 Stand `fahrt4`. Der [Spieltest](ABNAHME.md) enthält Messwerte für die Tempomessung, den Feuerstern und die Lotusblüten. In `bonus.js` setzt der Streckenbau die drei Arten von `fahrziel`. Jede Aufgabe lässt sich einmal pro Fahrt gemeinsam erfüllen. Beim Ändern der Strecke die Höhe des Feuersterns von der tatsächlichen Basis des zweiten Geysirs aus messen. Auf einem echten iPad im Querformat prüfen, ob Kinder die Pfeile, den Salto und den Sinkflug ohne Erklärung verstehen. Die bisherigen Versuche liefen in Chromium mit simulierten Eingaben.
