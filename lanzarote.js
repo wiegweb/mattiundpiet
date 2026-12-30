@@ -80,6 +80,7 @@ const Lanzarote = {
     const auf = pad.j && p.dash <= 0, ab = pad.d && !auf; if (ab) want += 240; p.vx = lerp(p.vx, want, 1 - Math.exp(-(p.vx > want ? .9 : 2.6) * dt)); const schwung = Math.max(0, p.vx - basis - 110);
     if (pad.jp < .1) { pad.jp = 9; p.vy = Math.min(p.vy, -120); Sound.tone({ f: 300, f2: 460, t: .2, v: .05, type: 'sine' }); }
     p.vy = lerp(p.vy, p.dash > 0 ? 0 : auf ? -300 - schwung * 1.2 : ab ? 600 : 105, 1 - Math.exp(-(auf ? 4.4 : ab ? 4.6 : 2) * dt)); p.x += p.vx * dt; p.y += p.vy * dt; p.f = 1; p.on = null;
+    const q = G.P.find(r => r !== p && r.mode === 'kite' && !r.bub && !r.ko), h = q ? p.y - q.y : 0; if (Math.abs(h) > 240) p.y -= Math.sign(h) * (Math.abs(h) - 240) * 3 * dt;      // zu zweit bleiben beide im Bild
     const gy = L.ground(p.x, G.t), top = Math.min(this.decke(z, p.x), gy - 130); if (p.y < top + 90 && p.vy < 0) p.vy *= Math.exp(-9 * dt * (1 - sat((p.y - top) / 90))); if (p.y < top) p.y = p.y < top - 40 ? lerp(p.y, top, 1 - Math.exp(-4 * dt)) : top;
     if (p.y > gy - 2) { p.y = gy - 2; p.vy = -250; p.kuss = (p.kuss || 0) + 1; Sound.play('splash'); platsch(p.x, p.y, 'gischt', .8); burst(p.x, p.y, 7, ['#fff', '#cfe4f6'], { up: 190, v: 130, g: 800, k: 'spray' }); }
     if (gy - p.y < 60 && Math.random() < dt * 30) part({ x: p.x - 20, y: gy - 3, vx: -120, vy: rand(-170, -60), g: 800, l: .4, r: rand(3, 6), c: '#e6f3ff', k: 'spray' });

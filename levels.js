@@ -333,7 +333,7 @@ const LEVELS = {
       // Zweitens: über Basaltbrücken, die hinter einem in die Glut brechen
       b.lavabruecke([0, 24, 0]).flat(560).hug(-480, 60, 8, 54).lavabruecke([10, 46, 82, 30], { feuer: 1 }).flat(420).hug(-340, 60, 6, 54);
       // Drittens: Geysire schleudern hinauf auf die Felsbahn, unten geht es durch Kakteen und Glut
-      b.dampf(260).arc(330, 190, 560, 170, 9).flat(900).plat(-40, 230, 420, 'bruecke', { fest: 1 }).plat(520, 270, 420, 'bruecke', { fest: 1 }).plat(1080, 230, 420, 'bruecke', { fest: 1 }).row(0, 292, 6, 62).ent('ring', 450, 400).row(560, 332, 6, 62).item(1290, 380).row(1110, 292, 3, 50); mehr('lavastein', 330); mehr('cactus', 860); b.ent('lavastein', 1250).flat(1700);
+      b.dampf(260).arc(330, 190, 560, 170, 9).flat(900).plat(260, 230, 420, 'bruecke', { fest: 1 }).plat(820, 270, 420, 'bruecke', { fest: 1 }).plat(1380, 230, 420, 'bruecke', { fest: 1 }).row(300, 292, 6, 62).ent('ring', 750, 400).row(860, 332, 6, 62).item(1590, 335).row(1410, 292, 3, 50); mehr('lavastein', 330); mehr('cactus', 860); b.ent('lavastein', 1250).flat(1880);
       b.hug(-200, 60, 6, 54).flat(300).dampf(-160).gap(520, 'lava').arc(-560, 260, 560, 200, 10).flat(520).hug(-360, 60, 6, 54);
       b.ent('bombs', 0, undefined, { w: 1300, fast: 1 }).hug(0, 60, 24, 56).bumps(1400, -140, 2).kick(190, 80).gap(360, 'lava').ent('fire', -180, undefined, { up: 300, T: 2 }).arc(-360, 160, 360, 110, 9); b.mat = 'sand'; b.flat(300);
       // Rettung nach oben: durch die Wand der Famara über die Wolken, dann mit dem Gleitschirm hinunter zum Strand
