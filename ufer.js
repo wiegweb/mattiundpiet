@@ -7,6 +7,7 @@ const Ufer = (() => {
     pflaster: ['#e6d6bc','#a99583','#766359','#433843'], grau: ['#fff0ce','#d3ac94','#887181','#463956'],
     bogen: ['#fff','#e4d8ff','#b5a4ea','#8f7dd0']
   };
+  farben.famara = ['#ffd98a','#e0913a','#a85a38','#6b3a35']; farben.spiegel = ['#f3d9b4','#c79a78','#8a6a78','#5d4a6b'];
   farben.promenade = farben.pflaster;
 
   // Die rechte Textur liegt im Überlappungsbereich auf einer eigenen Ebene.

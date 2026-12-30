@@ -26,7 +26,7 @@ function chunk(L, k) {
   }
   if (!runs.length) { q = { cv: null, runs: [] }; chunks.set(k, q); return q; }
   // geglättete Höhe: Bezug für die dunkler werdenden Erdschichten
-  const sm = []; for (let x = x0 - 200; x <= x0 + CW + 200; x += 40) { let s = 0, n = 0; for (let d = -260; d <= 260; d += 40) { const h = L.S[clamp(Math.round((x + d) / ST), 0, L.H.length - 1)]; if (h === h) { s += h; n++; } } sm.push(x, n ? s / n : (sm[sm.length - 1] ?? mx)); mx = Math.max(mx, sm[sm.length - 1] - 60); }
+  const sm = []; for (let x = x0 - 200; x <= x0 + CW + 200; x += 40) { let s = 0, n = 0; const h0 = L.S[clamp(Math.round(x / ST), 0, L.H.length - 1)]; for (let d = -260; d <= 260; d += 40) { const h = L.S[clamp(Math.round((x + d) / ST), 0, L.H.length - 1)]; if (h === h && !(Math.abs(h - h0) > 600)) { s += h; n++; } } sm.push(x, n ? s / n : (sm[sm.length - 1] ?? mx)); mx = Math.max(mx, sm[sm.length - 1] - 60); }
   // Die Wolkentextur muss im gemeinsamen Hochformat bis unter die Arena reichen.
   const tiefe = runs.some(r=>r.m==='cloud') ? 1570 : 470;
   const top = mn - 80, bot = Math.max(mx + 60, ...sm.filter((_, i) => i & 1)) + tiefe, cv = mk((CW + 2) * RS, (bot - top) * RS), c = cv.getContext('2d'); c.scale(RS, RS); c.translate(-(x0 - 1), -top);
@@ -61,9 +61,10 @@ function ground(c, m, P, T, a, bot, x0, wid, gy, sm, ohneHafer = false) {
   // Kontur (seitlich nur an echten Kanten, nicht wo bloß der Belag wechselt), Textur, dunkler werdende Schichten
   if (m === 'cloud') { c.save(); c.translate(0, 34); c.fillStyle = pattern(c, m); c.fill(P); c.restore(); wolken(c, a, x0, wid, gy, each); return; }
   c.strokeStyle = INK; c.lineWidth = 5; c.lineJoin = 'round'; c.stroke(T); c.fillStyle = M.deep; c.fill(P); c.fillStyle = pattern(c, m); c.fill(P); c.save(); c.clip(P);
-  for (const [d, al] of [[64, .20], [128, .22], [196, .26], [264, .36]]) { c.beginPath(); c.moveTo(sm[0], bot + 50); for (let i = 0; i < sm.length; i += 2) c.lineTo(sm[i], sm[i + 1] + d + Math.sin(sm[i] * .013 + d) * 11 + Math.sin(sm[i] * .031 + d * 2) * 6); c.lineTo(sm[sm.length-2], bot + 50); c.closePath(); c.fillStyle = `rgba(${M.sh},${al})`; c.fill(); }
-  for (const [d, al] of [[300, .3], [340, .45], [380, .6], [420, 1]]) { c.beginPath(); c.moveTo(sm[0], bot + 50); for (let i = 0; i < sm.length; i += 2) c.lineTo(sm[i], sm[i + 1] + d + Math.sin(sm[i] * .011 + d) * 9); c.lineTo(sm[sm.length-2], bot + 50); c.closePath(); c.fillStyle = al < 1 ? `rgba(${hex(M.deep)},${al})` : M.deep; c.fill(); }
-  if (m === 'grass') {
+  if (!M.wand) for (const [d, al] of [[64, .20], [128, .22], [196, .26], [264, .36]]) { c.beginPath(); c.moveTo(sm[0], bot + 50); for (let i = 0; i < sm.length; i += 2) c.lineTo(sm[i], sm[i + 1] + d + Math.sin(sm[i] * .013 + d) * 11 + Math.sin(sm[i] * .031 + d * 2) * 6); c.lineTo(sm[sm.length-2], bot + 50); c.closePath(); c.fillStyle = `rgba(${M.sh},${al})`; c.fill(); }
+  if (!M.wand) for (const [d, al] of [[300, .3], [340, .45], [380, .6], [420, 1]]) { c.beginPath(); c.moveTo(sm[0], bot + 50); for (let i = 0; i < sm.length; i += 2) c.lineTo(sm[i], sm[i + 1] + d + Math.sin(sm[i] * .011 + d) * 9); c.lineTo(sm[sm.length-2], bot + 50); c.closePath(); c.fillStyle = al < 1 ? `rgba(${hex(M.deep)},${al})` : M.deep; c.fill(); }
+  if (M.mal) M.mal(S, each, c, P);
+  else if (m === 'grass') {
     S('rgba(20,8,4,.34)', 78); S('rgba(20,8,4,.3)', 56); const B = GRAS.map(() => new Path2D()); each(5, (x, y, h, h2, j) => halm(B[j & 1], x, y + 6, -(18 + h * 20), 4.5, (h2 - .5) * 12)); S(GRAS[1], 30); c.fillStyle = GRAS[0]; c.fill(B[0]); c.fillStyle = GRAS[1]; c.fill(B[1]);
     each(4, (x, y, h, h2, j) => halm(B[2 + (j & 1)], x + 1, y + 2, -(9 + h * 13), 3.4, (h2 - .5) * 9)); S(GRAS[2], 15); c.fillStyle = GRAS[2]; c.fill(B[2]); c.fillStyle = GRAS[3]; c.fill(B[3]); S(GRAS[4], 8); S(GRAS[5], 3, 1.5);
   } else if (m === 'mud') {
@@ -154,6 +155,7 @@ function rays(c, x, y, R, t, a) { // langsam drehender Strahlenkranz für Schät
 const topC = {}; function topCol(th) { if (!topC[th]) { const q = mk(1, 1).getContext('2d'); q.drawImage(IMG['b_' + th], 0, 0, IMG['b_' + th].width, 3, 0, 0, 1, 1); const d = q.getImageData(0, 0, 1, 1).data; topC[th] = `rgb(${d[0]},${d[1]},${d[2]})`; } return topC[th]; }
 const KRATER = { x: 1245, y: 424 };   // Krater im Lava-Panorama: Abstand von links, Höhe über der Bodenlinie
 function drawBG(c, th, VW, VH, GY, cx, u, dy, t, a) { // u: Fortschritt 0..1 im Panorama
+  if (th === 'lan4') return Lanzarote.hintergrund(c, VW, VH, GY, cx, dy, t, a);
   const F = IMG['b_' + th]; if (!F) return; const B = BG[th], z = Math.max(1, (GY + 46) / 600, VW / 2260), links = th === 'atl2' ? .352 : 0, rechts = th === 'kor1' ? .662 : 1, W = Math.max(VW, 2300 * z * (rechts - links)), ox = sat(u) * (W - VW), y = GY - dy * .075 - Math.min(0, dy + 420) * .3, top = y - 600 * z, bot = top + 760 * z; c.globalAlpha = a;
   if (top > 0) { c.fillStyle = topCol(th); c.fillRect(0, 0, VW, top + 1); } // Nur die offene See im Panorama zeigen. Das Streiflicht der Bucht bleibt erhalten.
   const s = F.width * (rechts-links) / W, start=F.width*links+ox*s;

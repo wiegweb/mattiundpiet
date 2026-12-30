@@ -209,7 +209,9 @@ bonus = ev("""()=>ORDER.map(id=>{
 })""")
 print('Bonuswerte',bonus)
 assert min(bonus)>=140 and max(bonus)<=195
-assert sum(x[0] for x in counts.values()) == 23 and sum(x[1] for x in counts.values()) == 6
+# Lanzarote hat statt der Klippe (zwei Schwingseile, ein Aufzug) den Aufstieg an der Famara.
+assert counts['lan'][:2] == [0,0]
+assert sum(x[0] for x in counts.values()) == 21 and sum(x[1] for x in counts.values()) == 5
 assert ev("""()=>{
   const p=neu('ost'); setze(p,G.L.goalX-43);
   Object.assign(p,{ko:4,hp:0,vx:120,vy:0}); ticks(8);
@@ -221,9 +223,23 @@ assert ev("""()=>{
   return G.st==='win' && G.stars===10 && Save.d.bank===10 && Save.d.best.ost.stars===10;
 }""")
 
+# Der erstarrte Kraterdeckel trägt beim Darüberlaufen. Drei Sprünge oder ein Donnerstampfer brechen ihn auf.
+kruste = ev("""()=>{
+  const p=neu('lan'),v=G.L.verst[0],q=v.kruste,e=G.L.ents.find(o=>o.type==='kruste');
+  setze(p,v.x0+230); p.y=v.rand; p.pad.r=1; ticks(140); const lauf=!q.gone && p.x>v.x0+500;
+  p.pad.r=0; setze(p,v.x0+395); p.y=v.rand; p.vx=0; p.gr=false; ticks(40); let n=0;
+  while(!q.gone && n<8){n++; p.pad.j=1; p.pad.jp=0; ticks(40); p.pad.j=0; ticks(100);}
+  ticks(120);
+  const r=neu('lan'),w=G.L.verst[0]; setze(r,w.x0+395); r.y=w.rand-200; r.gr=false; stampfStart(r); ticks(120);
+  return [lauf,n,p.y>v.rand+90,!!w.kruste.gone];
+}""")
+print('Kraterdeckel',kruste)
+assert kruste == [True,3,True,True]
+
 # Ein Rücksprung zum Ausgang in der Magmakammer muss ohne Spezialfähigkeit klappen.
 assert ev("""()=>{
   const p=neu('lan'),v=G.L.verst[0], e=G.L.ents.find(o=>o.type==='portal');
+  v.kruste.gone=1; G.L.ents.find(o=>o.type==='kruste').dead=1;
   setze(p,v.x0+395); p.y=v.rand; p.gr=false;
   for(let i=0;i<320&&!e.zu;i++){
     if(i===150){p.pad.j=1;p.pad.jp=0;p.pad.l=1;}
