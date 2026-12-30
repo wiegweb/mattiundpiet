@@ -22,10 +22,10 @@ Object.assign(Bau.prototype, {
     const s = stufe(), X = this.x, zahl = [7, 7, 6, 5][s], ab = [165, 180, 215, 245][s], G = [170, 190, 210, 225][s], zaun = []; this.frei = [...(this.frei || []), [X - 200, X + 3300]];
     this.ent('herde', 1500, undefined, { von: X + 480, zahl, ab, bq: [104, 96, 88, 80][s], zaun, gross: 1, bw: 7200 }); const e = this.ents.at(-1);
     const Z = dx => { this.d('fence', dx, 0); zaun.push(this.x + dx); }, hoch = (dx, n) => this.row(dx, 262, n, 62);
-    this.d('ohof', 250, 0).d('oschilf', 610, 0).row(60, 62, 4, 60).flat(820);
-    this.arc(-20, 110, G + 40, 130, 4).gap(G); Z(330); this.ent('wisp', 470, undefined, { scheu: 1 }); hoch(140, 6); this.row(560, 62, 2, 60).flat(870 - G);
+    this.d('ohof', 250, 0).d('oschilf', 610, 0).flat(820);
+    this.arc(-20, 110, G + 40, 130, 4).gap(G); Z(330); this.ent('wisp', 470, undefined, { scheu: 1 }); hoch(140, 6); this.flat(870 - G);
     this.arc(-20, 110, G + 40, 130, 4).gap(G); this.d('oschilf', 60, 0); this.ent('wisp', 260, undefined, { scheu: 1 }); hoch(110, 5); Z(520); if (s > 1) this.ent('flitz', 760, 210); this.flat(770 - G);
-    hoch(120, 5); this.hug(60, 60, 8, 74).slope(700, 230); e.bis = this.x + 330;
+    hoch(120, 5); this.hug(120, 60, 4, 150).slope(700, 230); e.bis = this.x + 330;
     this.d('oturm', 440, 0, { s: 1.12 }).row(120, 262, 6, 56);
     return this;
   },

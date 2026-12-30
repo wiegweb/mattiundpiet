@@ -116,15 +116,15 @@ const LEVELS = {
       // Pilsumer Leuchtturm: durch die Tür hinauf zum Bonuslevel
       b.d('fence', 60).leuchtturm(380).d('reed', 640, 1).flat(760);
       // über den Dächern: Aufzug, Schwingseile und Wolken
-      b.neu(b => { b.d('ghaus', 420, 0).d('baum', 980, 1).d('hof', 1500, 0).d('ghaus', 2050, 2).d('fence', 2400).ent('sheep', 700).ent('wisp', 1150).ent('flitz', 1700, 200).ent('hover', 2350, 205, { amp: 35 }).hug(500, 50, 10, 60).hochweg(['holz', 230], ['wolke', 150]).flat(3300); });
+      b.neu(b => { b.d('ghaus', 730, 0).d('baum', 980, 1).d('hof', 1500, 0).d('ghaus', 2050, 2).d('fence', 2400).ent('sheep', 700).ent('wisp', 1150).ent('flitz', 1700, 200).ent('hover', 2350, 205, { amp: 35 }).hug(500, 50, 10, 60).hochweg(['holz', 230], ['wolke', 150]).flat(3300); });
       // Schleuse: im Kahn auf den Poller hüpfen, mit dem Wasser hinauf
-      if (s < 3) b.fahne(150); b.row(40, 62, 4, 56).d('oschilf', 60, 0).flat(320).schleuse(300).row(90, 62, 5, 60).d('fence', 330).ent('wisp', 420).flat(560).hug(0, 60, 7, 60).slope(420, -300).flat(60);
+      if (s < 3) b.fahne(150); b.d('oschilf', 60, 0).flat(320).schleuse(300).row(90, 62, 5, 60).d('fence', 330).ent('wisp', 420).flat(560).slope(420, -300).flat(60);
       // Takt 1 ab Schwer: von Wisp zu Wisp hüpfen
       b.d('ghaus', 90, 2).ent('wisp', 260).plat(420, 240, 210, 'holz').row(440, 290, 4).spuck(560, 240).ent('sheep', 700).d('hof', 800, 1); if (schwer) b.ent('wisp', 535); b.flat(1000);
       // Takt 2 ab Schwer: breitere Gräben, dazwischen nur ein schmaler Damm
       const gr = schwer ? 195 : 150; b.gap(gr).flat(570 - 2 * gr).gap(gr).arc(-590, 100, 190, 70, 5).arc(-170, 100, 190, 70, 5);
       b.d('baum', 560, 0).ent('sheep', 60).ent('sheep', 330).plat(150, 250, 170, 'holz').row(170, 300, 3).plat(420, 330, 170, 'wolke').row(440, 380, 3).ent('flitz', 540, 200).flat(700).row(-172, 445, 3).plat(-190, 395, 130, 'wolke');
-      b.neu(b => { b.gap(150).arc(-170, 100, 190, 70, 5).d('ghaus', 180, 1).d('reed', 60, 1).ent('sheep', 420).plat(560, 230, 230, 'holz').row(590, 292, 4).plat(860, 350, 170, 'wolke').row(880, 412, 3).ent('wisp', 685).ent('hover', 1080, 240, { amp: 32 }).d('fence', 1180).plat(1160, 370, 190, 'wolke').fundkiste(1250, 370).flat(1500).row(40, 60, 6).ent('knuff', 300).flat(600); });
+      b.neu(b => { b.gap(150).arc(-170, 100, 190, 70, 5).d('ghaus', 180, 1).d('reed', 60, 1).ent('sheep', 420).plat(560, 230, 230, 'holz').row(590, 292, 4).plat(860, 350, 170, 'wolke').row(880, 412, 3).ent('wisp', 685).ent('hover', 1080, 240, { amp: 32 }).d('fence', 1180).plat(1160, 370, 190, 'wolke').fundkiste(1250, 370).flat(1500).ent('knuff', 300).flat(600); });
       // Takt 3 ab Schwer: die Flöße treiben schmaler und gegenläufig
       const fl = schwer ? 104 : 130; b.gap(760).mov(-680, -4, fl, 'floss', 50, 0, 4).mov(-445, -4, fl, 'floss', schwer ? 75 : 60, 0, 3.6, schwer ? .5 : .3).mov(-210, -4, fl, 'floss', 55, 0, 3.4, .1).arc(-700, 100, 640, 60, 11).fahne(80, 1).flat(200);
       // Höhepunkt: auf den Schafen den Deich hinauf bis zum Leuchtturm. Takt 4 ab Schwer: Flitz im Gegenverkehr
@@ -141,8 +141,8 @@ const LEVELS = {
       // Wer über den Ringen bleibt, kann von oben zur Teetasse gleiten.
       [872, 901, 910, 902, 880, 842, 793].forEach((h, i) => b.star(200 + 130 * i, h));
       b.ent('hover', 420, 250).wave(420, 760, 420, 170, 1, 16).ent('hover', 860, 610).ent('ballon', 1180, 640).item(1130, 760).flat(1250);
-      if (!s) b.fahne(60); b.row(100, 90, 8).ent('hover', 330, 330, { amp: 90 }).ent('ring', 640, 150).arc(700, 180, 480, 330, 12).ent('hover', 960, 250).ent('flitz', 1100, 620).d('seal', 200).d('seal', 270).d('kutter', 900, 0).flat(1250);
-      b.neu(b => { b.ent('ring', 160, 260).ent('ring', 520, 420).ent('ring', 880, 300).wave(980, 900, 340, 190, 1, 18).ent('hover', 700, 610).ent('hover', 1350, 170, { amp: 60 }).ent('flitz', 1750, 460).d('seal', 1200).d('kutter', 1900, 1).row(0, 90, 6).spuck(2100, 380, { luft: 1 }).ent('ballon', 2350, 420).flat(2500); });
+      if (!s) b.fahne(60); b.row(100, 90, 8).ent('hover', 330, 330, { amp: 90 }).ent('ring', 640, 150).arc(700, 180, 480, 330, 12).ent('hover', 960, 250).ent('flitz', 1100, 620).d('seal', 200, 0, { dy: -12 }).d('seal', 270, 0, { dy: -12 }).d('kutter', 900, 0).flat(1250);
+      b.neu(b => { b.ent('ring', 160, 260).ent('ring', 520, 420).ent('ring', 880, 300).wave(980, 900, 340, 190, 1, 18).ent('hover', 700, 610).ent('hover', 1350, 170, { amp: 60 }).ent('flitz', 1750, 460).d('seal', 1200, 0, { dy: -12 }).d('kutter', 1900, 1).row(0, 90, 6).spuck(2100, 380, { luft: 1 }).ent('ballon', 2350, 420).flat(2500); });
       // Ab Schwer wird der Himmel eng. Neun der 23 Sterne zeigen den
       // Sinkflug unter der hohen Wolke, die tiefe Route bleibt offen.
       const eng = stufe() >= 2;
@@ -150,7 +150,7 @@ const LEVELS = {
         [910, 902, 880, 850, 814, 773, 730, 685, 640].forEach((h, i) => b.star(50 + 100 * i, h));
         b.wave(60, 1200, 285, 120, 1.5, 14);
       } else b.wave(60, 1200, 330, 200, 1.5, 24);
-      b.spuck(620, 420, { luft: 1 }).ent('hover', 900, 180).ent('hover', 940, eng ? 880 : 730, { amp: eng ? 20 : 44 }).spuck(1300, 250, { luft: 1, erst: 1 }).d('seal', 400).ent('ring', 1180, 420).flat(1400);
+      b.spuck(620, 420, { luft: 1 }).ent('hover', 900, 180).ent('hover', 940, eng ? 880 : 730, { amp: eng ? 20 : 44 }).spuck(1300, 250, { luft: 1, erst: 1 }).d('seal', 400, 0, { dy: -12 }).ent('ring', 1180, 420).flat(1400);
       b.ent('ballon', 60, 300).ent('ring', 330, 300).ent('ring', 660, 460).ent('ring', 990, 620).wave(0, 1300, 420, 230, 1.5, 28).ent('hover', 500, 640).ent('hover', 830, 120, { amp: 50 }).ent('flitz', 1250, 680).flat(1400);
       b.mat = 'grass'; b.zone({ mode: 'foot', bg: 'ost2', hot: 1 }); b.slope(260, 50).d('sf', 190, 0).d('oturm', 430, 0, { s: .85 }).d('sf', 640, 1).row(80, 50, 5).d('fence', 940).goal(1350).flat(2100);
     }
