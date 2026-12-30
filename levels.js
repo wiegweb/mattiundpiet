@@ -110,7 +110,7 @@ const LEVELS = {
       b.slope(240, 60).d('baum', 120).ent('flitz', 260, 170).row(60, 60, 5).flat(460);
       b.gap(130).flat(110).gap(130).arc(-420, 90, 520, 60, 9).flat(260);
       // Das Lämmchen macht vor, wie man sich duckt, und wartet dann an der hochgeklappten Brücke
-      b.tipp(40, 'ducken').laemmchen(255, [255, 645, 985, 1720]).sperre(470).d('ohof', 60, 0).plat(680, 206, 200, 'holz').row(705, 270, 2).fundkiste(790, 206).d('oschilf', 920, 0).flat(1160).klappbruecke().d('oschilf', 60, 0).flat(100);
+      b.tipp(40, 'ducken').laemmchen(255, [255, 645, 985, 1720]).sperre(470).d('ohof', 60, 0).plat(680, 206, 200, 'holz').row(700, 270, 2).fundkiste(838, 206).d('oschilf', 920, 0).flat(1160).klappbruecke().d('oschilf', 60, 0).flat(100);
       // Mühle: auf den Flügeln nach oben fahren
       b.flat(200).d('ghaus', 560, 0).d('baum', 880, 2).mill(330).plat(700, 560, 190, 'wolke').row(720, 610, 4, 42).item(792, 690).arc(900, 480, 330, 40, 7).ent('sheep', 60).d('fence', 620).ent('wisp', 760).flat(1000);
       // Pilsumer Leuchtturm: durch die Tür hinauf zum Bonuslevel

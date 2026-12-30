@@ -65,7 +65,7 @@ Object.assign(E, {
       const drauf = W.some(p => p.x > x - 130 && p.x < x + e.w + 40) || G.L.ents.some(q => q.type === 'lamm' && q.x > x - 60 && q.x < x + e.w);
       if (e.unten && e.a > 0) { e.va = (e.va || 0) + 2.6 * dt; e.a -= e.va * dt; if (e.a <= 0) { if (e.va > .7) { shake(7); Sound.play('boom'); dust(x + e.w, e.y, 9); burst(x + e.w * .7, e.y + 16, 16, ['#fff', '#8fe6f5'], { up: 300, v: 200, g: 1000, k: 'spray' }); e.a = .05; e.va = -.34; } else { e.a = 0; e.va = 0; } } }
       // Ab Schwer klappt sie nach einer Weile wieder hoch, aber nie, solange jemand darauf steht
-      if (e.unten && s > 1 && e.a === 0) { e.zeit = drauf ? Math.min(e.zeit || 0, [0, 0, 3, 2][s]) : (e.zeit || 0) + dt; if (e.zeit > [0, 0, 7, 5][s]) { e.unten = 0; e.va = 0; Sound.play('grind'); } }
+      if (e.unten && s > 1 && e.a === 0) { e.zeit = drauf ? Math.min(e.zeit || 0, [0, 0, 3, 2][s]) : (e.zeit || 0) + dt; if (e.zeit > [0, 0, 7, 5][s]) { e.unten = 0; e.va = 0; e.zeit = 0; Sound.play('grind'); } }
       if (!e.unten) e.a = Math.min(1, e.a + dt * .9);
       e.q.gone = e.a > .14 ? 1 : 0; e.q.bk = 9; e.q.br = 0;
       // Das hochgeklappte Blatt versperrt den Weg: niemand läuft hier ins Wasser
