@@ -129,15 +129,16 @@ lianen = ev("""() => [0,1,3].flatMap(g => [.2,.7].flatMap(A => [false,true].map(
   Save.d.two=two; Save.d.hero='matti'; Save.d.grade={matti:g,piet:g}; startLevel('tha'); G.st='play'; G.skip=true; UI.hudInit(); UI.hud();
   const L=G.L, K=L.ents.filter(e=>e.type==='liane'), X=K[0].x0-500, Z=K.at(-1).land; let blase=0;
   G.P.forEach((p,i)=>Object.assign(p,{x:X-i*50,y:L.raw(X-i*50),gr:true,mode:'foot',vx:0})); G.zone=zoneAt(X); camSnap(); const s0=G.stars;
-  for(let t=0;t<2400 && G.P.some(p=>p.x<Z-20);t++) {
+  for(let t=0,n=0;t<2400 && n<30;t++) {
+    if(G.P.every(p=>p.x>=Z-20)) n++;
     for(const p of G.P) { p.pad.jp+=1/120; p.pad.r=1; p.pad.j=p.kran && p.kran.a>=A ? 1 : 0; }
-    G.fr++; sim(1/120); if(G.P.some(p=>p.bub)) blase=1;
+    G.fr++; sim(1/120); UI.hud(); if(G.P.some(p=>p.bub)) blase=1;
   }
   const da=G.P.every(p=>p.x>=Z-20); Save.d.two=false; return [A, blase, da, G.stars-s0];
 })))""")
 print('Lianen', lianen)
 assert all(da and not b for A, b, da, s in lianen)
-assert min(s for A, b, da, s in lianen if A > .5) > max(s for A, b, da, s in lianen if A < .5) + 8
+assert min(s for A, b, da, s in lianen if A > .5) > max(s for A, b, da, s in lianen if A < .5) + 18
 
 assert not errors, errors
 b.close()

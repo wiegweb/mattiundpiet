@@ -41,6 +41,8 @@ Spaßprüfung von `studio9`: Ostfriesland 7,5, Düsseldorf 8, Atlantik 7,8, Lanz
 
 **studio16:** Thailand: Lianenschwung über den Dschungelfluss statt der zwei Astschaukeln. Lanzarote: Das Landekissen rollt hin und her (ab Mittel). Atlantik: Die zweite Wolke auf der Bahn zwingt zum Ducken, die Bahn kehrt nach dem Neustart zur Fahne zurück. Skatepark: Sterne auf der Flugbahn und Trickpunkte nur nach eigenem Sprung (Nichtstun 84, gut gesprungen etwa 250). Feste Kettenanzeige oben in der Mitte, die längste blaue Kette zählt am Ende. Ostfriesland: leichterer Einstieg in den Hochweg.
 
+**studio17:** „Lianenkönig“ wird jetzt wirklich vergeben (der Herzstand überschrieb den Zähler), ab Schwer erst Warnung, dann Loslassen. Duckwolke auf der Bahn trifft verlässlich und bekommt einen Pfeil. Keine Gegner mehr zwischen Landung und Ziel. Blaue Sterne sind wirklich blau, ein Sprung ohne blauen Stern beendet die Kette. Kettenanzeige auch auf dem Handy frei. Aufzüge halten oben kurz.
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`

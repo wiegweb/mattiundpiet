@@ -246,7 +246,7 @@ const LEVELS = {
         // Mit der Bimmelbahn durch den Kiefernwald: über die Gewitterwolken springen, Sterne fangen
         b.halteFrei(0, 3700); if (stufe() < 2) b.fahne(230); b.ent('bahn', 520, 0, { von: b.x + 520, weit: 2150, gross: 1, bw: 6500 });
         // Springen, ducken, springen. Ab Schwer folgt die Wolke zum Ducken dichter
-        const st = stufe(); for (const [x, h] of [[1560, 205], ...st ? [[st > 1 ? 1960 : 2120, 268]] : [], ...st > 1 ? [[2330, 205]] : [], [2720, 205]]) { b.ent('hover', x, h, { amp: 6 }); if (h > 250) b.row(x - 90, 196, 4, 60); else b.arc(x - 170, 235, 340, 100, 5); }
+        const st = stufe(); for (const [x, h] of [[1560, 205], ...st ? [[st > 1 ? 1960 : 2120, 260]] : [], ...st > 1 ? [[2330, 205]] : [], [2720, 205]]) { b.ent('hover', x, h, { amp: h > 250 ? 1 : 6, pfeil: h > 250 }); if (h > 250) b.row(x - 90, 196, 4, 60); else b.arc(x - 170, 235, 340, 100, 5); }
         b.ent('ring', 1840, 350).ent('ring', 2960, 350, { wert: 5 }).flat(3750);
         b.pinienwald();
       });
@@ -569,10 +569,11 @@ function emporeBauen(L) {
   const n = ORDER.indexOf(L.id), wer = (type, dx, o = {}) => L.ents.push({ type, x: x + dx, y: L.raw(x + dx), x0: x + dx, y0: L.raw(x + dx), g: 1, posten: 1, ...o }), hoch = (dx, h) => L.ents.push({ type: 'hover', x: x + dx, y: g - h, x0: x + dx, y0: g - h, amp: 34, posten: 1 });
   // Nie noch einen Knuff auf dem letzten Sprung der Reitstrecke oder im Landegebiet aufstellen.
   const art = ['wisp', 'hopsi', 'knuff', 'hopsi', 'rumpel', 'kuller'][n] || 'knuff';
-  if (!L.ents.some(e => ['landeplatz', 'ankunft'].includes(e.type) && Math.abs(e.x - x) < 2600)) wer(stufe() === 0 && WESEN[art] ? 'wisp' : art, -1120);      // nach der Landung wird gejubelt, nicht gekämpft
-  if (n > 0 && stufe() > 0) wer('spuck', -700);
+  const gelandet = L.ents.some(e => ['landeplatz', 'ankunft'].includes(e.type) && Math.abs(e.x - x) < 2600);
+  if (!gelandet) wer(stufe() === 0 && WESEN[art] ? 'wisp' : art, -1120);      // nach der Landung wird gejubelt, nicht gekämpft
+  if (!gelandet && n > 0 && stufe() > 0) wer('spuck', -700);
   hoch(-330, 330);
-  if (n > 1 && stufe() >= 2) hoch(-560, 220);
+  if (!gelandet && n > 1 && stufe() >= 2) hoch(-560, 220);
 }
 
 // Rohbau → spielbare Daten
