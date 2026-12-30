@@ -118,13 +118,21 @@ function bildbreite(kind, w) {
 function felsFuss(c, p) { // hohe Inseln ruhen auf einem Felsen im Wasser
   const x = p.x + p.w / 2, g = G.L.gaps.find(q => q.kind === 'water' && x > q.x0 && x < q.x1), y = g ? g.yb + g.sp + 4 : 0; if (y > p.y + 105) put(c, 'felsen', x, y + 2, 0, clamp((y - p.y - 50) / 59, 1, 1.7));
 }
+// Morsche Trittfläche: Risse und eine ausgebrochene Ecke zeigen vorher, dass sie nicht lange hält
+function risse(c, p, sx) {
+  const n = Math.max(2, Math.round(p.w / 55)), Y = p.y + (p.fall || 0);
+  for (let i = 0; i < n; i++) {
+    const x = p.x + sx + p.w * (i + .5) / n + (hash(p.x + i) - .5) * 18, d = hash(p.x + i * 7) < .5 ? -1 : 1, P = pl(x - 9, Y - 1, x + 9, Y - 1, x + 3 + d * 3, Y + 9, x + d * 8, Y + 15, x + d * 2, Y + 25, x + d * 1, Y + 15, x - 4 + d * 2, Y + 9);
+    c.fillStyle = INK; c.fill(P);
+  }
+}
 function drawPlat(c, p, t) {
   if (p.kind === 'unsichtbar' || p.gone) return; let a = p.nur ? 1 - p.nur.a : 1, sx = 0; if (a < .02) return;
-  if (p.kind === 'puff') { a = p.sol ? 1 : .22; if (p.warn) sx = Math.sin(t * 50) * 2; } if (p.kind === 'broesel' && p.br > 0) sx = Math.sin(t * 60) * 3;
+  if (p.kind === 'puff') { a = p.sol ? 1 : .22; if (p.warn) sx = Math.sin(t * 50) * 2; } if ((p.morsch || p.kind === 'broesel') && p.br > 0) sx = Math.sin(t * 60) * 3;
   if (p.kind === 'hebe') return hebeBild(c, p); if (p.kind === 'teller') return tellerBild(c, p);
   if (p.kind === 'fels') felsFuss(c, p); if (p.kind === 'holz' && !p.nur) for (const x of [p.x + 16, p.x + p.w - 16]) { const g = G.L.raw(x); if (g < 1e8 && g - p.y < 520) for (const [col, d, w, u] of [[INK, 9.5, 19, 4], ['#b9702f', 6.5, 13, 1], ['#dd9549', 6.5, 6, 1]]) { c.fillStyle = col; c.fillRect(x - d, p.y + 30, w, g - p.y - 30 + u); } }
   c.globalAlpha = a; if (p.kind === 'rail') { drawRail(c, p); return; } const see = p.kind === 'schiff' && G.L.gaps.find(g => p.x + p.w / 2 > g.x0 && p.x + p.w / 2 < g.x1); if (see) { schiffBild(c, p, see, t); return; }
-  const w = p.bildW ??= bildbreite(p.kind, p.w), n = platName(p.kind, w), boot = p.kind === 'longtail'; if (boot) { const mx = p.x + p.w / 2, my = p.y + (p.fall || 0), f = (p.x0 ?? p.x) * .013 + (p.ph || 0) * 6; c.save(); c.translate(mx, my + Math.sin(t * 2.3 + f) * 2.4); c.rotate(Math.sin(t * 1.7 + f) * .034); c.translate(-mx, -my); } put(c, n, p.x + sx + p.w / 2, p.y + (p.fall || 0), boot ? Math.round((p.ph || 0) * 3) % 3 : 0, boot ? (p.w + 50) / 248 : 1, p.w / w); c.globalAlpha = 1; if (boot) c.restore(); if (boot) welleVorn(c, p.x + p.w / 2, (p.y0 ?? p.y) + 19, p.w / 2 + 14, t);    // gerenderte Bilder sind mittig verankert
+  const w = p.bildW ??= bildbreite(p.kind, p.w), n = platName(p.kind, w), boot = p.kind === 'longtail'; if (boot) { const mx = p.x + p.w / 2, my = p.y + (p.fall || 0), f = (p.x0 ?? p.x) * .013 + (p.ph || 0) * 6; c.save(); c.translate(mx, my + Math.sin(t * 2.3 + f) * 2.4); c.rotate(Math.sin(t * 1.7 + f) * .034); c.translate(-mx, -my); } put(c, n, p.x + sx + p.w / 2, p.y + (p.fall || 0), boot ? Math.round((p.ph || 0) * 3) % 3 : 0, boot ? (p.w + 50) / 248 : 1, p.w / w); if (p.morsch) risse(c, p, sx); c.globalAlpha = 1; if (boot) c.restore(); if (boot) welleVorn(c, p.x + p.w / 2, (p.y0 ?? p.y) + 19, p.w / 2 + 14, t);    // gerenderte Bilder sind mittig verankert
   if (p.kind === 'schaukel') { const e = p.pend, abstand = p.w * .38; for (const s of [-1, 1]) { const X = e.x + s * abstand; for (const [w, q] of [[7, INK], [3.4, '#e8c98a']]) ln(c, q, w, X, e.y, p.x + p.w / 2 + s * abstand, p.y + 2); for (const d of [-7, 0, 7]) toon(c, [[rr(X + d - 4, e.y - 19, 8, 30, 4), d ? '#d9b274' : '#e8c98a']], 2.6); } }      // oben ist das Seil dreimal um den Balken gewickelt
   if (p.kind === 'lift') { const y = p.y0 - (p.ay || 0) - 216; for (const x of [p.x + 13, p.x + p.w - 13]) { ln(c, INK, 6, x, p.y, x, y); ln(c, '#e8c98a', 2.8, x, p.y, x, y); } put(c, 'kran', p.x + p.w / 2, y); }
 }

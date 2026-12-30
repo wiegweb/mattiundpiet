@@ -34,7 +34,7 @@ class Bau {
   hug(dx, h, n, g = 52) { [n, g] = this.reihe(n, g); for (let i = 0; i < n; i++) this.stars.push({ x: this.x + dx + i * g, hug: h }); return this; }   // folgt dem Boden
   wave(dx, w, h, amp, cyc, n) { n = this.sternzahl(n, w, true); for (let i = 0; i < n; i++) { const t = i / (n - 1); this.star(dx + w * t, h + amp * Math.sin(t * TAU * cyc)); } return this; }
   plat(dx, h, w, kind = 'holz', o = {}) { this.plats.push({ x: this.x + dx, y: this.y - h, w, kind, ...o }); return this; }
-  mov(dx, h, w, kind, ax, ay, T, ph = 0) { return this.plat(dx, h, w, kind, { ax, ay, T, ph }); }
+  mov(dx, h, w, kind, ax, ay, T, ph = 0) { return this.plat(dx, h, w, kind, { ax, ay, T: takt(T), ph }); }
   ent(type, dx, h, o = {}) { this.ents.push({ type, x: this.x + dx, y: h === undefined ? undefined : this.y - h, ...o }); return this; }
   crate(dx, h = 0, n = 1) { for (let i = 0; i < n; i++) this.ent('crate', dx, h + i * 56 + .01, { solid: 1 }); return this; }
   // Der Umweg lohnt sich immer. Auch ohne gekauftes Extra mit einem Sprung von unten zu öffnen.
@@ -210,11 +210,11 @@ const LEVELS = {
           .camp(1870, 1).d('zelt', 2400, 1).d('ganiv', 2640, 1);
         b.plat(50,130,190).plat(310,255,190).row(330,320,3)
           .schwing(720,260,235).arc(602,365,236,-40,5)
-          .mov(1060,295,190,'holz',105,0,takt(4.5)).row(1070,365,4)
+          .mov(1060,295,190,'holz',105,0,4.5).row(1070,365,4)
           .schwing(1510,270,240,{ph:.5}).arc(1380,370,260,-35,5)
           .plat(1740,292,190).row(1760,355,2).fundkiste(1880,292)
           .schwing(2150,265,230).arc(2035,350,230,-36,5)
-          .mov(2450,160,190,'holz',90,0,takt(4)).row(2480,228,3).flat(2820);
+          .mov(2450,160,190,'holz',90,0,4).row(2480,228,3).flat(2820);
         b.pinienwald();
       });
       // Anne und Martin winken vor ihrem Wagen, daneben die erste Fahne
@@ -438,19 +438,19 @@ function gegnerAnpassen(L, anteil, fahnen) {
   const alle = L.ents.filter(e => GEGNER.includes(e.type)); if (anteil === 1) return;
   if (anteil < 1) { const n = {}; L.ents = L.ents.filter(e => !GEGNER.includes(e.type) || (n[e.type] = (n[e.type] || 0) + 1, Math.floor(n[e.type] * anteil + .5) > Math.floor((n[e.type] - 1) * anteil + .5))); return; }
   const zone = x => L.zones.reduce((a, z) => x >= z.x ? z : a);
-  const ende = Math.min(L.goalX, L.bossX ?? 1e9) - 700, frei = [];
+  const ende = Math.min(L.goalX, L.bossX ?? 1e9) - 700, frei = [], eng = anteil > 1.4;      // Superschwer: dichter besetzt
   const breit = { bunker: 330, turm: 260, badeturm: 360, sperre: 335, camp: 340, whale: 610 };
   for (let x = 1500; x < ende; x += 40) {
     const z = zone(x), m = z.mode, fuss = m === 'foot', flug = m === 'kite';
     // Jet und Lavaverfolgung haben ihre eigene Hindernisfolge. Keine Zufallsgegner auf den Absprüngen.
     if (z.jet || z.chase || m === 'boss' || zone(x - 780) !== z || zone(x + 560) !== z) continue;
-    if (frei.length && x - frei.at(-1).x < (fuss ? 820 : 1200)) continue;
+    if (frei.length && x - frei.at(-1).x < (fuss ? eng ? 600 : 820 : eng ? 900 : 1200)) continue;
     const g = L.raw(x);
     if (!Number.isFinite(g) || freihalten(L, x) || L.verst.some(v => x > v.x0 - 320 && x < v.x1 + 320)) continue;
     if ([-200, -120, -40, 40, 120, 200].some(d => Math.abs(L.raw(x + d) - g) > 14)) continue;
     if (L.gaps.some(q => x > q.x0 - 350 && x < q.x1 + (fuss ? 460 : 720)) || fahnen.some(f => Math.abs(f - x) < 540)) continue;
     if (L.ents.some(e => !['tipp', 'dove', 'affe', 'mill', 'sheep'].includes(e.type) &&
-      Math.abs(e.x - x) < (WESEN[e.type] ? 760 : GEGNER.includes(e.type) ? (fuss ? 500 : 740) :
+      Math.abs(e.x - x) < (WESEN[e.type] ? 760 : GEGNER.includes(e.type) ? (fuss ? eng ? 380 : 500 : eng ? 560 : 740) :
         e.gross ? e.bw / 2 + 220 : Math.max(fuss ? 270 : 490, breit[e.type] || 0)))) continue;
     if (L.plats.some(p => p.x < x + 140 && p.x + p.w > x - 140 && p.y > g - 340)) continue;
     // Unter den Fluggegnern bleibt ein freier Fahrweg, auch auf einem Wellenkamm.
@@ -461,6 +461,20 @@ function gegnerAnpassen(L, anteil, fahnen) {
     } else frei.push({ type: n % 3 === 2 && darf(L.id, 'knuff') ? 'knuff' : 'wisp', x, y: g, g: 1 });
   }
   const soll = Math.min(frei.length, Math.round(alle.length * (anteil - 1))); for (let i = 0; i < soll; i++) { const e = frei[Math.floor((i + .5) * frei.length / soll)]; e.x0 = e.x; e.y0 = e.y; e.neu = 1; L.ents.push(e); }
+}
+
+// Ab Schwer sind freie Trittflächen schmaler, einzelne sind morsch und brechen nach dem Betreten. Beides betrifft nur
+// sichtbare Plattformen, auf denen nichts steht. Korsika setzt seine Felsen selbst nach Grad.
+const TRITT = ['holz', 'bambus', 'basalt', 'wolke', 'ast', 'fels'], MORSCH = ['holz', 'bambus', 'basalt', 'ast'];
+function trittAnpassen(L) {
+  const s = stufe(); if (s < 2 || L.kor) return; const k = [.85, .72][s - 2], jede = [3, 2][s - 2]; let n = 0;
+  const voll = q => L.ents.some(e => e.type !== 'tipp' && e.y !== undefined && e.x > q.x - 40 && e.x < q.x + q.w + 40 && e.y < q.y + 12 && e.y > q.y - 150);
+  const stoesst = q => L.plats.some(p => p !== q && Math.abs(p.y - q.y) < 60 && p.x < q.x + q.w + 12 && p.x + p.w > q.x - 12);
+  for (const q of [...L.plats].sort((a, b) => a.x - b.x)) {
+    if (!TRITT.includes(q.kind) || q.fest || q.nur || q.rot || q.pend || q.halt || q.sl || q.bunker || L.verst.some(v => q.x > v.x0 - 40 && q.x < v.x1) || voll(q) || stoesst(q)) continue;
+    const w = Math.max(Math.min(105, q.w), Math.round(q.w * k)); q.x += (q.w - w) / 2; q.w = w;
+    if (!q.T && MORSCH.includes(q.kind) && ++n % jede === 0) q.morsch = [.8, .6][s - 2];
+  }
 }
 
 // Zähe Wolkenwesen (wesen.js) auf ebene, freie Strecken zu Fuß setzen; stehen dort Wisps oder Knuffs, machen sie Platz
@@ -529,7 +543,7 @@ function buildLevel(id, D = LEVELS[id]) { // mit D aus BONUS: ein Bonuslevel, oh
   L.raum = L.ents.filter(e => e.type === 'bunker' && e.raum); L.malen = L.ents.filter(e => e.type === 'bunker' && e.grau).length;
   // Löcher: yb = Höhe der tieferen Kante, sp = so tief darunter steht Wasser oder Lava
   for (const g of L.gaps) { const r = L.raw(g.x1 + 12); g.yb = r !== Infinity && r > g.y ? r : g.y; const boot = k => L.plats.some(q => q.kind === k && q.x > g.x0 - 40 && q.x < g.x1); g.sp = g.kind !== 'water' ? 58 : boot('schiff') ? 34 : boot('longtail') ? 20 : 16; if (g.see && g.kind === 'water') g.sp = g.see - g.yb; }
-  if (!D.bonus) gegnerStaffeln(L);
+  if (!D.bonus) { trittAnpassen(L); gegnerStaffeln(L); }
   if (!D.bonus) wesenSetzen(L, GR().wesen, F);
   if (!D.bonus) { L.ents = L.ents.filter(e => !GEGNER.includes(e.type) || F.every(f => Math.abs(f - e.x) > 360)); gegnerAnpassen(L, GR().gegner, F); }      // rund um die Speicherfahnen ist es ruhig
   L.checks = F.map(x => ({ x, y: snap(x) }));

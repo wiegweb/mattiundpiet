@@ -26,12 +26,12 @@ Object.assign(Bau.prototype, {
   // Wahlweg nach oben über ebenem Boden: Aufzug, Schwingseil, fahrende Plattform, Schwingseil, Stufen hinunter. F feste, M fahrende Plattform [Art, Breite]
   hochweg([f, w], [m, mw], o = {}) {
     let x = 300; const q = 240 * Math.sin(.6) + 55, fest = h => { this.plat(x, h, w, f).row(x + 30, h + 62, 3, (w - 60) / 2); x += w; }, seil = (h, ph) => { x += 42 + q; this.schwing(x, h, 240, { ph }).arc(x - 130, h + 90, 260, -40, 5); x += q + 42; };
-    this.hebe(60, 12, 362); fest(370); seil(385, 0); fest(395); x += 45; this.mov(x + 105, 440, mw, m, 105, 0, takt(4.4)).arc(x + 20, 520, 170 + mw, 50, 5); x += 210 + mw + 45; fest(470); if (o.schatz) this.item(x - w / 2, 560); seil(440, .5); fest(400);
+    this.hebe(60, 12, 362); fest(370); seil(385, 0); fest(395); x += 45; this.mov(x + 105, 440, mw, m, 105, 0, 4.4).arc(x + 20, 520, 170 + mw, 50, 5); x += 210 + mw + 45; fest(470); if (o.schatz) this.item(x - w / 2, 560); seil(440, .5); fest(400);
     for (const h of [280, 150]) { x += 55; this.plat(x, h, w, f).row(x + 40, h + 62, 2, w - 80); x += w; } this.hw = x; return this; },
   // Klippe: nur der Aufzug führt hinauf, oben geht es über einen tiefen Graben, danach wieder hinunter
   klippe([m, mw], o = {}) {
     const up = o.up || 430, q = 240 * Math.sin(.6) + 55, G = Math.ceil((42 + q) * 4 + 90 + 210 + mw) - 82; this.hebe(270, 12, up + 4).arc(300, 200, 140, 160, 4).flat(530).step(up).ent(o.wer || 'wisp', 330).row(80, 60, 5).flat(560);
-    let x = 0; const seil = ph => { x += (x ? 42 : 20) + q; this.schwing(x, 20, 240, { ph, frei: o.palme }).arc(x - 130, 110, 260, -40, 5); x += q + 42; }; if (o.palme) this.d('spalme', 20 + q - 350, 0, { fy: this.y - 20 - 240 + 390 }); seil(0); x += 3; this.mov(x + 105, 60, mw, m, 105, 0, takt(4.4)).arc(x + 20, 140, 170 + mw, 60, 5); x += 210 + mw + 45; seil(.5); if (o.palme) this.d('spalme', x + 118, 0, { f: -1, fy: this.y - 20 - 240 + 390 });
+    let x = 0; const seil = ph => { x += (x ? 42 : 20) + q; this.schwing(x, 20, 240, { ph, frei: o.palme }).arc(x - 130, 110, 260, -40, 5); x += q + 42; }; if (o.palme) this.d('spalme', 20 + q - 350, 0, { fy: this.y - 20 - 240 + 390 }); seil(0); x += 3; this.mov(x + 105, 60, mw, m, 105, 0, 4.4).arc(x + 20, 140, 170 + mw, 60, 5); x += 210 + mw + 45; seil(.5); if (o.palme) this.d('spalme', x + 118, 0, { f: -1, fy: this.y - 20 - 240 + 390 });
     return this.gap(G, o.graben || 'void').row(60, 60, 6).ent(o.wer2 || 'knuff', 430).flat(700).slope(800, -up); },
   // Zwei Surfbrett-Schaukeln hintereinander über einer sehr breiten Lücke: von der einen auf die andere springen
   doppelschaukel(o = {}) {
