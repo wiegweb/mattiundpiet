@@ -5,7 +5,7 @@ Object.assign(Bau.prototype, {
   // Außen über Dach und Simse zur roten Galerie, drüben über drei Pinienkronen wieder hinunter. Unten geht der Weg einfach weiter.
   kletterturm(dx) {
     const s = stufe(), w = [156, 138, 112, 100][s], T = dx + 560, X = this.x + T, Y = this.y;
-    this.d('waerter', T - 330, 0).plat(T - 478, 198, 300, 'unsichtbar').row(T - 440, 262, 3, 80);
+    this.d('waerter', T - 330, 0).plat(T - 478, 198, 300, 'unsichtbar').row(T - 455, 262, 3, 70);
     LEUCHT.sims.forEach(([u, h], i) => {
       this.plats.push({ x: X + u - w / 2, w, y: Y - h, kind: 'unsichtbar', sims: 1, ...(s > 1 && (i % 2 || s > 2 && i === 2) ? { morsch: [.8, .6][s - 2] } : {}) });
       this.star(T + u, h + 62);
@@ -155,7 +155,7 @@ Object.assign(E, {
       const R = G.L.gerettet; if (!R || !R.n) return;
       if (!R.da) { const p = G.P.find(p => p.mode === 'foot' && !p.bub && !p.ko && p.x > e.x - 210); if (!p) return; R.da = R.namen.map((n, i) => ({ n, x0: p.x - 60 - i * 34, y0: p.y - 30, x: e.x + i * 104, t: -i * .22, st: 0 })); R.sitz = {}; Sound.play('win'); e.p = p; }
       R.da.forEach((q, i) => {
-        q.t += dt; q.y = G.L.raw(q.x); const wann = [.75, 1, 1.25, 1.5]; if (q.st < 4 && q.t > wann[q.st]) { q.st++; Sound.play('star'); G.L.ents.push({ type: 'fund', was: 'stern', p: e.p, fahrt: false, x: q.x, y: q.y - 120, x0: q.x, y0: q.y, vx: 170 + q.st * 95 + rand(0, 60), vy: -480 - q.st * 40, spur: 0, vor: q.st * 60, t: 0 }); }
+        q.t += dt; q.y = G.L.raw(q.x); const wann = [.75, 1, 1.25, 1.5]; if (q.st < 4 && q.t > wann[q.st]) { q.st++; Sound.play('star'); G.L.ents.push({ type: 'fund', was: 'stern', p: e.p, fahrt: false, x: q.x, y: q.y - 120, x0: q.x, y0: q.y, vx: 170 + q.st * 95 + i * 20, vy: -480 - q.st * 40, spur: 0, vor: q.st * 60, t: 0 }); }
         if (!q.gut && q.t > .6) { q.gut = 1; dust(q.x, q.y, 6); burst(q.x, q.y - 130, 16, BUNT, { k: 'star', v: 320 }); }
       });
       const l = R.da[R.da.length - 1]; if (R.n === 3 && !R.voll && l.t > 1.7) { R.voll = 1; addStars(e.p, 10); Sound.play('check'); shake(5); pop(e.x + 104, e.y - 260, '+10', '#ffe14a', 54); for (let i = 0; i < 4; i++) burst(e.x - 40 + i * 100, e.y - 200, 18, BUNT, { k: 'star', v: 460 }); }

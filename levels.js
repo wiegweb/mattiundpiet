@@ -236,7 +236,7 @@ const LEVELS = {
       b.neu(b => { b.d('ganiv', 60, 1).klippe(['wolke', 160]); });
       // Weiß-roter Leuchtturm mit Wärterhaus zwischen Pinien; daneben die Fahne
       b.kletterturm(0).fundkiste(346, 198).ent('wisp', 790).d('ganiv', 1330, 1).flat(1720);
-      b.hug(20, 50, 16).slope(860, 320).turm(200, { wache: 1 }).row(140, 345, 3).d('rschild', 380).flat(460);                      // Gipfel der Düne
+      b.hug(20, 50, 16).slope(860, 320).turm(200, { wache: 1 }).row(140, 345, 3).d('rschild', 425).flat(460);                      // Gipfel der Düne
       b.hug(60, 44, 20, 60).rutsche(1240, 360).arc(10, 150, 520, 170, 7).flat(200);
       b.step(-190).bunker(0, 'hang', { grau: 1, dose: -290, gruss: 'Im Haifischbauch!' }).row(130, 242, 4).crate(235).row(470, 52, 8, 42).ent('wisp', 740).crate(870).ent('knuff', 1190).step(190).flat(90).step(-190).flat(1310);          // oben hinein, unten hinaus
       b.gap(190).arc(-210, 100, 220, 70, 6).flat(270).gap(190).arc(-200, 100, 210, 70, 6).tipp(60, 'ducken').tipp(700, 'spuck').d('ganiv', 120, 1).ent('hover', 330, 242, { amp: 30 }).sperre(520).turm(960).spuck(1040, 151).row(890, 345, 3).ent('knuff', 1200).flat(1350);
@@ -289,7 +289,7 @@ const LEVELS = {
       b.ent('sbrett', 3545, undefined, { v: 0 }).arc(3455, 100, 180, 80, 5);
       // Rot-gelbe Fahnen am bewachten Badestrand, die gelbe am Jetski: draußen brauchen drei Leute Hilfe
       b.ent('strandfahne', 640, undefined, { rot: 1 }).ent('strandfahne', 2760, undefined, { rot: 1 })
-        .ent('retter', 4440, undefined, { wer: 'retterin', rolle: 'strand' }).ent('strandfahne', 4570, undefined, { s: .86 });
+        .ent('retter', 4350, undefined, { wer: 'retterin', rolle: 'strand' }).ent('strandfahne', 4570, undefined, { s: .86 });
       b.flat(4600).slope(300, -40).flat(100);
       // mit dem roten Jetski über die hohe Dünung: das Wasser selbst ist die Welle
       b.sternAbstand = 260;
