@@ -16,7 +16,7 @@ Object.assign(UI, {
     const zeile = (k, t, ...q) => sagt(bau('div', 'rk-r ' + k, ...q), t), zt = be && be.time < 1e9 ? be.time : 0, zw = be?.tw || h.find(q => Math.abs(q.z - zt) < .01)?.w, zahl = n => n.toLocaleString('de-DE');
     const kopf = bau('div', 'rk-k', bau('h3', 'schild', bau('span', '', D.name))); kopf.style.backgroundImage = `url(bg/post_${POSTS[id][0]}.webp)`;
     const bild = bau('div', 'rk-b', this.portraet(wer), be ? bau('i', 'rk-m', this.sym('ymed', be.med || 1, 90)) : ''); sagt(bild, be ? `Rekord: ${NW[wer] || ''}, ${MEDAL[be.med || 1][0]}` : 'Noch kein Rekord');
-    const r = bau('div', 'rek' + (be ? '' : ' leer'), kopf, bau('div', 'rk-u', bau('div', 'rk-w', bild, h[0] ? zeile('rk-p', `${zahl(h[0].p)} Punkte`, this.sym('ypokal', 0, 40), bau('b', '', zahl(h[0].p))) : ''), bau('div', 'rk-z',
+    const r = bau('div', 'rek' + (be ? '' : ' leer'), kopf, bau('div', 'rk-u', bau('div', 'rk-w', bild, h[0] ? zeile('rk-p', `${zahl(h[0].p)} Punkte`, this.sym('ypokal', 0, 40), bau('b', '', zahl(h[0].p))) : '', h[1] ? bau('div', 'rk-n', ...h.slice(1, 3).map((q, i) => zeile('rk-pl', `Platz ${i + 2}: ${zahl(q.p)} Punkte, ${NW[q.w] || ''}`, bau('small', '', `${i + 2}.`), q.w ? bau('i', 'rk-g', this.gesicht(q.w)) : '', bau('b', '', zahl(q.p))))) : ''), bau('div', 'rk-z',
       zeile('', be ? `${be.stars} Sterne` : 'noch keine Sterne', this.sym('star', 0, 64), bau('b', '', be ? zahl(be.stars) : '–'), klein(be?.sw)),
       zeile('rk-d', `${it.filter(Boolean).length} von 3 ${D.itemName}`, ...[0, 1, 2].map(i => { const s = this.sym(D.item, 0, 64); s.className = it[i] ? 'da' : ''; return s; })),
       zeile('', zt ? `Bestzeit ${zeit(zt)}` : 'noch keine Zeit', this.sym('yuhr', 0, 64), bau('b', '', zt ? zeit(zt) : '–'), klein(zt && zw)),

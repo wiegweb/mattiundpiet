@@ -84,7 +84,8 @@ function kostuem(c, who, p, h, t) {
     case 'up': S('up'); break;
     case 'top': case 'win': S(T.luft ? 'luft' : 'salto'); break;
     case 'salto': if (T.sk0) dreh(0, -94, Math.PI); S('salto'); break;      // Batman ist im Bild kopfüber gemalt
-    case 'down': case 'land': case 'duck': case 'slide': case 'hurt': case 'ko': S(p.an); break;
+    case 'duck': { const seit = t - (p.dz ?? t), st = seit < .09 && seit >= 0 ? .07 * Math.sin(seit / .09 * Math.PI) : 0, at = Math.sin(t * 3.9) * .015; c.scale(1 + st - at * .5, 1 - st + at); S('duck'); break; }
+    case 'down': case 'land': case 'slide': case 'hurt': case 'ko': S(p.an); break;
     case 'ride': S('ride', Math.sin(h * TAU * 2) * 3); break;
     case 'kite': if (T.haengt) { c.translate(GRIFF[0] / CS, GRIFF[1] / CS); c.rotate((p.lean ?? KITE_LE) - KITE_LE + .1 + Math.sin(t * 2.6) * .05); S('haengt'); break; } dreh(KITE_P[0], KITE_P[1], (p.lean ?? KITE_LE) - KITE_LE + Math.sin(t * 4.4) * .02); S('kite'); break;
     case 'board': case 'skate': c.rotate(.085); c.scale(1, 1 - (p.k || 0) * .06 + Math.sin(t * 9) * .008); S('skate'); break;

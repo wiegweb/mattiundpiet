@@ -259,7 +259,7 @@ const UI = {
         const x = i * feld + 22, rechts = (i + 1) * feld - 22 - b * 1.12;
         add(i, 'l', x + b, y, b);
         add(i, 'r', x + 3 * b + 12, y, b);
-        add(i, 'd', rechts - 1.35 * b, unten - .70 * b, .70 * b);
+        add(i, 'd', rechts - 1.5 * b, unten - .98 * b, .84 * b);
         add(i, 's', rechts - 2.95 * b, unten - 2.19 * b, .94 * b, hero(i));
         add(i, 'j', rechts, unten - 2.30 * b, 1.12 * b);
       }
