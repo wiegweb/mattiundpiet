@@ -43,6 +43,7 @@ function mitnehmen(e, d) {
     else if (!p.mit && !p.gr && p.y < e.q.y + 16 && p.x > e.q.x - 24 && p.x < e.q.x + e.q.w + 24) p.mit = e;
     if (p.mit !== e) continue;
     schrittX(p, d);
+    if (p.hurt > 0 && p.vx < 0 && p.x < e.q.x + 26) p.x = e.q.x + 26;      // ein Treffer kostet ein Herz, stößt aber niemanden vom Dach
     if (e.v > 60) { const r = p.on === e.h ? e.h : e.q, max = r.x + d + r.w - 20; if (p.x > max && p.x < max + 60) { p.x = max; p.vx = Math.min(p.vx, 0); } }
   }
 }

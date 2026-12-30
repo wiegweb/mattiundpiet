@@ -224,7 +224,7 @@ const LEVELS = {
       b.d('ganiv', -146, 0).d('pinie', 150, 2, { s: .82 }).d('bush', -38, 0, { s: .74 }).hug(20, 50, 14).slope(760, 210).turm(210, { wache: 1 }).row(150, 345, 3).d('pinie', 420, 0, { s: .8 }).flat(520);
       b.plat(120, 150, 150, 'ast').plat(350, 270, 150, 'ast').row(365, 320, 3).plat(580, 390, 150, 'ast').star(655, 452).arc(740, 380, 300, 40, 7).d('pinie', 200, 1, { s: .84 }).d('ganiv', 330, 1).d('pinie', 430, 2, { s: .92 }).d('ganiv', 560, 0).d('pinie', 660, 0, { s: 1.04 }).d('bush', 860).ent('flitz', 500, 200).ent('knuff', 780).flat(1050);
       // Ab Schwer statt der Insel zwei Wolken im Wechsel: abwarten, dann ohne Pause hinüber
-      if (stufe() > 1) b.gap(550, 'void').plat(-430, 26, 120, 'puff', { T: 3.4 }).plat(-240, 26, 120, 'puff', { T: 3.4, ph: .8 }); else b.gap(160, 'void').flat(230).gap(160, 'void');
+      if (stufe() > 1) b.gap(550, 'void').plat(-430, 26, 120, 'puff', { T: 3.4 }).plat(-215, 26, 170, 'puff', { T: 3.4, ph: .8 }); else b.gap(160, 'void').flat(230).gap(160, 'void');
       b.arc(-560, 100, 570, 70, 10);
       // Über die obere Etage geht es weiter. Nur wer durch den Schacht ins Untergeschoss
       // steigt, findet dort die Geheimklappe. Die Dose steht vor dem Eingang.
