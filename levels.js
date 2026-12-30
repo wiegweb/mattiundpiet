@@ -410,7 +410,7 @@ const LEVELS = {
         const [zahl, bewegt] = GR().wolken; if (!bewegt) b.plat(120, 215, 200, 'wolke').plat(980, 215, 200, 'wolke'); else if (zahl > 1) b.mov(170, 200, 180, 'wolke', 110, 30, 6).mov(930, 200, 180, 'wolke', 110, 30, 6, .5); else b.mov(565, 200, 180, 'wolke', 370, 30, 9);
         b.flat(1300).zone({ mode: 'foot', bg: 'boss1', hot: 1 });
       });
-      b.neu(b => { b.ent('wisp', 620).ent('bolt', 980, undefined, { T: 2.6 }).ent('knuff', 1500).ent('bolt', 1900, undefined, { T: 2.6, ph: .5 }).ent('spuck', 2300).hug(500, 50, 10, 60).hochweg(['wolke', 200], ['wolke', 150]).flat(3250); });
+      b.neu(b => { b.erinnerungssturm(); });      // gewitter.js
       b.gap(760, 'void').mov(-720, 30, 140, 'wolke', 70, 0, 4).mov(-460, 90, 140, 'wolke', 0, 80, 4, .25).mov(-220, 40, 140, 'wolke', 60, 0, 4, .5).arc(-700, 150, 660, 90, 12).ent('hover', -330, 300).flat(300);
       b.plat(270,317,200,'wolke').fundkiste(368,317).row(-160, 50, 4).ent('wirbel', 360, 185, { r: 75 }).item(760, 260).ent('markise', 640, 60, { v: 2, cloud: 1 }).flat(900);
       b.gap(170, 'void').arc(-180, 110, 190, 60, 5).flat(200);
@@ -533,7 +533,7 @@ function emporeBauen(L) {
 // Rohbau → spielbare Daten
 function buildLevel(id, D = LEVELS[id]) { // mit D aus BONUS: ein Bonuslevel, ohne Gegner und ohne Fahnen
   const b = new Bau(); b.id = id; const F = D.bonus || id === 'kor' ? [] : [...FAHNEN[id][[0, 1, 1, 2][stufe()]]]; D.build(b); if (b.kor) F.push(...b.kor.fahnen); F.forEach((x, i) => F[i] = x + b.ein.reduce((a, [p, w]) => a + (p <= x ? w : 0), 0)); for (const [x, immer] of b.fah) if (immer || stufe() < 3) F.push(x); F.sort((a, z) => a - z);
-  const L = { id, D, kor: b.kor, pinien: b.pinien, H: Float32Array.from(b.H), M: b.M, A: Float32Array.from(b.A), len: b.x, gaps: b.gaps, plats: b.plats, zones: b.zones, items: b.items, goalX: b.goalX, bossX: b.bossX, stars: b.stars, ents: b.ents, deco: b.deco, verst: b.verst, bahnen: b.bahnen, frei: b.frei || [], nah: b.nah }; L.S = L.H; if (b.verst.length) { L.S = L.H.slice(); for (const i in b.S) L.S[i] = b.S[i]; }
+  const L = { id, D, kor: b.kor, sturm: b.sturm, pinien: b.pinien, H: Float32Array.from(b.H), M: b.M, A: Float32Array.from(b.A), len: b.x, gaps: b.gaps, plats: b.plats, zones: b.zones, items: b.items, goalX: b.goalX, bossX: b.bossX, stars: b.stars, ents: b.ents, deco: b.deco, verst: b.verst, bahnen: b.bahnen, frei: b.frei || [], nah: b.nah }; L.S = L.H; if (b.verst.length) { L.S = L.H.slice(); for (const i in b.S) L.S[i] = b.S[i]; }
   L.mn = 1e9; L.mx = -1e9; for (const h of L.H) if (h === h) { L.mn = Math.min(L.mn, h); L.mx = Math.max(L.mx, h); }
   const hoehe = H => x => { const i = clamp(Math.floor(x / ST), 0, H.length - 2), a = H[i], c = H[i + 1]; if (a !== a || c !== c) return Infinity; const d = c - a; if (Math.abs(d) > 24) return (x / ST - i) < .5 ? a : c; return lerp(a, c, x / ST - i); }; L.raw = hoehe(L.H); L.sicht = hoehe(L.S); L.sicht0 = hoehe;      // Boden für die Füße und Boden fürs Auge (versteck.js)
   L.seaAmp = x => L.A[clamp(Math.round(x / ST), 0, L.A.length - 1)];

@@ -127,13 +127,13 @@ function fluchtStart(b) {
 function fluchtStep(b, dt) {
   const vorn = Math.max(G.L.flucht, ...G.P.map(p => p.ko || p.bub ? 0 : p.x));
   const ziel = Math.min(G.L.bossX + 340, G.cam.x + VW - 105, vorn + Math.min(VW * .34, 385));
-  b.t += dt;
-  const v = clamp((ziel - b.x) * 7, 0, 900);
+  b.t += dt; b.staunt = Math.max(0, (b.staunt || 0) - dt); staunen(b, vorn);
+  const v = clamp((ziel - b.x) * 7, 0, 900) * (b.staunt > 0 ? .55 : 1);
   b.x += v * dt;
   b.y = lerp(b.y, b.gy - 245 - Math.abs(Math.sin(b.t * 6)) * 65, 1 - Math.exp(-7 * dt));
   b.sz = lerp(b.sz, .62, 1 - Math.exp(-4 * dt));
   b.f = v > 45 ? 1 : -1;
-  b.pose = v > 45 ? 'm' + Math.floor(b.t * 12) % 5 : 'i' + Math.floor(b.t * 5) % 4;
+  b.pose = b.staunt > 0 ? b.still ? 'gw' + Math.floor(b.t * 6) % 3 : 'v1' : v > 45 ? 'm' + Math.floor(b.t * 12) % 5 : 'i' + Math.floor(b.t * 5) % 4;
   b.flash = Math.max(0, (b.flash || 0) - dt);
   b.sq = Math.sin(b.t * 12) * .12;
   if (Math.random() < dt * 22) part({ x: b.x - 65, y: b.y - rand(10, 78), vx: -110, vy: 60, l: .45, k: 'star', r: rand(4, 9), w: 6, c: pick(['#fff', '#ffd23e']) });
@@ -226,6 +226,23 @@ function bossTreffer(b) {
   Sound.play('bosshit'); shake(16); G.stop = .1;
 }
 const RUNDE = ['zap', 'aim', 'mag', 'wirbel'];
+// Zu Beginn die feste Reihe zum Lernen, ab dem zweiten Treffer gemischt: jeder Angriff einmal je Runde, nie zweimal derselbe.
+function angriff(b, rage) {
+  const n = b.n++; if (rage < 2) return b.vor = RUNDE[n % RUNDE.length];
+  if (!b.sack?.length) { do b.sack = RUNDE.map(a => [Math.random(), a]).sort((x, y) => x[0] - y[0]).map(a => a[1]); while (b.sack[0] === b.vor); }
+  return b.vor = b.sack.shift();
+}
+// Ab Schwer zieht der Magnet nicht nur: ein Blitz zielt dabei auf den Boden, auf dem das Kind gerade steht.
+function magnetblitz(b, p, dt, rage) {
+  if (stufe() < 2 || rage < 1) return;
+  if (b.t < .3) { b.z = null; return; }
+  if (!b.z && b.t < .5) b.z = { x: clamp(p.x, G.wallL, G.wallR), t: 0 };
+  if (!b.z) return;
+  b.z.t += dt; const u = b.z.t / 1.25, z = u >= .8 && u < 1; b.z.w = u < .8 ? u / .8 : 0; b.z.f = z;
+  if (z && !b.z.on) { b.z.on = 1; Sound.play('zap'); Sound.play('thunder'); shake(8); }
+  if (z) for (const q of G.P) if (Math.abs(q.x - b.z.x) < 44) hurt(q, Math.sign(q.x - b.z.x) || 1);
+  if (u >= 1) b.z = null;
+}
 function bossStep(dt) {
   const b = G.boss;
   if (!b) return;
@@ -246,11 +263,11 @@ function bossStep(dt) {
   switch (b.st) {
     case 'laden': case 'stern': case 'zurueck': sternDuell(b, p, dt, fly, go); break;
     case 'intro': b.pose = seq(['i0', 'i1', 'i2', 'i3'], 5); if (b.t < 1.5) b.dw = 3 * (1 - (1 - b.t / 1.5) ** 2) + .01; fly(b.arena.x + 650, b.gy - 180, 1.6); if (b.t > .9 && !b.said) { b.said = 1; Sound.play('thunder'); shake(12); if (!b.finale) pop(b.x, b.y - 300, 'HAR HAR!', '#fff', 34); } if (b.t > 1.9) go(b.finale ? 'laden' : 'hover'); break;
-    case 'hover': fly(p.x + Math.sin(G.ft * 1.6) * 190, b.gy - 188 + Math.sin(G.ft * 2.4) * 16, 1.5 + rage * .15); b.tl = lerp(b.tl, clamp((p.x - b.x) / 1500, -.1, .1), .1); { const v = (b.x - ox) / Math.max(dt, .0005), r = v > 0 ? 1 : -1; if (Math.abs(v) > 90) { if (b.fr0 !== r) { if (b.fr0) b.dreh = .34; b.fr0 = r; } b.f = r; } b.dreh = Math.max(0, (b.dreh || 0) - dt); if (b.dreh > 0) { const u = b.dreh / .34; b.dw = .001 + (b.f < 0 ? 1 - u : u) * .5; } b.pose = Math.abs(v) > 90 ? seq(['m0', 'm1', 'm2', 'm3', 'm4'], 10) : seq(['i0', 'i1', 'i2', 'i3'], 5); } if (b.t > (1.05 - rage * .07) * ez) go(RUNDE[b.n++ % RUNDE.length]); break;
+    case 'hover': fly(p.x + Math.sin(G.ft * 1.6) * 190, b.gy - 188 + Math.sin(G.ft * 2.4) * 16, 1.5 + rage * .15); b.tl = lerp(b.tl, clamp((p.x - b.x) / 1500, -.1, .1), .1); { const v = (b.x - ox) / Math.max(dt, .0005), r = v > 0 ? 1 : -1; if (Math.abs(v) > 90) { if (b.fr0 !== r) { if (b.fr0) b.dreh = .34; b.fr0 = r; } b.f = r; } b.dreh = Math.max(0, (b.dreh || 0) - dt); if (b.dreh > 0) { const u = b.dreh / .34; b.dw = .001 + (b.f < 0 ? 1 - u : u) * .5; } b.pose = Math.abs(v) > 90 ? seq(['m0', 'm1', 'm2', 'm3', 'm4'], 10) : seq(['i0', 'i1', 'i2', 'i3'], 5); } if (b.t > (1.05 - rage * .07) * ez) go(angriff(b, rage)); break;
     case 'zap': { // Blitzhand: Streifen am Boden warnt, dann schlägt es ein
       const N = b.finale ? 3 : 2 + Math.min(3, Math.ceil(rage * .7)), per = b.finale ? Math.max(1.05, 1.15 * ez) : 1.0 * ez - rage * .06; fly(b.x, b.gy - 196, 2); const i = Math.floor(b.t / per); if (i >= N) { b.z = null; if (b.finale) b.f = b.seite; go(b.finale ? 'stern' : 'hover'); break; } if (b.c !== i + 1) { b.c = i + 1; b.z = { x: clamp(p.x + p.vx * .25, G.wallL, G.wallR), t: 0 }; b.f = b.z.x > b.x ? 1 : -1; } b.z.t += dt; const u = b.z.t / per; b.pose = u < .3 ? 'a0' : u < .56 ? 'a1' : u < .72 ? 'a2' : u < .9 ? 'a3' : 'a1'; b.z.w = u < .72 ? u / .72 : 0; const z = u >= .72 && u < .9; if (z && !b.z.on) { b.z.on = 1; Sound.play('zap'); Sound.play('thunder'); shake(8); } b.z.f = z; if (z) for (const q of G.P) if (Math.abs(q.x - b.z.x) < 44) hurt(q, Math.sign(q.x - b.z.x) || 1); break; }
     case 'mag': { // Magnet: zieht Steine, Sterne und Spieler an, dann fliegen die Steine zurück
-      fly(b.x, b.gy - 196, 2); if (b.t < .1) b.f = p.x > b.x ? 1 : -1; const hx = b.x + b.f * 150, hy = b.y - 96, n = 3 + rage, wt = (b.t - 1.5) % .3; b.pose = b.t < .5 ? 'c0' : b.t < 1.1 ? 'c1' : b.t < 1.5 ? 'c2' : b.t > 1.5 + n * .3 ? 'i0' : wt < .14 ? 'a2' : 'c3'; if (b.t < 1.5) { if (Math.random() < dt * 26) { const x = clamp(hx + rand(-260, 260), G.wallL, G.wallR); part({ x, y: b.gy - 6, vx: (hx - x) * 1.7, vy: (hy - b.gy) * 1.7, l: .58, k: 'stein', r: rand(9, 15), w: rand(-6, 6) }); } for (const q of T) if (q.dash <= 0) q.x = clamp(q.x + Math.sign(b.x - q.x) * 95 * dt * (Math.abs(b.x - q.x) > 60 ? 1 : 0), G.wallL, G.wallR); if (b.t > .3 + b.c * .22 && b.c < 4) { b.c++; Sound.tone({ f: 180 + b.c * 60, f2: 420, t: .2, v: .08, type: 'triangle' }); if (G.stars > 0) { G.stars--; b.beute++; UI.hud(); part({ x: p.x, y: p.y - 60, vx: (hx - p.x) * 1.7, vy: (hy - p.y + 60) * 1.7, l: .58, k: 'star', r: 9, c: '#ffd23e', w: 8 }); } } } else { const i = Math.floor((b.t - 1.5) / .3); if (i < n && b.w !== b.n * 20 + i) { b.w = b.n * 20 + i; b.sq = .25; Sound.play('throw'); G.hail.push({ x: hx, y: hy, vx: clamp((p.x - hx + rand(-170, 170)) / 1.0, -430, 430), vy: -300, n: 0, r: 0 }); } if (b.t > 2.2 + n * .3) go('hover'); } break; }
+      magnetblitz(b, p, dt, rage); fly(b.x, b.gy - 196, 2); if (b.t < .1) b.f = p.x > b.x ? 1 : -1; const hx = b.x + b.f * 150, hy = b.y - 96, n = 3 + rage, wt = (b.t - 1.5) % .3; b.pose = b.t < .5 ? 'c0' : b.t < 1.1 ? 'c1' : b.t < 1.5 ? 'c2' : b.t > 1.5 + n * .3 ? 'i0' : wt < .14 ? 'a2' : 'c3'; if (b.t < 1.5) { if (Math.random() < dt * 26) { const x = clamp(hx + rand(-260, 260), G.wallL, G.wallR); part({ x, y: b.gy - 6, vx: (hx - x) * 1.7, vy: (hy - b.gy) * 1.7, l: .58, k: 'stein', r: rand(9, 15), w: rand(-6, 6) }); } for (const q of T) if (q.dash <= 0) q.x = clamp(q.x + Math.sign(b.x - q.x) * 95 * dt * (Math.abs(b.x - q.x) > 60 ? 1 : 0), G.wallL, G.wallR); if (b.t > .3 + b.c * .22 && b.c < 4) { b.c++; Sound.tone({ f: 180 + b.c * 60, f2: 420, t: .2, v: .08, type: 'triangle' }); if (G.stars > 0) { G.stars--; b.beute++; UI.hud(); part({ x: p.x, y: p.y - 60, vx: (hx - p.x) * 1.7, vy: (hy - p.y + 60) * 1.7, l: .58, k: 'star', r: 9, c: '#ffd23e', w: 8 }); } } } else { const i = Math.floor((b.t - 1.5) / .3); if (i < n && b.w !== b.n * 20 + i) { b.w = b.n * 20 + i; b.sq = .25; Sound.play('throw'); G.hail.push({ x: hx, y: hy, vx: clamp((p.x - hx + rand(-170, 170)) / 1.0, -430, 430), vy: -300, n: 0, r: 0 }); } if (b.t > 2.2 + n * .3) go('hover'); } break; }
     case 'aim': b.pose = ['r0', 'r1', 'r2', 'r3'][Math.min(3, Math.floor(b.t / .3))]; fly(p.x, b.gy - 212, b.t < .8 ? 5 : .1); b.sh = b.t > .6 ? 5 : 0; if (Math.random() < dt * 30) { const a = rand(0, TAU); part({ x: b.x + Math.cos(a) * 170, y: b.y - 110 + Math.sin(a) * 130, vx: -Math.cos(a) * 330, vy: -Math.sin(a) * 250, l: .42, r: 6, c: '#ffd25e', k: 'glow' }); } if (b.t > 1.3 * ez) go('slam'); break;
     case 'slam': b.pose = 'r3'; b.v = (b.c ? b.v : 0) + 5200 * dt; b.c = 1; b.y += b.v * dt; b.sq = -.3; for (const q of G.P) if (Math.abs(q.x - b.x) < 100 && q.y > b.y - 150 && q.y - 80 < b.y) hurt(q, Math.sign(q.x - b.x) || 1); if (b.y >= b.gy) { b.y = b.gy; b.sq = .9; Sound.play('boom'); shake(20); staub(b); go('dizzy'); b.lang = 0; } break;
     case 'wirbel': // als Wirbelsturm quer durch die Arena – drüberspringen (nur der Fuß trifft) oder auf eine Wolke retten
