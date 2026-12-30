@@ -99,7 +99,7 @@ Object.assign(E, {
       if (e.v > 60 && an.includes(G.P[0])) { const c = G.cam, u = sat(e.v / 300); G.zoom = lerp(G.zoom, 1.3, 1 - Math.exp(-3 * dt)); c.x += 5 * dt * 210 * u; if (c.gy < e.y) c.gy += Math.min(e.y - c.gy, 4.5 * dt * 230 * u); }
       if (e.v > 150) {
         if (Math.random() < dt * 40) part({ x: e.x - rand(130, 190), y: e.y - 6 - Math.sin(e.k) * 150, vx: rand(-120, 40), vy: rand(-220, -60), g: 700, l: .55, r: rand(7, 15), c: pick(['#ffe9b0', '#f2cf86', '#fff6dc']), k: 'puff' });
-        for (const q of G.act) if (['wisp', 'knuff', 'hopsi'].includes(q.type) && !q.dead && !(q.frei > 0) && Math.abs(q.x - e.x - 190) < 60 && q.y > e.y - 150) { q.hp = 1; treffer(q, an[0] || G.P[0], 9); }
+        for (const q of G.act) if (['wisp', 'knuff', 'hopsi', 'hover', 'flitz'].includes(q.type) && !q.dead && !(q.frei > 0) && Math.abs(q.x - e.x - 190) < 80 && q.y > e.y - 420) { q.hp = 1; treffer(q, an[0] || G.P[0], 9); }
       }
       if (e.v < 40 && e.x > e.ziel - 30 && !e.fertig) { e.fertig = 1; Sound.play('check'); }
     },

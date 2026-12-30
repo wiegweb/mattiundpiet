@@ -1,5 +1,5 @@
 // ============ Düsseldorf: Wäscheleinen in der Altstadt, Radschläger, das Riesenrad der Rheinkirmes und der Skatepark ============
-Object.assign(RAND, { gondel: 12 }); PLWOGE.gondel = 'holz';
+Object.assign(RAND, { rgondel: 12 }); PLWOGE.rgondel = 'holz';
 const RAD = { r: 300, ab: 118, fuss: 21, n: 8 };      // Radius bis zum Bolzen der Gondel, tiefste Dachhöhe über dem Boden, Bolzen bis Dachkante, Zahl der Gondeln
 const radWinkel = () => G.t * TAU / [22, 18, 15, 12.5][stufe()];      // im Uhrzeigersinn: links geht es hinauf
 const WAESCHE = { leine: 1110, matt: 700 };           // Absprung von der Leine mit gehaltener Sprungtaste und ohne
@@ -13,7 +13,7 @@ Object.assign(Bau.prototype, {
   riesenrad(dx) {
     const X = this.x + dx, Y = this.y - RAD.ab - RAD.r - RAD.fuss, w = [166, 152, 136, 124][stufe()];      // Y = Nabe
     this.ent('riesenrad', dx, 0, { nabe: Y, gross: 1, bw: 2 * RAD.r + 260 });
-    for (let i = 0; i < RAD.n; i++) { const o = i * TAU / RAD.n; this.plats.push({ kind: 'gondel', nr: i, w, x: X + Math.cos(o) * RAD.r - w / 2, y: Y + RAD.fuss + Math.sin(o) * RAD.r, rot: { x: X, y: Y + RAD.fuss, r: RAD.r, get a() { return radWinkel() + o - G.millA; } } }); }
+    for (let i = 0; i < RAD.n; i++) { const o = i * TAU / RAD.n; this.plats.push({ kind: 'rgondel', nr: i, w, x: X + Math.cos(o) * RAD.r - w / 2, y: Y + RAD.fuss + Math.sin(o) * RAD.r, rot: { x: X, y: Y + RAD.fuss, r: RAD.r, get a() { return radWinkel() + o - G.millA; } } }); }
     // Kassenhäuschen als Stufe zur ersten Gondel
     this.d('kkasse', dx - 402).plat(dx - 490, 158, 176, 'unsichtbar').row(dx - 450, 226, 2, 80);
     for (const g of [205, 230, 256, 282, 308, 334]) { const a = g * Math.PI / 180; this.star(dx + Math.cos(a) * RAD.r, RAD.ab + RAD.r - Math.sin(a) * RAD.r + 70); }
@@ -71,7 +71,7 @@ Object.assign(E, {
   },
   riesenrad: {
     u(e) { // Lichter funkeln, wenn jemand mitfährt
-      for (const p of G.P) if (p.on?.kind === 'gondel') { if (!e.hin) { e.hin = 1; Sound.play('trick'); } if (!e.oben && p.y < e.nabe - RAD.r + 60) { e.oben = 1; Sound.play('check'); burst(p.x, p.y - 60, 26, BUNT, { k: 'star', v: 420 }); } }
+      for (const p of G.P) if (p.on?.kind === 'rgondel') { if (!e.hin) { e.hin = 1; Sound.play('trick'); } if (!e.oben && p.y < e.nabe - RAD.r + 60) { e.oben = 1; Sound.play('check'); burst(p.x, p.y - 60, 26, BUNT, { k: 'star', v: 420 }); } }
     },
     d(c, e, t) {
       e.bild ||= radBild(); const b = e.bild; glow(c, e.x, e.nabe, 330, '#ffe9a0', .22 + .06 * Math.sin(t * 2.6));

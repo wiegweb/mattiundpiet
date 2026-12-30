@@ -429,7 +429,7 @@ const LEVELS = {
       b.gap(900, 'void').plat(-860, 20, 150, 'wolke').plat(-650, 90, 130, 'puff', { T: 3 }).plat(-450, 150, 130, 'puff', { T: 3, ph: .5 }).plat(-250, 90, 150, 'wolke').row(-830, 70, 3).row(-625, 140, 2).row(-425, 200, 2).row(-220, 140, 3).flat(320).item(-1090, 380).plat(-1160, 330, 140, 'wolke');
       b.ent('geyser', 150, undefined, { v: 2, up: 1050 }).plat(215, 430, 150, 'wolke').item(290, 530).riesenwolke(800, 350).ent('bolt', 440, undefined, { T: 2.2 }).ent('bolt', 600, undefined, { T: 2.2, ph: .33 }).ent('bolt', 960, undefined, { T: 2.2, ph: .66 }).flat(980);
       b.tipp(20, 'ducken').sperre(420).tipp(620, 'spuck').spuck(1060).ent('bolt', 740, undefined, { T: 2.6 }).flat(1450);
-      b.gap(170, 'void').arc(-180, 110, 190, 60, 5).ent('knuff', 390).sperre(655).spuck(980, undefined, { erst: 1 }).flat(1150);
+      b.gap(170, 'void').arc(-180, 110, 190, 60, 5).ent('knuff', 390).sperre(655).spuck(1090, undefined, { erst: 1 }).flat(1300);
       b.arc(360, 70, 460, 90, 8).flat(1250);
       // Die erste Arena öffnet sich nach der Flucht zum Wolkenparcours.
       b.neu(b => {

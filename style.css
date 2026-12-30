@@ -454,5 +454,5 @@ body.tauchen #leben{grid-auto-flow:column;top:6px;gap:4px}
 
 /* Zu zweit: Tastenrand in der Farbe des Pfeils über der Figur, dazu der Name */
 body.zwei .tb.p0{border-color:#ffd23e}body.zwei .tb.p1{border-color:#6cc4ff}
-.tbn{position:absolute;transform:translateX(-50%);font-size:17px;line-height:1;color:#fff;text-shadow:0 2px 3px rgba(8,12,40,.9),0 0 3px rgba(8,12,40,.9);pointer-events:none}.tbn.p0{color:#ffe27a}.tbn.p1{color:#a9dcff}
+.tbn{position:absolute;transform:translateX(-50%);font-size:23px;line-height:1;color:#fff;text-shadow:0 2px 3px rgba(8,12,40,.9),0 0 3px rgba(8,12,40,.9);pointer-events:none}.tbn.p0{color:#ffe27a}.tbn.p1{color:#a9dcff}
 body.bonus:not(.tauchen) .leben .spz{display:none}

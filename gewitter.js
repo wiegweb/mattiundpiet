@@ -26,7 +26,7 @@ Object.assign(Bau.prototype, {
     // Korsika: runde Bachsteine
     this.erinnerung('120,235,215', 'Ist das schön …').gap(960 + weit * 3, 'void'); { const w = 960 + weit * 3, q = (w - 60) / 3; for (let i = 0; i < 3; i++) this.findling(-w + 30 + q * (i + .5), [40, 105, 40][i], i, .82 - s * .06).row(-w + 30 + q * (i + .5) - 55, [105, 170, 105][i], 3, 55); }
     // Lanzarote: mit dem Dampf auf die Basaltplatten
-    this.flat(120).erinnerung('255,150,110', 'Uff, ist das heiß!').ent('geyser', 170, undefined, { up: 950 }).plat(290, 345, 160, 'basalt').plat(530, 300, 160, 'basalt').row(310, 410, 3, 55).row(550, 365, 3, 55).d('casa', 560, 0, { s: .8 }).ent(s > 1 ? 'knuff' : 'wisp', 470).flat(780).gap(210 + weit, 'void').arc(-210, 150, 230, 60, 5);
+    this.flat(120); if (s < 3) this.fahne(-60, 1); this.erinnerung('255,150,110', 'Uff, ist das heiß!').ent('geyser', 170, undefined, { up: 950 }).plat(290, 345, 160, 'basalt').plat(530, 300, 160, 'basalt').row(310, 410, 3, 55).row(550, 365, 3, 55).d('casa', 560, 0, { s: .8 }).ent(s > 1 ? 'knuff' : 'wisp', 470).flat(780).gap(210 + weit, 'void').arc(-210, 150, 230, 60, 5);
     // Thailand: Bambus unter Palmen, und Grummel wird ganz still
     this.erinnerung('255,140,200', 'Ich war noch nie im Urlaub …').d('kopalme', 130, 0).plat(230, 130, 200, 'bambus').plat(470, 250, 170, 'bambus').row(250, 195, 4, 50).row(490, 315, 3, 50).d('huette', 620, 0, { s: .62 }).ent('spuck', 700).flat(900);
     return this;

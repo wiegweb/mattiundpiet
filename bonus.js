@@ -220,7 +220,7 @@ Object.assign(E, {
       if (e.v === 1) part({ x: e.x + rand(-60, 40), y: e.y - rand(0, 30), vx: rand(60, 220), vy: rand(-620, -260), l: .7, r: rand(6, 13), c: pick(['#ffeec2', '#fff']), k: 'puff' });
     },
     d(c, e, t) {
-      const q = e.sq || 0; if (e.v === 3) { froh(c, e.x, e.y - 24 + q * 14, 1.25 - q * .1); return; } if (e.v === 2) { saeule(c, e.x, e.y, 200 + q * 110 + Math.sin(t * 7) * 12, 0, t, 'dampf'); put(c, 'dampfloch', e.x, e.y + 4, 0, 1.2); return; }
+      const q = e.sq || 0; if (e.v === 3) { froh(c, e.x, e.y - 24 + q * 14, 1.25 - q * .1); return; } if (e.v === 2) { saeule(c, e.x, e.y, 200 + q * 110 + Math.sin(t * 7) * 12, 0, t, 'dampf'); if (SPR.dampfloch0) put(c, 'dampfloch', e.x, e.y + 4, 0, 1.2); return; }
       if (e.v === 1) { c.save(); c.translate(e.x, e.y + 6); c.scale(Math.floor(t * 7) & 1 ? -1 : 1, 1 + Math.sin(t * 9) * .05 + q * .25); put(c, 'boee', 0, 0); c.restore(); return; }
       c.save(); c.translate(e.x, e.y + 5); c.scale(1 - q * .08, 1 + q * .55); put(c, 'feder', 0, 0); c.restore();
     }

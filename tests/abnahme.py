@@ -163,7 +163,7 @@ counts = ev("""()=>{
   if(new Set(ORDER.filter(id=>id!=='boss').map(id=>LEVELS[id].gem)).size!==6)throw Error('Kristall');
   for(const id of ORDER) for(let g=0;g<4;g++){
     neu(id,false,g); const L=G.L;
-    const fahnen=id==='kor'?[7,6,5,3]:id==='atl'?[5,4,4,3]:id==='tha'?[4,3,3,1]:[3,2,2,1];
+    const fahnen=id==='kor'?[7,6,5,3]:id==='atl'?[5,4,4,3]:id==='tha'?[4,3,3,1]:id==='boss'?[4,3,3,1]:[3,2,2,1];
     if(L.checks.length!==fahnen[g])throw Error('Fahnen '+id+' '+g+' '+L.checks.length);
     if(L.items.length!==3 || L.checks.some(o=>!Number.isFinite(L.raw(o.x))) ||
        L.stars.some(s=>!Number.isFinite(s.x)||(!s.fl&&!Number.isFinite(s.y))||s.x>L.goalX))

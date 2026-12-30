@@ -43,7 +43,7 @@ const Korsika = (() => {
     const lx=[[100,130],[130,170],[150,210],[170,260]], bx=[[200,280],[170,250],[140,210],[120,180]], hf=[1,1.2,1.5,1.8][s];
     [18,24,-22,-18,8,-6,26,-12].forEach((h,i)=>{
       if (i===3) k.gruppe={x:b.x-200,y:806};
-      sprung(mass(lx,i),h*hf,mass(bx,i+2),'kuppel',true);
+      sprung(i===3 && s<2 ? 60 : mass(lx,i),h*hf,mass(bx,i+2),'kuppel',true);
     });
     const {x:gx,y:gy}=k.gruppe, stand=(q,x,y,w,o={})=>b.plats.push({x,y,w,kind:'unsichtbar',...o});
     for(const [x,h,w] of [[284,293,196],[498,392,58],[594,475,268],[936,255,206]]) stand(0,gx+x,gy-h,w);

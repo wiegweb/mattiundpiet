@@ -15,6 +15,8 @@ Drei Prüfer ohne Vorwissen haben alle Orte, Menüs, das Spiel zu zweit und die 
 | Zu zweit | 7 | Tasten in Spielerfarbe mit Namen, Ablaufring auch für ein einzelnes müdes Kind |
 | Inselflug (Bonus) | 4 | Drachen sinkt schneller, niedrigere Flugdecke, Sterne auch oben |
 
+Ein vierter Prüfer nahm `studio4` ab und fand unsichtbare Seilbahngondeln in Thailand. In `studio5` sind sie wieder da, `tests/requisiten.py` prüft das künftig. Außerdem neu: eine Fahne mitten auf Grummels Flucht (nicht auf Superschwer), mehr Sicht beim Gleitschirmflug. Alte Spielstände blieben beim Test vollständig erhalten.
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`
