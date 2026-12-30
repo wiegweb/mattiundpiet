@@ -194,38 +194,47 @@ for schub in [0,.5,1]:
 for welt in ['atl','lan','tha']:
     level(welt)
     for wer,gas in [('matti',0),('piet',1)]:
-        daten=ev("""([id,wer,gas])=>['unten','halten','dauer','pfeil','kurz'].map(stil=>{
-          const springen=stil==='pfeil'||stil==='kurz';
+        daten=ev("""([id,wer,gas])=>['unten','halten','dauer','pfeil','kurz','ziel'].map(stil=>{
+          const ziel=stil==='ziel', springen=ziel||stil==='pfeil'||stil==='kurz';
           const p=neuerWeg(id,wer);
           G.t=springen?81:13;
           bonusRein(null);
           const L=G.L, marker=L.ents.filter(e=>e.type==='sprungpfeil');
-          let i=0, ab=-1000, salto=false, sturz=false;
+          let i=0, ab=-1000, salto=false, sturz=false, feuer=-1000;
           G.paused=false;
           for(let t=0;t<7200 && G.st==='play';t++){
             if(springen && i<marker.length && p.x>=marker[i].x){
               salto=marker[i++].doppelt;ab=t;
             }
+            const dx=L.fahrziele[0].x-p.x;
+            if(ziel && id==='lan' && dx<=535 && feuer<0) feuer=t;
+            const duck=ziel && id!=='lan' && L.fahrziele.some(q=>
+              q.x-p.x<(id==='atl'?1800:380) && q.x-p.x>-100);
             const n=t-ab;
             const kurz=n<18 || (salto && n>=38 && n<56);
             const lang=n<115 && !(salto && n>=42 && n<46);
-            Input.touch[0]={r:gas,j:stil==='halten'||(stil==='dauer' && t%40<18)||
+            Input.touch[0]={r:gas,d:duck,j:t-feuer<22||stil==='halten'||(stil==='dauer' && t%40<18)||
                                    (springen && (stil==='kurz'?kurz:lang))};
             tick(1/120);
             if(p.bub)sturz=true;
           }
           G.paused=true;
           return [G.st,sturz,L.sprungringe.filter(r=>r.done).length,L.stars.length,
-                  L.stars.filter(s=>s.sprung&&s.got).length,Save.d.bonus[id].v, G.stars, L.jubel!=null];
+                  L.stars.filter(s=>s.sprung&&s.got).length,Save.d.bonus[id].v, G.stars, L.jubel!=null,
+                  L.fahrziele.filter(e=>e.done).length, G.ende[3]];
         })""",[welt,wer,gas])
-        unten,halten,dauer,oben,kurz=daten
-        print(welt,wer,'ohne Sprung, halten, Dauertippen, gezielt lang und kurz',daten)
+        unten,halten,dauer,oben,kurz,ziel=daten
+        print(welt,wer,'ohne Sprung, halten, Dauertippen, gezielt lang, kurz und Sonderaufgabe',daten)
         assert unten[:3]==halten[:3]==['win',False,0] and dauer[0]=='win'
         assert all(not probe[7] and probe[2]<3 for probe in (unten,halten,dauer))
         for probe in (oben,kurz):
             assert probe[:3]==['win',False,3] and probe[7] and probe[6]>=unten[6]+20
             assert probe[3]==unten[3] and min(probe[5],unten[5])>0
         assert oben[4]>=10
+        assert ziel[:3]==['win',False,3] and ziel[8]==(3 if welt=='tha' else 1)
+        assert ziel[9] and ziel[6]>=oben[6]
+        if welt!='atl' or not gas:
+            assert oben[8]==0 and ziel[6]>oben[6]
 
 # Beide treffen denselben Ring. Die Serie zählt für das Team, jeder Ring nur einmal.
 assert ev("""()=>{
@@ -235,9 +244,12 @@ assert ev("""()=>{
     for(const p of G.P) Object.assign(p,{x:r.x,y:r.y+60});
     E.ring.u(r,1/120); E.ring.u(r,1/120);
   }
-  const komplett=G.stars===3*3+10 && L.jubel!=null;
+  const blume=L.fahrziele[0];
+  for (const p of G.P) Object.assign(p,{x:blume.x,gr:true,duck:true});
+  E.fahrziel.u(blume); E.fahrziel.u(blume);
+  const komplett=G.stars===3*3+10+2 && L.jubel!=null;
   bonusNeu();
-  return komplett && G.stars===0 && G.L.jubel==null && G.L.sprungringe.every(e=>!e.done);
+  return komplett && G.stars===0 && !G.L.fahrziele.some(e=>e.done) && G.L.jubel==null && G.L.sprungringe.every(e=>!e.done);
 }""")
 
 # Einen Fund im Bonus erzwingen. Auch nach einem Neustart im Bonus müssen

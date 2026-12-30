@@ -100,6 +100,12 @@ Ein Stern gibt 10 Punkte, ein Schatz 100 und jede gesparte Sekunde unter fünf M
 - Auf Korsika vom ersten Flussstein auf die Holzstege springen. Vor Santa Giulia liegt ein Ring über den Granitstufen. Hinter dem Tauchstrand lässt sich der Wisp als Sprungbrett nutzen, wenn er da ist.
 - Bei der Dune du Pilat, beim Lavasurfen und auf der Dschungelrutsche am Pfeil springen. Beim Doppelpfeil in der Luft ein zweites Mal drücken. Wer alle drei markierten Ringe schafft, bekommt zehn zusätzliche Sterne. Zu zweit zählt die gemeinsame Serie.
 
+### Drei freiwillige Aufgaben
+
+- **Atlantik** · Auf der steilen Düne ↓ halten und mit mindestens 210 km/h am Messschild vorbeifahren. Das bringt sechs Sterne.
+- **Lanzarote** · Bei den drei Geysiren auf den zweiten warten. Sobald er euch hochschleudert, in der Luft noch einmal springen. Der Feuerstern bringt zwölf Sterne.
+- **Thailand** · Auf dem Wasser neben den rosa Lotusblüten ↓ halten. Jede geöffnete Blüte bringt zwei Sterne.
+
 ## Geheime Bonuslevel
 
 Jede der sieben Welten hat einen verborgenen Abzweig. Kleine Sternspuren, Graffiti oder Luftblasen geben Hinweise. Die Bonussterne gehen direkt aufs Konto, getrennt von Medaille und Highscore der Hauptstrecke. Nach dem Ausflug geht es am Zugang weiter.

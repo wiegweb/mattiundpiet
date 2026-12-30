@@ -1,4 +1,20 @@
-# Matti & Piet · Spieltest der Fassung `sprung3`
+# Matti & Piet · Spieltest der Fassung `fahrt4`
+
+## Drei unterschiedliche Bonusaufgaben
+
+Die drei Sprungringe bleiben das gemeinsame Ziel. Jede der drei Fahrten bietet jetzt eine eigene Zusatzaufgabe. Alle drei lassen sich auch ohne die Aufgabe beenden.
+
+| Fahrt | Aktion | Belohnung pro Fahrt | Matti | Piet |
+|---|---|---|---|---|
+| Dune du Pilat | Geduckt den Steilhang hinunter oder mit Anlauf und Vollgas durch die Messstelle. | 6 Sterne ab 210 km/h | 216 km/h | 228 km/h |
+| Lavasurfen | Am zweiten Geysir der Dreiergruppe in der Luft einen Salto zum Feuerstern machen. | 12 Sterne | getroffen | getroffen |
+| Dschungelrutsche | Beim Vorbeifahren an den rosa Lotusblüten ↓ halten. | 2 Sterne je Blüte | 3 von 3 | 3 von 3 |
+
+In `tests/wege.py` kommen zu den fünf unten beschriebenen Spielweisen sechs Fahrten mit Zusatzaufgabe hinzu. In allen sechs gelangen auch die drei Sprungringe ohne Rettung. Der Feuerstern brachte zuerst sechs Sterne. Beim Salto verpasst man bis zu sieben Sterne der unteren Bahn. Mit zwölf Sternen für den Feuerstern gewann Matti im Vergleich zum reinen Ringlauf sechs Sterne hinzu, Piet fünf.
+
+Die Wertung gilt gemeinsam für beide Kinder. Beim Neustart sind die Aufgaben wieder offen. Die Resultate stammen aus simulierten Eingaben in Chromium im iPad-Querformat. Für den nächsten Spieltest mit Kindern ist besonders interessant, ob das Zeitfenster am zweiten Geysir verständlich ist.
+
+## Vorheriger Spieltest · `sprung3`
 
 Vergleich mit [abenteuer2](https://github.com/wiegweb/mattiundpiet/commit/01a37318050a8a912b9fcabac32732c50fb83647). Die Tester haben in Chromium verschiedene Spielweisen simuliert und die Bilder im Querformat geprüft. Die Einschätzung zum Spielspaß ist eine Designkritik. Wie Kinder die Stellen beim ersten Versuch erleben, bleibt offen.
 
@@ -74,7 +90,7 @@ Im Projektverzeichnis mit Python, Playwright und Chromium ausführen. Die Skript
 
 | Befehl | Schwerpunkte |
 |---|---|
-| `python3 -B tests/wege.py` | Monsterkarten im Koop, sichtbare Plattformen, Lichträtsel mit beiden Kindern, Fluchttiere, Hafen, sechs Loopings, 30 Bonusfahrten, Serienbonus und Rückkehr mit Ausrüstung |
+| `python3 -B tests/wege.py` | Monsterkarten im Koop, sichtbare Plattformen, Lichträtsel mit beiden Kindern, Fluchttiere, Hafen, sechs Loopings, 36 Bonusfahrten, Serienbonus und Rückkehr mit Ausrüstung |
 | `python3 -B tests/drachen.py` | Flugdecke, Ringfolge, Teetasse und Ausweichen ab Schwer |
 | `python3 -B tests/kletterwege.py` | Drei Wege, zwei Kinder, vier Stufen und zwei Absprungstellen je Weg |
 | `python3 -B tests/physik.py` | Plattformränder, Mitfahrt, Turbo an der Kante, Dachwechsel, Sprungfenster und Durchfallen bei 20, 30, 60, 120 und 144 Hz |
@@ -90,6 +106,8 @@ Bei der zusätzlichen Sichtprüfung reichten die Querformatfenster von 1024 × 6
 - Auf Korsika kamen beide Kinder auf allen vier Stufen mit zwei unterschiedlichen Absprungzeitpunkten ans Ziel. Auf Superschwer liegen bis zur ersten Fahne 31 Lücken. Die Gegenprobe setzt drei bereits abgeschlossene Reisen voraus.
 - Im Hafen kamen die Figuren in 120 gezielten Versuchen über das Wasser. Bei hohem Tempo und sehr spätem, gehaltenem Sprung gelang in vier Fällen die direkte Landung am Ufer. Im Skatepark gelangen alle sechs Loopings ohne Rettungsblase.
 ### Aktualisierung und Offlinebetrieb
+
+- Beim Wechsel von `sprung3` auf `fahrt4` blieben 1.267 Sterne, die erste abgeschlossene Reise, die zwei gesammelten Schätze und der zweite Extraplatz erhalten. Atlantik und Korsika starteten offline.
 
 - Die ältere Fassung `abenteuer2` blieb bis zur Rückkehr aus den Einstellungen aktiv. Nach dem Wechsel zu `sprung3` blieben Guthaben, Freischaltung, Sammelobjekte und zweiter Extraplatz im Testprofil erhalten. Der Offline-Speicher umfasst 216 Dateien. Beide Küstenlevel starteten ohne Verbindung.
 

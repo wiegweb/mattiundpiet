@@ -11,12 +11,12 @@ Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123
 - `python3 -B tests/abnahme.py` prüft den Start, gespeicherte Spielstände, Shop, 28 Levelvarianten, Sterne, Fundkisten, Aufhängungen, Zapfis Ziel, Koop und die Tauchroute.
 - `python3 -B tests/atlantik.py` prüft unter anderem die Extras, die Sichtbarkeit der Stege, Zapfi, den Sprung vom Pickup zur Wache, beide Bunkerwege, die Stranddächer und die Jetski-Fahrt.
 - `python3 -B tests/korsika.py` prüft Freischaltung, Eingaben, Rutschen, Wasserlinie, Kiesel, Hauptstrecke, Luftvorrat, Treffer und Rückkehr aus dem Tauchbonus. Alle Tests verwenden Python mit Playwright und Chromium.
-- `python3 -B tests/wege.py` prüft die Monsterkarten im Koop, die gezeichneten Plattformen, die beiden Lichträtsel, Tiere, Fähren, Skatepark und fünf Spielweisen auf drei Bonusstrecken. Geprüft werden auch die gemeinsame Ringserie und die Rückkehr aus dem Bonus.
+- `python3 -B tests/wege.py` prüft die Monsterkarten im Koop, die gezeichneten Plattformen, die beiden Lichträtsel, Tiere, Fähren, Skatepark und sechs Spielweisen auf drei Bonusstrecken. Geprüft werden auch die gemeinsame Ringserie und die Rückkehr aus dem Bonus.
 - `python3 -B tests/drachen.py` vergleicht den sicheren Überflug mit den Wegen zu den Ringen und zur Teetasse. Ab Schwer folgt ein Sinkflug unter der hohen Wolke.
 - `python3 -B tests/kletterwege.py` prüft die drei zusätzlichen Wege auf Korsika mit beiden Kindern auf allen vier Stufen.
 - `python3 -B tests/physik.py` prüft stehende und bewegte Plattformen, späte Sprünge und das Durchfallen bei fünf Schrittweiten.
 - `python3 -B tests/grummel.py` prüft beide Kämpfe, den Phasenwechsel, Spielwechsel, Koop und die vier Schwierigkeitsstufen.
-- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `sprung3`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
+- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `fahrt4`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
 
 ## Gemeinsame Spielwelt
 
@@ -55,7 +55,7 @@ Gemalte Comicbilder mit dunkelblauer Kontur (#191e3f), weicher Zellschattierung 
 
 ## Weiterarbeit mit Claude
 
-Stand `sprung3`. Zuerst den [Spieltest](ABNAHME.md) und die fünf Spielweisen vergleichen. Offen ist vor allem, ob sich die drei Bonusfahrten auch beim wiederholten Spielen verschieden genug anfühlen. Auf einem echten iPad im Querformat prüfen, ob Kinder die Pfeile, den Salto und den Sinkflug ohne Erklärung verstehen. Die bisherigen Versuche liefen in Chromium mit simulierten Eingaben.
+Stand `fahrt4`. Der [Spieltest](ABNAHME.md) enthält Messwerte für die Tempomessung, den Feuerstern und die Lotusblüten. In `bonus.js` setzt der Streckenbau die drei Arten von `fahrziel`. Jede Aufgabe lässt sich einmal pro Fahrt gemeinsam erfüllen. Beim Ändern der Strecke die Höhe des Feuersterns von der tatsächlichen Basis des zweiten Geysirs aus messen. Auf einem echten iPad im Querformat prüfen, ob Kinder die Pfeile, den Salto und den Sinkflug ohne Erklärung verstehen. Die bisherigen Versuche liefen in Chromium mit simulierten Eingaben.
 
 ### Rollen und Prüfziele
 

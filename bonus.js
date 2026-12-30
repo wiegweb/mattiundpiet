@@ -93,7 +93,7 @@ const BONUS = {
       for (let i = 0; i < 3; i++) b.spur(900, 5).mulde(900, 180).tief(90).turbo(60).flat(140);
       b.wurf(120, 1350, 1).ent('ring', 640, 420).ent('ring', 1060, 300).tief(0).flat(400).roll(1700, 420).kick(220, 100).tief(140).flug(8).roll(900, 260);
       // der Steilhang
-      b.zone({ mode: 'sand', bg: 'atl1', hot: 1 }); b.d('ganiv', 60, 0).turbo(200).flat(360).spur(3400, 16).turbo(500).turbo(1700).slope(3400, -2300).turbo(100).flat(500).kick(280, 150).tief(300).flug(11).gap(1000, 'void').roll(1800, 520);
+      b.zone({ mode: 'sand', bg: 'atl1', hot: 1 }); b.d('ganiv', 60, 0).turbo(200).flat(360).ent('fahrziel',2350,undefined,{art:'tempo',min:210}).spur(3400, 16).turbo(500).turbo(1700).slope(3400, -2300).turbo(100).flat(500).kick(280, 150).tief(300).flug(11).gap(1000, 'void').roll(1800, 520);
       b.spur(3000, 9).roll(3000, 700, 150, 4).kick(240, 120).tief(200).flug(9).slope(1500, -520).wurf(150, 1300, 1).ent('ring', 640, 400).flat(900).roll(1700, 330, 60, 2);
       // ausgleiten über das Wasser
       b.zone({ mode: 'sand', bg: 'atl2', hot: 1 }); b.sprungspur(80,930,true).turbo(60).slope(700, -110).spur(2400, 9).ent('whale', 900, undefined, { sea: 1 }).sea(2400, 16); b.mat = 'sand'; b.kick(260, 110).flug(8).d('ganiv', 550, 0).ent('parasol', 860, undefined, { v: 0 }).flat(1100);
@@ -108,7 +108,11 @@ const BONUS = {
       b.d('lavastein', 220, 0).d('sign', 420).flat(560).slope(500, -160); b.sprungspur(1330,500); strom(2600, 420, 40);
       b.kick(240, 110).tief(120).flug(8).slope(700, -160).turbo(80); strom(2300, 640, 50); b.flat(120).wurf(80, 1300, 2).ent('ring', 620, 390).tief(60).flat(500).slope(600, -140);
       strom(3000, 700, 80, 9); b.kick(260, 130).tief(260).flug(9).gap(720, 'lava').slope(900, -240).turbo(100).flat(300);
-      b.sprungspur(50,600); strom(2200, 900, 40); for (let i = 0; i < 3; i++) b.flat(100).wurf(60, 1000, 2).tief(120).flat(700).slope(700, -160);
+      b.sprungspur(50,600); strom(2200, 900, 40); for (let i = 0; i < 3; i++) {
+        b.flat(100).wurf(60,1000,2).tief(120);
+        if (i===1) b.ent('fahrziel',960,520,{art:'feuer'});
+        b.flat(700).slope(700,-160);
+      }
       b.ent('ballon', 900, 240); strom(3400, 760, 95, 10); b.kick(240, 120).tief(200).flug(9).slope(1100, -420).turbo(80);
       b.zone({ mode: 'surf', bg: 'lan2', hot: 1 }); strom(3200, 1900, 30, 11); b.flat(160).kick(280, 150).tief(320).flug(11).gap(700, 'lava').slope(900, -300).ent('ring', -300, 300);
       strom(3000, 520, 90, 9); b.flat(120).wurf(80, 1350, 2).ent('ring', 560, 420).ent('ring', 980, 340).flat(1300).slope(700, -200); b.sprungspur(-30,875,true); strom(3200, 620, 60, 9);
@@ -122,12 +126,12 @@ const BONUS = {
       const bach = (w, drop, amp, n = 8) => { b.spur(w, n, 60); const m = b.mat; b.mat = 'sea'; const y = b.y; b._p(w, t => y + drop * t, t => amp * sat(t * 10) * sat((1 - t) * 10)); b.y = y + drop; b.mat = m; return b; };
       const wald = w => { for (let x = 120; x < w - 80; x += 330) b.d(['banane', 'kopalme', 'farn', 'brocken'][Math.round(x / 330) % 4], x, Math.round(x / 330) % 2, { dy: 14 }); return b.affe(190, 290); };
       b.mat = 'grass'; b.zone({ mode: 'surf', bg: 'tha2', hot: 1 });
-      b.ent('wasserfall', 140, 0, { w: 220, h: 480 }).d('farn', 420, 1).flat(600).slope(500, -160); bach(2500, 460, 36);
+      b.ent('wasserfall', 140, 0, { w: 220, h: 480 }).d('farn', 420, 1).flat(600).slope(500, -160); b.ent('fahrziel',1840,undefined,{art:'lotus'}); bach(2500, 460, 36);
       b.kick(240, 110).tief(140).flug(8); wald(500).slope(500, -120).turbo(80); b.sprungspur(1040,580); bach(2300, 700, 45); b.flat(140).kick(280, 150).spritzer(1300).ent('ring', 830, 765).flat(560).slope(400, -90);
-      bach(3000, 720, 70, 9); b.kick(260, 130).tief(260).flug(9).gap(720).ent('wasserfall', -360, -60, { w: 260, h: 420 }); wald(500).slope(500, -140).turbo(100);
+      b.ent('fahrziel',2150,undefined,{art:'lotus'}); bach(3000, 720, 70, 9); b.kick(260, 130).tief(260).flug(9).gap(720).ent('wasserfall', -360, -60, { w: 260, h: 420 }); wald(500).slope(500, -140).turbo(100);
       b.zone({ mode: 'surf', bg: 'tha2', hot: 1 }); b.sprungspur(330,630); bach(3200, 1900, 30, 11); b.flat(120).kick(280, 150).tief(320).flug(11).gap(700).slope(500, -160).ent('ring', -300, 300);
       for (let i = 0; i < 3; i++) { if (i === 1) b.flat(80).kick(260, 140).spritzer(1150).flat(560).slope(360, -70); else b.flat(120).wurf(220, 1050, 4).tief(0).flat(260).slope(360, -70); bach(1150, 260, 30, 5); }
-      b.ent('ballon', 900, 240); b.sprungspur(1610,845,true); bach(3200, 640, 85, 10); b.kick(240, 120).tief(200).flug(9); wald(500).slope(500, -170).turbo(80); bach(2400, 820, 40);
+      b.ent('ballon', 900, 240); b.sprungspur(1610,845,true); bach(3200, 640, 85, 10); b.kick(240, 120).tief(200).flug(9); wald(500).slope(500, -170).turbo(80); b.ent('fahrziel',2130,undefined,{art:'lotus'}); bach(2400, 820, 40);
       b.mat = 'sand'; b.zone({ mode: 'surf', bg: 'tha3', hot: 1 }); b.kick(260, 130).tief(160).flug(9).slope(900, -200).turbo(100).flat(200); b.ent('ring', 700, 320).ent('ring', 1100, 240).ent('ballon', 1700, 260); bach(3000, 60, 100, 10); b.kick(260, 120).flug(8).d('kopalme', 520, 0).d('huette', 820).flat(1200);
       b.zone({ mode: 'foot', bg: 'tha3', hot: 1 }); b.goal(90).d('kopalme', 620, 1).flat(760).brettschaukel(360, { land: 1 }).d('kopalme', 240, 2).flat(500);
     }
@@ -336,6 +340,92 @@ function sternenschweif(dt) {
     part({x:p.x-30,y:p.y-rand(6,42),vx:p.vx*.48,vy:rand(-165,35),g:240,l:.48,
           k:'star',w:6,r:rand(3,8),c:pick(farben)});
 }
+// Kleine Aufgaben am Streckenrand. Im Koop können beide auslösen,
+// auch wenn das erste Kind schon vorbeigefahren ist.
+E.fahrziel = {
+  u(e) {
+    if (e.done || G.st !== 'play') return;
+    const L=G.L;
+    for (const p of G.P) {
+      if (p.ko || p.bub) continue;
+      const dx=p.x-e.x;
+      let y=L.ground(e.x,G.t)-42, text;
+      if (e.art==='tempo') {
+        if (Math.abs(dx)>40) continue;
+        const v=kmh(p.vx);
+        e.messung=Math.max(e.messung||0,v);
+        if (v<e.min) continue;
+        text=v+' km/h';
+      } else if (e.art==='feuer') {
+        y=e.y;
+        if (Math.hypot(dx,p.y-52-y)>86) continue;
+        text='Feuerstern!';
+      } else {
+        if (Math.abs(dx)>90 || !p.gr || !p.duck) continue;
+        text='Lotus '+(1+L.fahrziele.filter(q=>q.done).length)+'/3';
+      }
+      e.done=true;
+      // Der hohe Salto überspringt bis zu sieben Sterne der unteren Bahn.
+      const wert=e.art==='lotus'?2:e.art==='feuer'?12:6;
+      addStars(p,wert);
+      pop(e.x+100,y-106,text+'  +'+wert,'#ffe14a',36,1.1);
+      const farben=e.art==='lotus'?['#ff82cc','#fff','#acff74']:
+        e.art==='feuer'?['#ff6d2d','#ffe14a','#fff']:['#8ff0ff','#ffe14a','#fff'];
+      burst(e.x,y,24,farben,{k:'star',v:410,up:150});
+      Sound.play('item');
+      break;
+    }
+  },
+  d(c,e,t) {
+    c.save();
+    if (e.art==='tempo') {
+      c.translate(e.x,G.L.ground(e.x,t));
+      ln(c,INK,13,0,0,0,-184); ln(c,'#f8f2d4',7,0,0,0,-184);
+      toon(c,[[rr(-75,-222,150,82,13),'#1a2e50']],4);
+      for (let i=0;i<12;i++)
+        for (let j=0;j<2;j++) {
+          c.fillStyle=(i+j)%2?'#fdfae9':'#213655';
+          c.fillRect(-66+i*11,-169+j*11,11,11);
+        }
+      schrift(c,String(e.messung??e.min),0,-178,44,e.done?'#87ff97':'#ffe14a');
+    } else if (e.art==='feuer') {
+      if (!e.done) {
+        c.translate(e.x,e.y);
+        glow(c,0,0,130,'#ffb531',.86);
+        rays(c,0,0,85,t*30,.7);
+        c.rotate(Math.sin(t*5)*.12);
+        toon(c,[[starPath(52,29),'#ff6121']],4);
+        toon(c,[[starPath(40,22),'#ffe447']],2);
+        c.fillStyle='#fffcbd'; c.fill(starPath(27,14));
+      }
+    } else {
+      c.translate(e.x,G.L.ground(e.x,t)-6);
+      c.rotate(Math.sin(t*3)*.07);
+      glow(c,0,-16,78,'#fff291',.7);
+      toon(c,[[el(-18,1,31,9,.12),'#63c24b'],[el(18,1,31,9,-.12),'#85e957']],3);
+      for(const i of [-2,2,-1,1,0]) {
+        const a=i*(e.done ? .67 : .32);
+        toon(c,[[el(22*Math.sin(a),-20*Math.cos(a)-6,11,23,a),i?'#fb75b8':'#ffd5ec']],2.4);
+      }
+      if(e.done) toon(c,[[el(0,-14,13,8),'#ffda57']],2);
+    }
+    c.restore();
+  }
+};
+function fahrhinweis(c,L) {
+  // Am Bildschirm verankert, damit auch auf dem Steilhang Zeit zum Lesen bleibt.
+  const e=L.fahrziele.find(q=>!q.done && G.P.some(p=>!p.ko&&!p.bub &&
+    p.x<=q.x && q.x-p.x<(q.art==='tempo'?2720:1640)));
+  if (!e || G.time<1.6) return;
+  const feuer=e.art==='feuer';
+  const jetzt=feuer && G.P.some(p=>!p.ko&&!p.bub && e.x-p.x<=720 && p.x<=e.x);
+  const text=e.art==='tempo'?'↓  Tempo '+e.min+' km/h':feuer?
+    (jetzt?'↑  Jetzt!':'Salto am 2. Geysir'):'↓  Lotus öffnen';
+  c.save();
+  c.translate(VW*.5,VH*(feuer ? .69 : .23));
+  schrift(c,text,0,0,Math.min(37,VW*.038),'#fff4a8');
+  c.restore();
+}
 function bonusNeu() {
   // Auch ein Neustart im Pausenmenü beginnt mit der Ausrüstung vom Eingang.
   if (G.haupt) G.P.forEach((p,i) => Object.assign(p,G.haupt.P[i]));
@@ -343,7 +433,9 @@ function bonusNeu() {
   const D = BONUS[G.id], L = buildLevel(G.id, D); L.lavasee = D.lava; L.mittel = mittelHoehe(L);
   umzug({ bonus: D, L, t: 0, kq: [], rng: strecken(L), stars: 0, items: [0, 0, 0], time: 0, check: null, zone: null, lava: null, bgA: null, bgB: null, spitze: 0 });
   for (const e of L.ents) if (e.type === 'mill') for (let k = 0; k < 4; k++) L.plats.push({ kind: 'fluegel', w: 116, x: e.x, y: e.y, x0: e.x, y0: e.y, dx: 0, dy: 0, rot: { x: e.x, y: e.y + 62, r: 232 * e.s * .92 - 8, a: k * TAU / 4 } });
-  probefahrt(L); sprungsterne(L); Object.assign(G, { stars: 0, parts: [], pops: [] }); G.cam.sh = 0; for (const p of G.P) hinstellen(p, 200 - p.i * 70, L.ground(200 - p.i * 70, 0)); for (const p of G.P) { p.mode = zoneAt(p.x).mode; p.dcd = 0; p.gr = true; p.nass = L.isSea(p.x); } if (G.buddy) Object.assign(G.buddy, { i: 0, o: null, ab: 0, a: 1 }); setBG(L.zones[0].bg); G.zone = null; camera(0); camSnap(); for (let i = 0; i < 60; i++) camera(1 / 30); G.nstars = G.near = G.solid = []; buddyStep(0); Music.play('bonus'); UI.hudInit(); UI.hud();
+  probefahrt(L); sprungsterne(L);
+  L.fahrziele=L.ents.filter(e=>e.type==='fahrziel');
+  Object.assign(G, { stars: 0, parts: [], pops: [] }); G.cam.sh = 0; for (const p of G.P) hinstellen(p, 200 - p.i * 70, L.ground(200 - p.i * 70, 0)); for (const p of G.P) { p.mode = zoneAt(p.x).mode; p.dcd = 0; p.gr = true; p.nass = L.isSea(p.x); } if (G.buddy) Object.assign(G.buddy, { i: 0, o: null, ab: 0, a: 1 }); setBG(L.zones[0].bg); G.zone = null; camera(0); camSnap(); for (let i = 0; i < 60; i++) camera(1 / 30); G.nstars = G.near = G.solid = []; buddyStep(0); Music.play('bonus'); UI.hudInit(); UI.hud();
 }
 function bonusTempo() {
   let tempo=0;
@@ -356,6 +448,10 @@ function bonusZiel() {
   const ringe = G.L.sprungringe;
   d.bank += G.stars; b.s = Math.max(b.s, G.stars); b.v = Math.max(b.v, v); Save.put(); G.ende = [`${G.stars} Sterne dazu!`, `${neu ? 'Neuer Rekord · ' : ''}Höchsttempo ${v} km/h`];
   if (ringe.length) G.ende.push(G.L.jubel!=null ? 'Alle drei Sprungringe!  +10' : `${ringe.filter(r => r.done).length} von ${ringe.length} Sprungringen`);
+  const z=G.L.fahrziele, ziel=z[0];
+  if (ziel?.art==='tempo') G.ende.push('Messpunkt · '+(ziel.messung??0)+' / '+ziel.min+' km/h');
+  if (ziel?.art==='feuer') G.ende.push(ziel.done?'Feuerstern!  +12':'Feuerstern verpasst');
+  if (ziel?.art==='lotus') G.ende.push(z.filter(e=>e.done).length+' von 3 Lotusblüten');
 }
 function bonusRaus() {
   if (!G.haupt) { UI.karte(); return; }
@@ -375,6 +471,7 @@ function schrift(c, s, x, y, z, col) { c.font = `italic 800 ${z}px "Barlow Conde
 function bonusBild(c, t) { // Tempostreifen, Titel, Ergebnis
   const p = G.P[0], v = Math.max(0, Math.abs(p.vx) - 720) / 500;
   if (G.st === 'play') {
+    if (G.L.fahrziele.length) fahrhinweis(c,G.L);
     const k=kmh(bonusTempo())+' km/h';
     if(k!==UI.lt){UI.lt=k;$('tempo').textContent=k;}
   }
@@ -382,6 +479,7 @@ function bonusBild(c, t) { // Tempostreifen, Titel, Ergebnis
   const z = Math.min(VW * .13, 110); if (!G.blende || !G.blende.fn) { const u = G.time, dauer = G.L.sprungringe.length ? 1.5 : 2.6; if (u < dauer && G.st === 'play') { const k = u < .3 ? ease(u / .3) * 1.1 : 1; c.save(); c.globalAlpha = sat((dauer - u) * 3); c.translate(VW / 2, VH * (portrait ? .27 : .46)); c.scale(k, k); schrift(c, 'BONUSLEVEL', 0, 0, z, FARBEN[Math.floor(t * 7) % 6]); schrift(c, G.bonus.name, 0, z * .72, z * .6, '#fff'); c.restore(); } }
   if (G.st === 'win' && G.ende) { const k = ease(sat(G.winT * 2.5)); c.save(); c.translate(VW / 2, VH * .3); c.scale(k, k); schrift(c, G.ende[0], 0, 0, z * .72, '#ffe14a'); schrift(c, G.ende[1], 0, z * .62, z * .42, '#fff');
     if (G.ende[2]) schrift(c, G.ende[2], 0, z * 1.16, z * .39, '#90fff2');
+    if (G.ende[3]) schrift(c, G.ende[3], 0, z * 1.65, z * .36, '#fff0a0');
     c.restore(); }
 }
 function bonusTor(c, t) { // Zielbogen
