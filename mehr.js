@@ -74,7 +74,7 @@ Object.assign(E, {
         if (Math.random() < dt * 14) part({ x: q.x + 18, y: q.y + 12, vx: 60, vy: -60, l: .4, r: 5 * q.k, c: pick(['#ffb03a', '#ff7a28']), k: 'glow' });
         for (const k of G.P) if (!k.bub && !k.ko && Math.abs(k.x - q.x) < 14 + 24 * q.k) {
           if (k.y > q.y - 12 * q.k) { if (!q.traf) { q.traf = 1; hurt(k, -1, KLEIN); e.kette = 0; } }
-          else if (!k.gr && !q.vor) { q.vor = 1; e.kette = (e.kette || 0) + 1; const n = q.k > 1 ? 5 : 2; addStars(k, n); pop(q.x, q.y - 150, e.kette >= 3 ? 'Lavaspringer! +5' : '+' + n, '#ffb03a', n === 5 ? 44 : 34); Sound.tone({ f: 392 * 2 ** (Math.min(e.kette, 6) * 2 / 12), t: .3, v: .09, type: 'triangle' }); Sound.play('trick'); }
+          else if (!k.gr && !q.vor) { q.vor = 1; e.kette = (e.kette || 0) + 1; const n = q.k > 1 ? 5 : 2; addStars(k, n); pop(q.x, q.y - 150, n === 5 ? e.kette >= 3 ? 'Lavaspringer! +5' : 'Hoch drüber! +5' : '+2', '#ffb03a', n === 5 ? 44 : 34); Sound.tone({ f: 392 * 2 ** (Math.min(e.kette, 6) * 2 / 12), t: .3, v: .09, type: 'triangle' }); Sound.play('trick'); }
         }
       }
       e.s = e.s.filter(q => !q.weg);
@@ -84,13 +84,44 @@ Object.assign(E, {
       for (const q of e.s || []) { glow(c, q.x, q.y, 74 * q.k, '#ff8a2a', .7); c.save(); c.translate(q.x, q.y); c.scale(q.k, q.k); c.rotate(q.r); toon(c, [[pl(-28, -6, -17, -25, 6, -28, 26, -14, 28, 8, 13, 27, -12, 26, -27, 12), '#6b3547'], [pl(-17, -8, -5, -18, 9, -12, 3, -2, -9, 2), '#9c4d4a'], [pl(-10, 12, 4, 5, 16, 11, 5, 18), '#ff9a3a'], [pl(10, -8, 19, -5, 15, 3), '#ffcf4a']], 4); c.restore(); }
     }
   },
+  // Hafenkran: Der Haken greift jeden, zieht ihn hoch und schwingt über das Wasser. Wer im richtigen Augenblick abspringt, fliegt durch die Ringe.
+  kran: {
+    // Winkel des Seils und seine Länge, z Sekunden nach dem Greifen
+    seil(z) { const w = Math.max(0, z - .6) * 2.45, a = -.9 * Math.cos(w), r = lerp(660, 352, ease(sat(z / .95))); return { a, r, auf: Math.sin(w) > 0 }; },
+    u(e, dt) {
+      const py = e.boden - 560;
+      for (const p of G.P) {
+        if (p.bub || p.ko) { if (p.kran) p.kran = null; continue; }
+        if (!p.kran) {
+          if (p.x > e.x0 - 545 && p.x < e.x0 - 440 && p.kranLos !== e && e.boden - p.y < 320 && e.boden - p.y > -30) { p.kran = e; p.kz = 0; p.kj = p.pad.j; Sound.play('boing'); Sound.tone({ f: 180, f2: 420, t: .8, v: .08, type: 'square', lp: 900 }); pop(e.x0 - 470, e.boden - 330, 'Festhalten!', '#ffe14a', 40); }
+          else { if (p.kranLos === e && p.gr && p.x < e.x0 - 700) p.kranLos = 0; continue; }
+        }
+        p.kz += dt; const { a, r, auf } = this.seil(p.kz), s = SIZE[p.who], hx = e.x0 + Math.sin(a) * r + p.i * 34, hy = py + Math.cos(a) * r, druck = p.pad.j && !p.kj; p.kj = p.pad.j;
+        p.x = hx - 16 * s; p.y = hy + 146 * s; p.vx = p.vy = p.gvy = 0; p.gr = false; p.on = null; p.rot = p.rv = 0; p.tr = null; p.f = 1; p.dj = p.tj = false; p.coy = 0; p.tilt = 0; p.air = 0; p.pad.jp = 9;
+        const reif = auf && a > .1, von = p.kz > 3.3 && a > .3;      // beim zweiten Schwung lässt der Haken von selbst los
+        if (druck && !reif) { Sound.tone({ f: 200, t: .08, v: .05, type: 'square', lp: 600 }); }
+        if (druck && reif || von) {
+          const q = von && !druck ? 0 : sat(1 - Math.abs(a - .56) / .34); p.kran = null; p.kranLos = e; p.vx = 640 + 260 * q; p.vy = -620 - 300 * q; p.dj = true; p.schwung = 1; p.air = .2; Sound.play('boing');
+          if (q > .6) { addStars(p, 5); pop(p.x, p.y - 210, 'Perfekter Absprung! +5', '#8ff0ff', 44); Sound.play('trick'); burst(p.x, p.y - 80, 22, ['#ffe14a', '#fff', '#8ff0ff'], { k: 'star', v: 380 }); } else if (druck) pop(p.x, p.y - 190, 'Hui! +2', '#ffe14a', 34), addStars(p, 2);
+        }
+      }
+    },
+    d(c, e, t) {
+      const py = e.boden - 560; put(c, 'kran', e.x0, py); const wer = G.P.filter(p => p.kran === e);
+      const seil = (a, r, dx) => { c.save(); c.translate(e.x0 + dx * .3, py + 26); const X = Math.sin(a) * r + dx * .7, Y = Math.cos(a) * r - 26, w = Math.atan2(X, Y), L = Math.hypot(X, Y); c.rotate(-w); ln(c, INK, 8, 0, 0, 0, L - 108); ln(c, '#dfe7f2', 3.4, 0, 0, 0, L - 108); c.translate(0, L); put(c, 'khaken', 0, 0); c.restore(); };
+      if (wer.length) for (const p of wer) { const { a, r, auf } = E.kran.seil(p.kz); seil(a, r, p.i * 34); if (auf && a > .25 && a < .82) glow(c, p.x + 16, p.y - 90, 130, '#8ff0ff', .7); }
+      else { seil(-.9 + Math.sin(t * 1.8) * .012, 660, 0); gpfeil(c, 'rechts', e.x0 - 640, e.boden - 190, t); }
+    }
+  },
   // Über den Dächern: Wer den ganzen Hochweg ohne Bodenkontakt schafft, bekommt eine Belohnung
   hochkette: {
+    // Zähler je Brett und Seil, damit die Kette sichtbar wird
     u(e) {
       for (const p of G.P) {
-        if (p.bub || p.ko) { p.hk = 0; continue; } const oben = G.L.raw(p.x) - p.y;
-        if (p.gr && !p.on) { if (p.hk && p.x > e.bis - 620 && !e.fertig) { e.fertig = 1; addStars(p, 10); pop(p.x, p.y - 220, 'Hochseilkünstler! +10', '#8ff0ff', 50); Sound.play('win'); burst(p.x, p.y - 90, 34, ['#ffe14a', '#fff', '#8ff0ff'], { k: 'star', v: 440 }); } p.hk = 0; }
-        else if (p.x < e.von + 900 && oben > 180) p.hk = 1;
+        if (p.bub || p.ko) { p.hk = 0; continue; } const oben = G.L.raw(p.x) - p.y, drin = p.x > e.von + 60 && p.x < e.bis - 300;
+        if (p.gr && !p.on) { if (p.hk && p.x > e.bis - 760 && !e.fertig) { e.fertig = 1; addStars(p, 10); pop(p.x, p.y - 220, 'Hochseilkünstler! +10', '#8ff0ff', 50); Sound.play('win'); burst(p.x, p.y - 90, 34, ['#ffe14a', '#fff', '#8ff0ff'], { k: 'star', v: 440 }); } else if (p.hk && p.hk.size > 2 && drin) { pop(p.x, p.y - 150, 'Nochmal!', '#ffe0a0', 30); Sound.tone({ f: 330, f2: 220, t: .25, v: .07, type: 'triangle' }); } p.hk = 0; }
+        else if (!p.hk && p.x > e.von && p.x < e.von + 900 && oben > 180) { p.hk = new Set(); if (!e.fertig) pop(p.x, p.y - 190, 'Schaffst du es ohne Boden?', '#8ff0ff', 36); }
+        if (p.hk && p.on && !e.fertig && drin && !p.hk.has(p.on)) { p.hk.add(p.on); const n = p.hk.size; if (n > 1) pop(p.x, p.y - 150, String(n), '#8ff0ff', 30 + n * 2); Sound.tone({ f: 392 * 2 ** ([0, 2, 4, 7, 9][(n - 1) % 5] / 12 + Math.floor((n - 1) / 5)), t: .2, v: .07, type: 'triangle' }); }
       }
     }, d() { }
   },
@@ -98,8 +129,12 @@ Object.assign(E, {
   lotse: {
     u(e, dt) { const unten = e.wer = G.P.find(p => !p.bub && !p.ko && p.x > e.von && p.x < e.bis && p.y > e.tief); e.n = unten ? (e.n || 0) + dt : 0; },
     d(c, e, t) {
-      if (!(e.n > 5)) return; const W = e.nah ? [[(e.wer || G.P[0]).x, (e.wer || G.P[0]).y - 130], ...e.weg.slice(1)] : e.weg, u = (e.n - 5) * .75 % (W.length + .6), i = Math.min(W.length - 2, Math.floor(u)), k = ease(sat(u - i)), x = lerp(W[i][0], W[i + 1][0], k), y = lerp(W[i][1], W[i + 1][1], k) + Math.sin(t * 7) * 6, r = Math.atan2(W[i + 1][1] - W[i][1], W[i + 1][0] - W[i][0]);
-      c.save(); c.globalAlpha = sat(e.n - 5) * sat((W.length + .6 - u) * 3); for (let j = 1; j < 6; j++) { const q = Math.max(0, k - j * .09); c.fillStyle = '#f4ff9a'; dot(c, lerp(W[i][0], W[i + 1][0], q), lerp(W[i][1], W[i + 1][1], q), 7 - j); }
+      if (!(e.n > 5)) return; let x, y, r, a = sat(e.n - 5), spur;
+      if (e.nah) {      // bleibt beim Kind, eilt höchstens 230 voraus und wartet
+        const p = e.wer || G.P[0], W = e.weg, i = W.reduce((b, w, i) => Math.hypot(w[0] - p.x, w[1] - p.y) < Math.hypot(W[b][0] - p.x, W[b][1] - p.y) ? i : b, 0), z = W[Math.min(W.length - 1, Math.hypot(W[i][0] - p.x, W[i][1] - p.y) < 150 ? i + 1 : i)], X = z[0] - p.x, Y = z[1] - p.y + 70, L = Math.hypot(X, Y) || 1, m = Math.min(230, L) * (.55 + .45 * ease(.5 - .5 * Math.cos(t * 2.6)));
+        r = Math.atan2(Y, X); x = p.x + X / L * m; y = p.y - 70 + Y / L * m + Math.sin(t * 7) * 6; spur = j => [x - Math.cos(r) * j * 14, y - Math.sin(r) * j * 14];
+      } else { const W = e.weg, u = (e.n - 5) * .75 % (W.length + .6), i = Math.min(W.length - 2, Math.floor(u)), k = ease(sat(u - i)), q = j => [lerp(W[i][0], W[i + 1][0], j), lerp(W[i][1], W[i + 1][1], j)]; [x, y] = q(k); y += Math.sin(t * 7) * 6; r = Math.atan2(W[i + 1][1] - W[i][1], W[i + 1][0] - W[i][0]); a *= sat((W.length + .6 - u) * 3); spur = j => q(Math.max(0, k - j * .09)); }
+      c.save(); c.globalAlpha = a; for (let j = 1; j < 6; j++) { c.fillStyle = '#f4ff9a'; dot(c, ...spur(j), 7 - j); }
       glow(c, x, y, 90, '#e1fd6a', .85); toon(c, [[el(x - 11, y - 9, 8, 14, -.8), '#cbfff4'], [el(x + 11, y - 9, 8, 14, .8), '#cbfff4'], [el(x, y + 4, 12, 14), '#ffdf40'], [el(x, y - 9, 8), '#264064']], 3);
       c.translate(x + Math.cos(r) * 52, y + Math.sin(r) * 52); c.rotate(r); toon(c, [[pl(-22, -8, 2, -8, 2, -21, 24, 0, 2, 21, 2, 8, -22, 8), '#ffe14a']], 3.6); c.restore();
     }

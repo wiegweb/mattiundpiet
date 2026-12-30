@@ -9,7 +9,7 @@ Object.assign(Bau.prototype, {
   flug(n) { this.bahnen.push({ x: this.x, n }); return this; },                                              // n Sterne auf der Flugbahn hinter einer Schanze (probefahrt)
   // n Sterne auf den nächsten w Einheiten. Das letzte Drittel schwebt als Bogen in Sprunghöhe: Mitfahren allein genügt nicht
   spur(w, n = 8, h = 50) {
-    const g = (w - 160) / Math.max(1, n - 1), hoch = n > 4 ? Math.round(n / 3) : 0, unten = n - hoch; this.hug(80, h, unten, g);
+    const g = (w - 160) / Math.max(1, n - 1), hoch = this.knapp ? Math.round(n * .35) : n > 4 ? Math.round(n / 3) : 0, unten = this.knapp ? Math.max(1, n - 2 * hoch) : n - hoch; this.hug(80, h, unten, g);
     for (let i = 0; i < hoch; i++) this.hug(80 + unten * g + (g * (hoch - 1) - 95 * (hoch - 1)) / 2 + i * 95, 185 + 45 * Math.sin(Math.PI * (i + .5) / hoch), 1).hell(1); return this;
   },
   // Der Pfeil steckt im Boden. Die Sterne und der Ring liegen auf einer
@@ -18,7 +18,7 @@ Object.assign(Bau.prototype, {
     return this.ent('sprungpfeil',dx,undefined,{weite,doppelt});
   },
   // Sterne über einer Stange: erst auf Grindhöhe, dann als Bogen, für den man abspringen muss
-  railspur(dx, h, n, g) { const u = Math.ceil(n * .55), w = (n - u) * g; return this.row(dx, h, u, g).arc(dx + u * g + 40, h + 95, w - 60, 70, Math.max(3, Math.round(w / 250) + 1)).hell(Math.max(3, Math.round(w / 250) + 1)); },
+  railspur(dx, h, n, g) { const u = Math.ceil(n * (this.knapp ? .3 : .55)), w = (n - u) * g; return this.row(dx, h, u, g).arc(dx + u * g + 40, h + 95, w - 60, 70, Math.max(3, Math.round(w / 250) + 1)).hell(Math.max(3, Math.round(w / 250) + 1)); },
   hell(n) { for (const s of this.stars.slice(-n)) s.hoch = 1; return this; },      // Sterne in Sprunghöhe zählen doppelt und leuchten blau
   turbo(dx) { return this.ent('turbo', dx); },
   looping(dx, R = 165) { this.ent('looping', dx, undefined, { R }); for (let i = 1; i < 6; i++) { const a = i * TAU / 6; this.star(dx + Math.sin(a) * (R - 52), R + Math.cos(a) * -(R - 52)); } return this; },
@@ -64,6 +64,7 @@ const BONUS = {
     build(b) {
       // Bei hohem Tempo zeigen einzelne Sterne jeden Handlauf und jede Flugbahn.
       b.sternAbstand = 250;
+      b.knapp = 1;      // weniger Sterne am Boden, mehr in Sprunghöhe: Nichtstun lohnt sich nicht
       b.mat = 'promenade'; b.zone({ mode: 'skate', bg: 'dus1', hot: 1 });
       b.d('laterne', 120).d('baum', 330, 0).turbo(420).flat(640).spur(520, 6).slope(520, -330).turbo(120).flat(420);
       for (let i = 0; i < 3; i++) b.spur(900, 4).mulde(900, 170).flat(130);                                   // Halfpipes

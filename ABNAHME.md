@@ -37,6 +37,8 @@ Spaßprüfung von `studio9`: Ostfriesland 7,5, Düsseldorf 8, Atlantik 7,8, Lanz
 
 **studio14:** Atlantik: Bimmelbahn durch den Kiefernwald (neue Bilder). Lanzarote: drei Lavabrocken im festen Takt, der dritte groß. Thailand: letzte Blüten näher und breiter. Ostfriesland: Belohnung für den Hochweg ohne Bodenkontakt, Ringkette im Inselflug. Blaue Sterne geben eine Sprungkette. Schon in studio13b: Absprungkante am Hafen in Düsseldorf berichtigt, Ringe an die Flugbahn gelegt; auf dem Delfin fällt niemand mehr vorn herunter, am Ufer wirft er die Kinder an Land.
 
+**studio15:** Düsseldorf: Hafenkran, der die Kinder über das Hafenbecken schwingt (neue Bilder); Skatepark mit weniger Bodensternen, mehr blauen Sternen. Ostfriesland: Zähler für den Hochweg, Kettenzahl im Inselflug. Atlantik: Bahnfahrt mit Springen und Ducken, Fahne davor, Endstation zählt auch im Sprung, Rauch höher. Lanzarote: freie Bühne für die Lavabrocken. Thailand: Der Elefant bremst über der nächsten Blüte. Korsika: Lotse bleibt beim Kind.
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`

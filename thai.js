@@ -114,6 +114,8 @@ E.lotussteg = {
   u(e, dt) {
     e.b ||= G.L.ents.filter(l => l.type === 'lotus' && l.x > e.von && l.x < e.bis); const n = e.b.filter(l => l.auf).length;
     if (n !== e.n) { if (n && n < e.b.length) { const l = e.b.findLast(l => l.auf); pop(l.x, l.y - 210, `${n}/${e.b.length} Blüten`, '#ffd0ea', 36); } if (n === e.b.length && !e.offen) { e.offen = 1; addStars(G.P[0], 5); pop(G.P[0].x + 160, G.P[0].y - 230, 'Blütenweg! +5', '#ffe14a', 44); Sound.play('win'); } e.n = n; }
+    // In der Luft über der nächsten Blüte bremst der Elefant sanft: So trägt ein langer Sprung nicht über sie hinweg
+    if (e.offen) for (const r of G.P) if (!r.gr && !r.bub && !r.ko) { const q = e.q.find(q => !q.war && r.x > q.x + q.w * .3 && r.x < q.x + q.w + 40); if (q && r.y < q.y && r.vx > 0) r.vx = Math.min(r.vx, Math.max(70, (q.x + q.w * .6 - r.x) * 5)); }
     if (!e.offen) return; e.k = Math.min(2, (e.k || 0) + dt * 1.5);
     e.q.forEach((p, i) => {
       const k = ease(sat(e.k - i * .2)); p.y = k > .02 ? p.ziel + (1 - k) * 330 : p.tief;

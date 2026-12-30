@@ -206,6 +206,11 @@ const LEVELS = {
       { const w = [340, 340, 290, 250][s], r = (340 - w) / 2; b.kick(180, 80).gap(1330).plat(-1080 + r, 0, w, 'schiff', { ax: 0, ay: 10, T: 3, ph: 0 }).plat(-440 + r, 20, w, 'schiff', { ax: 0, ay: 10, T: 3, ph: .4 }).arc(-1310, 138, 385, 70, 6).row(-906, 52, 4, 45).arc(-695, 132, 440, 122, 6).row(-172, 68, 3, 47).arc(44, 128, 300, 102, 5).flat(500); }
       // Die große Halfpipe am Hafen, danach die letzte Linie
       b.ent('ballon', 500, 300).hug(100, 50, 7, 130).flat(120).mulde(960, 235).hochflug(-5).tief(14).row(130, 260, 3, 90).ent('ring', 400, 262).flat(760).kick(190, 90).flat(420).arc(-395, 154, 445, 83, 10);
+      // Der Hafenkran schwingt über das Hafenbecken
+      b.neu(b => {
+        b.halteFrei(0, 3300).hug(120, 56, 6, 70).flat(1080); b.gap(700).ent('kran', -280, 0, { boden: b.y, gross: 1, bw: 2600 }).flat(200);
+        [[400, 330], [570, 370], [760, 330]].forEach(([dx, h]) => b.ent('ring', dx - 480, h, { wert: 3 })); b.flat(1500);
+      });
       { const q = b.plats.length; b.uprail(140, 460, .24, 40).plat(700, 200, 640, 'rail').row(170, 86, 7, 60, .24).row(730, 238, 10, 58).ent('barrier', 420).ent('barrier', 760).ent('cone', 1050).ent('ballon', 1440, 190); b.superlinie(b.plats.slice(q), 10).flat(1500); }
       // Letzter Sprung: von der Hafenrampe im weiten Bogen zur Landematte vor dem Kristall
       b.hug(60, 56, 5, 60).flat(420).ent('schwung', -150, undefined, { kante: b.x + 300 }).kick(300, 170).tief(260);
@@ -239,8 +244,9 @@ const LEVELS = {
           .schwing(2150,265,230).arc(2035,350,230,-36,5)
           .mov(2450,160,190,'holz',90,0,4).row(2480,228,3).flat(2820);
         // Mit der Bimmelbahn durch den Kiefernwald: über die Gewitterwolken springen, Sterne fangen
-        b.halteFrei(0, 3700).ent('bahn', 520, 0, { von: b.x + 520, weit: 2150, gross: 1, bw: 6500 });
-        for (const [x, h] of stufe() ? [[1560, 205], [2120, 215], [2680, 205]] : [[1560, 205], [2680, 205]]) b.ent('hover', x, h, { amp: 8 }).arc(x - 170, 235, 340, 100, 5);
+        b.halteFrei(0, 3700); if (stufe() < 2) b.fahne(230); b.ent('bahn', 520, 0, { von: b.x + 520, weit: 2150, gross: 1, bw: 6500 });
+        // Springen, ducken, springen. Ab Schwer folgt die Wolke zum Ducken dichter
+        const st = stufe(); for (const [x, h] of [[1560, 205], ...st ? [[st > 1 ? 1960 : 2120, 292]] : [], ...st > 1 ? [[2330, 205]] : [], [2720, 205]]) { b.ent('hover', x, h, { amp: 6 }); if (h > 250) b.row(x - 90, 196, 4, 60); else b.arc(x - 170, 235, 340, 100, 5); }
         b.ent('ring', 1840, 350).ent('ring', 2960, 350, { wert: 5 }).flat(3750);
         b.pinienwald();
       });
@@ -354,6 +360,7 @@ const LEVELS = {
       // Der Vulkan erwacht
       if (s === 0) b.fahne(-40);
       b.zone({ mode: 'foot', bg: 'lan1', hot: 1 }); b.ent('grollen', 60).d('lavastein', 260, 1).d('wallv', 420, 0).flat(560);
+      b.neu(b => b.d('lavastein', 150, 0).d('wallv', 380, 1).flat(560));      // freie Bühne für die Lavabrocken
       b.vulkan().halteFrei(-2350, -1100).ent('steinroller', -1190, 300, { gross: 1, bw: 3900 }).kruste().flat(160).d('casa', 160, 0, { s: 1.45 }).d('kandel', 420, 0, { s: .7 }).sperre(760).ent('spuck', 1250).ent('geyser', 1050, undefined, { up: 950 }).arc(1090, 365, 380, 103, 7).flat(1620);
       b.gap(200, 'lava').arc(-215, 130, 230, 110, 5).ent('fire', -100, undefined, { up: 260, T: 2.4 }).flat(260).ent('cactus', -130);
       b.gap(620, 'lava').plat(-590, 20, 120, 'broesel').plat(-420, 60, 120, 'broesel').plat(-250, 40, 120, 'broesel').ent('fire', -340, undefined, { up: 300, T: 2.6, ph: .5 }).row(-560, 90, 2).row(-390, 130, 2).row(-220, 110, 2).flat(320).crate(-120).crate(-64);

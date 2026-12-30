@@ -109,6 +109,21 @@ hafen = ev("""() => [0,1,3].map(g => {
 print('Hafensprung', hafen)
 assert all(r == 3 and abs(d) < 110 for r, d in hafen)
 
+# Hafenkran: Ohne Zutun kommt man trocken hinüber, im richtigen Augenblick gibt es alle drei Ringe.
+kran = ev("""() => [0,1,3].flatMap(g => [0,1].map(gut => {
+  Save.d.hero='matti'; Save.d.grade.matti=g; startLevel('dus'); G.st='play'; G.skip=true; UI.hudInit(); UI.hud();
+  const L=G.L, e=L.ents.find(e=>e.type==='kran'), q=G.P[0], X=e.x-1300; let blase=0, hing=0;
+  Object.assign(q,{x:X,y:L.raw(X),gr:true,mode:'skate',vx:600}); G.zone=zoneAt(X); camSnap();
+  for(let t=0;t<1500 && q.x<e.x+1200;t++) {
+    q.pad.jp+=1/120; q.pad.r=1; q.pad.j=0;
+    if(q.kran) { hing=1; const s=E.kran.seil(q.kz); if(gut && s.auf && s.a>.54) q.pad.j=1; }
+    G.fr++; sim(1/120); if(q.bub) blase=1;
+  }
+  return [gut, hing, blase, q.x>e.x+1100, L.ents.filter(r=>r.type==='ring' && r.x>e.x && r.x<e.x+800 && r.done).length];
+}))""")
+print('Hafenkran', kran)
+assert all(h and not b and an and (r == 3 if gut else True) for gut, h, b, an, r in kran)
+
 assert not errors, errors
 b.close()
 a.stop()

@@ -180,9 +180,9 @@ Object.assign(E, {
       } else if (e.st === 'los') {
         const allein = W.some(p => !an.includes(p) && p.x < e.px - 480); e.v = Math.max(0, e.v + clamp((an.length && !allein ? Math.min(430, (vorn - e.px) * 3 + 20) : 0) - e.v, -1100 * dt, 420 * dt)); e.px = Math.min(vorn, e.px + e.v * dt);
         for (const p of drauf) p.x = Math.min(p.x, q.x + q.w - 20);
-        if (e.v > 60 && Math.random() < dt * 11) part({ x: e.px + 660, y: e.y0 - 158, vx: -60, vy: rand(-90, -50), l: 1.1, r: rand(12, 22), c: '#fff', k: 'puff' });
+        if (e.v > 60 && Math.random() < dt * 11) part({ x: e.px + 660, y: e.y0 - 170, vx: rand(120, 260), vy: rand(-250, -190), l: .75, r: rand(9, 16), c: '#fff', k: 'puff' });
         if (e.v > 60) { e.takt = (e.takt || 0) + e.v * dt; if (e.takt > 190) { e.takt = 0; Sound.tone({ f: 130, t: .05, v: .05, type: 'square', lp: 500 }); } }
-        if (vorn - e.px < 2) { e.st = 'ziel'; e.v = 0; for (const d of [0, .22, .44]) Sound.tone({ f: 1320, t: .3, v: .07, type: 'sine', d }); for (const p of drauf) addStars(p, 3); if (drauf.length) pop(e.px + 220, e.y0 - 290, 'Endstation! +3', '#ffe14a', 42); }
+        if (vorn - e.px < 2) { e.st = 'ziel'; e.v = 0; for (const d of [0, .22, .44]) Sound.tone({ f: 1320, t: .3, v: .07, type: 'sine', d }); for (const p of an) addStars(p, 3); if (an.length) pop(e.px + 220, e.y0 - 290, 'Endstation! +3', '#ffe14a', 42); }
       }
       if (e.st !== 'da' && W.length && W.every(p => p.x < e.x0 - 900)) { e.px = e.x0; e.v = 0; e.st = 'da'; e.z = 0; }      // zurück an der Fahne: die Bahn wartet wieder
       q.rot.x = e.px + 220.5;

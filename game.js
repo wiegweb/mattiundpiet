@@ -378,6 +378,7 @@ function addStars(p, n) { if (G.st !== 'play') return; G.stars += n; UI.hud(); }
 function poseOf(p) {
   p.dz = p.duck ? p.dz ?? G.t + p.i : undefined;
   const o = { ele: p.mode === 'camel' && G.id === 'tha', spritzt: p.ruessel?.t > 0, who: p.who, x: p.x, y: p.y, f: p.f, ph: p.ph, rot: p.rot, tilt: p.tilt, k: p.k, sx: (1 + p.sq * .6) * (p.kl || 1), sy: (1 - p.sq) * (p.kl || 1), t: G.t + p.i, cv: ['foot', 'boss'].includes(p.mode) ? Math.abs(p.vx) / 380 : .95, cvy: p.gr ? 0 : p.vy / 900, m: p.mode === 'surf' || p.mode === 'sand' ? (p.nass || zoneAt(p.x).jet ? 'surf' : 'sand') : p.mode, jet: p.mode === 'surf' && zoneAt(p.x).jet, wade: p.mode === 'camel' ? p.wade || 0 : 0, sch: p.schirm, cape: kraft(p.who, 'segel'), gr: p.gr && !p.on, tr: p.tr && p.tr.t < p.tr.d ? { a: p.tr.a, u: p.tr.t / p.tr.d } : null, gz: p.mode === 'skate' && p.on?.kind === 'rail' ? p.gz : '', kx: p.kx - p.x, ky: p.ky - p.y, segler: p.mode === 'kite' && zoneAt(p.x).schirm, an: 'idle', lu: !p.gr && !p.on, du: !!p.duck, dz: p.dz, la: p.land > 0 };
+  if (p.kran) { o.an = 'gleit'; o.m = 'foot'; return o; }
   if (G.st === 'aus') o.an = 'ko'; else if (p.ko > 0) o.an = p.gr ? 'ko' : 'hurt'; else if (p.bub) { o.an = 'land'; o.bub = 1; o.m = 'foot'; o.tilt = Math.sin(G.t * 3) * .1; } else if (p.mode === 'kite') o.an = 'kite'; else if (p.mode === 'skate' || p.mode === 'surf' || p.mode === 'sand') { o.an = p.rv ? 'salto' : p.hurt > 0 ? 'hurt' : 'board'; if (!p.gr && !p.on) o.k = .75; } else if (p.mode === 'camel') { o.an = 'ride'; }
   else if (G.st === 'win') o.an = p.gr ? Math.abs(p.vx) > 90 ? 'run' : 'idle' : 'win'; else if (p.bach && !p.rv) o.an = 'slide'; else if (p.hurt > 0) o.an = 'hurt'; else if (p.flug) { o.an = 'flug'; o.fl = p.flug; } else if (p.wir && p.dash > 0) { o.an = 'wirbel'; o.wir = 1; } else if (p.dash > 0) o.an = 'dash'; else if (p.br && p.br < 1.3) { o.an = 'brems'; o.br = p.br; } else if (p.st) o.an = 'duck'; else if (p.schirm > .3) o.an = o.cape ? 'segel' : 'gleit'; else if (p.sturz) { o.an = p.rv || p.durch ? 'salto' : 'top'; o.tilt = clamp(p.vx / 1500, -.3, .3); } else if (!p.gr) o.an = p.rv ? 'salto' : p.vy < -180 ? 'up' : p.vy < 180 ? 'top' : 'down'; else if (p.duck) o.an = p.slide > 0 && Math.abs(p.vx) > 60 ? 'slide' : 'duck'; else if (p.thr > 0) o.an = 'throw'; else if (Math.abs(p.vx) > 170) o.an = 'run'; else if (Math.abs(p.vx) > 24) o.an = 'walk'; else if (p.land > 0) o.an = 'land';
   return o;
@@ -458,7 +459,7 @@ function drawBuddy(c) {
 // ---------- Sterne, Kisten, Gegner ----------
 // Blaue Sterne dicht hintereinander: steigender Ton, jeder fünfte gibt fünf Sterne extra
 function blaueKette(p) {
-  const L = G.L; L.bk = G.t - (L.bt ?? -9) < 2.6 ? L.bk + 1 : 1; L.bt = G.t; Sound.tone({ f: 523 * 2 ** ([0, 2, 4, 7, 9][(L.bk - 1) % 5] / 12), t: .22, v: .08, type: 'triangle' });
+  const L = G.L; L.bk = G.t - (L.bt ?? -9) < 3.6 ? L.bk + 1 : 1; L.bt = G.t; Sound.tone({ f: 523 * 2 ** ([0, 2, 4, 7, 9][(L.bk - 1) % 5] / 12), t: .22, v: .08, type: 'triangle' });
   if (L.bk % 5 === 0) { addStars(p, 5); pop(p.x, p.y - 190, `Sprungkette ${L.bk}×! +5`, '#8ff0ff', 40); Sound.play('trick'); } else if (L.bk > 1) pop(p.x, p.y - 150, L.bk + '×', '#8ff0ff', 26);
 }
 function takeStar(s, p) { if (G.st !== 'play' || s.got) return; s.got = 1; G.stars += s.hoch || s.sprung ? 2 : 1; if (G.bonus && !s.bahn && !s.sprung && !s.hoch) G.boden = (G.boden || 0) + 1; if (s.hoch || s.sprung) blaueKette(p); Sound.play('star'); for (let i = 0; i < 4; i++) part({ x: s.x, y: s.yy, vx: rand(-130, 130), vy: rand(-150, 50), g: 300, k: 'star', r: 4, l: .45, c: pick(['#ffe14a', '#fff6b0', '#ffb01f']) }); UI.hud(); }
@@ -562,7 +563,7 @@ const E = {
     // Heimfahrt: jeder Ring in Folge zählt mehr, beim dritten jubeln alle an Bord
     if (e.heim) { const n = G.L.ents.filter(r => r.heim && r.done).length + 1; wert = n * 4; if (n === 3) { pop(p.x, p.y - 260, 'Juhuuu!', '#ffe14a', 60); Sound.play('jubel'); shake(6); } }
     // Inselflug: Ringe ohne Auslassen steigern sich bis +6
-    if (e.reihe) { const L = G.L; L.rn = L.rl === e.reihe - 1 ? L.rn + 1 : 1; L.rl = e.reihe; wert = Math.min(6, 1 + L.rn); Sound.tone({ f: 392 * 2 ** (Math.min(L.rn, 12) / 12), t: .25, v: .07, type: 'triangle' }); }
+    if (e.reihe) { const L = G.L; L.rn = L.rl === e.reihe - 1 ? L.rn + 1 : 1; L.rl = e.reihe; wert = Math.min(6, 1 + L.rn); Sound.tone({ f: 392 * 2 ** (Math.min(L.rn, 12) / 12), t: .25, v: .07, type: 'triangle' }); if (L.rn > 1) pop(e.x + 90, e.y - 90, L.rn + '×', '#8ff0ff', Math.min(56, 28 + L.rn)); if (L.rn % 10 === 0 || L.rn === 48) { addStars(p, 5); pop(p.x, p.y - 200, L.rn === 48 ? 'Alle Ringe! +5' : `Ringkette ${L.rn}! +5`, '#ffe14a', 52); Sound.play('win'); burst(p.x, p.y - 80, 30, ['#ffe14a', '#fff', '#8ff0ff'], { k: 'star', v: 420 }); } }
     e.done = 1; e.got = .5; p.boost = .8; addStars(p, wert);
     Sound.play('trick');
     if (e.sprungring) sprungTreffer(e,p,wert);

@@ -36,7 +36,7 @@ const Tauchen = (() => {
     // An der Decke sitzende Igel zwingen zum aktiven Abtauchen.
     for(const x of [4400,5590,7040,8220,9890,10255,11430,11950])
       L.tiere.push({x,y:dach(x)+17,art:'igel'});
-    for(const [x,y,a] of [[2730,365,119],[3590,366,68],[4860,424,133],[6320,352,55],[7280,561,26],[8660,352,118],[10040,571,33],[11700,575,35]]) L.tiere.push({x,y,a,art:'fisch'});
+    for(const [x,y,a] of [[2730,365,119],[3590,366,68],[4860,424,133],[6320,430,45],[7280,561,26],[8660,352,118],[10040,571,33],[11700,575,35]]) L.tiere.push({x,y,a,art:'fisch'});
     // Muränen lauern hinter Felsen, schauen heraus und schnappen im festen Takt zu
     for(const x of [2060,4760,8900,10620]) {
       const y=grund(x)-31;
