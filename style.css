@@ -73,18 +73,18 @@ button:focus-visible,.tastatur button:focus{outline:4px solid var(--himmel);outl
 @media(prefers-reduced-motion:reduce){.vonr,.vonl{animation:none}}
 /* Fenster hinter der Medaille */
 #rkf{position:absolute;inset:0;z-index:4;display:grid;place-items:center;padding:14px 26px;background:rgba(12,18,44,.66)}#rkf .fen{position:relative;width:min(100%,720px)}#b-rkx{position:absolute;right:-16px;top:-16px;z-index:1}
-#einst .tafel{width:min(100%,560px);margin-block:auto}
+#einst .tafel{width:min(100%,680px);margin-block:auto}
 #einst h3{margin:0;font:italic 900 28px/1 "Barlow Condensed",sans-serif}#einst .umschalt{background:#e6ecf9;box-shadow:none}
 #o-gradt{margin:0;font-size:19px;line-height:1.25;color:#44527a;max-width:24em;min-height:1.25em}
 /* ---------- Figurenwahl ---------- */
-#wahl{background:linear-gradient(#f7f9ff,#dfe8fb);color:var(--navy2);justify-content:space-between;gap:8px}
+#wahl{background:linear-gradient(rgba(255,255,255,.12) 55%,rgba(20,60,30,.28)),#8fd0ff url(bg/ost1_0.webp) 82% 100%/auto 118%;color:var(--navy2);justify-content:space-between;gap:8px}
 #wahl h2,#karte h2,#hut h2{margin:0;font-size:clamp(26px,5vh,42px);color:#fff}
 #helden{flex:1;width:min(100%,980px);display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,3vw,40px);min-height:0}
-.held{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;filter:saturate(.35) opacity(.6);transform:scale(.93);transition:transform .25s cubic-bezier(.3,1.6,.5,1),filter .25s}
+.held{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transform:scale(.9);transform-origin:50% 90%;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
 .held.an{filter:none;transform:none}
 .held canvas{flex:1 1 0;min-height:0;width:100%;margin-bottom:4px}
-.held .schild{position:relative;font-size:clamp(26px,5.6vh,46px);color:#fff}
-.held p{position:relative;margin:.35em 0 0;font-size:clamp(16px,2.6vh,20px);text-align:center;line-height:1.15;font-weight:700}
+.held .schild{position:relative;font-size:clamp(26px,5.6vh,46px);color:#fff}.held:not(.an) .schild{background:#fff;color:var(--navy2)}
+.held p{position:relative;margin:.45em 0 0;padding:.15em .7em .2em;border-radius:20px;background:rgba(255,255,255,.88);font-size:clamp(18px,3vh,24px);text-align:center;line-height:1.15;font-weight:700}
 .held .nr{display:none;position:absolute;z-index:1;top:-20px;left:50%;transform:translateX(-50%) skewX(9deg);padding:4px 12px;font-style:normal;border-radius:20px;background:var(--gelb);color:var(--navy2);font-size:18px;white-space:nowrap}
 .held .nr.zwei{background:var(--himmel)}
 #wahl.zuzweit .nr{display:block}
@@ -178,14 +178,14 @@ button:focus-visible,.tastatur button:focus{outline:4px solid var(--himmel);outl
 #hud .li{position:absolute;left:12px;top:10px;display:grid;gap:6px}
 .leben{display:flex;align-items:center;background:rgba(17,27,56,.78);border-radius:30px;padding:3px 12px 3px 3px;gap:3px;width:max-content}
 .leben canvas{width:44px;height:44px;border-radius:50%;background:var(--gelb);margin-right:4px}
-.leben svg{width:21px;height:21px}
+.leben svg{width:28px;height:28px}.leben .spz:not(.voll):not(.fund2){display:none}.leben .spz.fund2:not(.voll){opacity:.45}
 #hud .re{position:absolute;right:12px;top:10px;display:flex;gap:8px;align-items:center;pointer-events:auto}
 #zahl{display:flex;align-items:center;gap:7px;background:rgba(17,27,56,.78);border-radius:30px;padding:0 14px 0 9px;height:48px;font:italic 800 28px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
 #zahl svg{width:26px;height:26px}
 #dinge{position:absolute;right:12px;top:66px;display:flex;gap:2px;background:rgba(17,27,56,.62);border-radius:30px;padding:3px 9px}
 #dinge canvas{width:38px;height:38px;filter:grayscale(1) brightness(.55) opacity(.75);transition:filter .3s}
 #dinge canvas.da{filter:none}
-#weg{position:absolute;left:50%;top:22px;width:min(34vw,420px);height:10px;transform:translateX(-50%);background:rgba(17,27,56,.6);border-radius:9px}
+#weg{position:absolute;left:50%;top:22px;width:min(34vw,420px);height:14px;transform:translateX(-50%);background:rgba(17,27,56,.6);border-radius:9px}
 #weg i{position:absolute;inset:2px auto 2px 2px;border-radius:9px;background:var(--gelb);width:0}
 #bossleiste{position:absolute;left:50%;top:14px;transform:translateX(-50%) skewX(-9deg);background:var(--navy);border-radius:9px;padding:6px 14px;display:flex;gap:6px;align-items:center;font-style:italic;font-weight:800;white-space:nowrap}
 #bossleiste i{width:26px;height:15px;border-radius:4px;background:#48527a}#bossleiste i.v{background:var(--rot)}
@@ -214,7 +214,7 @@ body.bonus #tempo{display:block}body.bonus #dinge,body.bonus .leben svg{display:
 @media(min-aspect-ratio:3/2){#tk .tafel{display:grid;grid-template-columns:auto minmax(0,27vw);gap:clamp(10px,2vh,18px) clamp(14px,1.8vw,30px);align-items:center}#tk-b{width:min(63vw,calc((100vh - 60px - 7vh)*1.655))}#tk .wort{gap:clamp(6px,2vh,18px)}#tk h2{font-size:min(calc(58vw/var(--w,8)),17vh)}#tk p{font-size:min(3.3vw,7.6vh)}#tk-l{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){#tk .tafel,#tk.fertig #tk-go{animation:none}}
 .tafel h2{margin:0;font:italic 900 clamp(32px,6.4vh,52px)/1 "Barlow Condensed",sans-serif}
-#o-off{margin:10px 0 0;font-size:16px;line-height:1.25;color:#44527a}
+#o-off{margin:10px 0 0;font-size:18px;line-height:1.25;color:#44527a}
 .schalter{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
 .schalter button{background:#e6ecf9;border-radius:12px;min-height:48px;font-size:19px}
 .schalter button.an{background:var(--navy);color:#fff}
@@ -329,7 +329,7 @@ body.tauchen .leben{position:relative;margin-bottom:21px;padding-right:10px}
 #plaetze.vier{grid-template-columns:repeat(4,minmax(0,1fr))}
 /* Auch mit zwei gekauften Extras, Fund und zwei Herzreihen bleibt die Laufstrecke frei. */
 @media(max-width:1100px){
-  #hud{--kopf:min(4.9vw,44px);--herz:min(2.4vw,21px);--extra:min(4.25vw,40px)}
+  #hud{--kopf:min(5.2vw,52px);--herz:min(2.9vw,28px);--extra:min(4.25vw,40px)}
   
   #hud .li{left:8px}
   #hud .re{right:8px;gap:5px}
@@ -437,4 +437,15 @@ body.tauchen #leben{grid-auto-flow:column;top:6px;gap:4px}
   body.touch #hutliste .spez .tun{font-size:18px;padding:2px 12px;margin-top:3px}
   body.touch #hutliste .spez .st{font-size:21px}
   body.touch #hutliste #plaetze:not(.vier)~.spez:last-child>canvas{width:9vh;height:9vh}
+}
+/* Kostüme groß in zwei Reihen: Figur links, Name, Kräfte und Preis rechts */
+@media(orientation:landscape) and (min-width:960px) and (min-height:540px){
+  body.touch #hutliste:not(:has(.spez)){grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);align-content:stretch;gap:14px 16px}
+  body.touch #hutliste:not(:has(.spez)) button{display:grid;grid-template:1fr auto auto auto 1fr/58% 1fr;column-gap:2px;align-items:center;justify-items:center;min-height:0;padding:8px 10px}
+  body.touch #hutliste:not(:has(.spez)) button>canvas{grid-area:1/1/6/2;height:100%;width:112%;min-height:0;aspect-ratio:auto;object-position:50% 100%}
+  body.touch #hutliste:not(:has(.spez)) button>span:not(.marke,.tun,.st,.kraft){grid-area:2/2;font:italic 900 clamp(26px,4.2vh,34px)/1 "Barlow Condensed",sans-serif}
+  body.touch #hutliste:not(:has(.spez)) .kraft{position:static;grid-area:3/2;flex-direction:row;margin:8px 0 2px}
+  body.touch #hutliste:not(:has(.spez)) .kraft canvas{width:clamp(34px,5vh,46px);height:clamp(34px,5vh,46px)}
+  body.touch #hutliste:not(:has(.spez)) .kraft b{margin:0}
+  body.touch #hutliste:not(:has(.spez)) :is(.marke,.st,.tun){grid-area:4/2;font-size:clamp(20px,3.2vh,28px)}
 }
