@@ -71,11 +71,11 @@ function drawBoss(c, b, t) { // b.pose: Bild aus dem Bogen, b.f: Blickrichtung (
   const fr = b.fr || 0, sz = b.sz || 1, sq = b.sq || 0, n = b.pose || 'i' + (Math.floor(t * 5) & 3); c.save(); c.translate(b.x + (b.sh ? Math.sin(t * 70) * b.sh : 0), b.y); c.scale(sz * (1 + sq * .28), sz * (1 - sq * .32)); if (b.tl) c.rotate(b.tl);
   if (b.flash > 0 && Math.sin(t * 60) > 0) c.globalAlpha = .5; if (n === 'r2' || n === 'r3') glow(c, 0, -130, 230 + Math.sin(t * 20) * 26, '#ffc62f', .6); if (fr > .5) glow(c, 0, -130, 250, '#fff2c0', .5 * fr);
   const kranz = vorn => { if (b.st === 'dizzy' || b.st === 'ouch') for (let i = 0; i < 5; i++) { const q = t * 4 + i * TAU / 5; if (Math.sin(q) > 0 === !!vorn) put(c, 'star', Math.cos(q) * 118, -276 + Math.sin(q) * 22, Math.floor(t * 12 + i * 3) % 12, 1.05); } };      // Sterne kreisen um die Mütze, hinten verdeckt
-  kranz(0); const Z = (k, a) => { if (a <= 0) return; c.save(); c.globalAlpha *= a; const d = k.endsWith('-') ? -1 : 1; c.scale((k === 'lieb' ? 1 : b.f || 1) * d, 1); gspr(c, k.replace('-', ''), 0, 0, CGK * (PZ[k.replace('-', '')] || 1)); c.restore(); }; if (b.dw && fr <= 0) { const i = ((Math.round(b.dw * 8) % 8) + 8) % 8; put(c, 'gdreh', 0, 0, i); } else Z(n, fr >= 1 ? 0 : 1); Z('lieb', fr);
+  kranz(0); const Z = (k, a) => { if (a <= 0) return; c.save(); c.globalAlpha *= a; const d = k.endsWith('-') ? -1 : 1; c.scale((k === 'lieb' ? 1 : b.f || 1) * d, 1); gspr(c, k.replace('-', ''), 0, 0, CGK * (PZ[k.replace('-', '')] || 1)); c.restore(); }; if (b.dreh8 !== undefined) gwirbel(c, b, t); else if (b.bild) { c.save(); c.scale(b.blick || 1, 1); put(c, b.bild.slice(0, -1), 0, 0, +b.bild.slice(-1)); c.restore(); } else if (b.dw && fr <= 0) { const i = ((Math.round(b.dw * 8) % 8) + 8) % 8; put(c, 'gdreh', 0, 0, i); } else Z(n, fr >= 1 ? 0 : 1); Z('lieb', fr);
   if (b.st === 'mag' && b.t < 1.5) for (let i = 0; i < 3; i++) { const u = (t * 1.6 + i / 3) % 1; c.globalAlpha = .75 * u; c.strokeStyle = '#ffd25e'; c.lineWidth = 5; c.beginPath(); c.arc((b.f || 1) * 148, -96, 150 * (1 - u) + 20, .2 * Math.PI, .8 * Math.PI); c.stroke(); c.globalAlpha = 1; }
   kranz(1);
   c.restore();
-  if (b.finale) sternBild(c, b, t);
+  if (b.arena) gnachher(c, b, t); if (b.finale) sternBild(c, b, t);
 }
 // Beim Abwechseln hat jedes Kind eigene Levelzonen. Die Herzen bleiben in
 // der passenden Arena, Geschosse und laufende Angriffe kommen nicht mit.
@@ -160,7 +160,7 @@ function sternDuell(b, p, dt, fly, go) {
     b.pose = 'r' + Math.min(3, Math.floor(u * 4));
     b.sh = u * 5;
     b.seite = b.f;
-    if (u >= 1) go(stufe() && b.hp === 1 && b.max > 1 ? 'zap' : 'stern');      // vor dem letzten Treffer erst drei Blitze
+    if (u >= 1) go(['stern', 'feld', 'kugel', 'pust'][rage] && b.hp > 1 ? ['stern', 'feld', 'kugel', 'pust'][rage] : b.max > 1 ? 'zap' : 'stern');      // vor jedem Stern ein anderer Angriff, vor dem letzten drei Blitze
   } else if (b.st === 'stern') {
     const doppelt = rage >= (stufe() < 2 ? 2 : 0), zange = rage >= [9, 3, 2, 1][stufe()];      // zange: die zweite Welle kommt von der anderen Seite
     b.zange = zange; b.nachwelle = doppelt && b.t > .6 * ez && b.t <= 1.5 * ez;
@@ -231,11 +231,11 @@ function bossTreffer(b) {
   b.ouch = 1.2; b.flash = .8; b.sq = .7;
   Sound.play('bosshit'); shake(16); G.stop = .1;
 }
-const RUNDE = ['zap', 'aim', 'mag', 'wirbel'];
-// Zu Beginn die feste Reihe zum Lernen, ab dem zweiten Treffer gemischt: jeder Angriff einmal je Runde, nie zweimal derselbe.
+const RUNDE = ['zap', 'aim', 'kugel', 'wirbel', 'feld', 'huepf', 'mag', 'pust'];      // die neuen Angriffe stehen in grummel.js
+// Zu Beginn die feste Reihe zum Lernen, ab dem zweiten Treffer gemischt: jeder Angriff einmal je Runde, nie zweimal derselbe. Dazu kommen die drei Wirbel.
 function angriff(b, rage) {
   const n = b.n++; if (rage < 2) return b.vor = RUNDE[n % RUNDE.length];
-  if (!b.sack?.length) { do b.sack = RUNDE.map(a => [Math.random(), a]).sort((x, y) => x[0] - y[0]).map(a => a[1]); while (b.sack[0] === b.vor); }
+  if (!b.sack?.length) { do b.sack = [...RUNDE, 'klon'].map(a => [Math.random(), a]).sort((x, y) => x[0] - y[0]).map(a => a[1]); while (b.sack[0] === b.vor); }
   return b.vor = b.sack.shift();
 }
 // Ab Schwer zieht der Magnet nicht nur: ein Blitz zielt dabei auf den Boden, auf dem das Kind gerade steht.
@@ -261,12 +261,13 @@ function bossStep(dt) {
   const nr = b.st === 'hover' ? b.n : Math.max(0, b.n - 1);
   const ziel = b.finale ? b.n : nr + Math.floor(nr / RUNDE.length);
   const p = T[ziel % 2] || T[0] || G.P[0], rage = b.max - b.hp, ez = GR().boss;
-  b.t += dt; b.sq = lerp(b.sq, 0, 1 - Math.exp(-8 * dt)); b.ouch = Math.max(0, (b.ouch || 0) - dt); b.flash = Math.max(0, (b.flash || 0) - dt); b.sh = 0; b.tl = lerp(b.tl || 0, 0, .1); const go = s => { b.st = s; b.t = 0; b.c = 0; }, ox = b.x;
+  b.t += dt; b.sq = lerp(b.sq, 0, 1 - Math.exp(-8 * dt)); b.ouch = Math.max(0, (b.ouch || 0) - dt); b.flash = Math.max(0, (b.flash || 0) - dt); b.sh = 0; b.tl = lerp(b.tl || 0, 0, .1); b.bild = b.dreh8 = undefined; b.pfeile = null; const go = s => { gaufraeumen(b); b.st = s; b.t = 0; b.c = 0; }, ox = b.x;
   const fly = (tx, ty, k = 2.2) => { b.x = lerp(b.x, clamp(tx, G.wallL + 110, G.wallR - 110), 1 - Math.exp(-k * dt)); b.y = lerp(b.y, ty, 1 - Math.exp(-k * dt)); }; let sz = 1; const treff = q => Math.abs(q.x - b.x) < 128 && q.vy > 0 && q.y > b.y - 290 && q.y < b.y - 50, seq = (s, v) => s[Math.floor(G.ft * v) % s.length];
-  if (['hover', 'zap', 'mag'].includes(b.st)) for (const q of G.P) if (treff(q) && !q.bub && !q.ko) { q.vy = -620; q.st = 0; q.dj = true; q.gr = false; q.on = null; b.sq = .35; Sound.play('boing'); }      // schwebend federt er nur
-  if (!b.finale && !['zap', 'mag', 'wirbel'].includes(b.st) && Math.abs(p.x - b.x) > 60) b.f = p.x > b.x ? 1 : -1;
+  if (['hover', 'zap', 'mag'].includes(b.st) || GRUHE[b.st] && b.st !== 'klon') for (const q of G.P) if (treff(q) && !q.bub && !q.ko) { q.vy = -620; q.st = 0; q.dj = true; q.gr = false; q.on = null; b.sq = .35; Sound.play('boing'); }      // schwebend federt er nur
+  if (!b.finale && !['zap', 'mag', 'wirbel', 'kugel', 'pust', 'huepf'].includes(b.st) && Math.abs(p.x - b.x) > 60) b.f = p.x > b.x ? 1 : -1;
   b.dw = 0;      // Drehung um die eigene Achse in ganzen Umdrehungen, gemalt in acht Ansichten (gdreh)
   switch (b.st) {
+    case 'kugel': case 'pust': case 'feld': case 'huepf': case 'klon': GA[b.st](b, p, dt, { fly, go, rage, ez }); if (b.finale && b.st === 'stern') b.f = b.seite; if (G.boss !== b || b.st === 'flucht') return; break;
     case 'laden': case 'stern': case 'zurueck': sternDuell(b, p, dt, fly, go); break;
     case 'intro': if (b.finale && !b.arena.rest) { const n = Math.min(b.max, 1 + Math.floor(b.t / 1.7 * b.max)); if (n > (b.voll || 1)) { b.voll = n; UI.boss(n); Sound.tone({ f: 260 + n * 70, f2: 330 + n * 70, t: .16, v: .09, type: 'square', lp: 1600 }); burst(b.x, b.y - 110, 10, ['#ffd25e', '#fff'], { k: 'glow', v: 300 }); } } b.pose = seq(['i0', 'i1', 'i2', 'i3'], 5); if (b.t < 1.5) b.dw = 3 * (1 - (1 - b.t / 1.5) ** 2) + .01; fly(b.arena.x + 650, b.gy - 180, 1.6); if (b.t > .9 && !b.said) { b.said = 1; Sound.play('thunder'); shake(12); if (!b.finale) pop(b.x, b.y - 300, 'HAR HAR!', '#fff', 34); } if (b.t > 1.9) go(b.finale ? 'laden' : 'hover'); break;
     case 'hover': fly(p.x + Math.sin(G.ft * 1.6) * 190, b.gy - 188 + Math.sin(G.ft * 2.4) * 16, 1.5 + rage * .15); b.tl = lerp(b.tl, clamp((p.x - b.x) / 1500, -.1, .1), .1); { const v = (b.x - ox) / Math.max(dt, .0005), r = v > 0 ? 1 : -1; if (Math.abs(v) > 90) { if (b.fr0 !== r) { if (b.fr0) b.dreh = .34; b.fr0 = r; } b.f = r; } b.dreh = Math.max(0, (b.dreh || 0) - dt); if (b.dreh > 0) { const u = b.dreh / .34; b.dw = .001 + (b.f < 0 ? 1 - u : u) * .5; } b.pose = Math.abs(v) > 90 ? seq(['m0', 'm1', 'm2', 'm3', 'm4'], 10) : seq(['i0', 'i1', 'i2', 'i3'], 5); } if (b.t > (1.05 - rage * .07) * ez) go(angriff(b, rage)); break;
@@ -277,7 +278,7 @@ function bossStep(dt) {
     case 'aim': b.pose = ['r0', 'r1', 'r2', 'r3'][Math.min(3, Math.floor(b.t / .3))]; fly(p.x, b.gy - 212, b.t < .8 ? 5 : .1); b.sh = b.t > .6 ? 5 : 0; if (Math.random() < dt * 30) { const a = rand(0, TAU); part({ x: b.x + Math.cos(a) * 170, y: b.y - 110 + Math.sin(a) * 130, vx: -Math.cos(a) * 330, vy: -Math.sin(a) * 250, l: .42, r: 6, c: '#ffd25e', k: 'glow' }); } if (b.t > 1.3 * ez) go('slam'); break;
     case 'slam': b.pose = 'r3'; b.v = (b.c ? b.v : 0) + 5200 * dt; b.c = 1; b.y += b.v * dt; b.sq = -.3; for (const q of G.P) if (Math.abs(q.x - b.x) < 100 && q.y > b.y - 150 && q.y - 80 < b.y) hurt(q, Math.sign(q.x - b.x) || 1); if (b.y >= b.gy) { b.y = b.gy; b.sq = .9; Sound.play('boom'); shake(20); staub(b); go('dizzy'); b.lang = 0; } break;
     case 'wirbel': // als Wirbelsturm quer durch die Arena – drüberspringen (nur der Fuß trifft) oder auf eine Wolke retten
-      b.pose = b.t < .35 ? 's0' : b.t < .7 ? 's1' : b.t < 1.1 ? 's2' : 's3'; if (b.t < 1.25) { if (!b.c) { b.c = 1; b.dir = p.x > b.arena.x + 650 ? 1 : -1; b.f = b.dir; } fly(b.dir > 0 ? Math.max(G.wallL, G.cam.x + 190) : Math.min(G.wallR, G.cam.x + VW - 190), b.gy, 4.2); b.sh = b.t > .7 ? 4 : 0; if (b.t > .55) b.dw = b.dir * ((b.t - .55) / .7) ** 2 * 3 + .001; } else { b.y = b.gy; b.vv = lerp(b.vv || 0, 470 + rage * 30, 1 - Math.exp(-3 * dt)); b.x += b.dir * b.vv * dt / (ez * 1.1); b.tl = b.dir * .1 + Math.sin(G.ft * 22) * .07; if (Math.random() < dt * 40) part({ x: b.x - b.dir * 30, y: b.gy - rand(0, 20), vx: -b.dir * rand(40, 200), vy: rand(-160, -20), l: .6, r: rand(9, 18), c: pick(['#fff', '#d5dcf0']), k: 'puff' }); if (b.dir > 0 ? b.x > G.wallR - 110 : b.x < G.wallL + 110) { b.vv = 0; b.sq = .6; Sound.play('boom'); shake(14); staub(b); go('dizzy'); b.lang = 1.3; } } if (b.t > .9) for (const q of G.P) if (Math.abs(q.x - b.x) < 52 && q.y > b.y - 78 && q.y - 80 < b.y) hurt(q, b.dir); break;
+      b.pose = b.t < .35 ? 's0' : b.t < .7 ? 's1' : b.t < 1.1 ? 's2' : 's3'; if (b.t < 1.25) { if (!b.c) { b.c = 1; b.dir = p.x > b.arena.x + 650 ? 1 : -1; b.f = b.dir; } fly(b.dir > 0 ? Math.max(G.wallL, G.cam.x + 190) : Math.min(G.wallR, G.cam.x + VW - 190), b.gy, 4.2); b.sh = b.t > .7 ? 4 : 0; if (b.t > .55) b.dw = b.dir * ((b.t - .55) / .7) ** 2 * 3 + .001; if (b.t > 1.05) b.dreh8 = b.t * 22 * b.dir; } else { b.dreh8 = b.t * 22 * b.dir; b.y = b.gy; b.vv = lerp(b.vv || 0, 470 + rage * 30, 1 - Math.exp(-3 * dt)); b.x += b.dir * b.vv * dt / (ez * 1.1); b.tl = b.dir * .1 + Math.sin(G.ft * 22) * .07; if (Math.random() < dt * 40) part({ x: b.x - b.dir * 30, y: b.gy - rand(0, 20), vx: -b.dir * rand(40, 200), vy: rand(-160, -20), l: .6, r: rand(9, 18), c: pick(['#fff', '#d5dcf0']), k: 'puff' }); if (b.dir > 0 ? b.x > G.wallR - 110 : b.x < G.wallL + 110) { b.vv = 0; b.sq = .6; Sound.play('boom'); shake(14); staub(b); go('dizzy'); b.lang = 1.3; } } if (b.t > .9) for (const q of G.P) if (Math.abs(q.x - b.x) < 52 && q.y > b.y - 78 && q.y - 80 < b.y) hurt(q, b.dir); break;
     case 'dizzy': b.pose = b.t > (3.2 + b.lang - rage * .2) * ez - .5 ? seq(['h1', 'h2'], 9) : seq(['gd0', 'gd1'], 3); b.y = b.gy; sz = 1; b.tl = Math.sin(b.t * 5) * .07; { const len = (3.2 + (b.lang || 0) - rage * .2) * ez; for (const q of T) { const k = q.croc; if (treff(q) || (q.dash > 0 && Math.abs(q.x - b.x) < 130 && q.y > b.y - 200) || (k && Math.abs(k.x - b.x) < 110 && k.y > b.y - 230)) { bossTreffer(b); q.vy = -820; q.st = 0; q.gr = false; q.on = null; q.dj = true; q.inv = Math.max(q.inv, 1); if (k) k.t = Math.max(k.t, .43); burst(b.x, b.y - 150, 26, ['#fff', '#ffe14a', '#bcd6ff'], { k: 'star', v: 480 }); pop(b.x, b.y - 455, pick(['Autsch!', 'Aua!', 'Uff!']), '#ffe14a', 44); if (b.beute) { addStars(q, b.beute); b.beute = 0; } if (b.hp === 1) { fluchtStart(b); return; } go('ouch'); return; } } if (b.t > len) go('hover'); } break;
     case 'ouch':
       if (b.t >= .2 && b.t < .95) b.dw = 3 * (1 - (1 - b.t / .95) ** 2) + .001;

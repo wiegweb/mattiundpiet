@@ -7,7 +7,7 @@ const CW = 640; let chunks = new Map();
 const MAT = {
   grass: { tex: 'erde', deep: '#2a1409', sh: '34,14,6' }, mud: { tex: 'watt', deep: '#3a2f24', sh: '40,30,20' }, pflaster: { tex: 'kai', deep: '#25211e', sh: '20,18,22' }, promenade: { tex: 'kai', deep: '#25211e', sh: '20,18,22' },
   sand: { tex: 'sand', deep: '#8a5a2c', sh: '110,62,22' }, asche: { tex: 'asche', deep: '#121315', sh: '6,7,10' }, lava: { tex: 'lava', deep: '#140c0b', sh: '10,6,8' }, steg: { tex: 'sand', deep: '#5a3a1c', sh: '50,28,10' }, cloud: { tex: 'wolke', deep: '#5d489e', sh: '92,72,170' }, bogen: { tex: 'wolke', deep: '#8f7bd2', sh: '120,96,200' }, sea: { tex: 'sand', deep: '#0b3a58', sh: '0,0,0' },
-  granit: { tex: 'granit' }, grau: { tex: 'grau' }, kalk: { tex: 'kalk' }, ksand: { tex: 'ksand' }, kfels: { tex: 'kfels' }      // Korsika: Fels und Meeresboden
+  granit: { tex: 'granit' }, grau: { tex: 'grau' }, kalk: { tex: 'kalk' }, ksand: { tex: 'ksand' }, kfels: { tex: 'kfels' }, kwand: { tex: 'kwand' }      // Korsika: Fels und Meeresboden
 };
 const patC = {}; function pattern(c, m) { const n = MAT[m].tex, im = IMG['t_' + n]; if (!im) return MAT[m].deep; const p = patC[n] || (patC[n] = c.createPattern(im, 'repeat')); return p; }
 const loadTex = m => loadImg('t_' + MAT[m].tex, `bg/t_${MAT[m].tex}.webp`);
@@ -130,7 +130,7 @@ function risse(c, p, sx) {
 function drawPlat(c, p, t) {
   if (p.kind === 'unsichtbar' || p.gone) return; let a = p.nur ? 1 - p.nur.a : 1, sx = 0; if (a < .02) return;
   if (p.kind === 'puff') { a = p.sol ? 1 : .22; if (p.warn) sx = Math.sin(t * 50) * 2; } if ((p.morsch || p.kind === 'broesel') && p.br > 0) sx = Math.sin(t * 60) * 3;
-  if (p.kind === 'laterne') return laterneBild(c, p, t); if (p.kind === 'hebe') return hebeBild(c, p); if (p.kind === 'teller') return tellerBild(c, p); if (p.kind === 'rgondel') return gondelBild(c, p, t);
+  if (p.kind === 'vorsprung') return Korsika.vorsprung(c, p, sx); if (p.kind === 'laterne') return laterneBild(c, p, t); if (p.kind === 'hebe') return hebeBild(c, p); if (p.kind === 'teller') return tellerBild(c, p); if (p.kind === 'rgondel') return gondelBild(c, p, t);
   if (p.kind === 'fels') felsFuss(c, p); if (p.kind === 'holz' && !p.nur) for (const x of [p.x + 16, p.x + p.w - 16]) { const g = G.L.raw(x); if (g < 1e8 && g - p.y < 520) for (const [col, d, w, u] of [[INK, 9.5, 19, 4], ['#b9702f', 6.5, 13, 1], ['#dd9549', 6.5, 6, 1]]) { c.fillStyle = col; c.fillRect(x - d, p.y + 30, w, g - p.y - 30 + u); } }
   if (p.kind === 'holz' && G.id === 'ost' && !p.nur) { const X = p.x + p.w / 2, g = G.L.raw(X), k = Math.min(46, p.w * .26); if (g < 1e8 && g - p.y > 130 && g - p.y < 520) for (const f of [-1, 1]) for (const [col, w] of [[INK, 15], ['#b9702f', 9], ['#dd9549', 3.5]]) ln(c, col, w, X + f * (p.w / 2 - 16), p.y + 34 + k, X + f * (p.w / 2 - 16 - k), p.y + 28); }      // Kopfbänder wie am Fachwerk
   c.globalAlpha = a; if (p.kind === 'rail') { drawRail(c, p); return; } const see = p.kind === 'schiff' && G.L.gaps.find(g => p.x + p.w / 2 > g.x0 && p.x + p.w / 2 < g.x1); if (see) { schiffBild(c, p, see, t); return; }

@@ -68,6 +68,17 @@ ev("""()=>{
     pruefe(!G.boss.finale && G.wallL===a.x+40,'Erste Arena');
     return a;
   };
+  // Antworten auf die Ausweichangriffe: springen, ducken, dagegenlaufen, ins Licht, unten durch, den Echten treffen.
+  window.ausweichen=(p,b,d)=>{
+    let ab=false; const mitte=b.arena.x+650; p.pad.d=0;
+    if(b.st==='pust') d=(b.arena.x+650-(b.ks||1)*120)-p.x;
+    if(b.st==='kugel') d=(b.arena.x+650-(b.ks||1)*300)-p.x;
+    if(b.kug) for(const k of b.kug||[]) { const w=(p.x-k.x)*Math.sign(k.v); if(w>-50 && w<(k.hoch?230:135)) { if(k.hoch) {p.pad.d=1;d=0} else ab=true; } } 
+    if(b.st==='feld') d=b.licht?b.licht.x-p.x:0;
+    if(b.st==='huepf' && b.hop) { const h=b.hop,q=(b.t-h.t0)/(h.t1-h.t0); d=q<.12?0:(h.x1<mitte?1:-1)*300+h.x1-p.x; }
+    if(b.st==='klon') { d=b.x-p.x; ab=b.t>1.6 && Math.abs(d)<120; }
+    return [d,ab];
+  };
   window.flucht=p=>{
     // Hier wird die Trefferposition hergestellt. Der Sprung läuft über die Physik.
     const b=G.boss;
@@ -150,7 +161,7 @@ for grade in range(4):
       const p=neu(grade), a=vorkampf(p), b=G.boss, mitte=a.x+650;
       // Reproduzierbare Streuung der Steine. Ab hier nur noch gehen und springen.
       const zufall=Math.random;
-      let seed=12345, letzte='', dir=1;
+      let seed=12345, letzte='', dir=1; const gesehen=new Set();
       Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
       G.ft=0;
       try {
@@ -163,12 +174,14 @@ for grade in range(4):
           if(b.st==='mag' && letzte!==b.st) dir=p.x<mitte?-1:1;
           if(b.st==='mag') d=mitte+dir*(b.t<1.38?510:-510)-p.x;
           if(b.st==='wirbel') d=mitte-p.x;
+          let ab=false; [d,ab]=ausweichen(p,b,d);
+          gesehen.add(b.st);
           p.pad.r=+(d>25); p.pad.l=+(d< -25);
           const abstand=(p.x-b.x)*b.dir;
           const wirbel=b.st==='wirbel' && b.t>1.2 && abstand>0 && abstand<115+grade*18;
           const stein=G.hail.some(h=>Math.abs(p.x-h.x)<72 && p.y-h.y<140 && h.vy>0);
           const wisp=G.act.some(e=>!e.dead && e.type==='wisp' && Math.abs(p.x-e.x)<185);
-          if(p.gr && (b.st==='dizzy' && Math.abs(d)<165 || wirbel || stein || wisp)) springe(p);
+          if(p.gr && (ab || b.st==='dizzy' && Math.abs(d)<165 || wirbel || stein || wisp)) springe(p);
           letzte=b.st; ticks();
           if(f===1200) pruefe(b.hp<b.max,'Erster Konter vor zehn Sekunden');
         }
@@ -187,15 +200,17 @@ for grade in range(4):
       // Ab hier nur noch links, rechts und springen. Keine Positionen setzen
       // und kein Ausrüstungsbonus. Selbst Superschwer bleibt so schaffbar.
       for(let f=0;f<120*90 && b.hp>0 && !p.ko;f++){
-        const d=(b.st==='stern' && b.stern) ? b.stern.x-p.x : b.st==='zap' && b.z ? b.z.x+(b.z.x<G.L.bossX+650?185:-185)-p.x : 0;
+        let ab=false, d=(b.st==='stern' && b.stern) ? b.stern.x-p.x : b.st==='zap' && b.z ? b.z.x+(b.z.x<G.L.bossX+650?185:-185)-p.x : 0;
+        [d,ab]=ausweichen(p,b,d); const stein=G.hail.some(h=>Math.abs(p.x-h.x)<90 && p.y-h.y<140);
         p.pad.r=+(d>25); p.pad.l=+(d< -25);
         const welle=b.wellen?.some(w=>!w.dead && (p.x-w.x)*w.f>0 && (p.x-w.x)*w.f<140);
-        if(p.gr && (welle || b.st==='stern' && b.stern && Math.abs(d)<156)) springe(p);
+        if(p.gr && (ab || stein || welle || b.st==='stern' && b.stern && Math.abs(d)<156)) springe(p);
         ticks();
       }
-      pruefe(b.st==='sad','Besiegt'); bis(()=>G.st==='win');
+      pruefe(b.st==='sad','Besiegt Stufe '+grade+' Herzen '+p.hp);
+      window.reste=(window.reste||[]); reste.push(p.hp); bis(()=>G.st==='win');
       pruefe(!!Save.d.done.boss && G.bgB==='boss2','Sieg');
     }""", grade)
-print('Bodenwellen, Rückschlag und Sieg auf allen Stufen OK')
+print('Herzen am Ende',ev('reste')); print('Bodenwellen, Rückschlag und Sieg auf allen Stufen OK')
 close()
 assert not errors, errors

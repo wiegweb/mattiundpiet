@@ -172,6 +172,7 @@ print('Kiesel, Wurfziel, Treffer und Deckung OK')
 lauf=(ev("""()=>['matti','piet'].map(w=>{
 Save.d.hero=w;startLevel('kor');G.st='play';G.skip=true; UI.hudInit();UI.hud();
 const L=G.L,p=G.P[0], log=[];let stuck=0,last=0;
+let sturzbahn=0;
 const flug=(r)=>{
   let {x,y,vx,vy}=p;
   for(let i=0;i<100;i++){
@@ -185,7 +186,28 @@ const flug=(r)=>{
   }
   return false;
 };
+// Steilwand: immer auf den nächsthöheren Tritt springen, vor dem Mufflon warten, dann durchs Loch und in die Tiefe.
+const wand=L.kor.steilwand, tritte=[...L.plats.filter(q=>q.kind==='vorsprung'&&q.w!==170).map(q=>({q,x:q.x+q.w/2,y:q.y})),...L.ents.filter(e=>e.type==='federast'&&!e.fall).map(e=>({x:e.x,y:e.y})),{x:wand.x+wand.w+120,y:wand.y-wand.h}].sort((a,b)=>b.y-a.y);
+let zielTritt=null, hoch=false;
+const klettern=()=>{
+  const P=p.pad; P.l=0;
+  if(p.x>wand.x+wand.w) { P.r=1; if(p.gr&&L.kor.loch.x-p.x<130) {P.j=1;P.jp=0} return; }
+  if(!p.gr) {
+    if(p.vy<-1150 && !hoch) { hoch=true; zielTritt=tritte.find(z=>z.y<p.y-330); }
+    if(zielTritt) { const d=zielTritt.x-p.x; P.r=+(d>18); P.l=+(d< -18); if(p.vy>-60&&p.dj&&p.y>zielTritt.y-20) {P.j=1;P.jp=0} else P.j=+(p.vy<0); } return;
+  }
+  hoch=false; zielTritt=tritte.find(z=>z.y<p.y-20&&!z.q?.gone); const d=zielTritt.x-p.x;
+  if(p.y-zielTritt.y>300) { const m=L.ents.find(e=>e.type==='mufflon'); P.r=+(p.x<m.x0-120); P.j=0; zielTritt=null; return; }
+  P.r=+(d>0); P.l=+(d<0); if(Math.abs(d)<250) {P.j=1;P.jp=0} else P.j=0;
+};
 for(let i=0;i<46000 && G.st==='play';i++){
+  if(G.blende || p.durch || p.sturz || p.x>wand.x+40 && p.x<L.kor.sturz.x) {
+    klettern(); p.pad.jp+=1/120; G.fr++; if(G.blende) blendeSchritt(1/120); else sim(1/120);
+    if(i%400===0)render(.1);
+    if(i%180===0) { if(!G.blende && Math.abs(last-p.x)+Math.abs((p.lasty||0)-p.y)<3)stuck++; else stuck=0; last=p.x; p.lasty=p.y; if(stuck>=6)break; }
+    if(p.sturz) sturzbahn++; continue;
+  }
+  p.pad.l=0;
   let r=1,neu=false;
   if(p.bach) neu=p.gr&&L.ents.some(e=>e.type==='treibholz'&&!e.dead&&e.x>p.x&&e.x-p.x<Math.max(120,p.vx*.27));
   else if(p.gr) {
@@ -202,7 +224,7 @@ for(let i=0;i<46000 && G.st==='play';i++){
   if(p.bub) { log.push([Math.round(p.x),Math.round(p.y),p.safe.x]); if(log.length>6)break; }
   if(i%400===0)render(.1);
 }
-if(!p.gipfel) throw Error('Felsenfenster übersprungen');
+if(!p.gipfel || sturzbahn<240) throw Error('Kanonenloch nicht durchsprungen '+[p.x-wand.x,wand.y-p.y,p.hp,sturzbahn]);
 return [w,p.x,p.y,p.hp,p.gr,G.time,G.st,G.items,log,L.gaps.filter(g=>Math.abs(g.x0-p.x)<330)]
 })"""))
 print('Hauptstrecke',lauf)
