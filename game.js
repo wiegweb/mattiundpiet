@@ -456,7 +456,12 @@ function drawBuddy(c) {
 }
 
 // ---------- Sterne, Kisten, Gegner ----------
-function takeStar(s, p) { if (G.st !== 'play' || s.got) return; s.got = 1; G.stars += s.hoch || s.sprung ? 2 : 1; if (G.bonus && !s.bahn && !s.sprung && !s.hoch) G.boden = (G.boden || 0) + 1; Sound.play('star'); for (let i = 0; i < 4; i++) part({ x: s.x, y: s.yy, vx: rand(-130, 130), vy: rand(-150, 50), g: 300, k: 'star', r: 4, l: .45, c: pick(['#ffe14a', '#fff6b0', '#ffb01f']) }); UI.hud(); }
+// Blaue Sterne dicht hintereinander: steigender Ton, jeder fünfte gibt fünf Sterne extra
+function blaueKette(p) {
+  const L = G.L; L.bk = G.t - (L.bt ?? -9) < 2.6 ? L.bk + 1 : 1; L.bt = G.t; Sound.tone({ f: 523 * 2 ** ([0, 2, 4, 7, 9][(L.bk - 1) % 5] / 12), t: .22, v: .08, type: 'triangle' });
+  if (L.bk % 5 === 0) { addStars(p, 5); pop(p.x, p.y - 190, `Sprungkette ${L.bk}×! +5`, '#8ff0ff', 40); Sound.play('trick'); } else if (L.bk > 1) pop(p.x, p.y - 150, L.bk + '×', '#8ff0ff', 26);
+}
+function takeStar(s, p) { if (G.st !== 'play' || s.got) return; s.got = 1; G.stars += s.hoch || s.sprung ? 2 : 1; if (G.bonus && !s.bahn && !s.sprung && !s.hoch) G.boden = (G.boden || 0) + 1; if (s.hoch || s.sprung) blaueKette(p); Sound.play('star'); for (let i = 0; i < 4; i++) part({ x: s.x, y: s.yy, vx: rand(-130, 130), vy: rand(-150, 50), g: 300, k: 'star', r: 4, l: .45, c: pick(['#ffe14a', '#fff6b0', '#ffb01f']) }); UI.hud(); }
 function breakCrate(e, p) { if (e.dead) return; e.dead = 1; Sound.play('crate'); shake(4); for (let i = 0; i < 9; i++) part({ x: e.x + rand(-20, 20), y: e.y - rand(6, 50), vx: rand(-260, 260), vy: rand(-420, -80), g: 1500, k: 'crate', bod: e.y, bx: e.x, r: rand(6, 10), l: .8, w: rand(-14, 14), a: rand(0, 6), c: pick(['#c98544', '#e3a55f', '#a8682f']) }); kisteLeeren(e, p); }
 // Was steckt drin? Zufall: nichts, Sterne, Herz (nur wenn eins fehlt), Extra für dieses Level oder ein neues Kostüm
 function kistenInhalt(e, p) {
@@ -556,6 +561,8 @@ const E = {
     let wert = e.wert || 3;
     // Heimfahrt: jeder Ring in Folge zählt mehr, beim dritten jubeln alle an Bord
     if (e.heim) { const n = G.L.ents.filter(r => r.heim && r.done).length + 1; wert = n * 4; if (n === 3) { pop(p.x, p.y - 260, 'Juhuuu!', '#ffe14a', 60); Sound.play('jubel'); shake(6); } }
+    // Inselflug: Ringe ohne Auslassen steigern sich bis +6
+    if (e.reihe) { const L = G.L; L.rn = L.rl === e.reihe - 1 ? L.rn + 1 : 1; L.rl = e.reihe; wert = Math.min(6, 1 + L.rn); Sound.tone({ f: 392 * 2 ** (Math.min(L.rn, 12) / 12), t: .25, v: .07, type: 'triangle' }); }
     e.done = 1; e.got = .5; p.boost = .8; addStars(p, wert);
     Sound.play('trick');
     if (e.sprungring) sprungTreffer(e,p,wert);

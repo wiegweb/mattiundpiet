@@ -35,6 +35,8 @@ Spaßprüfung von `studio9`: Ostfriesland 7,5, Düsseldorf 8, Atlantik 7,8, Lanz
 
 **studio13:** Korsika: Delfinritt mit drei Sprüngen und Ringen statt zweier Felsen am Ende, Luftstrom und „Adlerflug“ im Sturz, Wegweiser an der Steilwand. Ostfriesland: Möwenschwarm zum Mitfliegen, kein Gegner mehr am Landeplatz, „↓ schneller sinken“ wird erklärt. Düsseldorf: Absprung auf der Rampenkante bringt Höhe und Drehung, links und rechts regeln die Weite, „Hafenkönig“ für alle Ringe und die Mitte; kein Zurückspringen aufs Brett. Lanzarote: Landung kann zu kurz oder zu weit geraten, übersprungene Lavabrocken zählen. Thailand: fünf große Blüten ohne Wasserkontakt, bleibende Laternenlichter mit Feuerwerk, zweite Kriechstrecke gekürzt. Atlantik: ein Campingplatz weniger, Tonne höher, Ringkette auf der Heimfahrt, kein Gegner bei der Ankunft. Bonuslevel: blaue Sterne in Sprunghöhe zählen doppelt, Skatepark mit drei Sprungringen. Neue Bilder: Delfin und Möwe.
 
+**studio14:** Atlantik: Bimmelbahn durch den Kiefernwald (neue Bilder). Lanzarote: drei Lavabrocken im festen Takt, der dritte groß. Thailand: letzte Blüten näher und breiter. Ostfriesland: Belohnung für den Hochweg ohne Bodenkontakt, Ringkette im Inselflug. Blaue Sterne geben eine Sprungkette. Schon in studio13b: Absprungkante am Hafen in Düsseldorf berichtigt, Ringe an die Flugbahn gelegt; auf dem Delfin fällt niemand mehr vorn herunter, am Ufer wirft er die Kinder an Land.
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`

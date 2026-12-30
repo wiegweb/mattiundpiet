@@ -94,6 +94,21 @@ for stufe in range(4):
         if stufe >= 2:
             assert sinkflug[:3] == [True, 317, 0] and sinkflug[3] >= 7
 
+# Letzter Sprung im Hafen: gut abgesprungen und nach rechts gelenkt gibt es alle Ringe und die Mitte.
+hafen = ev("""() => [0,1,3].map(g => {
+  Save.d.hero='matti'; Save.d.grade.matti=g; startLevel('dus'); G.st='play'; G.skip=true; UI.hudInit(); UI.hud();
+  const L=G.L, e=L.ents.find(e=>e.type==='schwung'), z=L.ents.find(e=>e.type==='landeplatz'), q=G.P[0], X=e.x-260;
+  Object.assign(q,{x:X,y:L.raw(X),gr:true,mode:'skate',vx:600}); G.zone=zoneAt(X); camSnap(); let ab=0;
+  for(let t=0;t<720 && q.landung!==z;t++) {
+    q.pad.jp+=1/120; q.pad.r=1;
+    if(!ab && q.x>e.kante-150) { ab=1; q.pad.j=1; q.pad.jp=0; } else if(q.pad.jp>.3) q.pad.j=0;
+    G.fr++; sim(1/120);
+  }
+  return [L.ents.filter(r=>r.type==='ring' && r.x>e.x && r.done).length, Math.round(q.x-z.x)];
+})""")
+print('Hafensprung', hafen)
+assert all(r == 3 and abs(d) < 110 for r, d in hafen)
+
 assert not errors, errors
 b.close()
 a.stop()

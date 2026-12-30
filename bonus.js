@@ -34,7 +34,7 @@ const BONUS = {
   ost: {
     name: 'Inselflug', sub: 'Mit dem Drachen über Watt und Inseln', tempo: 1.88,
     build(b) {
-      let nr = 0; const ringe = (x, ...h) => { h.forEach((q, i) => b.ent('ring', x + i * 430, q, { wert: 2 })); return b; };
+      let nr = 0, reihe = 0; const ringe = (x, ...h) => { h.forEach((q, i) => b.ent('ring', x + i * 430, q, { wert: 2, reihe: ++reihe })); return b; };
       const watt = w => { b.mat = 'mud'; return b.flat(w); }, see = w => b.sea(w, 16);
       const insel = (name, w, h, fn) => { nr++; b.mat = 'sand'; b.slope(320, h * .55); b.mat = 'grass'; b.slope(260, h * .45); b.ent('insel', 90, undefined, { name, nr }); fn(w); b.flat(w); b.slope(260, -h * .45); b.mat = 'sand'; b.slope(340, -h * .55); };
       b.mat = 'grass'; b.zone({ mode: 'kite', bg: 'ost2', hot: 1 });

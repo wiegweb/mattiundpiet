@@ -132,7 +132,7 @@ const Korsika = (() => {
     for(let i=0;i<4;i++) sternAn(612+i*14,h+130+i*95);
     h+=430; tritt(760,h,s<2?330:250); sternAn(760,h+64);
     h+=hoch1; tritt(1010,h,breit);
-    b.ents.push({type:'lotse',x:sw.x+1100,y:sw.y,x0:sw.x+1100,y0:sw.y,von:sw.x+800,bis:sw.x+sw.w+10,tief:sw.y-60,weg:[[1130,80],[800,90],[470,hoch1+70],[715,hoch1*2+70],[480,hoch1*3+70]].map(([m,y])=>[sw.x+m,sw.y-y])});      // wer unter den Tritten durchläuft, wird zurückgeführt
+    b.ents.push({type:'lotse',nah:1,x:sw.x+1100,y:sw.y,x0:sw.x+1100,y0:sw.y,von:sw.x+800,bis:sw.x+sw.w+10,tief:sw.y-60,weg:[[1130,80],[800,90],[470,hoch1+70],[715,hoch1*2+70],[480,hoch1*3+70]].map(([m,y])=>[sw.x+m,sw.y-y])});      // wer unter den Tritten durchläuft, wird zurückgeführt
     sw.h=h+=hoch1;
     if(s>0) b.ents.push({type:'steinschlag',x:sw.x+600,y:sw.y,x0:sw.x+600,y0:sw.y,a:sw.x+330,e:sw.x+1090,oben:sw.y-h,pause:[9,3.6,2.8,2.1][s],bw:1400});
     b.step(h); b.H[b.H.length-1]=b.y;

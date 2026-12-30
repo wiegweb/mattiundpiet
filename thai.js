@@ -107,8 +107,8 @@ function ruesselStep(p, dt) {
 }
 // Alle drei Blüten bespritzt: ein Steg aus Riesenblüten steigt aus dem Wasser und führt über den Spucker hinweg
 Bau.prototype.lotussteg = function (dx, von) {
-  const q = [0, 1, 2, 3, 4].map(i => { const h = [96, 140, 190, 150, 100][i]; this.plat(dx + i * 500, -900, 300, 'unsichtbar'); const p = this.plats.at(-1); p.ziel = this.y - h; p.tief = p.y; return p; });
-  return this.ent('lotussteg', dx + 1150, undefined, { q, von: this.x + von, bis: this.x + dx - 60, gross: 1, bw: 2800 });
+  const q = [0, 1, 2, 3, 4].map(i => { const h = [96, 140, 190, 150, 100][i]; this.plat(dx + [0, 490, 970, 1410, 1850][i], -900, [300, 300, 310, 320, 330][i], 'unsichtbar'); const p = this.plats.at(-1); p.ziel = this.y - h; p.tief = p.y; return p; });
+  return this.ent('lotussteg', dx + 1070, undefined, { q, von: this.x + von, bis: this.x + dx - 60, gross: 1, bw: 2800 });
 };
 E.lotussteg = {
   u(e, dt) {
@@ -117,7 +117,7 @@ E.lotussteg = {
     if (!e.offen) return; e.k = Math.min(2, (e.k || 0) + dt * 1.5);
     e.q.forEach((p, i) => {
       const k = ease(sat(e.k - i * .2)); p.y = k > .02 ? p.ziel + (1 - k) * 330 : p.tief;
-      for (const r of G.P) if (r.on === p && !p.war) { p.war = 1; addStars(r, 3); if (e.q.every(z => z.war)) { addStars(r, 10); pop(p.x + 150, p.y - 250, 'Blütentänzer! +10', '#8ff0ff', 52); Sound.play('win'); burst(p.x + 150, p.y - 120, 40, ['#ff9ccf', '#fff', '#ffd23e', '#8ff0ff'], { k: 'star', v: 460 }); } pop(p.x + 150, p.y - 170, '+3', '#ffe14a', 34, 0, 'star'); Sound.tone({ f: 392 * 2 ** (i * 2 / 12), t: .35, v: .08, type: 'sine' }); burst(p.x + 150, p.y, 12, ['#ff9ccf', '#fff', '#ffd23e'], { k: 'star', v: 280 }); }
+      for (const r of G.P) if (r.on === p && !p.war) { p.war = 1; addStars(r, 3); if (e.q.every(z => z.war)) { addStars(r, 10); pop(p.x + 150, p.y - 250, 'Blütentänzer! +10', '#8ff0ff', 52); Sound.play('win'); burst(p.x + 150, p.y - 120, 40, ['#ff9ccf', '#fff', '#ffd23e', '#8ff0ff'], { k: 'star', v: 460 }); } pop(p.x + p.w / 2, p.y - 170, '+3', '#ffe14a', 34, 0, 'star'); Sound.tone({ f: 392 * 2 ** (i * 2 / 12), t: .35, v: .08, type: 'sine' }); burst(p.x + 150, p.y, 12, ['#ff9ccf', '#fff', '#ffd23e'], { k: 'star', v: 280 }); }
     });
   },
   d(c, e, t) {

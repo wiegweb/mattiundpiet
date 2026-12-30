@@ -64,30 +64,41 @@ Object.assign(E, {
   },
   // Glühende Brocken rollen den Vulkan herunter; das Grollen und ein Leuchten am Rand warnen
   steinroller: {
+    // Immer drei hintereinander im gleichen Takt, der dritte ist ein dicker Brocken
     u(e, dt) {
-      e.s ||= []; const L = G.L, p = G.P[0], T = [3.4, 2.6, 2.1, 1.7][stufe()], nah = p.x > e.x0 - 1250 && p.x < e.x0 - 90 && p.y > L.raw(e.x0) - 60;
-      e.c = nah ? (e.c ?? T * .5) - dt : T * .5; if (nah && e.c < .7 && !e.warn) { e.warn = 1; shake(3); Sound.play('boom'); }
-      if (nah && e.c <= 0) { e.c = T; e.warn = 0; e.s.push({ x: e.x0, y: L.raw(e.x0) - 28, r: 0, v: -120, hop: 0 }); }
+      e.s ||= []; e.c ??= .15; e.nr ??= 0; const L = G.L, p = G.P[0], g = stufe(), T = [2.5, 2.15, 1.95, 1.8][g], nah = p.x > e.x0 - 1700 && p.x < e.x0 - 90 && p.y > L.raw(e.x0) - 60;
+      if (!nah) { e.c = .15; e.nr = 0; } else e.c -= dt; if (nah && e.c < .7 && !e.warn) { e.warn = 1; shake(3); Sound.play('boom'); }
+      if (nah && e.c <= 0) { const dick = e.nr % 3 === 2; e.nr++; e.c = dick ? T + 1.2 : T; e.warn = 0; const k = dick ? 1.55 : 1; e.s.push({ x: e.x0, y: L.raw(e.x0) - 26 * k, r: 0, v: -160, k }); }
       for (const q of e.s) {
-        q.v = Math.max(q.v - 420 * dt, -(270 + stufe() * 20)); q.x += q.v * dt; q.r += q.v * dt / 28; const g = L.raw(q.x); if (g === Infinity || q.x < e.x0 - 1150) { q.weg = 1; burst(q.x, q.y, 10, ['#ffd25e', '#ff7a28', '#5a3a48'], { v: 220, up: 140, g: 900 }); continue; } q.y = g - 26;
-        if (Math.random() < dt * 14) part({ x: q.x + 18, y: q.y + 12, vx: 60, vy: -60, l: .4, r: 5, c: pick(['#ffb03a', '#ff7a28']), k: 'glow' });
-        for (const k of G.P) if (!k.bub && !k.ko && Math.abs(k.x - q.x) < 38) {
-          if (k.y > q.y - 12) { if (!q.weg) { hurt(k, -1, KLEIN); e.kette = 0; } }
-          else if (!k.gr && !q.vor) { q.vor = 1; e.kette = (e.kette || 0) + 1; const n = e.kette % 3 ? 2 : 5; addStars(k, n); pop(q.x, q.y - 150, n === 5 ? 'Lavaspringer! +5' : '+2', '#ffb03a', n === 5 ? 44 : 34); Sound.play('trick'); }
+        q.v = Math.max(q.v - 420 * dt, -(290 + g * 20)); q.x += q.v * dt; q.r += q.v * dt / 28 / q.k; const b = L.raw(q.x); if (b === Infinity || q.x < e.x0 - 1700) { q.weg = 1; burst(q.x, q.y, 10, ['#ffd25e', '#ff7a28', '#5a3a48'], { v: 220, up: 140, g: 900 }); continue; } q.y = b - 25 * q.k;
+        if (Math.random() < dt * 14) part({ x: q.x + 18, y: q.y + 12, vx: 60, vy: -60, l: .4, r: 5 * q.k, c: pick(['#ffb03a', '#ff7a28']), k: 'glow' });
+        for (const k of G.P) if (!k.bub && !k.ko && Math.abs(k.x - q.x) < 14 + 24 * q.k) {
+          if (k.y > q.y - 12 * q.k) { if (!q.traf) { q.traf = 1; hurt(k, -1, KLEIN); e.kette = 0; } }
+          else if (!k.gr && !q.vor) { q.vor = 1; e.kette = (e.kette || 0) + 1; const n = q.k > 1 ? 5 : 2; addStars(k, n); pop(q.x, q.y - 150, e.kette >= 3 ? 'Lavaspringer! +5' : '+' + n, '#ffb03a', n === 5 ? 44 : 34); Sound.tone({ f: 392 * 2 ** (Math.min(e.kette, 6) * 2 / 12), t: .3, v: .09, type: 'triangle' }); Sound.play('trick'); }
         }
       }
       e.s = e.s.filter(q => !q.weg);
     },
     d(c, e, t) {
       if (e.warn) glow(c, e.x0, G.L.raw(e.x0) - 20, 130 + 30 * Math.sin(t * 20), '#ff9a2a', .8);
-      for (const q of e.s || []) { glow(c, q.x, q.y, 74, '#ff8a2a', .7); c.save(); c.translate(q.x, q.y); c.rotate(q.r); toon(c, [[pl(-28, -6, -17, -25, 6, -28, 26, -14, 28, 8, 13, 27, -12, 26, -27, 12), '#6b3547'], [pl(-17, -8, -5, -18, 9, -12, 3, -2, -9, 2), '#9c4d4a'], [pl(-10, 12, 4, 5, 16, 11, 5, 18), '#ff9a3a'], [pl(10, -8, 19, -5, 15, 3), '#ffcf4a']], 4); c.restore(); }
+      for (const q of e.s || []) { glow(c, q.x, q.y, 74 * q.k, '#ff8a2a', .7); c.save(); c.translate(q.x, q.y); c.scale(q.k, q.k); c.rotate(q.r); toon(c, [[pl(-28, -6, -17, -25, 6, -28, 26, -14, 28, 8, 13, 27, -12, 26, -27, 12), '#6b3547'], [pl(-17, -8, -5, -18, 9, -12, 3, -2, -9, 2), '#9c4d4a'], [pl(-10, 12, 4, 5, 16, 11, 5, 18), '#ff9a3a'], [pl(10, -8, 19, -5, 15, 3), '#ffcf4a']], 4); c.restore(); }
     }
+  },
+  // Über den Dächern: Wer den ganzen Hochweg ohne Bodenkontakt schafft, bekommt eine Belohnung
+  hochkette: {
+    u(e) {
+      for (const p of G.P) {
+        if (p.bub || p.ko) { p.hk = 0; continue; } const oben = G.L.raw(p.x) - p.y;
+        if (p.gr && !p.on) { if (p.hk && p.x > e.bis - 620 && !e.fertig) { e.fertig = 1; addStars(p, 10); pop(p.x, p.y - 220, 'Hochseilkünstler! +10', '#8ff0ff', 50); Sound.play('win'); burst(p.x, p.y - 90, 34, ['#ffe14a', '#fff', '#8ff0ff'], { k: 'star', v: 440 }); } p.hk = 0; }
+        else if (p.x < e.von + 900 && oben > 180) p.hk = 1;
+      }
+    }, d() { }
   },
   // Wer unten im Becken nicht weiterkommt, dem zeigt nach fünf Sekunden ein Glühwürmchen den Weg nach oben
   lotse: {
-    u(e, dt) { const unten = G.P.some(p => !p.bub && !p.ko && p.x > e.von && p.x < e.bis && p.y > e.tief); e.n = unten ? (e.n || 0) + dt : 0; },
+    u(e, dt) { const unten = e.wer = G.P.find(p => !p.bub && !p.ko && p.x > e.von && p.x < e.bis && p.y > e.tief); e.n = unten ? (e.n || 0) + dt : 0; },
     d(c, e, t) {
-      if (!(e.n > 5)) return; const W = e.weg, u = (e.n - 5) * .75 % (W.length + .6), i = Math.min(W.length - 2, Math.floor(u)), k = ease(sat(u - i)), x = lerp(W[i][0], W[i + 1][0], k), y = lerp(W[i][1], W[i + 1][1], k) + Math.sin(t * 7) * 6, r = Math.atan2(W[i + 1][1] - W[i][1], W[i + 1][0] - W[i][0]);
+      if (!(e.n > 5)) return; const W = e.nah ? [[(e.wer || G.P[0]).x, (e.wer || G.P[0]).y - 130], ...e.weg.slice(1)] : e.weg, u = (e.n - 5) * .75 % (W.length + .6), i = Math.min(W.length - 2, Math.floor(u)), k = ease(sat(u - i)), x = lerp(W[i][0], W[i + 1][0], k), y = lerp(W[i][1], W[i + 1][1], k) + Math.sin(t * 7) * 6, r = Math.atan2(W[i + 1][1] - W[i][1], W[i + 1][0] - W[i][0]);
       c.save(); c.globalAlpha = sat(e.n - 5) * sat((W.length + .6 - u) * 3); for (let j = 1; j < 6; j++) { const q = Math.max(0, k - j * .09); c.fillStyle = '#f4ff9a'; dot(c, lerp(W[i][0], W[i + 1][0], q), lerp(W[i][1], W[i + 1][1], q), 7 - j); }
       glow(c, x, y, 90, '#e1fd6a', .85); toon(c, [[el(x - 11, y - 9, 8, 14, -.8), '#cbfff4'], [el(x + 11, y - 9, 8, 14, .8), '#cbfff4'], [el(x, y + 4, 12, 14), '#ffdf40'], [el(x, y - 9, 8), '#264064']], 3);
       c.translate(x + Math.cos(r) * 52, y + Math.sin(r) * 52); c.rotate(r); toon(c, [[pl(-22, -8, 2, -8, 2, -21, 24, 0, 2, 21, 2, 8, -22, 8), '#ffe14a']], 3.6); c.restore();

@@ -167,6 +167,35 @@ Object.assign(E, {
       const X = G.cam.x + VW, d = e.x - X; if (d > 20 && d < 2300 && zoneAt(G.P[0].x).jet) { const x = X - 62, y = G.cam.y + VH * .33, r = 44 + 3 * Math.sin(t * 7); toon(c, [[pl(x + r - 6, y - 20, x + r + 20, y, x + r - 6, y + 20), '#ffd23e'], [el(x, y, r, r), '#fff']], 4); c.save(); c.beginPath(); c.arc(x, y, r - 3, 0, TAU); c.clip(); put(c, 'bad', x + [10, 6, 14][e.n], y + [62, 88, 78][e.n], e.n, .92); c.restore(); }
     }
   },
+  // Die Bimmelbahn: aufs Dach springen, dann fährt sie durch den Kiefernwald. Unterwegs hängen Gewitterwolken über den Schienen.
+  bahn: {
+    start(e) { const q = { kind: 'unsichtbar', w: 743, x: e.x0 - 151, y: e.y0 - 143, x0: e.x0 - 151, y0: e.y0 - 143, dx: 0, dy: 0, rot: { x: e.x0 + 220.5, y: e.y0 - 143, r: 0, a: 0 } }; G.L.plats.push(q); e.q = q; e.px = e.x0; e.v = 0; e.st = 'da'; e.z = 0; },
+    u(e, dt) {
+      if (!e.q) E.bahn.start(e); const q = e.q, W = wachP(), drauf = W.filter(p => p.on === q); e.z += dt;
+      for (const p of G.P) { if (p.on === q) p.ritt = e; else if (p.gr || p.bub || p.ko) p.ritt = 0; else if (p.ritt === e) p.x += e.v * dt; }
+      const an = W.filter(p => p.on === q || p.ritt === e), vorn = e.von + e.weit;
+      if (e.st === 'da') {
+        if (!drauf.length) e.z = 0; if (!e.gruss && W.some(p => Math.abs(p.x - e.x0) < 520)) { e.gruss = 1; for (const d of [0, .22, .44]) Sound.tone({ f: 1320, t: .3, v: .07, type: 'sine', d }); pop(e.x0 + 60, e.y0 - 250, 'Einsteigen, aufs Dach!', '#ffe14a', 38); }
+        if (drauf.length && (drauf.length === W.length && e.z > .4 || e.z > 3)) { e.st = 'los'; for (const d of [0, .25]) Sound.tone({ f: 620, f2: 590, t: .2, v: .1, type: 'square', lp: 1700, d }); }
+      } else if (e.st === 'los') {
+        const allein = W.some(p => !an.includes(p) && p.x < e.px - 480); e.v = Math.max(0, e.v + clamp((an.length && !allein ? Math.min(430, (vorn - e.px) * 3 + 20) : 0) - e.v, -1100 * dt, 420 * dt)); e.px = Math.min(vorn, e.px + e.v * dt);
+        for (const p of drauf) p.x = Math.min(p.x, q.x + q.w - 20);
+        if (e.v > 60 && Math.random() < dt * 11) part({ x: e.px + 660, y: e.y0 - 158, vx: -60, vy: rand(-90, -50), l: 1.1, r: rand(12, 22), c: '#fff', k: 'puff' });
+        if (e.v > 60) { e.takt = (e.takt || 0) + e.v * dt; if (e.takt > 190) { e.takt = 0; Sound.tone({ f: 130, t: .05, v: .05, type: 'square', lp: 500 }); } }
+        if (vorn - e.px < 2) { e.st = 'ziel'; e.v = 0; for (const d of [0, .22, .44]) Sound.tone({ f: 1320, t: .3, v: .07, type: 'sine', d }); for (const p of drauf) addStars(p, 3); if (drauf.length) pop(e.px + 220, e.y0 - 290, 'Endstation! +3', '#ffe14a', 42); }
+      }
+      if (e.st !== 'da' && W.length && W.every(p => p.x < e.x0 - 900)) { e.px = e.x0; e.v = 0; e.st = 'da'; e.z = 0; }      // zurück an der Fahne: die Bahn wartet wieder
+      q.rot.x = e.px + 220.5;
+    },
+    d(c, e, t) {
+      if (!e.q) return; const y = e.y0, a = Math.max(e.von - 260, G.cam.x - 60), z = Math.min(e.von + e.weit + 800, G.cam.x + VW + 60);
+      c.fillStyle = '#8a5a34'; for (let x = Math.ceil(a / 46) * 46; x < z; x += 46) { c.fillRect(x - 13, y - 2, 26, 9); } ln(c, INK, 9, a, y - 4, z, y - 4); ln(c, '#aab6cc', 4.5, a, y - 5, z, y - 5);
+      const w = Math.sin(t * 24) * 1.1 * sat(e.v / 200), rad = (n, X, u, r, s = 1) => { for (const k of u) { c.save(); c.translate(X + k * s, y - 7 - r * s); c.beginPath(); c.arc(0, 0, r * s, 0, TAU); c.clip(); c.rotate((e.px - e.x0) / r); c.translate(-X - k * s, -y + 7 + r * s); put(c, n, X, y - 7, 0, s); c.restore(); } };
+      for (const X of [e.px, e.px + 326]) { put(c, 'bwagen', X, y - 7 + w); rad('bwagen', X, [-92.6, 92.7], 19.5); }
+      put(c, 'blok', e.px + 538, y - 7 - w, 0, .945); rad('blok', e.px + 538, [5, 112], 19.5, .945);
+      if (e.st === 'da' && !G.P.some(p => p.on === e.q)) gpfeil(c, 'unten', e.px, y - 200, t);
+    }
+  },
   // Genau vom Wellenkamm abspringen gibt eine Kette: +2, +4, +6
   wellenkamm: {
     start(e) { e.bis = G.L.zones.find(z => z.x > e.x0 + 50 && z.mode !== 'surf')?.x || e.x0; }, u(e) {

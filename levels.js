@@ -117,7 +117,7 @@ const LEVELS = {
       // Pilsumer Leuchtturm: durch die Tür hinauf zum Bonuslevel
       b.d('fence', 60).leuchtturm(380).d('reed', 640, 1).flat(760);
       // über den Dächern: Aufzug, Schwingseile und Wolken
-      b.neu(b => { b.d('ghaus', 730, 0).d('baum', 980, 1).d('hof', 1500, 0).d('ghaus', 2050, 2).d('fence', 2400).ent('sheep', 700).ent('wisp', 1150).ent('flitz', 1700, 200).ent('hover', 2350, 205, { amp: 35 }).hug(500, 50, 10, 60).hochweg(['holz', 230], ['wolke', 150]).flat(3300); });
+      b.neu(b => { b.ent('hochkette', 1650, 0, { von: b.x, bis: b.x + 3300, gross: 1, bw: 3600 }); b.d('ghaus', 730, 0).d('baum', 980, 1).d('hof', 1500, 0).d('ghaus', 2050, 2).d('fence', 2400).ent('sheep', 700).ent('wisp', 1150).ent('flitz', 1700, 200).ent('hover', 2350, 205, { amp: 35 }).hug(500, 50, 10, 60).hochweg(['holz', 230], ['wolke', 150]).flat(3300); });
       // Schleuse: im Kahn auf den Poller hüpfen, mit dem Wasser hinauf
       if (s < 3) b.fahne(150); b.d('oschilf', 60, 0).flat(320).schleuse(300).row(90, 62, 5, 60).d('fence', 330).ent('wisp', 500).flat(640).slope(420, -300).flat(60);
       // Takt 1 ab Schwer: von Wisp zu Wisp hüpfen
@@ -238,6 +238,10 @@ const LEVELS = {
           .plat(1740,292,190).row(1760,355,2).fundkiste(1880,292)
           .schwing(2150,265,230).arc(2035,350,230,-36,5)
           .mov(2450,160,190,'holz',90,0,4).row(2480,228,3).flat(2820);
+        // Mit der Bimmelbahn durch den Kiefernwald: über die Gewitterwolken springen, Sterne fangen
+        b.halteFrei(0, 3700).ent('bahn', 520, 0, { von: b.x + 520, weit: 2150, gross: 1, bw: 6500 });
+        for (const [x, h] of stufe() ? [[1560, 205], [2120, 215], [2680, 205]] : [[1560, 205], [2680, 205]]) b.ent('hover', x, h, { amp: 8 }).arc(x - 170, 235, 340, 100, 5);
+        b.ent('ring', 1840, 350).ent('ring', 2960, 350, { wert: 5 }).flat(3750);
         b.pinienwald();
       });
       // Anne und Martin winken vor ihrem Wagen, daneben die erste Fahne
@@ -350,7 +354,7 @@ const LEVELS = {
       // Der Vulkan erwacht
       if (s === 0) b.fahne(-40);
       b.zone({ mode: 'foot', bg: 'lan1', hot: 1 }); b.ent('grollen', 60).d('lavastein', 260, 1).d('wallv', 420, 0).flat(560);
-      b.vulkan().halteFrei(-2350, -1100).ent('steinroller', -1190, 300).kruste().flat(160).d('casa', 160, 0, { s: 1.45 }).d('kandel', 420, 0, { s: .7 }).sperre(760).ent('spuck', 1250).ent('geyser', 1050, undefined, { up: 950 }).arc(1090, 365, 380, 103, 7).flat(1620);
+      b.vulkan().halteFrei(-2350, -1100).ent('steinroller', -1190, 300, { gross: 1, bw: 3900 }).kruste().flat(160).d('casa', 160, 0, { s: 1.45 }).d('kandel', 420, 0, { s: .7 }).sperre(760).ent('spuck', 1250).ent('geyser', 1050, undefined, { up: 950 }).arc(1090, 365, 380, 103, 7).flat(1620);
       b.gap(200, 'lava').arc(-215, 130, 230, 110, 5).ent('fire', -100, undefined, { up: 260, T: 2.4 }).flat(260).ent('cactus', -130);
       b.gap(620, 'lava').plat(-590, 20, 120, 'broesel').plat(-420, 60, 120, 'broesel').plat(-250, 40, 120, 'broesel').ent('fire', -340, undefined, { up: 300, T: 2.6, ph: .5 }).row(-560, 90, 2).row(-390, 130, 2).row(-220, 110, 2).flat(320).crate(-120).crate(-64);
       b.hug(0, 50, 6, 56).flat(260);
