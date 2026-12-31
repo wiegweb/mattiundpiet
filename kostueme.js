@@ -1,6 +1,6 @@
 // ============ Dino und Feuerwehrmann: Brüller, Schwanzschlag, Dickhaut, Wasserstrahl, Wasserdüse ============
 // Die Krafttaste zweimal schnell löst Nacht.schritt aus (nacht.js), alles Weitere steht hier.
-const DINO = { matti: ['#57b956', '#ff8a1e'], piet: ['#ee8238', '#20c8e0'] }, HINDERNIS = ['cone', 'barrier', 'cactus', 'lavastein', 'sbrett'];
+const DINO = { matti: ['#2c9c44', '#ff7a14'], piet: ['#d5521f', '#14d6f0'] }, HINDERNIS = ['cone', 'barrier', 'cactus', 'lavastein', 'sbrett'];
 const Dino = {
   WEIT: 430,
   bruell(p) { p.dash = p.nach = 0; p.thr = 0; p.bru = .001; p.brd = 0; Sound.hiss({ f: 300, f2: 700, t: .14, v: .1 }); },
@@ -25,10 +25,14 @@ const Dino = {
   haut(p) { // Dickhaut: der erste Treffer prallt ab, nach einer Fahne wieder frisch
     if (p.hautweg || !kraft(p.who, 'haut')) return false; p.hautweg = 1; p.inv = 1.3; Sound.play('stomp'); shake(5); burst(p.x, p.y - 60, 16, [...DINO[p.who], '#fff'], { k: 'star', v: 320 }); pop(p.x, p.y - 160, 'Dickhaut!', '#b8f07a', 34); return true;
   },
-  wellen(c, o) { // Schallwellen aus dem Maul, vorn stark, hinten schwächer
-    const u = sat((o.bt - .14) / .5); if (u <= 0 || u >= 1) return; c.save(); c.lineCap = 'round';
-    for (const s of [1, -1]) for (let i = 0; i < 3; i++) { const v = u * 1.35 - i * .17; if (v <= 0 || v >= 1) continue; const r = 50 + v * (s > 0 ? 270 : 190), f = s * (o.f || 1), m = s > 0 ? 1 : .6; c.globalAlpha = (1 - v) * m; for (const [w, k] of [[13, INK], [7.5, i ? '#ffe14a' : '#fff']]) { c.strokeStyle = k; c.lineWidth = w * m; c.beginPath(); c.arc(12 * f, -84, r, f > 0 ? -.52 : Math.PI - .52, f > 0 ? .52 : Math.PI + .52); c.stroke(); } }
-    c.restore();
+  wellen(c, o) { // Druckwellen: scharfe, an den Enden spitze Sicheln; vorn stark, hinten schwächer
+    const u = sat((o.bt - .14) / .5); if (u <= 0 || u >= 1) return; const F = DINO[o.who]; c.save(); c.translate(0, -84); c.lineJoin = 'round';
+    for (const s of [1, -1]) for (let i = 0; i < 4; i++) {
+      const v = u * 1.45 - i * .15; if (v <= 0 || v >= 1) continue; const r = 46 + v * (s > 0 ? 290 : 190), w = 1.05 - v * .45, d = (s > 0 ? 17 : 11) * (1 - v * .3), P = new Path2D(), n = 12;
+      c.save(); c.scale(s * (o.f || 1), 1); for (let k = -n; k <= n; k++) { const a = k / n * w; P.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+      for (let k = n; k >= -n; k--) { const a = k / n * w, z = r - d * (1 - (k / n) ** 2); P.lineTo(Math.cos(a) * z, Math.sin(a) * z); } P.closePath();
+      c.globalAlpha = (1 - v) * (s > 0 ? 1 : .6); c.strokeStyle = INK; c.lineWidth = 4.5; c.stroke(P); c.fillStyle = i & 1 ? F[1] : '#fff'; c.fill(P); c.restore();
+    } c.restore();
   }
 };
 const Feuer = {
@@ -72,6 +76,7 @@ const Feuer = {
     c.translate(w, 0); if (boden) c.rotate(-Math.PI / 2); const z = boden ? 1 : .55 + .45 * sat(w / 300); c.scale(z, z); c.drawImage(IMG[P[0]], P[1], P[2], P[3], P[4], -P[7], -P[8], P[5], P[6]); c.restore();
   },
   bild(c, o) { // unter der Figur gezeichnet, damit die Düse davor liegt
-    const f = o.f || 1; c.save(); if (o.an === 'strahl') { c.scale(f, 1); this.wasser(c, o.lu ? 36 : 46, o.lu ? -66 : -this.HOCH, this.laenge(o.wt) - 40, 0, o.t); } else { c.translate(6 * f, -42); c.rotate(Math.PI / 2); this.wasser(c, 0, 0, o.wt / SIZE[o.who] + 42, 1, o.t); } c.restore();
+    const f = o.f || 1; c.save(); if (o.an === 'strahl') { c.scale(f, 1); const x = o.lu ? 35 : Math.floor(o.t * 12) & 1 ? 23 : 45; this.wasser(c, x, o.lu ? -63 : -69, this.laenge(o.wt) + 6 - x, 0, o.t);      // x: Düsenspitze der Bilder sp2, sp1, sp0
+      } else { c.translate(6 * f, -42); c.rotate(Math.PI / 2); this.wasser(c, 0, 0, o.wt / SIZE[o.who] + 42, 1, o.t); } c.restore();
   }
 };

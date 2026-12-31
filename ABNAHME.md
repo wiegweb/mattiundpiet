@@ -94,7 +94,7 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio39:** Der Fadenschwung klappte seit studio37 nur einmal, weil ein Kommentar das Zurücksetzen verschluckt hatte. Behoben; `tests/nacht.py` schwingt jetzt zweimal.
 
-**studio40:** Zwei neue Kostüme: Feuerwehrmann (400 Sterne) mit Wasserstrahl und Wasserdüse, Dino (800 Sterne) mit Brüller, Schwanzschlag und Dickhaut. `tests/kostueme.py` prüft alle fünf Kräfte mit beiden Kindern, die erkaltete Lava und den Kauf.
+**studio40:** Zwei neue Kostüme: Feuerwehrmann (400 Sterne) mit Wasserstrahl und Wasserdüse, Dino (800 Sterne) mit Brüller, Schwanzschlag und Dickhaut. `tests/kostueme.py` prüft alle fünf Kräfte mit beiden Kindern, die erkaltete Lava und den Kauf. Dino neu gezeichnet (gepanzerter Raubsaurier statt Kuschelkostüm), Brüller als scharfe Druckwellen, Wasserstrahl gemalt (`a_wasser`).
 
 **Laden:** Der Offline-Vorrat bremste beim ersten Besuch die Level und lud rund 23 MB doppelt. Er pausiert jetzt, solange ein Level lädt, und übernimmt schon geladene Dateien. An einer 30-Mbit-Leitung im Testbrowser: Korsika 3,9 statt 6,6 s, Atlantik 1,7 statt 3,1 s, 61 statt 83 MB. `tests/vorrat.py` prüft Start ohne Netz, Wechsel der Fassung und veraltete Serverdateien.
 

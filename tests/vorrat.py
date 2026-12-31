@@ -28,11 +28,11 @@ n = {}
 for _, u, _ in log: k = u.split('?')[0]; n[k] = n.get(k, 0) + 1
 doppelt = [k for k, v in n.items() if v > 1 and k.endswith('.webp')]; print('Anfragen', len(log), 'Bilder doppelt', doppelt); assert len(doppelt) <= 6, doppelt
 # ohne Netz neu starten und ein nie geladenes Level öffnen
-c.set_offline(True); p.reload(); titel(); p.evaluate("UI.load('tha')"); p.wait_for_function("G.st==='play' && G.id==='tha'", timeout=30000); assert p.evaluate("Save.d.bank") == 777; p.evaluate("G.st='menu'; G.paused=true; UI.show('title')"); c.set_offline(False); print('ohne Netz OK')
-# neue Fassung; der Server liefert eine Datei unter der neuen Adresse zuerst noch alt
+c.set_offline(True); p.reload(); titel(); p.evaluate("UI.load('tha')"); p.wait_for_function("G.st==='play' && G.id==='tha'", timeout=30000); assert p.evaluate("Save.d.bank") == 777; p.evaluate("G.st='menu'; G.paused=true; UI.show('title')"); print('ohne Netz OK')
+# neue Fassung, in einem Rutsch wie beim Veröffentlichen (Netz noch aus, sonst holt das Spiel eine halb geschriebene Fassung); der Server liefert eine Datei unter der neuen Adresse zuerst noch alt
 v = p.evaluate("VERSION"); alt['nacht.js'] = (W / 'nacht.js').read_bytes()
 for f in [*W.glob('*.html'), *W.glob('*.js')]: f.write_text(f.read_text(encoding='utf-8').replace(v[3:], 'test99'), encoding='utf-8')
-(W / 'nacht.js').write_text((W / 'nacht.js').read_text(encoding='utf-8') + '\nwindow.NEUFASSUNG = 1;\n', encoding='utf-8'); liste(); log.clear()
+(W / 'nacht.js').write_text((W / 'nacht.js').read_text(encoding='utf-8') + '\nwindow.NEUFASSUNG = 1;\n', encoding='utf-8'); liste(); time.sleep(1.1); log.clear(); c.set_offline(False)
 p.reload(); titel(); p.wait_for_function("typeof VERSION!=='undefined' && VERSION==='?v=test99' && window.NEUFASSUNG===1 && UI.cur==='title'", timeout=40000)
 geladen = [u for _, u, _ in log if '.webp' in u]; print('Update: Anfragen', len(log), 'Bilder', len(geladen)); assert not geladen, geladen[:5]
 c.set_offline(True); p.reload(); titel(); assert p.evaluate("window.NEUFASSUNG") == 1 and p.evaluate("Save.d.bank") == 777
