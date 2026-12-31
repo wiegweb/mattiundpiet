@@ -21,7 +21,7 @@ Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123
 - `python3 -B tests/tricks.py` zeichnet jeden Trick und Grind in jedem Kostüm und fährt den Skatepark mit beiden Kindern.
 - `python3 -B tests/physik.py` prüft stehende und bewegte Plattformen, späte Sprünge und das Durchfallen bei fünf Schrittweiten.
 - `python3 -B tests/grummel.py` prüft beide Kämpfe, den Phasenwechsel, Spielwechsel, Koop und die vier Schwierigkeitsstufen.
-- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `studio45`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
+- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `studio46`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
 
 ## Gemeinsame Spielwelt
 
@@ -54,7 +54,7 @@ Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123
 - `E.rotte` und `E.echse` flüchten bei Annäherung. `E.kiesel` fixiert beim Ausholen sein Ziel, wirft einen Stein (`E.wurfstein`) und geht hinter dem Granit in Deckung.
 - `Korsika.rutschen` hält die eine große Rutsche hinter den Flusssteinen. Sie endet als freier Sprung in die Gumpe am Strand.
 - Die runden Fluss- und Küstensteine in `rundstein` folgen der begehbaren Kontur. Bei den übrigen gemalten Felsen und der Brücke legt `felsbild` die Oberkante auf die Lauflinie. Nach dem Neupacken der Bildbögen die gemessenen Konturen in `PROFIL` prüfen.
-- Der Zugang zum Tauchgang (`E.spalte`) liegt in der ersten Bucht von Santa Giulia, durch die der Weg ohnehin führt. Dahinter liegt das gemalte blaue Loch (`k.blau`, Bilder `kblau0` und `kzeug0` in `p_kor_blau.webp`), ↓ startet den Kopfsprung nach hinten (`p.ab` in `Korsika.durchflug`), dann folgt die Blende. `tauchen.js` steuert den Flossenschlag, das Gleiten und die Trefferbereiche. Acht Sekunden Luft, 2,5 Sekunden zum Füllen. Muränen schnellen bei Annäherung aus Felslöchern. Ein ungeschützter Treffer kostet ein halbes Herz und bis zu drei Sterne aus dem laufenden Tauchgang.
+- Der Zugang zum Tauchgang (`E.spalte`) liegt in der ersten Bucht von Santa Giulia, durch die der Weg ohnehin führt. Zwei Varianten, umgeschaltet mit `LOCH` oben in `korsika.js` (Standard 2, `?loch=1` an der Adresse zeigt Variante 1). Variante 2: Felsloch im Weg (`k.blau.weg`, Bild `kschacht0`, Sturz in `hinab`, danach trägt ein Sprudel hinaus). Variante 1: Hinten im Meer liegt das gemalte blaue Loch (`k.blau`, Bilder `kblau0` und `kzeug0` in `p_kor_blau.webp`), ↓ startet den Kopfsprung nach hinten (`p.ab` in `Korsika.durchflug`), dann folgt die Blende. `tauchen.js` steuert den Flossenschlag, das Gleiten und die Trefferbereiche. Acht Sekunden Luft, 2,5 Sekunden zum Füllen. Muränen schnellen bei Annäherung aus Felslöchern. Ein ungeschützter Treffer kostet ein halbes Herz und bis zu drei Sterne aus dem laufenden Tauchgang.
 
 ## Grafik
 

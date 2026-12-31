@@ -1,4 +1,6 @@
 // Vom Sand zur Bocca di Bavella. Alle begehbaren Silhouetten stammen aus Bau.H.
+// Einstieg zum Tauchgang. 1: blaues Loch hinten im Meer, ↓ springt hinein. 2: Felsloch mitten im Weg, drüberspringen oder hineinhüpfen. Zum Vergleichen: ?loch=1 an die Adresse hängen.
+const LOCH = new URLSearchParams(location.search).get('loch') === '1' ? 1 : 2;
 const Korsika = (() => {
   function bauen(b) {
     const k = b.kor = { teile: [], fahnen: [], wasser: [], bruecken: [], wald: [], rutschen: [], felsen: [] }, NN = 616, s = stufe();      // NN: Meeresspiegel
@@ -193,7 +195,13 @@ const Korsika = (() => {
     // Der Tauchgang ist eine Zugabe in der Bucht, durch die der Weg ohnehin führt. Hinter dem flachen Wasser liegt das blaue Loch, davor am Strand das Tauchzeug.
     ort('Santa Giulia','kor1',true);
     rast('sand');
-    b.hug(40,64,3,90); weg(300,-60,'watt'); k.blau={x:b.x+160,y:NN}; k.zeug={x:b.x-375}; b.ent('spalte',160,0,{spiegel:NN,raus:[b.x+160+72,b.y]}); weg(320,0,'watt'); weg(280,60,'watt');
+    b.hug(40,64,3,90); weg(300,-60,'watt'); k.zeug={x:b.x-375};
+    if(LOCH===1) { k.blau={x:b.x+160,y:NN}; b.ent('spalte',160,0,{spiegel:NN,raus:[b.x+160+72,b.y]}); weg(320,0,'watt'); }
+    else { // Felsrand, 160 Einheiten Wasserfläche, Felsrand: drüberspringen oder hineinhüpfen
+      const m=k.blau={x:b.x+230,y:NN,weg:1}, i0=Math.round(b.x/ST), y=b.y; b.ent('spalte',230,0,{spiegel:NN,raus:[m.x+130,NN-34]}).arc(110,130,240,60,5); weg(460,0,'watt');
+      for(let i=0;i<=460/ST;i++) { const d=Math.abs(i*ST-230); b.H[i0+i]=d<=80?NN+1:d<135?NN-34+26*(1-Math.sqrt(1-((135-d)/62)**2)):lerp(NN-34,y,1-Math.cos(Math.PI/2*sat((d-135)/95))); }
+    }
+    weg(280,60,'watt');
     b.crate(230,0,2).arc(330,90,300,90,6); weg(700,0,'sand');
     // Drei Einhorn-Schwimmtiere vor dem Strand, dann die runden Granitfelsen im Meer
     weg(220,-60,'watt'); einhorn(20,3,265,370); for(let i=0;i<3;i++) b.arc(60+i*265,150,150,70,3); weg(620,0,'watt');
@@ -367,14 +375,26 @@ const Korsika = (() => {
     if(dt) stuerzen(p,dt);
   }
   // ---------- Durchs Kanonenloch und am Wasserfall in die Tiefe ----------
+  function tauchBlende(a,z,ab,auf) { // sind alle im Wasser, zieht die Blende zu
+    if(a.t>=ab && !G.blende && G.st==='play' && G.P.every(q=>!q.ab || q.bub || q.ko || q.ab.t>=1)) blende(z.x,z.y-auf,()=>{ for(const q of G.P) Object.assign(q,{ab:null,fort:0,kl:0,rot:0,rv:0}); bonusRein(a.tor); });
+    return true;
+  }
+  function hinab(p,a,z,vor,e) { // ins Felsloch: wer schon drin steht, sinkt gleich, das andere Kind springt im Bogen hinterher
+    const hin=a.nah?0:.45, u=sat(e/(hin||1)), s=sat((e-hin)/(1-hin)), nass=hin||.001;
+    p.x=lerp(a.x,z.x+a.i*26-10,a.nah?ease(sat(e*2.5)):ease(u)); p.y=(a.nah?a.y:lerp(a.y,z.y,u)-120*Math.sin(Math.PI*u))+250*s**1.35;
+    p.kl=1-.3*s; p.rot=p.f*2.7*ease(sat(s*2.2)); p.rv=1; p.vx=p.vy=0; p.gr=false; p.on=null; p.dash=p.flug=p.wir=p.schirm=0; p.inv=Math.max(p.inv,.5);
+    if(vor<nass && a.t>=nass) { Sound.play('splash'); burst(p.x,z.y,26,['#fff','#c9fffe','#6fe0ea'],{up:430,v:150,g:1150,k:'spray'}); }
+    if(vor<1 && a.t>=1) p.fort=1;
+    return tauchBlende(a,z,1.05,0);
+  }
   function durchflug(p,dt) { // mit Schwung ins Loch, dann öffnet sich die andere Seite
     const k=G.L.kor, h=k.loch, u=p.durch;
     if(p.ab) { // Kopfsprung nach hinten ins blaue Loch: im Bogen in die Tiefe des Bildes, dabei kleiner werden
       const a=p.ab, z=k.blau, vor=a.t; a.t+=dt/.85; const e=sat(a.t), v=ease(e);
+      if(z.weg) return hinab(p,a,z,vor,e);
       p.x=lerp(a.x,z.x+8+a.i*36,v); p.y=lerp(a.y,z.y-84,v)-105*Math.sin(Math.PI*e); p.kl=1-.68*v; p.rot=p.f*2.5*ease(sat((e-.25)/.7)); p.rv=1; p.vx=p.vy=0; p.gr=false; p.on=null; p.dash=p.flug=p.wir=p.schirm=0; p.inv=Math.max(p.inv,.5);
       if(vor<1 && a.t>=1) { p.fort=1; Sound.play('splash'); burst(p.x,z.y-94,22,['#fff','#c9fffe','#6fe0ea'],{up:330,v:110,g:1150,k:'spray'}); }
-      if(a.t>=1.35 && !G.blende && G.st==='play' && G.P.every(q=>!q.ab || q.bub || q.ko || q.ab.t>=1)) blende(z.x,z.y-98,()=>{ for(const q of G.P) Object.assign(q,{ab:null,fort:0,kl:0,rot:0,rv:0}); bonusRein(a.tor); });
-      return true;
+      return tauchBlende(a,z,1.35,98);
     }
     if(p.gross) { p.gross=Math.max(0,p.gross-dt*2.2); p.kl=1-.75*p.gross; if(!p.gross) p.kl=0; }
     // Nach Stoß und Feder trägt der Schwung zum Ziel, auch wenn die Taste noch gedrückt ist.
@@ -990,6 +1010,7 @@ const Korsika = (() => {
 
   // Das blaue Loch hinter der Bucht, gemalt samt Riffkante, die weich ins Meer ausläuft. Sanfte Kreise laufen über die Öffnung.
   function blauesLoch(c,k,t) {
+    if(k.blau.weg) return;
     const q=k.blau; put(c,'kblau',q.x,q.y);
     c.save(); c.lineWidth=2; c.strokeStyle='#bff2ff'; for(let i=0;i<2;i++) { const u=(t*.22+i/2)%1; c.globalAlpha=.32*Math.sin(Math.PI*u); c.stroke(el(q.x+8,q.y-98,20+92*u,4+17*u)); } c.restore();
   }
@@ -1141,6 +1162,7 @@ const Korsika = (() => {
 LEVELS.kor={name:'Korsika',sub:'Vom Meer ins Gebirge und zurück',gem:4,song:'atl',item:'kastanie',itemName:'Kastanien',build:Korsika.bauen};
 E.spalte={
   u(e) {
+    if(LOCH===2) return this.weg(e);
     if(e.zu || G.blende || G.st!=='play') return;
     if(!e.tipp && G.P.some(p=>Math.abs(p.x-e.x)<330)) { e.tipp=1; UI.hint('Mit ↓ ins blaue Loch tauchen!'); }
     if(G.P.some(p=>!p.bub && !p.ko && Math.abs(e.x-p.x)<150 && p.gr && p.y>e.spiegel+24 && p.pad.d)) {
@@ -1148,7 +1170,18 @@ E.spalte={
       for(const p of G.P) if(!p.bub && !p.ko) p.ab={x:p.x,y:p.y,t:-.18*i,i:i++,tor:e};      // alle gemeinsam, kurz nacheinander
     }
   },
+  weg(e) { // Felsloch im Weg: Wer die Wasserfläche berührt, taucht ab. Nach dem Tauchgang trägt ein Sprudel hinaus.
+    if(G.blende || G.st!=='play') return; const k=G.L.kor.blau, drin=p=>!p.bub && !p.ko && !p.ab && p.gr && Math.abs(p.x-k.x)<82;
+    if(!e.zu && !e.tipp && G.P.some(p=>p.x>k.x-460 && p.x<k.x)) { e.tipp=1; UI.hint('Drüberspringen oder ins Loch hüpfen!'); }
+    if(!e.zu && G.P.some(drin)) { e.zu=true; let i=0; for(const p of G.P) if(!p.bub && !p.ko) { const nah=drin(p); p.ab={x:p.x,y:p.y,t:nah?0:-.12*i,i:i++,nah,tor:e}; } }
+    else if(e.zu) for(const p of G.P) if(drin(p)) { p.gr=false; p.vy=-780; p.lenk=1.2; p.wohin=k.x+p.f*140; Sound.play('splash'); burst(p.x,k.y,22,['#fff','#c9fffe','#6fe0ea'],{up:430,v:130,g:1150,k:'spray'}); }
+  },
   d(c,e,t) {
+    if(LOCH===2) { // Blasen steigen im Schacht auf
+      const k=G.L.kor.blau; put(c,'kschacht',k.x,k.y); c.save(); c.lineWidth=2.2;
+      for(let i=0;i<9;i++) { const u=(t*.3+i/9)%1, x=k.x+Math.sin(4*i)*44+Math.sin(t*3+i)*5, y=k.y+165-u*150; c.globalAlpha=.85*Math.sin(Math.PI*u); c.strokeStyle='#edffff'; c.stroke(el(x,y,2+2.5*u+i%3)); c.fillStyle='#fff'; dot(c,x-1,y-1,1.2); }
+      return c.restore();
+    }
     if(e.zu) return;
     c.save(); // Blasen aus der Tiefe, darüber der Pfeil hinein
     for(let i=0;i<9;i++){

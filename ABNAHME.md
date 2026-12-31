@@ -94,6 +94,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio39:** Der Fadenschwung klappte seit studio37 nur einmal, weil ein Kommentar das Zurücksetzen verschluckt hatte. Behoben; `tests/nacht.py` schwingt jetzt zweimal.
 
+**studio46:** Taucheinstieg als Felsloch mitten im Weg (Variante 2): runde Granitsteine in Levelfarbe, Wasserschacht im Querschnitt. Sprung trägt hinüber, sonst geht es hinab. Pfeil entfernt. Variante 1 (studio45) bleibt über `?loch=1` spielbar und wird mitgetestet.
+
 **studio45:** Das blaue Loch ist jetzt in die Meeresszene hineingemalt: flache Perspektive, Riffkante mit weichem Auslauf ins Türkis, wenige Felsen statt Steinring. Kreise, Blasen und Spritzer passen zur kleineren Öffnung. Das Tauchzeug steckt im Sand, davor wächst kein Gras.
 
 **studio44:** Taucheinstieg auffälliger: gemaltes blaues Loch hinter der Bucht, Tauchzeug am Strand, beide Kinder springen kopfüber in die Tiefe des Bildes. Figuren blinken beim Sprung durchs Kanonenloch nicht mehr.
@@ -176,7 +178,7 @@ Im Düsseldorfer Versteck reicht es selten, sofort von Wolkenmitte zu Wolkenmitt
 | Atlantik, Strand | Vom dunkelgrünen Pickup nach links auf die Wache springen. Beide Figuren stehen auf der Dachkante. Weiter rechts trägt der Schwung über zwölf federnde Dächer bis zum Jetski. |
 | Korsika, Gebirge | Die begehbare Brücke liegt im Aufstieg. Durch das Felsenfenster sieht man die Landschaft. Die helle Oberkante zeigt, welche Vorsprünge tragen. Kiesels Würfe haben einen eigenen Bereich. |
 | Korsika, Abstieg | Elf kleine Flusssteine mit unregelmäßigen Abständen, danach eine lange Rutsche mit zwei Buckeln und Treibholz, am Ende der freie Sprung in die Gumpe am Strand. |
-| Korsika, Santa Giulia | Hinter der ersten Bucht liegt das blaue Loch. Im flachen Wasser davor startet ↓ den Tauchgang. Über die Einhörner geht es auf der Hauptstrecke weiter. |
+| Korsika, Santa Giulia | In der ersten Bucht liegt das Felsloch: drüberspringen oder hineinhüpfen zum Tauchgang. Über die Einhörner geht es auf der Hauptstrecke weiter. |
 | Tauchgang | Loslassen lässt die Figur ausgleiten. Gegensteuern bremst. Bei einem ungeschützten Treffer gehen ein halbes Herz und bis zu drei Sterne aus diesem Tauchgang verloren. |
 | Zu zweit | Bei Fahrten bringt die Rettungsblase den Nachzügler zum fahrenden Partner. Ein Ring zählt einmal. Der Kampf gegen Grummel hält beide Kinder im Bild. |
 

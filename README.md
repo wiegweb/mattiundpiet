@@ -119,7 +119,7 @@ Jede der sieben Welten hat einen verborgenen Abzweig. Kleine Sternspuren, Graffi
 | Ostfriesland | Inselflug: mit dem Drachen von Borkum bis Wangerooge | oben im Leuchtturm, nachdem ihr auf die fünf nummerierten Laternen der Reihe nach gesprungen seid |
 | Düsseldorf | Skatepark am Rhein: Halfpipes, Loopings, Downhill | hinter dem Rücksprung von der fahrenden Wolke über den Balkonen |
 | Atlantikküste | Dune du Pilat: Sandboarden | draußen die Dose einsammeln, im Bunker mit ↓ ins Untergeschoss und unter „Psssst!“ wieder ↓ drücken |
-| Korsika | Tauchen | am Strand von Santa Giulia liegt hinter dem flachen Wasser ein blaues Loch, davor am Strand das Tauchzeug: im Wasser ↓ drücken |
+| Korsika | Tauchen | am Strand von Santa Giulia liegt im flachen Wasser ein Felsloch, davor am Strand das Tauchzeug: drüberspringen oder hineinhüpfen |
 | Lanzarote | Lavasurfen den Vulkan hinunter | am linken Sims der Magmakammer |
 | Thailand | Dschungelrutsche: vom Wasserfall bis ans Meer | in der Höhle hinter dem Wasserfall, sobald ihr beide Glühwürmchen berührt habt |
 | Gewitterburg | Regenbogenbahn | in der Riesenwolke |
