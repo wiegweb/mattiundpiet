@@ -78,7 +78,7 @@ const KITE_LE = -.62;      // Grundneigung am Drachen
 const GRIFF = [16, -146];      // mit beiden gestreckten Armen an der Stange (Bild haengt)
 const kiteHand = () => [GRIFF];
 // Kostüme: jede Haltung ist ein fertig gezeichnetes Bild
-const PROBE = { brems: 'brems0', wirbel: 'wirbel0', flug: 'flug0', segel: 'segel', haengt: 'haengt', gleit: 'haengt', schwung: 'schw0', schuss: 'schuss', alarm: 'alarm', los: 'los' }, ERSATZ = { schwung: 'up', schuss: 'dash', alarm: 'idle', los: 'top', brems: 'land', wirbel: 'run', flug: 'up', segel: 'down', haengt: 'up', gleit: 'down' };      // Spezialbilder hat nicht jedes Kostüm: der Bruder läuft die Haltung sonst einfach mit
+const PROBE = { brems: 'brems0', wirbel: 'wirbel0', flug: 'flug0', segel: 'segel', haengt: 'haengt', gleit: 'haengt', schwung: 'schw0', schuss: 'schuss', alarm: 'alarm', los: 'los', helden: 'hl1' }, ERSATZ = { helden: 'land', schwung: 'up', schuss: 'dash', alarm: 'idle', los: 'top', brems: 'land', wirbel: 'run', flug: 'up', segel: 'down', haengt: 'up', gleit: 'down' };      // Spezialbilder hat nicht jedes Kostüm: der Bruder läuft die Haltung sonst einfach mit
 const GEHEN = ['walk1', 'run5', 'walk2', 'run1'];
 function kostuem(c, who, p, h, t) {
   const T = ATLAS[figKey(who)], S = (n, y = 0) => spr(c, who, n, 0, y), dreh = (x, y, a) => { c.translate(x, y); c.rotate(a); c.translate(-x, -y); }, u = h - Math.floor(h);
@@ -93,9 +93,10 @@ function kostuem(c, who, p, h, t) {
     case 'segel': dreh(0, -100, .12 + Math.sin(t * 3) * .05); S('segel'); break;
     case 'haengt': S('haengt'); break;      // Griff bei 0/0: der Bruder hält sich an den Füßen fest
     case 'gleit': c.translate(GRIFF[0] / CS, GRIFF[1] / CS); c.rotate(.12 + Math.sin(t * 2.4) * .07); S('haengt'); break;      // am Gleitschirm
-    case 'schwung': c.translate(0, -Nacht.HAND / CS); c.rotate((p.fw || 0) * -.45); S('schw' + (p.fw < -.3 ? 0 : p.fw < .28 ? 1 : 2)); break;      // Nachtspinne: Griff am Faden
+    case 'schwung': c.translate(0, -Nacht.HAND / CS); c.rotate((p.fw || 0) * -.36); S('schw' + (p.fw < -.36 ? 0 : p.fw < .34 ? 1 : 2)); break;      // Nachtspinne: Griff am Faden
     case 'schuss': S(p.lu ? 'schussl' : 'schuss'); break;
     case 'alarm': case 'los': S(p.an); break;
+    case 'helden': S('hl' + (p.hl < .09 ? 0 : p.hl < .5 ? 1 : 2)); break;      // Landung mit einer Hand am Boden
     case 'throw': S('dash'); break;
     case 'up': S('up'); break;
     case 'top': case 'win': S(T.luft ? 'luft' : 'salto'); break;
