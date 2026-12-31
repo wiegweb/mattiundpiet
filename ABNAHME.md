@@ -96,6 +96,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio40:** Zwei neue Kostüme: Feuerwehrmann (400 Sterne) mit Wasserstrahl und Wasserdüse, Dino (800 Sterne) mit Brüller, Schwanzschlag und Dickhaut. `tests/kostueme.py` prüft alle fünf Kräfte mit beiden Kindern, die erkaltete Lava und den Kauf.
 
+**Laden:** Der Offline-Vorrat bremste beim ersten Besuch die Level und lud rund 23 MB doppelt. Er pausiert jetzt, solange ein Level lädt, und übernimmt schon geladene Dateien. An einer 30-Mbit-Leitung im Testbrowser: Korsika 3,9 statt 6,6 s, Atlantik 1,7 statt 3,1 s, 61 statt 83 MB. `tests/vorrat.py` prüft Start ohne Netz, Wechsel der Fassung und veraltete Serverdateien.
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`

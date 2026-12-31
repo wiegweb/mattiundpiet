@@ -275,13 +275,13 @@ const LISTE = {
 "karten/tha_spuck.webp": "d6c2a0d7e1b907ff",
 "karten.js": "ba74b7cce046da5c",
 "korsika.js": "dc93a7e25826a6cd",
-"kostueme.js": "ec0711aeb5407a6b",
+"kostueme.js": "2e354d137a94c5ad",
 "lanzarote.js": "007f14bb2cd7589c",
 "levels.js": "093b50abbd962a46",
 "manifest.webmanifest": "174c8a0fef99f0a9",
 "mehr.js": "b807fe7831f42262",
 "nacht.js": "fbd838cd03773c51",
-"offline.js": "5e59ec6a2b6f0915",
+"offline.js": "949c2935e64b5798",
 "ostfriesland.js": "11ae53168b81e392",
 "pinien.js": "78aef5a8e9203143",
 "props.js": "439ce5a22736a2ac",
@@ -299,27 +299,31 @@ const LISTE = {
 "wesen.js": "5d39f3d11549eb68",
 "world.js": "70b726e0826a04b8"
 };
+const FASSUNG = '?v=studio40'; // ?v=… aus index.html, trägt offline.py ein
 const LAGER = 'mattiundpiet', DATEIEN = Object.keys(LISTE), basis = new URL('./', self.location).href, schluessel = d => `${basis}${d}?h=${LISTE[d]}`;
 
 async function pruefsumme(buf) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16); }
 async function holen(lager, d) {
   const k = schluessel(d); if (await lager.match(k)) return;
-  const a = await fetch(basis + d, { cache: 'no-cache' }); if (!a.ok) throw Error(d + ': ' + a.status);
-  const buf = await a.arrayBuffer(); if (await pruefsumme(buf) !== LISTE[d]) throw Error(d + ': andere Fassung');      // Server liefert noch die alte Datei: später noch einmal
+  // Erst die Adresse, unter der das Spiel die Datei selbst lädt: Dann liegt sie oft schon im Browser und kostet nichts. Passt die Prüfsumme nicht, frisch vom Server.
+  let a = await fetch(basis + d + FASSUNG).catch(() => null), buf = a?.ok ? await a.arrayBuffer() : null;
+  if (!buf || await pruefsumme(buf) !== LISTE[d]) { a = await fetch(basis + d, { cache: 'no-cache' }); if (!a.ok) throw Error(d + ': ' + a.status); buf = await a.arrayBuffer(); }
+  if (await pruefsumme(buf) !== LISTE[d]) throw Error(d + ': andere Fassung');      // Server liefert noch die alte Datei: später noch einmal
   await lager.put(k, new Response(buf, { headers: { 'Content-Type': a.headers.get('Content-Type') || 'application/octet-stream' } }));
 }
+let pause = 0;      // solange ein Level lädt, wartet der Vorrat; läuft von selbst ab
 async function melden(m) { for (const c of await self.clients.matchAll({ includeUncontrolled: true, type: 'window' })) c.postMessage(m); }
 
 self.addEventListener('install', e => e.waitUntil((async () => {
   const lager = await caches.open(LAGER), rest = [...DATEIEN]; let fertig = 0;
-  await Promise.all(Array.from({ length: 5 }, async () => { while (rest.length) { await holen(lager, rest.shift()); fertig++; if (fertig % 4 === 0) melden({ laden: fertig / DATEIEN.length }); } }));
+  await Promise.all(Array.from({ length: 5 }, async () => { while (rest.length) { while (Date.now() < pause) await new Promise(r => setTimeout(r, 200)); if (!rest.length) break; await holen(lager, rest.shift()); fertig++; if (fertig % 4 === 0) melden({ laden: fertig / DATEIEN.length }); } }));
 })()));
 self.addEventListener('activate', e => e.waitUntil((async () => {
   const lager = await caches.open(LAGER), gut = new Set(DATEIEN.map(schluessel));
   for (const r of await lager.keys()) if (!gut.has(r.url)) await lager.delete(r);
   await self.clients.claim(); melden({ bereit: 1 });
 })()));
-self.addEventListener('message', e => { if (e.data === 'jetzt') self.skipWaiting(); });
+self.addEventListener('message', e => { if (e.data === 'jetzt') self.skipWaiting(); else if (e.data === 'warte') pause = Date.now() + 1500; });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url); if (e.request.method !== 'GET' || !u.href.startsWith(basis)) return;
   const d = decodeURIComponent(u.href.slice(basis.length).split(/[?#]/)[0]) || 'index.html'; if (!LISTE[d]) return;

@@ -10,6 +10,7 @@ Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123
 
 - `python3 -B tests/requisiten.py` lädt jeden Ort und jedes Bonuslevel echt und meldet fehlende Bilder. Vor jeder Veröffentlichung laufen lassen.
 - `python3 -B tests/bilder.py` prüft in Sekunden alle Bildbögen auf fehlende, leere oder überlappende Figuren und doppelte Namen. Nach jedem Umpacken laufen lassen; Figuren aus `GRA` können in `p_`-Bögen liegen (Zapfi in `p_atl_8`).
+- `python3 -B tests/vorrat.py` prüft den Offline-Speicher: erster Besuch, Start ohne Netz, neue Fassung, Spielstand. `offline.py` trägt dafür neben den Prüfsummen auch die Versionsnummer in `sw.js` ein.
 - `python3 -B tests/abnahme.py` prüft den Start, gespeicherte Spielstände, Shop, 28 Levelvarianten, Sterne, Fundkisten, Aufhängungen, Zapfis Ziel, Koop und die Tauchroute.
 - `python3 -B tests/atlantik.py` prüft unter anderem die Extras, die Sichtbarkeit der Stege, Zapfi, den Sprung vom Pickup zur Wache, beide Bunkerwege, die Stranddächer und die Jetski-Fahrt.
 - `python3 -B tests/korsika.py` prüft Freischaltung, Eingaben, Rutschen, Wasserlinie, Kiesel, Hauptstrecke, Luftvorrat, Treffer und Rückkehr aus dem Tauchbonus. Alle Tests verwenden Python mit Playwright und Chromium.

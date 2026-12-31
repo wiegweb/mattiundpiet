@@ -15,6 +15,7 @@
     };
     setTimeout(los, 2500);                                    // erst das Spiel, dann der Vorrat
     addEventListener('online', los); document.addEventListener('visibilitychange', () => { if (!document.hidden) los(); });
-    setInterval(tausch, 4000); navigator.storage?.persist?.().catch(() => { });
+    setInterval(tausch, 4000); setInterval(() => { if (G.st === 'load') reg?.installing?.postMessage('warte'); }, 250);      // das Level hat Vorfahrt
+    navigator.storage?.persist?.().catch(() => { });
   }
 }

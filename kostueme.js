@@ -1,6 +1,6 @@
 // ============ Dino und Feuerwehrmann: Brüller, Schwanzschlag, Dickhaut, Wasserstrahl, Wasserdüse ============
 // Die Krafttaste zweimal schnell löst Nacht.schritt aus (nacht.js), alles Weitere steht hier.
-const DINO = { matti: ['#57b956', '#ff8a1e'], piet: ['#ee8238', '#20c8e0'] }, HINDERNIS = ['cone', 'barrier', 'cactus', 'lavastein', 'sbrett'], WASSER = ['#fff', '#8fe6ff', '#38b6f0'];
+const DINO = { matti: ['#57b956', '#ff8a1e'], piet: ['#ee8238', '#20c8e0'] }, HINDERNIS = ['cone', 'barrier', 'cactus', 'lavastein', 'sbrett'];
 const Dino = {
   WEIT: 430,
   bruell(p) { p.dash = p.nach = 0; p.thr = 0; p.bru = .001; p.brd = 0; Sound.hiss({ f: 300, f2: 700, t: .14, v: .1 }); },
@@ -37,16 +37,15 @@ const Feuer = {
   laenge: t => 470 * sat(t / .16),
   schritt(p, dt) {
     if (p.gr || p.on) p.tank = 0; p.dus = Math.max(0, (p.dus || 0) - dt); if (!p.wsr) return;
-    p.wsr += dt; const w = this.laenge(p.wsr), z = SIZE[p.who], y = p.y - this.HOCH * z, x0 = p.x + p.f * 40;
+    p.wsr += dt; const w = this.laenge(p.wsr), z = SIZE[p.who], y = p.y - this.HOCH * z;
     for (const e of G.act) {
       const dx = (e.x - p.x) * p.f; if (e.dead || dx < -10 || dx > w + 30) continue; const my = e.type === 'fire' ? e.y : MITTE(e); if (Math.abs(my - y) > 88) continue;
       if (e.type === 'fire') { if (e.a >= 0) { e.dead = 1; this.dampf(e.x, e.y); addStars(p, 1); } continue; }
       if (!STAMPFBAR.includes(e.type) || e.frei > 0 || p.wtr.get(e) === 9) continue;
-      const n = (p.wtr.get(e) || 0) + dt; e.x += p.f * 300 * dt; p.wtr.set(e, n); if (Math.random() < .5) part({ x: e.x - p.f * 26, y: y + rand(-24, 24), vx: rand(-160, 60) * p.f, vy: rand(-260, -40), g: 900, l: .4, r: rand(3, 7), c: pick(WASSER), k: 'spray' });
+      const n = (p.wtr.get(e) || 0) + dt; e.x += p.f * 300 * dt; p.wtr.set(e, n);
       if (n > .2) { p.wtr.set(e, 9); treffer(e, p, 9); }
     }
     if (p.wsr > .22 && !p.kuehl) { p.kuehl = 1; this.kuehlen(p); }
-    if (Math.random() < .9) part({ x: x0 + p.f * w * rand(.75, 1), y: y + 20 + rand(-12, 26), vx: p.f * rand(-40, 160), vy: rand(-220, 30), g: 1000, l: .45, r: rand(3, 8), c: pick(WASSER), k: 'spray' });
     if (p.wsr > .85 || p.hurt > 0 || p.duck) { p.wsr = 0; p.wtr = null; }
   },
   dampf(x, y) { Sound.hiss({ f: 3200, f2: 1200, t: .4, v: .2 }); for (let i = 0; i < 12; i++) part({ x: x + rand(-18, 18), y: y + rand(-14, 14), vx: rand(-60, 60), vy: rand(-190, -60), l: rand(.5, .9), r: rand(9, 18), c: pick(['#fff', '#eef4fa', '#dfe8f2']), k: 'puff' }); },
@@ -63,21 +62,16 @@ const Feuer = {
     if (!kann(p, 'duese') || p.sturz || p.wsr || p.vy < -70 || (p.tank || 0) >= this.TANK) return false; if (!p.dus) Sound.hiss({ f: 800, f2: 1500, t: .3, v: .22 }); else if (Math.random() < dt * 7) Sound.hiss({ f: 1100, f2: 900, t: .2, v: .12 });
     p.tank = (p.tank || 0) + dt; p.dus = .07; p.vy = Math.max(-80, p.vy - 4300 * dt); const u = this.tief(p);
     for (const e of G.act) { if (e.dead || Math.abs(e.x - p.x) > 58) continue; const dy = e.y - p.y; if (e.type === 'fire' ? e.a >= 0 && dy > 0 && dy < u + 30 : STAMPFBAR.includes(e.type) && !(e.frei > 0) && dy > 10 && dy < u + 50) { if (e.type === 'fire') { e.dead = 1; this.dampf(e.x, e.y); } else treffer(e, p, 9); } }
-    if (Math.random() < .8) part({ x: p.x + rand(-26, 26), y: p.y + u, vx: rand(-190, 190), vy: rand(-170, -20), g: 900, l: .35, r: rand(3, 7), c: pick(WASSER), k: 'spray' });
     return true;
   },
   tief(p) { let g = G.L.ground(p.x, G.t); for (const q of G.near) if (!q.gone && p.x > q.x && p.x < q.x + q.w && oben(q, p.x) > p.y - 4) g = Math.min(g, oben(q, p.x)); return clamp(g - p.y, 10, 190); },
-  // Wasser im Stil des Spiels: dunkler Rand, helles Blau, weiße laufende Streifen
-  wasser(c, x, y, w, r, t) { // entlang der x-Achse ab x/y
-    if (w < 8) return; const n = 12, O = [], U = []; for (let i = 0; i <= n; i++) { const u = i / n, d = (7 + 17 * u) * (i === n ? .7 : 1), s = Math.sin(t * 26 - i * 1.5) * 3 * u; O.push([u * w, -d + s + u * u * 26 * r]); U.unshift([u * w, d + s + u * u * 26 * r]); }
-    const P = new Path2D(); [...O, ...U].forEach(([a, b], i) => i ? P.lineTo(a, b) : P.moveTo(a, b)); P.closePath(); c.save(); c.translate(x, y); c.lineJoin = c.lineCap = 'round'; c.strokeStyle = INK; c.lineWidth = 6; c.stroke(P); c.fillStyle = '#52c3f5'; c.fill(P); c.clip(P);
-    c.strokeStyle = '#a9ecff'; c.lineWidth = 7; c.beginPath(); O.forEach(([a, b], i) => i ? c.lineTo(a, b + 8) : c.moveTo(a, b + 8)); c.stroke();
-    c.strokeStyle = '#fff'; c.lineWidth = 3.4; for (let i = 0; i < 6; i++) { const a = ((i / 6 + t * 2.6) % 1) * w, v = a / w, b = (i % 3 - 1) * (4 + 8 * v) + v * v * 26 * r; c.beginPath(); c.moveTo(a, b); c.lineTo(a + 34, b + 3); c.stroke(); }
-    c.restore();
-    // schäumendes Ende: runde Blasen, die leicht pulsieren
-    const e = 26 * r, B = [[2, -15, 13], [5, 14, 14], [15, -1, 15], [-10, 2, 13]].map(([a, b, q], i) => [x + w + a, y + b + e, q + Math.sin(t * 21 + i * 2) * 2.2]); for (const [d, k] of [[3, INK], [0, '#eafaff']]) { c.fillStyle = k; for (const [a, b, q] of B) c.fill(el(a, b, q + d)); }
+  // Gemalter Druckstrahl (wj0–3, 470 lang) mit Aufprall: wp vor einer Wand, wb auf dem Boden
+  wasser(c, x, y, w, boden, t) { // entlang der x-Achse ab x/y
+    const k = Math.floor(t * 16) % 4, S = SPR['wj' + k], P = SPR[(boden ? 'wb' : 'wp') + k]; if (w < 8 || !S || !IMG[S[0]]) return; c.save(); c.translate(x, y);
+    const u = Math.min(1, w / S[5]); c.drawImage(IMG[S[0]], S[1], S[2], S[3] * u, S[4], 0, -S[8], S[5] * u, S[6]);
+    c.translate(w, 0); if (boden) c.rotate(-Math.PI / 2); const z = boden ? 1 : .55 + .45 * sat(w / 300); c.scale(z, z); c.drawImage(IMG[P[0]], P[1], P[2], P[3], P[4], -P[7], -P[8], P[5], P[6]); c.restore();
   },
   bild(c, o) { // unter der Figur gezeichnet, damit die Düse davor liegt
-    const f = o.f || 1; c.save(); if (o.an === 'strahl') { c.scale(f, 1); this.wasser(c, o.lu ? 36 : 46, o.lu ? -66 : -this.HOCH, this.laenge(o.wt) - 40, 1, o.t); } else { c.translate(6 * f, -42); c.rotate(Math.PI / 2); this.wasser(c, 0, 0, o.wt / SIZE[o.who] + 42, 0, o.t); } c.restore();
+    const f = o.f || 1; c.save(); if (o.an === 'strahl') { c.scale(f, 1); this.wasser(c, o.lu ? 36 : 46, o.lu ? -66 : -this.HOCH, this.laenge(o.wt) - 40, 0, o.t); } else { c.translate(6 * f, -42); c.rotate(Math.PI / 2); this.wasser(c, 0, 0, o.wt / SIZE[o.who] + 42, 1, o.t); } c.restore();
   }
 };
