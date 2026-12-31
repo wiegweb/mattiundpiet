@@ -66,6 +66,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 - **Thailand:** Übergänge zwischen Sand, Steg und Dschungelerde überarbeitet.
 - Neuer Test `tests/bilder.py`: Jede Figur liegt vollständig, sichtbar und ohne Überlappung in ihrem Bogen, kein Name ist in einer Welt doppelt.
 
+**studio25:** Der Kristall am Levelende steht auf einem Wolkenschrein von Captain Grummel statt auf dem Steintempel: Stufen aus Gewitterwolke, sein Gesicht mit Mütze und Schnurrbart, Schiffslaternen. 40 % schmaler und rund 30 % niedriger; die Laufstufen liegen auf den gemalten Stufen. Der Aufgang ist in allen sechs Welten getestet.
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`

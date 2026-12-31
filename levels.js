@@ -555,17 +555,17 @@ function sterneOrdnen(L) {
   const enge = L.ents.filter(e => e.type === 'sperre'), dinge = [...L.items.map(i => [i.x, i.y]), ...L.ents.filter(e => e.type === 'dose').map(e => [e.x, e.y - 18])], fest = L.plats.filter(q => !q.ax && !q.ay && !q.pend && !q.nur), da = [];
   L.stars = L.stars.filter(s => {
     if (!s.nur) {
-      let y = Math.min(L.sicht(s.x), Math.abs(s.x - L.goalX) < 540 ? L.raw(s.x) : 1e9), min = 62; for (const q of fest) if (s.x > q.x - 8 && s.x < q.x + q.w + 8) { const o = oben(q, s.x); if (o > s.y - 20 && o < y) { y = o; min = q.kind === 'rail' ? 54 : 62; } } if (enge.some(e => Math.abs(e.x - s.x) < e.hb + 24)) min = 34;
+      let y = Math.min(L.sicht(s.x), Math.abs(s.x - L.goalX) < 330 ? L.raw(s.x) : 1e9), min = 62; for (const q of fest) if (s.x > q.x - 8 && s.x < q.x + q.w + 8) { const o = oben(q, s.x); if (o > s.y - 20 && o < y) { y = o; min = q.kind === 'rail' ? 54 : 62; } } if (enge.some(e => Math.abs(e.x - s.x) < e.hb + 24)) min = 34;
       if (y < 1e8 && y - s.y < min) { s.y = y - min; if (s.hug) s.hug = min; }
     }
     if (dinge.some(([x, y]) => Math.hypot(x - s.x, y - s.y) < 60) || da.some(q => Math.hypot(q.x - s.x, q.y - s.y) < 34)) return false; da.push(s); return true;
   });
 }
 
-// Der Kristall steht auf einer Empore: fünf Stufen hinauf, dieselben hinunter. Nur die Füße merken sie (L.H), gemalt ist sie als ein Bild davor (L.S bleibt eben)
-const EMPORE = [[535, 26], [469, 58], [421, 87], [371, 115], [316, 141], [233, 170]];
+// Der Kristall steht auf Grummels Wolkenschrein: fünf Stufen hinauf, dieselben hinunter. Nur die Füße merken sie (L.H), gemalt ist sie als ein Bild davor (L.S bleibt eben)
+const EMPORE = [[318, 16], [288, 37], [258, 64], [221, 85], [183, 103], [131, 118]];
 function emporeBauen(L) {
-  const x = L.goalX, g = L.raw(x); L.empY = g; if (L.S === L.H) L.S = L.H.slice(); L.sicht = L.sicht0(L.S); for (let i = Math.ceil((x - 540) / ST); i * ST < x + 540; i++) { const d = Math.abs(i * ST - x); let h = 0; for (const [w, k] of EMPORE) if (d < w) h = k; if (h) L.H[i] = g - h; }
+  const x = L.goalX, g = L.raw(x); L.empY = g; if (L.S === L.H) L.S = L.H.slice(); L.sicht = L.sicht0(L.S); for (let i = Math.ceil((x - 330) / ST); i * ST < x + 330; i++) { const d = Math.abs(i * ST - x); let h = 0; for (const [w, k] of EMPORE) if (d < w) h = k; if (h) L.H[i] = g - h; }
   // Wachen: je weiter die Reise, desto stärker
   const n = ORDER.indexOf(L.id), wer = (type, dx, o = {}) => L.ents.push({ type, x: x + dx, y: L.raw(x + dx), x0: x + dx, y0: L.raw(x + dx), g: 1, posten: 1, ...o }), hoch = (dx, h) => L.ents.push({ type: 'hover', x: x + dx, y: g - h, x0: x + dx, y0: g - h, amp: 34, posten: 1 });
   // Nie noch einen Knuff auf dem letzten Sprung der Reitstrecke oder im Landegebiet aufstellen.

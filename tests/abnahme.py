@@ -224,6 +224,14 @@ assert ev("""()=>{
   return G.st==='win' && G.stars===10 && Save.d.bank===10 && Save.d.best.ost.stars===10;
 }""")
 
+# Grummels Wolkenschrein: beide Kinder laufen ohne Sprung die Stufen hinauf bis zum Kristall.
+schrein = ev("""()=>['ost','dus','atl','kor','lan','tha'].filter(id=>{
+  const p=neu(id); p.inv=9; setze(p,G.L.goalX-380); G.L.ents=[]; p.pad.r=1;
+  for(let i=0;i<300 && G.st==='play';i++) ticks(1);
+  return G.st!=='win';
+})""")
+assert not schrein, schrein
+
 # Der erstarrte Kraterdeckel trägt beim Darüberlaufen. Drei Sprünge oder ein Donnerstampfer brechen ihn auf.
 kruste = ev("""()=>{
   const p=neu('lan'),v=G.L.verst[0],q=v.kruste,e=G.L.ents.find(o=>o.type==='kruste');
