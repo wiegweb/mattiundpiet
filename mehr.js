@@ -3,13 +3,52 @@ const SPALT = 62;      // Höhe des Durchschlupfs zu Fuß; e.sp ist bei der Fahr
 // steckt der Kopf unter einer Wand? (x, Füße)
 const unterWand = (x, y, w = 17) => G.sper && G.sper.find(q => Math.abs(x - q.x) < q.hb + w - 5 && y > q.y - q.sp + 4 && y - 100 < q.y - q.sp);
 const wandStopp = (p, nx) => G.sper && (G.sper.some(q => Math.abs(nx - q.x) < q.hb + p.w - 4 && Math.abs(nx - q.x) < Math.abs(p.x - q.x) && p.y > q.y - q.hh + (q.dach || 0) * Math.abs(nx - q.x) + 4 && p.y - (p.duck ? 56 : 94) < q.y - q.sp) || G.act.some(q => q.sperrig && Math.abs(nx - q.x) < q.sperrig + p.w - 4 && Math.abs(nx - q.x) < Math.abs(p.x - q.x) && p.y > q.y - q.hoch2 + 20));
+// ---- Auf dem Skateboard: Wer sich nicht duckt, knallt gegen das Haus und fliegt vom Brett. Das Brett saust allein unten durch und kommt
+// zurückgerollt; das Kind springt wieder auf und nimmt ein Stück weiter hinten neuen Anlauf. Beim dritten Mal am selben Haus duckt es sich von allein.
+const WURF = { zurueck: 590, flug: .62, rutsch: .95, sprung: 1.5, ende: 1.82 };
+function abgeworfen(p, e) {
+  if (p.stark > 0 || p.dash > 0 || G.st !== 'play') return;
+  e.rums = e.rums || [0, 0]; if (e.rums[p.i] >= 2) { p.duck = p.pad.d = true; p.hilfe = e; return; }
+  const blase = p.blase && hat(p, 'schild'); if (p.inv <= 0 && (blase || p.hp > .5)) { if (!hurt(p, -1, KLEIN) && blase) { p.duck = p.pad.d = true; p.hilfe = e; return; } } else { Sound.play('hurt'); shake(6); }      // das letzte halbe Herz bleibt; wer gerade erst getroffen wurde, verliert keins, fliegt aber trotzdem
+  e.rums[p.i]++; e.bebt = .35; G.stop = .1; Sound.play('boom'); p.hurt = 0; p.inv = 9; p.on = null; p.rv = p.rot = p.tilt = 0; p.tr = null; p.man = p.boost = 0; p.gr = false; p.duck = false;
+  p.wurf = { e, t: 0, x: p.x, y: p.y, zx: e.x - WURF.zurueck + p.i * 70, bx: p.x, bv: 750 }; p.vx = p.vy = 0;
+  burst(p.x + 14, p.y - 104, 16, ['#fff', '#ffe14a', '#ff9a3c'], { k: 'star', v: 380 }); dust(p.x, p.y - 60, 6); pop(p.x, p.y - 190, pick(['Bonk!', 'Rums!', 'Autsch!']), '#ffe14a', 50);
+}
+function wurfSchritt(p, dt) {
+  const w = p.wurf, L = G.L, vor = w.t, mal = z => vor < z && w.t >= z; w.t += dt; const t = w.t, boden = L.ground(p.x, G.t), unten = w.zx + 130; p.vx = p.vy = 0; p.f = 1;
+  if (t < WURF.flug) { const u = t / WURF.flug; p.x = lerp(w.x, unten, u); p.y = lerp(w.y, L.ground(unten, G.t), u * u) - Math.sin(u * Math.PI) * 120; p.gr = false; }
+  else if (t < WURF.sprung) { const u = ease(sat((t - WURF.flug) / (WURF.rutsch - WURF.flug))); p.x = lerp(unten, w.zx, u); p.y = L.ground(p.x, G.t); p.gr = true; if (u < .9 && Math.random() < .7) dust(p.x + 16, p.y, 1, -1); }
+  else { const u = sat((t - WURF.sprung) / (WURF.ende - WURF.sprung)); p.gr = false; p.x = w.zx; p.y = boden - Math.sin(u * Math.PI) * 78; }
+  if (mal(WURF.flug)) { Sound.play('land'); shake(5); p.sq = .3; dust(p.x, p.y, 12); }
+  if (mal(WURF.sprung)) { Sound.play('jump'); p.sq = .16; }
+  // das Brett: unter dem Haus hindurch, dahinter umkehren und zurück zum Kind
+  if (t < .75) { w.bv *= Math.exp(-2.4 * dt); w.bx += w.bv * dt; w.bw = w.bx; } else { const u = sat((t - .75) / (WURF.ende - .12 - .75)); w.bx = lerp(w.bw, w.zx, u * u * (3 - 2 * u)); if (Math.random() < .3) part({ x: w.bx + 34, y: boden - 4, vx: rand(40, 160), vy: rand(-90, -20), g: 700, l: .3, r: rand(3, 5), c: '#fff', k: 'puff' }); }
+  if (t >= WURF.ende) { p.wurf = null; p.y = boden; p.gr = true; p.vx = 440; p.gvy = 0; p.inv = .45; p.dj = true; p.sq = .2; p.trail.length = 0; Sound.play('land'); dust(p.x - 20, p.y, 8); UI.hint('↓ Ducken!'); }
+}
+function wurfPose(p, o) {
+  const t = p.wurf.t; o.m = 'foot'; o.tr = null; o.du = false; o.tilt = 0; o.gz = '';
+  if (t < WURF.flug) { const u = t / WURF.flug; if (u < .2 || u > .86) { o.an = 'hurt'; o.tilt = -.25; } else { o.an = 'salto'; o.rot = -TAU * (u - .2) / .66; } }
+  else if (t < WURF.sprung) o.an = t < WURF.rutsch + .32 ? 'slide' : 'duck'; else o.an = t < WURF.sprung + .17 ? 'up' : 'down';
+  return o;
+}
+function wurfBrett(c, p, t) {
+  const w = p.wurf, y = G.L.ground(w.bx, G.t); shadow(c, w.bx, y, 30); c.save(); c.translate(w.bx, y); c.rotate(w.t < .75 ? -.12 * Math.exp(-3 * w.t) * Math.sin(w.t * 30) : Math.sin(w.t * 40) * .025); c.scale(SIZE[p.who], SIZE[p.who]);
+  if (ATLAS[figKey(p.who)].sk0) { c.translate(0, 3); c.scale(CS, CS); spr(c, p.who, 'brett', 0, 0); } else put(c, 'board', 0, -4, brettV(p.who)); c.restore();
+  if (w.t > WURF.flug + .1 && w.t < WURF.sprung) for (let i = 0; i < 5; i++) { const a = t * 5 + i * TAU / 5; put(c, 'star', p.x + Math.cos(a) * 40, p.y - 108 * SIZE[p.who] + Math.sin(a) * 11, i * 2, .5 + .1 * Math.sin(a)); }
+}
+// Geduckt unter dem Haus hindurch: Schwung am Ausgang, und wer sich erst im letzten Augenblick duckt, bekommt mehr
+function unterDurch(p, e) {
+  e.ok = 1; const knapp = p.mode === 'skate' && p.duckZ < .42 && p.hilfe !== e, n = p.hilfe === e ? 1 : knapp ? 8 : 3; addStars(p, n); Sound.play('trick');
+  if (p.mode === 'skate') { p.boost = Math.max(p.boost || 0, knapp ? .8 : .4); burst(e.x + e.hb, e.y - 40, knapp ? 20 : 8, ['#ffe14a', '#fff', '#ff9a3c'], { k: 'star', v: knapp ? 380 : 220 }); if (knapp) { G.stop = .07; Sound.play('dash'); } }
+  pop(e.x + (p.mode === 'skate' ? e.hb + 90 : 0), e.y - 150, knapp ? 'Haarscharf! +' + n : '+' + n, knapp ? '#ffe14a' : '#8ff0ff', knapp ? 46 : 30);
+}
 Object.assign(E, {
   sperre: {
-    u(e, dt) { for (const p of G.P) { if (p.bub || p.ko) continue; const dx = Math.abs(p.x - e.x); if (['foot', 'boss'].includes(p.mode)) { if (!e.ok && p.duck && dx < 30) { e.ok = 1; if (Math.abs(p.vx) > 150) { addStars(p, 2); pop(e.x, e.y - 150, '+2', '#8ff0ff', 30); Sound.play('trick'); } } }
-      else if (dx < e.hb + 4 && p.y > e.y - e.hh + 10 && p.y - (p.duck ? 54 : 122) < e.y - e.sp) { hurt(p, -1, KLEIN); } else if (!e.ok && p.duck && dx < 30) { e.ok = 1; addStars(p, 3); pop(e.x, e.y - 150, '+3', '#8ff0ff', 30); Sound.play('trick'); }
+    u(e, dt) { e.bebt = Math.max(0, (e.bebt || 0) - dt); for (const p of G.P) { if (p.bub || p.ko || p.wurf) continue; const dx = Math.abs(p.x - e.x); if (['foot', 'boss'].includes(p.mode)) { if (!e.ok && p.duck && dx < 30) { e.ok = 1; if (Math.abs(p.vx) > 150) { addStars(p, 2); pop(e.x, e.y - 150, '+2', '#8ff0ff', 30); Sound.play('trick'); } } }
+      else if (dx < e.hb + (p.mode === 'skate' && p.x < e.x ? 30 : 4) && p.y > e.y - e.hh + 10 && p.y - (p.duck ? 54 : 122) < e.y - e.sp) { if (p.mode === 'skate') abgeworfen(p, e); else hurt(p, -1, KLEIN); } else if (!e.ok && p.duck && dx < 30) unterDurch(p, e);
       // Wer eine Weile davor festhängt, bekommt den Hinweis noch einmal in Worten
       if (!e.ok && p.mode === 'foot' && p.x < e.x && dx < e.hb + 70 && p.gr) { e.vor = (e.vor || 0) + dt; if (e.vor > 2.5) { e.vor = -6; UI.hint('↓ Rutschen!'); } } } },
-    d(c, e, t) { const mehr = e.sp - SPALT; if (mehr) { const X = e.x - 300, y = e.y - SPALT + 14; c.save(); c.beginPath(); c.rect(X, y - 900 - mehr, 600, 900); c.clip(); put(c, 'wand_' + G.id, e.x, e.y + 6 - mehr); c.restore(); c.save(); c.beginPath(); c.rect(X, y - mehr - .5, 600, 200); c.clip(); const f = (e.y + 6 - y + mehr) / (e.y + 6 - y); c.translate(0, e.y + 6); c.scale(1, f); put(c, 'wand_' + G.id, e.x, 0); c.restore(); } else put(c, 'wand_' + G.id, e.x, e.y + 6); if (!e.ok) { const y = e.y - e.sp - 62 + Math.sin(t * 5) * 6; toon(c, [[pl(e.x - 9, y - 22, e.x + 9, y - 22, e.x + 9, y - 2, e.x + 21, y - 2, e.x, y + 20, e.x - 21, y - 2, e.x - 9, y - 2), '#ffe14a']], 5); } }
+    d(c, e, t) { const mehr = e.sp - SPALT; if (e.bebt > 0) { c.save(); c.translate(Math.sin(e.bebt * 70) * 9 * e.bebt / .35, 0); } if (mehr) { const X = e.x - 300, y = e.y - SPALT + 14; c.save(); c.beginPath(); c.rect(X, y - 900 - mehr, 600, 900); c.clip(); put(c, 'wand_' + G.id, e.x, e.y + 6 - mehr); c.restore(); c.save(); c.beginPath(); c.rect(X, y - mehr - .5, 600, 200); c.clip(); const f = (e.y + 6 - y + mehr) / (e.y + 6 - y); c.translate(0, e.y + 6); c.scale(1, f); put(c, 'wand_' + G.id, e.x, 0); c.restore(); } else put(c, 'wand_' + G.id, e.x, e.y + 6); if (e.bebt > 0) c.restore(); if (!e.ok) { const y = e.y - e.sp - 62 + Math.sin(t * 5) * 6; toon(c, [[pl(e.x - 9, y - 22, e.x + 9, y - 22, e.x + 9, y - 2, e.x + 21, y - 2, e.x, y + 20, e.x - 21, y - 2, e.x - 9, y - 2), '#ffe14a']], 5); } }
   },
   spuck: { // holt sichtbar Luft und spuckt dann eine langsame Kugel, abwechselnd hoch (ducken) und tief (springen)
     u(e, dt) {

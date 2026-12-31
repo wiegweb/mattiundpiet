@@ -68,6 +68,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio25:** Der Kristall am Levelende steht auf einem Wolkenschrein von Captain Grummel statt auf dem Steintempel: Stufen aus Gewitterwolke, sein Gesicht mit Mütze und Schnurrbart, Schiffslaternen. 40 % schmaler und rund 30 % niedriger; die Laufstufen liegen auf den gemalten Stufen. Der Aufgang ist in allen sechs Welten getestet.
 
+**studio26:** Ducken auf dem Skateboard: tiefe Hocke mit Griff ans Brett. Wer sich erst im letzten Augenblick duckt, bekommt „Haarscharf! +8" und Schwung. Wer sich nicht duckt, knallt gegen den Container, fliegt mit einem Rückwärtssalto vom Brett (ein halbes Herz, nie das letzte) und nimmt weiter hinten neuen Anlauf; das Brett rollt allein durch und kommt zurück. Beim dritten Mal am selben Haus duckt sich das Kind von allein. Bei 30, 60 und 120 Hz getestet.
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`

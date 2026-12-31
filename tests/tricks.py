@@ -54,6 +54,18 @@ for who in ['matti','piet']:
       } return {who,tricks:[...T],grinds:[...R],man,bub,x:q.x|0,ende,st:G.st,sterne:G.stars||q.stars||0}; }""",who)
     print(r)
     assert len(r['tricks'])>=6 and len(r['grinds'])>=3 and r['man']>0, r
+# Haus auf der Skatestrecke: ohne Ducken fliegt man vom Brett und beginnt weiter hinten neu, beim dritten Mal hilft das Spiel; rechtzeitig geduckt geht es ohne Treffer durch
+for hz in [30,60,120]:
+    r=ev("""hz=>{ const F=(nr,duck,hp,inv)=>{ Save.d=Save.neu(); Save.d.hero='matti'; Save.d.two=false; startLevel('dus'); G.st='play'; G.skip=true; G.paused=false; UI.hudInit(); UI.hud();
+      const p=G.P[0], e=G.L.ents.filter(q=>q.type==='sperre')[nr], x0=e.x-560; G.L.ents=G.L.ents.filter(q=>q.type==='sperre'); Input.clear(); enterMode(p,'skate'); Object.assign(p,{mode:'skate',x:x0,y:G.L.ground(x0,0),vx:600,vy:0,gr:true,hp,inv}); camSnap();
+      let wuerfe=0, war=0; for(let i=0;i<hz*14 && p.x<e.x+300;i++) { Input.keys.ArrowDown=duck&&e.x-p.x<duck&&p.x<e.x?1:0; p.pad.d=0; tick(1/hz); if(p.wurf&&!war) wuerfe++; war=!!p.wurf; }
+      Input.clear(); return [wuerfe, p.x>=e.x+300, p.hp, p.ko, !!p.bub]; };
+      const aus=[F(0,0,4,0),F(1,0,4,0),F(0,0,.5,0),F(0,0,4,1.5),F(0,300,4,0),F(1,170,4,0)]; G.paused=true; return aus; }""",hz)
+    print(hz,r)
+    assert r[0]==[2,True,3,0,False] and r[1]==[2,True,3,0,False], r      # zweimal vom Brett, je ein halbes Herz, dann hindurch
+    assert r[2]==[2,True,.5,0,False], r                                    # das letzte halbe Herz bleibt
+    assert r[3][0]==2 and r[3][1], r                                       # auch kurz nach einem Treffer ist das Haus fest
+    assert r[4]==[0,True,4,0,False] and r[5]==[0,True,4,0,False], r        # früh und knapp geduckt
 assert not errors, errors
 b.close(); a.stop(); server.shutdown()
 print('OK')

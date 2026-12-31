@@ -194,7 +194,7 @@ const LEVELS = {
       b.hug(60, 60, 18, 46).flat(900).kick().flat(340).arc(-310, 124, 350, 63, 7);
       b.plat(120, 74, 820, 'rail').row(150, 110, 15, 52).ent('barrier', 300).ent('cone', 480).ent('barrier', 680).flat(1160);
       b.kick(180, 80).gap(330).arc(-310, 138, 380, 72, 8).flat(500);
-      b.tipp(140, 'ducken').hug(60, 40, 8).sperre(620).ent('cone', 860).sperre(1450).flat(1750);
+      b.tipp(140, 'ducken').hug(60, 40, 8).sperre(620).ent('cone', 860).sperre(1500).flat(1750);
       // Skatepark: zwei Halfpipes. Am Rand springen trägt bis zu den oberen Sternen, durchrollen geht immer
       for (let i = 0; i < 2; i++) b.hug(120, 50, 6, 130).mulde(820, 200).hochflug(-5).tief(14).row(120, 236 + i * 10, 3, 84).ent('ring', 372, 240).flat(560);
       if (s < 3) b.fahne(-60);
