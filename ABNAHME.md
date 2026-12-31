@@ -74,6 +74,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio28:** Batman hat neue Bilder (vom Auftraggeber geliefert, hier vergrößert und auf Größe und Fußpunkt der bisherigen Bilder gesetzt). Neu für ihn: Hängen mit beiden Händen an Schirm und Drachen sowie Method, Christ Air, Airwalk, Boardslide und Manual (`fig/luft_matti_batman.webp`). Heldenpose, Gesicht und Gleitbrett-Haltung sind die alten. Beim Laufen und Gehen ist weiter immer dasselbe Bein vorn.
 
+**studio29:** Batman läuft mit durchziehendem hinterem Bein (gleiche Bilder, richtige Reihenfolge: Schritt, Bein hinten, beide unten, Knie vorn). Method, Christ Air, Airwalk und die Haltung auf dem Gleitbrett sind neu gemalt (vom Auftraggeber geliefert, Augen weiß wie auf den übrigen Bildern).
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`
