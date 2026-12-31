@@ -62,6 +62,13 @@ if BILD:
     ev("async()=>{ Save.d.hat.piet='none'; await loadFigs(); }"); ev(start, 'matti'); ev("G.P[0].pad.r=1; G.P[0].pad.jp=0"); a = ev(lauf, [80, True])
     while not a[-1][2] and len(a) < 200: a += ev(lauf, [1, True])
     ev(lauf, [70, True]); bild('ohne'); ev("async()=>{ Save.d.hat.piet='nacht'; await loadFigs(); }")
+# Nach dem Landen klappt der nächste Schwung wieder; ein Treffer beendet ihn
+ev(start, 'matti'); sch = []
+for i in range(2):
+    ev("G.P[0].pad.r=0; G.P[0].pad.j=false"); ev(lauf, [150, False]); ev("G.P[0].x-=300; G.P[0].pad.jp=0"); a = ev(lauf, [110, True]); sch.append(any(q[2] for q in a))
+    if i: ev("G.P[0].inv=0; G.P[0].dash=0; hurt(G.P[0])"); ev(lauf, [2, True]); assert ev("!G.P[0].fs")
+    ev(lauf, [170, False])
+print('Schwung 1 und 2', sch); assert sch == [True, True]
 # Heldenlandung nur aus großer Höhe, sofort wieder steuerbar, und nur mit diesem Kostüm
 fall = "([hoch,hut])=>{ Save.d.hat.matti=hut; const P=G.P[0]; P.pad.r=0; P.vx=0; P.gr=false; P.gipfel=undefined; P.y-=hoch; }"
 for hoch, hut, soll in ((450, 'nacht', True), (150, 'nacht', False), (450, 'none', False)):

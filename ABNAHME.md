@@ -92,6 +92,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio37:** Die Fäden der Nachtspinne hängen jetzt oberhalb des Bildrands, der Bogen ist weiter und flacher. Neue Heldenlandung mit einer Hand am Boden nach dem Schwung oder ab 330 Einheiten Fallhöhe; Laufen und Springen gehen dabei sofort weiter. `tests/nacht.py` prüft beides.
 
+**studio39:** Der Fadenschwung klappte seit studio37 nur einmal, weil ein Kommentar das Zurücksetzen verschluckt hatte. Behoben; `tests/nacht.py` schwingt jetzt zweimal.
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`

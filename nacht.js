@@ -34,7 +34,8 @@ const Nacht = {
   },
   schritt(p, dt) { // jeden Schritt zu Fuß, vor Sprint und Croc
     const pad = p.pad; p.gipfel = p.gr || p.on ? p.y : Math.min(p.gipfel ?? p.y, p.y); if (p.gr || p.on) { p.fz = 0; p.fs = null; }
-    if (p.hl) { p.hl += dt; if (!p.gr || p.duck || p.dash > 0 || p.hurt > 0 || p.hl > (Math.abs(p.vx) > 60 ? .3 : .7)) p.hl = 0; }      // Bild nur: laufen und springen geht sofort weiter if (!pad.j) p.flos = 0; if (p.fsprung > 0) p.fsprung = p.gr ? 0 : p.fsprung - dt; if (p.fs && (p.hurt > 0 || !kann(p, 'faden'))) p.fs = null;
+    if (p.hl) { p.hl += dt; if (!p.gr || p.duck || p.dash > 0 || p.hurt > 0 || p.hl > (Math.abs(p.vx) > 60 ? .3 : .7)) p.hl = 0; }      // Bild nur: laufen und springen geht sofort weiter
+    if (!pad.j) p.flos = 0; if (p.fsprung > 0) p.fsprung = p.gr ? 0 : p.fsprung - dt; if (p.fs && (p.hurt > 0 || !kann(p, 'faden'))) p.fs = null;
     const neu = pad.sp < (p.nsp ?? 9); p.nsp = pad.sp; p.ntz = (p.ntz ?? 9) + dt; p.ncd = Math.max(0, (p.ncd || 0) - dt);
     if (neu && kann(p, 'schuss')) { if (p.ntz <= DOPPEL && p.ncd <= 0 && p.hurt <= 0 && !p.fs) { pad.sp = 9; p.ntz = 9; p.ncd = 1; p.dcd = Math.max(p.dcd, .6); this.schuss(p); } else p.ntz = p.dcd > 0 ? 9 : 0; }      // nur mit geladener Kraft
     const q = p.fd; if (q) { q.t += dt; if (q.e && q.t < .16) { q.x = q.e.x; q.y = MITTE(q.e); }
