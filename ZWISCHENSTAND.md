@@ -21,7 +21,7 @@ Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123
 - `python3 -B tests/tricks.py` zeichnet jeden Trick und Grind in jedem Kostüm und fährt den Skatepark mit beiden Kindern.
 - `python3 -B tests/physik.py` prüft stehende und bewegte Plattformen, späte Sprünge und das Durchfallen bei fünf Schrittweiten.
 - `python3 -B tests/grummel.py` prüft beide Kämpfe, den Phasenwechsel, Spielwechsel, Koop und die vier Schwierigkeitsstufen.
-- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `studio41`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
+- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `studio42`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
 
 ## Gemeinsame Spielwelt
 
@@ -74,7 +74,7 @@ Gemalte Comicbilder mit dunkelblauer Kontur (#191e3f), weicher Zellschattierung 
 ### Steilwand und Kanonenloch (studio6)
 
 - `k.steilwand`: Kletterwand vor dem Trou de la Bombe. Vorsprünge sind Plattformen der Art `vorsprung`, das Mufflon (`E.mufflon`) stößt ein Stockwerk hinauf, `E.federast` ist die federnde Pinie, `E.steinschlag` warnt eine Sekunde vor jedem Brocken (nicht auf Leicht). Fallen kostet nur Höhe.
-- `k.loch.kante` ist die Absprungkante. Am Boden endet dort der Weg, nur ein Sprung führt hinaus. `spalt` malt die Schlucht nur, der Boden darunter bleibt. `p.unten` verhindert, dass Hüpfer im Becken als neuer Sturz zählen.
+- `k.loch.kante` ist die Absprungkante. Am Boden endet dort der Weg, nur ein Sprung führt hinaus. `vorbau` malt den Felsvorsprung, `gipfel` den Berg samt Fels unter dem Loch. Der Boden rechts der Kante bleibt unsichtbar bestehen. `p.unten` verhindert, dass Hüpfer im Becken als neuer Sturz zählen.
 - `Korsika.durchflug` trägt alle Kinder im Bogen durchs Loch, `drueben` setzt sie nach der Blende auf der anderen Seite ab, `stuerzen` steuert den Fall (`k.sturz`). Adler und Pinien federn, der Ring im Becken bringt 10 Sterne.
 - Die Tafeln mit den Namen der Regionen sind weg.
 

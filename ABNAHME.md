@@ -94,6 +94,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio39:** Der Fadenschwung klappte seit studio37 nur einmal, weil ein Kommentar das Zurücksetzen verschluckt hatte. Behoben; `tests/nacht.py` schwingt jetzt zweimal.
 
+**studio42:** Kanonenloch noch einmal umgebaut: Statt der Schlucht ragt ein Felsvorsprung wie ein Sprungbrett ins Loch, rechts davon ist kein Boden mehr zu sehen. Kein „BUMM!“, kein Knall, kein Beben beim Durchspringen.
+
 **studio41:** Kanonenloch mit Felskante und Schlucht: Erst ein bewusster Sprung führt hindurch, der Sog ist weg. Hüpfer im Becken danach lösen keinen großen Platscher und keine Sterne mehr aus. Taucheinstieg auf Korsika ohne Schild, Pfeil und Flagge, versteckt zwischen den Einhörnern.
 
 **studio40:** Zwei neue Kostüme: Feuerwehrmann (400 Sterne) mit Wasserstrahl und Wasserdüse, Dino (800 Sterne) mit Brüller, Schwanzschlag und Dickhaut. `tests/kostueme.py` prüft alle fünf Kräfte mit beiden Kindern, die erkaltete Lava und den Kauf. Dino neu gezeichnet (gepanzerter Raubsaurier statt Kuschelkostüm), Brüller als scharfe Druckwellen, Wasserstrahl gemalt (`a_wasser`).
