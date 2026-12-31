@@ -94,6 +94,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio39:** Der Fadenschwung klappte seit studio37 nur einmal, weil ein Kommentar das Zurücksetzen verschluckt hatte. Behoben; `tests/nacht.py` schwingt jetzt zweimal.
 
+**studio47:** Variante 2 bleibt. Variante 1 des Taucheinstiegs mit Bild, Schalter und Test entfernt (letzter Stand mit beiden: Commit 43038ef).
+
 **studio46:** Taucheinstieg als Felsloch mitten im Weg (Variante 2): runde Granitsteine in Levelfarbe, Wasserschacht im Querschnitt. Sprung trägt hinüber, sonst geht es hinab. Pfeil entfernt. Variante 1 (studio45) bleibt über `?loch=1` spielbar und wird mitgetestet.
 
 **studio45:** Das blaue Loch ist jetzt in die Meeresszene hineingemalt: flache Perspektive, Riffkante mit weichem Auslauf ins Türkis, wenige Felsen statt Steinring. Kreise, Blasen und Spritzer passen zur kleineren Öffnung. Das Tauchzeug steckt im Sand, davor wächst kein Gras.

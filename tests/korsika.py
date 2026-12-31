@@ -188,7 +188,7 @@ for(let i=0;i<46000 && G.st==='play';i++){
     const e=L.ents.find(e=>['crate','wisp','knuff','hopsi'].includes(e.type)&&!e.dead && e.x>p.x && e.x<p.x+115 && Math.abs(e.y-p.y)<120);
     const loch=L.kor.blau.x-p.x;      // am Felsloch springt der Läufer hinüber
     neu=d<=26&&!p.on||e||L.raw(p.x+44)<p.y-36||p.on&&p.x>p.on.x+p.on.w-26;
-    if(L.kor.blau.weg&&loch>82&&loch<330) neu=loch<112;
+    if(loch>82&&loch<330) neu=loch<112;
   } else if(!p.bub && p.x>delfin.a-330 && p.x<delfin.a+1700 && delfin.st==='da') {
     r=+(p.x<delfin.a-12); p.pad.l=+(p.x>delfin.a+12);
   } else if(!p.bub) {
@@ -285,7 +285,7 @@ assert ev("""()=>{
  Save.d.two=true; startLevel('kor');G.st='play';G.skip=false;G.paused=true;
  UI.hudInit();UI.hud();const L=G.L,p=G.P[0],tor=L.ents.find(o=>o.type==='spalte');
  p.hp=2; p.x=tor.x;p.y=tor.y;p.gr=true;p.pad.d=1;
- sim(.005);if(!G.P.every(q=>q.ab)||G.blende)return false; p.pad.d=0;      // Kopfsprung ins blaue Loch, erst danach die Blende
+ sim(.005);if(!G.P.every(q=>q.ab)||G.blende)return false; p.pad.d=0;      // Kopfsprung ins Felsloch, erst danach die Blende
  for(let i=0;i<300&&!G.blende;i++)sim(1/120); if(!G.blende)return false;
  for(let i=0;i<14 && G.blende;i++)blendeSchritt(.1);
  if(!G.bonus || document.querySelectorAll('.luft').length!==2)return false;
@@ -302,20 +302,13 @@ assert ev('''()=>{ // beide nebeneinander: beide springen, danach sind sie im Ta
  for(let i=0;i<14&&G.blende;i++)blendeSchritt(.1); const ok=!!G.bonus&&G.P.every(q=>q.tauch&&!q.fort&&!q.ab); Tauchen.aufraeumen(); Save.d.two=false; return ok;
 }''')
 assert ev('''()=>{ // Felsloch: ein Sprung trägt hinüber, ohne Sprung geht es hinein, nach dem Tauchgang wirft der Sprudel heraus
- if(LOCH!==2)return false; const start=()=>{ Save.d.two=false; startLevel('kor');G.st='play';G.skip=false;G.paused=true; UI.hudInit();UI.hud(); const k=G.L.kor.blau,p=G.P[0]; Object.assign(p,{x:k.x-300,y:G.L.raw(k.x-300),gr:true}); G.zone=zoneAt(p.x); camSnap(); return [k,p,G.L.ents.find(o=>o.type==='spalte')]; };
+ const start=()=>{ Save.d.two=false; startLevel('kor');G.st='play';G.skip=false;G.paused=true; UI.hudInit();UI.hud(); const k=G.L.kor.blau,p=G.P[0]; Object.assign(p,{x:k.x-300,y:G.L.raw(k.x-300),gr:true}); G.zone=zoneAt(p.x); camSnap(); return [k,p,G.L.ents.find(o=>o.type==='spalte')]; };
  let [k,p,e]=start(), ab=0; for(let i=0;i<300;i++){ p.pad.r=1; if(p.gr&&p.x>k.x-110&&p.x<k.x-80){p.pad.j=1;p.pad.jp=0;} sim(1/120); ab|=!!p.ab; if(p.x>k.x+240)break; }
  if(ab||p.x<k.x+200||p.hp<1||e.zu)return 'Sprung '+[ab,p.x-k.x,p.hp];
  [k,p,e]=start(); for(let i=0;i<400&&!p.ab;i++){ p.pad.r=1; sim(1/120); } if(!p.ab)return 'kein Einstieg';
  for(const f of [1,-1]) { [k,p,e]=start(); e.zu=true; const hp=p.hp; Object.assign(p,{x:k.x,y:k.y,f,gr:true,vy:0}); for(let i=0;i<260;i++)sim(1/120); if(p.ab||p.hp!==hp||!p.gr||Math.abs(p.x-k.x)<80)return 'Sprudel '+[f,p.x-k.x,p.gr]; }
  return true;
 }''') is True
-q=b.new_page(viewport={'width':1024,'height':768},service_workers='block'); q.on('pageerror',lambda e:errors.append(e.stack))
-q.goto('http://127.0.0.1:%s/?loch=1' % server.server_port); q.wait_for_function("typeof UI!=='undefined'&&UI.cur==='title'")
-assert q.evaluate('''()=>{ // Variante 1 bleibt spielbar: hinten im Meer, ↓ springt hinein
- startLevel('kor');G.st='play';G.skip=false;G.paused=true; UI.hudInit();UI.hud(); const e=G.L.ents.find(o=>o.type==='spalte'),p=G.P[0]; if(LOCH!==1||G.L.kor.blau.weg)return false;
- Object.assign(p,{x:e.x,y:e.y,gr:true}); G.zone=zoneAt(p.x); camSnap(); for(let i=0;i<30;i++)sim(1/120); if(p.ab)return false; p.pad.d=1; sim(1/120); p.pad.d=0; for(let i=0;i<300&&!G.blende;i++)sim(1/120); if(!G.blende)return false;
- for(let i=0;i<14&&G.blende;i++)blendeSchritt(.1); return !!G.bonus&&!!p.tauch;
-}''')
 assert not errors, errors
 print('Bonuszugang und Rückkehr nach Fehlschlag zu zweit OK')
 b.close()
