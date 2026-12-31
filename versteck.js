@@ -116,7 +116,7 @@ function baden(dt) { // Platschen beim Hineinspringen und Waten
 function versteckHinten(c, t) {
   for (const v of verstNah()) {
     if (v.art === 'hoehle') { put(c, 'vlagune', v.g0 - 6, v.yo); put(c, 'fallfels', v.fall - 272.5, v.yu + 3); wasser(c, v.fall, v.yu - 640, v.yu - 20, t); put(c, 'vlippe', v.fall, v.yu - 640); }
-    if (v.art === 'turm') { shadow(c, v.c, v.yu - 2, 200); put(c, 'leucht', v.c, v.yu + 2); const y = v.yu - 730; glow(c, v.c, y, 150 + Math.sin(t * 2.6) * 26, '#ffe9a0', .8); if (v.a > .5) glow(c, v.c, v.yu - 60, 96, '#ffd25e', .5 + .2 * Math.sin(t * 4)); }
+    if (v.art === 'turm') { shadow(c, v.c, v.yu - 2, 200); put(c, 'leucht', v.c, v.yu + 2); const y = v.yu - 760; glow(c, v.c, y, 150 + Math.sin(t * 2.6) * 26, '#ffe9a0', .8); if (v.a > .5) glow(c, v.c, v.yu - 60, 96, '#ffd25e', .5 + .2 * Math.sin(t * 4)); }
     if (v.art === 'wolke') { const y = v.yu; put(c, 'riese', v.c, y); if (v.a > .5) glow(c, v.c - 2, y - 40, 110, FARBEN[Math.floor(t * 3) % 6], .55); }
     if (v.a < .985 && !v.top) { c.globalAlpha = 1 - v.a; put(c, v.art === 'turm' ? 'leuchtin' : 'riesein', v.c, v.yu + (v.art === 'turm' ? 2 : 0)); if (v.art === 'turm') for (const s of [-1, 1]) turmTuer(c, v.c + s * 146, v.yu, s); c.globalAlpha = 1; }
   }

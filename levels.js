@@ -67,7 +67,7 @@ class Bau {
   spuck(dx, h, o = {}) { return this.ent('spuck', dx, h, o); }
   item(dx, h) { this.items.push({ x: this.x + dx, y: this.y - h, i: this.items.length }); return this; }
   zone(o) { this.zones.push({ x: this.x, ...o }); return this; }
-  mill(dx, s = 1.12) { this.d('omuehle', dx, 0, { s: s / 1.12 }).plat(dx - 122, 134 * s / 1.12, 244, 'unsichtbar'); return this.ent('mill', dx, 322 * s, { s }); }
+  mill(dx, s = 1.12) { this.d('omuehle', dx, 0, { s: s / 1.12 }).plat(dx - 140 * s / 1.12, 214 * s / 1.12, 280 * s / 1.12, 'unsichtbar'); return this.ent('mill', dx, 406 * s, { s }); }
   // Über den Dächern der Altstadt. Auf der mittleren Wolke nach rechts mitfahren,
   // dann über die kleine, sich auflösende Wolke zurück zum Tor.
   himmel() {
@@ -97,6 +97,7 @@ const FAHNEN = {
   lan: [[], [], []], tha: [[12830, 24355, 40430], [24355, 40430], [24355]], boss: [[4180, 6300, 9740], [6300, 9740], [9740]]
 };
 
+const HAUSB = [243, 221, 224, 246, 239, 232, 251, 176];      // Breite der acht Altstadthäuser
 const LEVELS = {
   ost: {
     name: 'Ostfriesland', sub: 'Deich, Mühlen und Watt', gem: 0, song: 'ost', item: 'tee', itemName: 'Teetassen',
@@ -153,13 +154,13 @@ const LEVELS = {
       } else b.wave(60, 1200, 330, 200, 1.5, 24);
       b.spuck(620, 420, { luft: 1 }).ent('hover', 900, 180).ent('hover', 940, eng ? 880 : 730, { amp: eng ? 20 : 44 }).spuck(1300, 250, { luft: 1, erst: 1 }).d('seal', 400, 0, { dy: -12 }).ent('ring', 1180, 420).flat(1400);
       b.ent('ballon', 60, 300).ent('ring', 330, 300).ent('ring', 660, 460).ent('ring', 990, 620).wave(0, 1300, 420, 230, 1.5, 28).ent('hover', 500, 640).ent('hover', 830, 120, { amp: 50 }).ent('flitz', 1250, 680).flat(1400);
-      b.mat = 'grass'; b.zone({ mode: 'foot', bg: 'ost2', hot: 1 }); b.slope(260, 50).halteFrei(-300, 700).ent('landeplatz', 150, undefined, { art: 'decke' }).d('sf', 40, 0).d('oturm', 430, 0, { s: .85 }).d('sf', 640, 1).row(700, 50, 4).d('fence', 940).goal(1350).flat(2100);
+      b.mat = 'grass'; b.zone({ mode: 'foot', bg: 'ost2', hot: 1 }); b.slope(260, 50).halteFrei(-300, 700).ent('landeplatz', 150, undefined, { art: 'decke' }).d('sf', 40, 0).d('oturm', 430, 0).d('sf', 640, 1).row(700, 50, 4).d('fence', 940).goal(1350).flat(2100);
     }
   },
   dus: {
     name: 'Düsseldorf', sub: 'Altstadt, Rhein und Skateboard', gem: 1, song: 'dus', item: 'senf', itemName: 'Senftöpfchen',
     build(b) {
-      b.mat = 'pflaster'; const s = stufe(), H = (a, n, v = 0) => { for (let i = 0; i < n; i++) b.d('haus', a + i * 232, v + i); };
+      b.mat = 'pflaster'; const s = stufe(), H = (a, n, v = 0) => { for (let i = 0, x = a - 116; i < n; i++) { const k = (v + i) % 8, w = HAUSB[k]; b.d('haus', x + w / 2, k); x += w - 3; } };
       b.zone({ mode: 'foot', bg: 'dus1' }); H(130, 4); b.d('laterne', 246).d('laterne', 710).d('baum', 20, 0).ent('dove', 420).ent('dove', 480).row(380, 50, 5).crate(640).ent('wisp', 820).flat(960);
       b.ent('markise', 134, 120, { v: 0 }).plat(287, 280, 150, 'balkon').row(316, 342, 3).plat(509, 380, 170, 'balkon').row(548, 442, 3).item(594, 530); H(130, 3, 4); b.ent('wisp', 460).d('laterne', 40).flat(760);
       b.gap(170, 'void').arc(-190, 110, 210, 70, 6).flat(380).ent('wisp', -25);
@@ -184,7 +185,7 @@ const LEVELS = {
       if (s > 1) for (const x of [555, 825, 1095]) b.ent('wisp', x, undefined, { eng: 1 });
       b.frei = [...(b.frei || []), [b.x - 60, b.x + 1550]]; b.flat(1550);
       { const m = [330, 330, 270, 240][s]; b.gap(150, 'void').flat(m).gap(150, 'void').arc(-310 - m, 100, 320 + m, 70, 9).flat(260); } H(-135, 1, 9);
-      b.step(64).flat(130).step(64).flat(130).step(64).row(-330, 180, 8, 60).d('haus', 132, 10).d('laterne', 330).ent('dove', 300); if (s < 3) b.fahne(225); b.flat(420);
+      b.step(64).flat(130).step(64).flat(130).step(64).row(-330, 180, 8, 60).d('haus', 132, 2).d('laterne', 330).ent('dove', 300); if (s < 3) b.fahne(225); b.flat(420);
       // Rheinkirmes: das Riesenrad, dahinter fliegt man hinunter aufs Skateboard
       b.frei.push([b.x - 480, b.x + 1300]); b.d('kwimpel', 72, 0, { dy: -190 }).riesenrad(690).row(560, 60, 5, 60).d('laterne', 1080).star(1060, 560).star(1140, 440).star(1210, 300).flat(1250).flugstart(-10);
       // Rheinuferpromenade: aufs Brett!

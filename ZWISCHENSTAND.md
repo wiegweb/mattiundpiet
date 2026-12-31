@@ -15,9 +15,10 @@ Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123
 - `python3 -B tests/wege.py` prüft die Monsterkarten im Koop, die gezeichneten Plattformen, die beiden Lichträtsel, Tiere, Fähren, Skatepark und sechs Spielweisen auf drei Bonusstrecken. Geprüft werden auch die gemeinsame Ringserie und die Rückkehr aus dem Bonus.
 - `python3 -B tests/drachen.py` vergleicht den sicheren Überflug mit den Wegen zu den Ringen und zur Teetasse. Ab Schwer folgt ein Sinkflug unter der hohen Wolke.
 - `python3 -B tests/kletterwege.py` prüft die drei zusätzlichen Wege auf Korsika mit beiden Kindern auf allen vier Stufen.
+- `python3 -B tests/tricks.py` zeichnet jeden Trick und Grind in jedem Kostüm und fährt den Skatepark mit beiden Kindern.
 - `python3 -B tests/physik.py` prüft stehende und bewegte Plattformen, späte Sprünge und das Durchfallen bei fünf Schrittweiten.
 - `python3 -B tests/grummel.py` prüft beide Kämpfe, den Phasenwechsel, Spielwechsel, Koop und die vier Schwierigkeitsstufen.
-- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `studio18`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
+- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `studio19`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
 
 ## Gemeinsame Spielwelt
 

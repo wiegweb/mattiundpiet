@@ -26,7 +26,7 @@ Object.assign(Bau.prototype, {
     this.arc(-20, 110, G + 40, 130, 4).gap(G); Z(330); this.ent('wisp', 470, undefined, { scheu: 1 }); hoch(140, 6); this.flat(870 - G);
     this.arc(-20, 110, G + 40, 130, 4).gap(G); this.d('oschilf', 60, 0); this.ent('wisp', 260, undefined, { scheu: 1 }); hoch(110, 5); Z(520); if (s > 1) this.ent('flitz', 760, 210); this.flat(770 - G);
     hoch(120, 5); this.hug(120, 60, 4, 150).slope(700, 230); e.bis = this.x + 330;
-    this.d('oturm', 440, 0, { s: 1.12 }).row(120, 262, 6, 56);
+    this.d('oturm', 440, 0).row(120, 262, 6, 56);
     return this;
   },
 });

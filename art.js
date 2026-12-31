@@ -28,8 +28,21 @@ function prop(n, v = 0) {
   q = { im: IMG[s[0]], s, p: { w: s[5], h: s[6], ox: s[7], oy: s[8] } }; propCache.set(k, q); return q;
 }
 const blit = (c, q, x, y) => { const p = q.p, s = q.s; if (q.im) c.drawImage(q.im, s[1], s[2], s[3], s[4], x - p.ox, y - p.oy, p.w, p.h); };
+// Bilder, die in vielen Größen vorkommen, sind ohne Außenkontur gemalt. Sie bekommen hier bei jeder Größe dieselbe Linie.
+const KONTUR = 2.4, NACKT = new Set('casa felsen kopalme huette brocken kstein kmass kkup kfet kblock krund kfels pinie kandel nadel kgran kflach kbach'.split(' ')), umrisse = new Map();
+function umranden(cv, r) {      // dunkle Linie der Breite r (Bildpunkte) rund um alles, was auf cv gemalt ist
+  const f = mk(cv.width, cv.height), a = f.getContext('2d'), o = mk(cv.width, cv.height), b = o.getContext('2d');
+  a.drawImage(cv, 0, 0); a.globalCompositeOperation = 'source-in'; a.fillStyle = INK; a.fillRect(0, 0, f.width, f.height);
+  for (let i = 0; i < 8; i++) b.drawImage(f, Math.cos(i * TAU / 8) * r, Math.sin(i * TAU / 8) * r); b.drawImage(cv, 0, 0); return o;
+}
+function umriss(n, v, q, s) {
+  const g = 1.12 ** Math.round(Math.log(s) / Math.log(1.12)), k = n + v + '|' + g.toFixed(2); let u = umrisse.get(k);
+  if (u) { umrisse.delete(k); umrisse.set(k, u); return u; } if (!q.im) return null;
+  const p = q.p, z = Math.min(2, 1.25 * q.s[3] / p.w / g), R = KONTUR + 1.5, cv = mk((p.w * g + 2 * R) * z, (p.h * g + 2 * R) * z), c = cv.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(q.im, q.s[1], q.s[2], q.s[3], q.s[4], R * z, R * z, p.w * g * z, p.h * g * z);
+  u = { cv: umranden(cv, KONTUR * z), g, w: cv.width / z, h: cv.height / z, x: p.ox * g + R, y: p.oy * g + R }; umrisse.set(k, u); if (umrisse.size > 70) umrisse.delete(umrisse.keys().next().value); return u;
+}
 function put(c, n, x, y, v = 0, s = 1, f = 1, rot = 0) {
-  const q = prop(n, v); if (s === 1 && f === 1 && !rot) { blit(c, q, x, y); return; }
+  const q = prop(n, v); if (NACKT.has(n)) { const u = umriss(n, v, q, s); if (u) { const k = s / u.g; c.save(); c.translate(x, y); if (rot) c.rotate(rot); c.scale(k * f, k); c.drawImage(u.cv, -u.x, -u.y, u.w, u.h); c.restore(); return; } } if (s === 1 && f === 1 && !rot) { blit(c, q, x, y); return; }
   c.save(); c.translate(x, y); if (rot) c.rotate(rot); c.scale(s * f, s); blit(c, q, 0, 0); c.restore();
 }
 const glowC = {};
@@ -101,10 +114,13 @@ function drawHero(c, who, p) {
   kostuem(c, who, p, p.ph || 0, p.t || 0); c.restore();
 }
 // Kickflip und 360: eigene Bilderfolge je Figur und Kostüm; solange sie noch lädt, bewegen sich Figur und Brett getrennt
-const loadTrick = (w, o = Save.d.hat[w] || 'none') => { const k = `tr_${w}_${o}`; for (const i in IMG) if (i.startsWith(`tr_${w}_`) && i !== k && i !== k + '_g') delete IMG[i]; return Promise.all([loadImg(k, `fig/tricks_${bogen(w, o)}.webp`), loadImg(k + '_g', `fig/grind_${bogen(w, o)}.webp`)]); };
+const loadTrick = (w, o = Save.d.hat[w] || 'none') => { const k = `tr_${w}_${o}`; for (const i in IMG) if (i.startsWith(`tr_${w}_`) && i !== k && i !== k + '_g' && i !== k + '_l') delete IMG[i]; return Promise.all([loadImg(k, `fig/tricks_${bogen(w, o)}.webp`), loadImg(k + '_g', `fig/grind_${bogen(w, o)}.webp`), ...(LUFT[`${w}_${o}`] ? [loadImg(k + '_l', `fig/luft_${bogen(w, o)}.webp`)] : [])]); };
 // Grinds auf der Stange und der Nosegrab in der Luft: je zwei Bilder, i = Nummer des Bildes in GRIND
 const GRINDS = { g50: 1, nose: 3, smith: 5, grab: 7 };
 function grindBild(c, who, i) { const fk = figKey(who), im = IMG[`tr_${fk}_g`], T = GRIND[fk]; if (!im || !T) return false; const s = T[0], q = T[i]; c.drawImage(im, q[0], q[1], q[2], q[3], -q[4] * s, -q[5] * s, q[2] * s, q[3] * s); return true; }
+// Luftbilder: Method, Christ Air, Airwalk, Handstand auf der Stange, Boardslide, Manual
+const LUFTB = { method: 1, christ: 2, airwalk: 3, hand: 4, slide: 5, manual: 6 };
+function luftBild(c, who, a) { const fk = figKey(who), im = IMG[`tr_${fk}_l`], T = LUFT[fk]; if (!im || !T) return false; const s = T[0], q = T[LUFTB[a]]; c.drawImage(im, q[0], q[1], q[2], q[3], -q[4] * s, 3 - q[5] * s, q[2] * s, q[3] * s); return true; }
 // Batman hat eigene Bilder samt Rollbrett: anschieben, rollen, Hocke, Ollie, landen
 function brettBild(c, who, o) {
   if (!ATLAS[figKey(who)].sk0) return false; if (o.an === 'hurt') { c.save(); c.translate(0, 3); c.scale(CS, CS); spr(c, who, 'brett', 0, 0); c.restore(); drawHero(c, who, { ...o, x: 0, y: -17, tilt: 0, rot: 0 }); return true; } const v = (o.cvy || 0) * 900, n = o.an === 'salto' ? 2 : o.lu ? (v < -260 ? 3 : v < 160 ? 4 : 5) : o.du ? 2 : o.la ? 6 : (o.t % 3.2) < .36 ? 0 : (o.t % 1.6) < .8 ? 1 : 7;
@@ -112,8 +128,10 @@ function brettBild(c, who, o) {
 }
 function trickBild(c, who, tr, t) {
   const fk = figKey(who), im = IMG['tr_' + fk], v = brettV(who), u = sat(tr.u);
+  if (LUFTB[tr.a] && u > .13 && u < .87) { const w = Math.sin((u - .13) / .74 * Math.PI); c.save(); c.translate(0, -56); c.rotate((tr.a === 'method' ? -.3 : tr.a === 'airwalk' ? .16 : .1 * Math.sin(u * 14)) * w); c.scale(.94 + .08 * w, .94 + .08 * w); c.translate(0, 56); const da = luftBild(c, who, tr.a); c.restore(); if (da) return; }
+  if (tr.a === 'back') { c.translate(0, -56); c.rotate(-TAU * ease(sat((u - .06) / .86))); c.translate(0, 56); if (grindBild(c, who, GRINDS.grab + (u > .2 && u < .8 ? 1 : 0))) return; }
   if (tr.a === 'grab') { if (u > .08 && u < .93 && grindBild(c, who, GRINDS.grab + (u > .26 && u < .78 ? 1 : 0))) return; if (brettBild(c, who, { an: 'board', du: 1, t })) return; put(c, 'board', 0, -4, v); drawHero(c, who, { x: 0, y: -17, f: 1, t, an: 'skate', k: .8 }); return; }
-  if (im && TRICK[fk]) { const T = TRICK[fk][tr.a], s = T[0], n = T.length - 1, q = T[1 + Math.min(n - 1, Math.floor(u * n))]; c.drawImage(im, q[0], q[1], q[2], q[3], -q[4] * s, 3 - q[5] * s, q[2] * s, q[3] * s); return; }
+  if (im && TRICK[fk]) { const T = TRICK[fk][tr.a] || TRICK[fk].kick, s = T[0], n = T.length - 1, i = LUFTB[tr.a] ? (u < .5 ? 1 : n - 1) : Math.min(n - 1, Math.floor(u * n)), q = T[1 + (tr.a === 'heel' ? n - 1 - i : i)]; c.drawImage(im, q[0], q[1], q[2], q[3], -q[4] * s, 3 - q[5] * s, q[2] * s, q[3] * s); return; }
   if (tr.a === 'dreh') { const k = Math.cos(ease(u) * TAU); c.scale(Math.abs(k) < .28 ? .28 * (Math.sign(k) || 1) : k, 1); put(c, 'board', 0, -4, v); drawHero(c, who, { x: 0, y: -17, f: 1, t, an: 'skate', k: .7 }); return; }
   const w = sat((u - .18) / .6), hoch = Math.sin(w * Math.PI) * 16; c.save(); c.translate(0, -12); c.scale(1, Math.cos(w * TAU) || .01); put(c, 'board', 0, 8, v); c.restore(); drawHero(c, who, { x: 0, y: -17 - hoch + (hoch > 5 ? 10 : 0), f: 1, t, an: hoch > 5 ? 'up' : 'skate', k: .8 });
 }

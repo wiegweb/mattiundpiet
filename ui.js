@@ -14,7 +14,7 @@ let setJob = 0;
 async function useSets(...orte) { // a = immer, m = nur Menüs, s = alle Level, dazu das Level selbst; große Bögen sind geteilt (ost, ost_2 …)
   const list = Object.keys(PROPSETS).filter(k => orte.includes(k) || orte.includes(k.split('_')[0]) || k === 'atl_8' && (orte.includes('ost') || orte.includes('lan'))), my = ++setJob;
   await Promise.all([...list.map(s => loadImg('p_' + s, `fig/p_${s}.webp`)), orte.includes('lan') ? loadImg('lavasee', 'fig/lavasee.webp') : delete IMG.lavasee]); if (my !== setJob) return;
-  SPR = {}; for (const s of list) for (const n in PROPSETS[s]) SPR[n] = ['p_' + s, ...PROPSETS[s][n]]; for (const s in PROPSETS) if (!list.includes(s)) delete IMG['p_' + s]; propCache.clear();
+  SPR = {}; for (const s of list) for (const n in PROPSETS[s]) SPR[n] = ['p_' + s, ...PROPSETS[s][n]]; for (const s in PROPSETS) if (!list.includes(s)) delete IMG['p_' + s]; propCache.clear(); umrisse.clear();
 }
 const freeBG = keep => { for (const k in IMG) if (/^[bn]_/.test(k) && !keep.includes(k.slice(2))) delete IMG[k]; };
 const loadFigs = () => Promise.all(['matti', 'piet'].flatMap(w => [loadFig(w, 'none'), loadFig(w)]));

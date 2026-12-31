@@ -614,13 +614,13 @@ const Korsika = (() => {
         const baum=v.startsWith('kpin') || v.startsWith('kschw');
         if(baum) pinie(q,v,x);
         else if(!simse.some(p=>x>=p.x-90 && x<=p.x+p.w+90))
-          setzAuf(k,q,H,v,x,g*(.78+hash(x+1)*.42),hash(x+2)<.5?-1:1,{g:1,o:n++});
+          setzAuf(k,q,H,v,x,g*(.9+hash(x+1)*.2),hash(x+2)<.5?-1:1,{g:1,o:n++});
       }
       for(let x=q.x+58+hash(q.x+4)*80; x<q.x+q.w-50; x+=150+hash(x+9)*210) {
         const v=klein[Math.floor(hash(x+3)*klein.length)];
         if(!frei(x) || v.startsWith('kholz') && q.art!=='sand') continue;
         if(v==='kmark0' && x-letzteMarke<4100) continue;
-        if(setzAuf(k,q,H,v,x,.86+hash(x+1)*.3,hash(x+2)<.5 && v!=='kmark0'?-1:1) && v==='kmark0') letzteMarke=x;
+        if(setzAuf(k,q,H,v,x,.92+hash(x+1)*.16,hash(x+2)<.5 && v!=='kmark0'?-1:1) && v==='kmark0') letzteMarke=x;
       }
     }
     // Die Silhouette der Bavella-Nadeln gehört ins Panorama. Vor den
@@ -640,15 +640,21 @@ const Korsika = (() => {
   }
 
   // ---------- Boden: jedes Stück einmal malen, dann als Bild behalten ----------
-  const PROFIL={"kgran3":[0.192,0.811,[36.3,28.0,22.8,18.3,14.7,12.4,10.6,9.3,8.3,7.3,7.3,7.3,6.7,5.2,3.1,2.1,1.0,1.0,1.0,3.1,7.4,14.1,17.6,23.4,36.3]],"kgran1":[0.267,0.764,[36.1,31.1,27.1,24.2,22.7,20.6,19.6,18.5,14.8,10.8,7.2,5.0,3.1,1.0,1.0,1.0,1.0,3.1,4.1,7.0,10.3,14.9,19.9,27.0,35.0]],"kgran2":[0.219,0.743,[36.6,27.2,19.8,15.3,11.2,8.7,7.1,5.1,4.1,3.1,3.1,3.1,2.0,1.0,1.0,1.0,1.0,2.0,5.1,9.2,14.3,15.4,19.3,26.2,36.6]],"kgran0":[0.228,0.821,[35.1,26.9,21.4,17.2,13.4,10.3,8.3,6.3,5.2,4.1,3.1,2.1,1.0,1.0,0.0,0.0,1.0,2.1,3.1,5.6,9.8,17.2,20.4,25.7,34.1]],"kflach3":[0.205,0.819,[31.3,24.6,18.9,14.1,10.1,7.1,4.3,3.0,2.0,1.0,0.0,0.0,0.0,1.0,2.0,3.0,5.0,8.1,11.1,15.1,20.2,24.2,25.2,28.2,31.3]],"kflach1":[0.212,0.803,[32.5,24.1,17.8,12.4,9.1,6.1,3.6,2.0,1.0,1.0,1.0,2.0,2.0,3.0,4.1,5.1,6.1,7.1,9.1,11.2,13.2,17.3,21.3,26.4,32.5]],"kflach2":[0.2,0.8,[31.5,23.3,17.3,12.2,8.6,5.1,3.0,1.0,0.0,0.0,1.0,2.0,3.0,2.0,1.0,1.0,2.0,3.0,4.1,7.1,9.6,13.2,18.3,24.0,31.5]],"kflach0":[0.195,0.817,[31.7,24.9,19.4,14.4,11.2,8.2,5.4,4.1,3.1,2.0,1.8,1.0,1.0,2.0,2.0,3.1,5.1,6.1,8.4,11.2,13.8,17.4,21.2,25.9,31.7]],"kbach1":[0.175,0.728,[35.5,30.4,25.2,20.6,16.6,13.2,9.9,7.4,5.0,3.3,2.4,0.8,0.8,0.8,0.8,1.7,3.3,5.0,7.4,10.7,14.0,18.2,23.1,28.7,35.5]],"kbach2":[0.176,0.847,[34.8,29.0,24.0,19.6,15.8,12.4,9.3,6.7,5.0,3.3,1.7,1.7,0.8,0.8,0.8,1.7,2.5,4.2,6.6,9.4,12.9,17.1,22.2,28.1,34.8]],"kbach3":[0.149,0.834,[34.1,28.0,22.4,17.5,13.9,10.3,7.5,5.8,3.6,2.5,0.8,0.8,0.0,0.0,0.8,1.7,3.3,5.0,7.5,10.3,13.9,18.3,22.7,28.0,34.1]],"kbach5":[0.242,0.799,[34.4,31.1,27.7,24.0,19.7,16.3,12.8,10.1,7.6,5.0,3.4,1.7,0.8,0.8,0.0,0.8,1.7,3.4,5.0,7.6,11.3,15.6,20.8,26.8,34.4]],"kbach0":[0.189,0.852,[35.4,29.5,24.0,19.9,16.0,12.7,9.3,6.8,5.1,3.4,2.5,0.8,0.8,0.8,0.8,1.7,2.5,4.6,6.8,10.1,13.4,17.7,22.8,28.7,35.4]],"kbach4":[0.183,0.791,[34.9,29.1,24.1,20.0,16.2,12.8,10.2,7.7,5.4,3.8,2.6,1.7,0.9,0.9,0.9,1.7,2.6,4.3,6.0,8.5,12.5,16.2,21.3,27.4,34.9]],"kbruecke0":[0.0,1.0,[86.8,77.5,70.0,62.5,54.3,46.9,39.4,31.9,25.0,17.5,10.0,3.1,0.0,3.1,10.0,17.5,25.0,31.9,39.4,46.9,54.3,61.8,69.3,76.8,85.0]],"kmass2":[0.119,0.866,[27.9,9.9,5.0,4.3,1.2,0.6,0.6,1.9,2.5,1.9,1.9,3.1,4.3,3.1,2.5,1.2,0.6,0.6,0.6,2.5,5.0,5.0,6.8,15.5,26.7]],"kblk2":[0.221,0.945,[27.3,11.2,5.0,1.9,0.6,0.6,1.9,3.1,4.3,6.2,8.1,9.9,11.2,13.0,14.3,14.9,16.1,17.4,18.0,19.2,19.8,21.1,22.3,24.8,29.1]],"kkalk1":[0.004,0.998,[14.3,4.3,0.6,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.5,11.2]],"kkup1":[0.149,0.746,[21.3,17.7,14.6,10.9,8.3,6.8,5.2,4.2,3.1,1.6,0.5,0.5,0.5,0.5,1.6,2.1,3.1,4.2,4.7,5.2,6.8,8.3,11.4,15.1,21.3]],"kfet2":[0.2,0.808,[33.8,25.2,19.4,15.1,11.5,7.9,5.8,4.3,2.9,2.2,1.4,0.7,0.7,0.7,1.4,1.4,2.2,4.3,5.8,7.9,10.8,13.7,17.3,23.0,33.1]],"kfet1":[0.239,0.871,[33.8,23.0,15.8,11.5,8.6,5.8,4.3,2.9,2.2,1.4,0.7,0.7,0.7,0.7,1.4,1.4,2.9,4.3,6.5,8.6,11.5,14.4,18.7,23.8,33.8]],"kfet0":[0.213,0.844,[33.8,23.8,18.0,13.7,9.4,7.2,5.0,3.6,2.2,1.4,1.4,0.7,0.7,0.7,1.4,2.2,2.9,4.3,6.5,8.6,10.8,13.7,18.0,22.3,33.1]],"kmass1":[0.104,0.869,[24.8,9.3,5.0,3.7,1.9,0.6,0.6,1.2,1.9,2.5,1.2,0.6,0.6,0.6,1.9,3.1,4.3,3.1,2.5,1.9,1.9,3.7,4.3,5.0,10.5]],"kkup0":[0.145,0.871,[20.8,17.2,13.5,10.4,8.8,6.8,4.2,2.1,0.5,0.0,0.0,0.5,1.0,1.6,2.1,2.1,2.6,3.6,4.2,5.7,8.8,10.9,12.5,15.1,20.8]],"kkup3":[0.084,0.935,[21.8,16.6,12.0,8.8,7.3,5.7,2.6,1.0,1.0,1.6,2.1,3.1,2.1,1.0,1.0,1.6,1.0,0.5,0.5,1.0,3.6,6.8,10.4,15.6,21.8]],"kkup2":[0.099,0.903,[21.3,16.1,13.0,9.4,6.2,5.2,5.2,3.6,2.1,0.5,1.0,3.1,6.2,16.6,6.2,2.6,0.5,0.5,1.6,4.2,6.2,8.3,10.4,14.0,21.3]],"kschi2":[0.091,0.94,[9.3,2.5,0.6,0.6,0.6,0.6,1.2,0.6,0.6,0.0,0.0,0.0,0.0,0.6,0.6,0.0,0.0,0.0,0.0,0.6,0.0,0.0,0.0,1.2,5.6]],"krund2":[0.156,0.872,[29.1,22.3,16.7,12.4,8.7,6.2,4.3,2.5,1.9,1.2,0.6,0.6,0.6,0.6,0.6,0.6,1.2,1.9,2.5,4.3,6.8,9.9,14.9,21.1,29.1]],"kblk0":[0.091,0.819,[28.5,21.1,16.7,14.3,13.0,12.4,12.4,12.4,12.4,11.8,10.5,9.9,8.7,8.1,6.8,6.2,5.0,3.7,3.1,1.9,0.6,0.0,0.6,4.3,26.0]],"kblk1":[0.102,0.939,[26.7,12.4,6.2,3.1,1.9,1.2,1.2,0.6,0.6,0.6,2.5,22.3,8.1,4.3,3.1,3.1,3.7,3.7,3.1,2.5,1.2,1.2,2.5,8.1,26.7]],"kmass0":[0.138,0.884,[27.9,10.5,5.6,4.3,1.9,0.6,0.6,1.2,2.5,3.1,3.1,2.5,1.2,0.6,0.6,0.6,1.9,3.1,2.5,1.9,1.9,3.1,4.3,5.6,10.5]],"kkalk2":[0.018,0.963,[13.0,5.0,0.6,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.5,11.8]],"kkalk0":[0.051,0.998,[14.9,6.2,1.9,0.6,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.9,10.2]],"krund1":[0.277,0.815,[27.3,22.3,18.0,14.3,11.2,8.7,6.2,4.3,3.1,1.9,1.2,0.6,0.6,0.6,1.2,1.9,3.1,4.3,6.2,8.1,11.2,14.3,18.0,22.3,27.3]],"krund0":[0.215,0.811,[26.7,21.7,18.0,14.9,11.8,9.3,6.8,5.0,3.7,2.5,1.9,1.2,0.6,0.6,1.2,1.2,2.5,4.3,5.6,8.1,10.5,13.6,17.4,21.1,26.0]],"kschi0":[0.036,0.941,[12.4,5.6,1.9,1.9,1.9,1.9,1.9,1.9,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,1.2,0.6,0.6,0.6,0.6,0.6,1.9,6.2]],"kschi1":[0.002,0.998,[10.2,5.0,1.2,1.2,1.2,1.2,1.9,0.6,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.2,0.0,0.0,0.0,0.0,1.2,5.3]]}; // gemessene Oberkanten
+  const PROFIL={"kbruecke0":[0.0,1.0,[86.8,77.5,70.0,62.5,54.3,46.9,39.4,31.9,25.0,17.5,10.0,3.1,0.0,3.1,10.0,17.5,25.0,31.9,39.4,46.9,54.3,61.8,69.3,76.8,85.0]],"kmass2":[0.119,0.866,[27.9,9.9,5.0,4.3,1.2,0.6,0.6,1.9,2.5,1.9,1.9,3.1,4.3,3.1,2.5,1.2,0.6,0.6,0.6,2.5,5.0,5.0,6.8,15.5,26.7]],"kblk2":[0.221,0.945,[27.3,11.2,5.0,1.9,0.6,0.6,1.9,3.1,4.3,6.2,8.1,9.9,11.2,13.0,14.3,14.9,16.1,17.4,18.0,19.2,19.8,21.1,22.3,24.8,29.1]],"kkalk1":[0.004,0.998,[14.3,4.3,0.6,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.5,11.2]],"kkup1":[0.149,0.746,[21.3,17.7,14.6,10.9,8.3,6.8,5.2,4.2,3.1,1.6,0.5,0.5,0.5,0.5,1.6,2.1,3.1,4.2,4.7,5.2,6.8,8.3,11.4,15.1,21.3]],"kfet2":[0.2,0.808,[33.8,25.2,19.4,15.1,11.5,7.9,5.8,4.3,2.9,2.2,1.4,0.7,0.7,0.7,1.4,1.4,2.2,4.3,5.8,7.9,10.8,13.7,17.3,23.0,33.1]],"kfet1":[0.239,0.871,[33.8,23.0,15.8,11.5,8.6,5.8,4.3,2.9,2.2,1.4,0.7,0.7,0.7,0.7,1.4,1.4,2.9,4.3,6.5,8.6,11.5,14.4,18.7,23.8,33.8]],"kfet0":[0.213,0.844,[33.8,23.8,18.0,13.7,9.4,7.2,5.0,3.6,2.2,1.4,1.4,0.7,0.7,0.7,1.4,2.2,2.9,4.3,6.5,8.6,10.8,13.7,18.0,22.3,33.1]],"kmass1":[0.104,0.869,[24.8,9.3,5.0,3.7,1.9,0.6,0.6,1.2,1.9,2.5,1.2,0.6,0.6,0.6,1.9,3.1,4.3,3.1,2.5,1.9,1.9,3.7,4.3,5.0,10.5]],"kkup0":[0.145,0.871,[20.8,17.2,13.5,10.4,8.8,6.8,4.2,2.1,0.5,0.0,0.0,0.5,1.0,1.6,2.1,2.1,2.6,3.6,4.2,5.7,8.8,10.9,12.5,15.1,20.8]],"kkup3":[0.084,0.935,[21.8,16.6,12.0,8.8,7.3,5.7,2.6,1.0,1.0,1.6,2.1,3.1,2.1,1.0,1.0,1.6,1.0,0.5,0.5,1.0,3.6,6.8,10.4,15.6,21.8]],"kkup2":[0.099,0.903,[21.3,16.1,13.0,9.4,6.2,5.2,5.2,3.6,2.1,0.5,1.0,3.1,6.2,16.6,6.2,2.6,0.5,0.5,1.6,4.2,6.2,8.3,10.4,14.0,21.3]],"kschi2":[0.091,0.94,[9.3,2.5,0.6,0.6,0.6,0.6,1.2,0.6,0.6,0.0,0.0,0.0,0.0,0.6,0.6,0.0,0.0,0.0,0.0,0.6,0.0,0.0,0.0,1.2,5.6]],"krund2":[0.156,0.872,[29.1,22.3,16.7,12.4,8.7,6.2,4.3,2.5,1.9,1.2,0.6,0.6,0.6,0.6,0.6,0.6,1.2,1.9,2.5,4.3,6.8,9.9,14.9,21.1,29.1]],"kblk0":[0.091,0.819,[28.5,21.1,16.7,14.3,13.0,12.4,12.4,12.4,12.4,11.8,10.5,9.9,8.7,8.1,6.8,6.2,5.0,3.7,3.1,1.9,0.6,0.0,0.6,4.3,26.0]],"kblk1":[0.102,0.939,[26.7,12.4,6.2,3.1,1.9,1.2,1.2,0.6,0.6,0.6,2.5,22.3,8.1,4.3,3.1,3.1,3.7,3.7,3.1,2.5,1.2,1.2,2.5,8.1,26.7]],"kmass0":[0.138,0.884,[27.9,10.5,5.6,4.3,1.9,0.6,0.6,1.2,2.5,3.1,3.1,2.5,1.2,0.6,0.6,0.6,1.9,3.1,2.5,1.9,1.9,3.1,4.3,5.6,10.5]],"kkalk2":[0.018,0.963,[13.0,5.0,0.6,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.5,11.8]],"kkalk0":[0.051,0.998,[14.9,6.2,1.9,0.6,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.9,10.2]],"krund1":[0.277,0.815,[27.3,22.3,18.0,14.3,11.2,8.7,6.2,4.3,3.1,1.9,1.2,0.6,0.6,0.6,1.2,1.9,3.1,4.3,6.2,8.1,11.2,14.3,18.0,22.3,27.3]],"krund0":[0.215,0.811,[26.7,21.7,18.0,14.9,11.8,9.3,6.8,5.0,3.7,2.5,1.9,1.2,0.6,0.6,1.2,1.2,2.5,4.3,5.6,8.1,10.5,13.6,17.4,21.1,26.0]],"kschi0":[0.036,0.941,[12.4,5.6,1.9,1.9,1.9,1.9,1.9,1.9,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,1.2,0.6,0.6,0.6,0.6,0.6,1.9,6.2]],"kschi1":[0.002,0.998,[10.2,5.0,1.2,1.2,1.2,1.2,1.9,0.6,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.2,0.0,0.0,0.0,0.0,1.2,5.3]],"kgran0":[0.256,0.876,[13.6,11.2,9.6,8.6,9.3,9.6,10.0,10.0,8.6,7.1,5.8,5.7,5.7,5.7,5.7,5.7,3.6,2.1,0.7,0.0,2.1,7.1,9.3,10.7,13.6]],"kgran1":[0.223,0.845,[13.7,11.5,9.4,8.7,5.8,2.2,0.7,0.0,0.0,0.7,0.7,1.4,1.4,2.2,2.9,3.6,2.9,2.2,2.9,6.6,7.5,8.0,9.9,12.2,13.7]],"kgran2":[0.178,0.87,[12.6,7.0,4.9,3.5,3.5,4.2,4.9,4.9,3.0,1.4,0.7,0.7,0.7,1.4,1.4,2.1,1.4,0.7,2.1,4.2,4.9,5.6,7.7,10.5,13.3]],"kflach0":[0.185,0.854,[11.9,7.4,3.7,2.2,1.5,1.5,1.5,2.2,3.0,3.0,3.7,3.0,1.5,0.7,0.0,0.7,1.2,1.5,0.7,1.5,4.3,6.4,7.4,9.6,11.9]],"kflach1":[0.179,0.836,[11.9,9.7,8.2,8.2,6.7,3.7,1.5,0.7,0.0,0.0,0.0,0.7,1.5,2.2,2.2,3.0,3.0,3.7,6.0,8.2,7.4,7.4,8.2,9.7,11.9]],"kflach2":[0.189,0.838,[11.6,8.7,6.2,4.3,2.9,1.4,1.4,2.2,3.6,3.6,3.6,3.6,4.3,3.6,2.2,0.7,0.0,0.7,2.2,2.9,3.6,4.3,6.2,8.2,11.6]],"kbach0":[0.254,0.827,[14.6,11.5,9.2,7.3,5.5,4.0,2.4,1.6,0.8,0.0,0.0,0.0,0.0,0.8,0.8,1.6,1.6,2.4,3.2,4.9,5.7,7.3,9.2,11.3,14.6]],"kbach1":[0.38,0.753,[14.9,13.0,11.2,9.4,7.9,6.6,5.2,4.4,3.5,2.6,1.7,0.9,0.0,0.0,0.0,0.0,0.0,0.9,1.3,2.3,3.5,5.9,8.6,11.3,14.9]],"kbach2":[0.2,0.847,[14.8,10.9,7.8,5.5,3.2,1.7,0.8,0.8,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.8,0.8,2.3,3.2,5.5,9.4,14.8]],"kbach3":[0.204,0.828,[14.3,10.1,7.6,5.6,4.2,3.4,1.9,0.9,0.8,0.0,0.0,0.8,0.8,1.7,1.7,1.7,1.7,1.7,1.5,0.8,1.7,2.5,5.0,9.1,14.3]],"kbach4":[0.386,0.8,[14.8,11.6,9.3,7.0,4.9,4.0,2.5,1.6,0.8,0.8,0.0,0.8,0.8,1.5,1.6,2.1,2.5,2.5,3.3,4.0,4.9,6.2,8.5,10.8,14.8]]}; // gemessene Oberkanten
   const GRUND = {watt:'sand', sand:'sand', pfad:'grass', wurzel:'grass'};
   // Ein gemalter Fels, spaltenweise so verschoben, dass seine Oberkante genau auf der Lauflinie liegt
-  function felsbild(c,n,v,x,w,lauf,unten,streck=1.3) {
-    const {im,s:[,sx,sy,sw,sh,,bh],p}=prop(n,v), [pa,pb,P]=PROFIL[n+v], W=w/(pb-pa), k=W/p.w, H=bh*k*clamp(unten/(bh*k),.82,streck), st=1/RS, m=c.getTransform(), X0=(Math.round((x-pa*W)*m.a+m.e)-m.e)/m.a;      // auf ganze Bildpunkte, sonst bleiben Haarlinien
+  function felsbild(ziel,n,v,x,w,lauf,unten,streck=1.3) {
+    const {im,s:[,sx,sy,sw,sh,,bh],p}=prop(n,v), [pa,pb,P]=PROFIL[n+v], W=w/(pb-pa), k=W/p.w, H=bh*k*clamp(unten/(bh*k),.82,streck), st=1/RS, T=ziel.getTransform(), X0=(Math.round((x-pa*W)*T.a+T.e)-T.e)/T.a;      // auf ganze Bildpunkte, sonst bleiben Haarlinien
+    const S=[]; let y0=1e9, y1=-1e9;
     for(let d=0; d<W; d+=st) {
-      const u=d/W, z=clamp((u-pa)/(pb-pa),0,1)*(P.length-1), i=Math.min(P.length-2,Math.floor(z)), o=(P[i]+(P[i+1]-P[i])*(z-i))/bh*H;
-      c.drawImage(im,sx+u*sw,sy,Math.min(st/W*sw,sw-u*sw),sh,X0+d,lauf(clamp(X0+d,x,x+w))-o,st,H);
+      const u=d/W, z=clamp((u-pa)/(pb-pa),0,1)*(P.length-1), i=Math.min(P.length-2,Math.floor(z)), o=(P[i]+(P[i+1]-P[i])*(z-i))/bh*H, y=lauf(clamp(X0+d,x,x+w))-o;
+      S.push(d,y); y0=Math.min(y0,y); y1=Math.max(y1,y+H);
     }
+    // erst der Fels auf einem eigenen, knappen Blatt, dann rundum dieselbe Linie wie bei den Figuren
+    const nackt=NACKT.has(n), R=Math.ceil(KONTUR*T.a)+2, L=Math.max(0,Math.floor(X0*T.a+T.e)-R), O=Math.max(0,Math.floor(y0*T.d+T.f)-R), B=Math.min(ziel.canvas.width-L,Math.ceil(W*T.a)+2*R+1), Z=Math.min(ziel.canvas.height-O,Math.ceil((y1-y0)*T.d)+2*R+1); if(nackt&&(B<1||Z<1)) return H;
+    const cv=nackt?mk(B,Z):0, c=nackt?cv.getContext('2d'):ziel; if(nackt) c.setTransform(T.a,0,0,T.d,T.e-L,T.f-O);
+    for(let i=0;i<S.length;i+=2) { const d=S[i], u=d/W; c.drawImage(im,sx+u*sw,sy,Math.min(st/W*sw,sw-u*sw),sh,X0+d,S[i+1],st,H); }
+    if(nackt) { ziel.save(); ziel.setTransform(1,0,0,1,0,0); ziel.drawImage(umranden(cv,KONTUR*T.a),L,O); ziel.restore(); }
     return H;
   }
   const FELSIG=['flach','insel','kugel','kuppel','fels','platte','flussstein'];
@@ -662,7 +668,7 @@ const Korsika = (() => {
     // Reicht ein Bild nicht bis zum Grund, steht davor ein breiterer Block und verdeckt den Fuß.
     if(zwei) { const y=mx+H*.7, a=x-w*.1, b=w*1.2; stapel(c,n,v+1,a,b,X=>y+w*.5*((X-a)/b-.5)**2,y,h-H*.7); }
   }
-  const PROPZAHL={kkup:4,krund:3,kfet:3,kflach:4,kgran:4,kbach:6};
+  const PROPZAHL={kkup:4,krund:3,kfet:3,kflach:3,kgran:3,kbach:5};
   // Die Blöcke von Santa Giulia sind heller und sandiger als der orangefarbene Granit der ersten Bucht.
   function bleichen(c) {
     const cv=c.canvas, form=mk(cv.width,cv.height);
@@ -720,7 +726,7 @@ const Korsika = (() => {
       c.fillStyle=pattern(c,tex); c.fill(p); c.save(); c.clip(p);
 // Schatten folgt der Oberfläche in weichen Stufen, damit benachbarte Stücke nahtlos ineinander übergehen
       c.fillStyle='rgba(44,28,74,.085)'; for(let d=70;d<520;d+=50) { const b=new Path2D(); for(let i=0;i<pts.length;i+=2) b.lineTo(pts[i],pts[i+1]+d+9*Math.sin(pts[i]/83+d)); const g=9*Math.sin(x/83+d), h=9*Math.sin((x+w)/83+d); b.lineTo(x+w+2,ye+d+h); b.lineTo(x+w+2,bot+40); b.lineTo(x-2,bot+40); b.lineTo(x-2,pts[1]+d+g); c.fill(b); }
-      c.strokeStyle='rgba(255,236,212,.55)'; c.lineWidth=30; c.stroke(rand); c.strokeStyle='#fff0d4'; c.lineWidth=11; c.stroke(rand);
+      if(a!=='becken') { c.strokeStyle='rgba(255,236,212,.55)'; c.lineWidth=30; c.stroke(rand); c.strokeStyle='#fff0d4'; c.lineWidth=11; c.stroke(rand); }
       c.restore();
       c.strokeStyle=INK; c.lineWidth=5; c.lineCap='round'; c.stroke(rand);
       c.fillStyle=lg(c,0,bot-180,0,bot-2,'#33305a00','#33305a');
@@ -863,11 +869,11 @@ const Korsika = (() => {
         const x=Math.min(X,b), y=lauf(x), dicke=ease(sat((x-a)/66))*ease(sat((b-x)/36));
         punkte.push({x,y,dicke});
       }
-      for(const [oben,unten,col] of [[-9,74,'#0f5f8a80'],[-7,54,'#1f93b8d8'],[-5,34,'#46c6d8'],[-4,12,'#c9f7ec']]) {
+      for(const [oben,unten,col] of [[-5,66,'#4b8f8d55'],[-6,46,'#6fbdb466'],[-6,27,'#a9e4d6a0'],[-5,10,'#f4fffbd8']]) {
         const p=new Path2D();
-        for(const {x,y,dicke} of punkte) p.lineTo(x,y+oben*dicke);
+        for(const {x,y,dicke} of punkte) p.lineTo(x,y+(oben+2*Math.sin(x/37))*dicke);
         for(let i=punkte.length-1;i>=0;i--) {
-          const {x,y,dicke}=punkte[i]; p.lineTo(x,y+unten*dicke);
+          const {x,y,dicke}=punkte[i]; p.lineTo(x,y+unten*dicke*(.72+.2*Math.sin(x/61+unten)+.16*Math.sin(x/23)));
         }
         bahnen.push({col,p});
       }
@@ -877,9 +883,7 @@ const Korsika = (() => {
     c.save(); c.lineJoin=c.lineCap='round';
     const {r,f,bahnen}=q.film;
     for(const {col,p} of bahnen){c.fillStyle=col;c.fill(p);}
-    c.strokeStyle='#fff'; c.lineWidth=5; c.setLineDash([46,38,14,30,70,24]); c.lineDashOffset=-t*430; c.stroke(r);
-    c.strokeStyle='rgba(255,255,255,.8)'; c.lineWidth=4; c.setLineDash([18,74,40,51]); c.lineDashOffset=-t*330; c.stroke(f);
-    c.translate(0,20); c.strokeStyle='rgba(214,255,250,.6)'; c.lineWidth=5; c.setLineDash([60,58,22,90]); c.lineDashOffset=-t*250; c.stroke(f); c.translate(0,-20);
+    for(const [d,w,m,v,f] of [[0,3.6,[120,18,60,30,34,22],470,'#fff'],[7,2.4,[60,40,28,66],430,'#ffffffd8'],[15,2.4,[36,70,80,50],390,'#ffffffb0'],[25,2,[50,96,22,70],340,'#f0fffaa0'],[37,2,[30,120,64,90],290,'#e2fff680'],[50,1.8,[22,140],250,'#d6fff260']]) { c.translate(0,d); c.strokeStyle=f; c.lineWidth=w; c.setLineDash(m); c.lineDashOffset=-t*v; c.stroke(r); c.translate(0,-d); }
     c.setLineDash([]);
     for(let j=0;j<2;j++) {
       const ort=j?b-18:a+17;
@@ -892,44 +896,59 @@ const Korsika = (() => {
     c.restore();
   }
 
-  // ---------- Steintreppe: Der Bach springt zwischen den Granitblöcken hinab ----------
+  // ---------- Bach: klares Wasser über Kies, dahinter das steinige Ufer ----------
   function kontur(q) {
     if(!q.kontur) {
-      q.kontur=[]; for(let x=q.x;x<=q.x+q.w;x+=10) q.kontur.push([x,linie(q,x)+150*ease(sat((x-q.x-q.w+75)/75))]);
-      q.band=(o,u)=>{ const p=new Path2D(); for(const [x,y] of q.kontur) p.lineTo(x,y+o); for(let i=q.kontur.length-1;i>=0;i--) p.lineTo(q.kontur[i][0],q.kontur[i][1]+u); return p; };
-      q.hinten=[['#7cc3bd',4,60],['#4fa2a9',56,130],['#2f7f92',126,230],['#1f6079',226,900]].map(([f,o,u])=>[f,q.band(o,u)]);
-      q.vorne=[['#a9e6dc62',0,40],['#58b7ba86',38,96],['#2f8496b8',94,170],['#1d5a76ee',168,900]].map(([f,o,u])=>[f,q.band(o,u)]);
+      q.kontur=[]; for(let x=q.x-40;x<=q.x+q.w+40;x+=10) q.kontur.push([x,linie(q,clamp(x,q.x,q.x+q.w))]);
+      const n=q.kontur.length, a=q.stufen[0][2], b=q.stufen.at(-1)[2]; q.neig=(b-a)/q.w; q.grund=x=>a+q.neig*(x-q.x);
+      q.band=(o,u)=>{ const p=new Path2D(); for(const [x,y] of q.kontur) p.lineTo(x,y+o); for(let i=n-1;i>=0;i--) p.lineTo(q.kontur[i][0],q.kontur[i][1]+u); return p; };
+      q.vorne=[['#d8f4e8',.30,0,30],['#86c9bb',.38,26,86],['#3f948f',.5,82,150],['#1f6068',.62,146,240],['#173f4c',.86,236,900]].map(([f,al,o,u])=>[f,al,q.band(o,u)]);
       q.flaeche=new Path2D(); for(const [x,y] of q.kontur) q.flaeche.lineTo(x,y);
     }
     return q;
   }
+  // Farbe, die an beiden Enden unter den Felsen verschwindet
+  const auslauf=(c,q,f,a)=>{ const [r,g,b]=hex(f), z=u=>`rgba(${r},${g},${b},${u})`, G=c.createLinearGradient(q.x-40,0,q.x+q.w+40,0), k=90/(q.w+80); G.addColorStop(0,z(0)); G.addColorStop(k,z(a)); G.addColorStop(1-k,z(a)); G.addColorStop(1,z(0)); return G; };
   function bachbett(c,q) {
-    for(const [f,p] of kontur(q).hinten) { c.fillStyle=f; c.fill(p); }
-    // Halb versunkene Steine am anderen Ufer, zu niedrig und zu blass, um als Tritt zu gelten.
-    for(const [a,b,y] of q.stufen) if(b>G.cam.x-300 && a<G.cam.x+VW+300) for(let i=0;i<2;i++) {
-      const x=lerp(a,b,.2+.6*hash(a+i)), g=.17+.10*hash(a+i+4);
-      put(c,'kbach',x,y+27+i*5,Math.floor(hash(a+i+9)*6),g,i?1:-1);
+    kontur(q); const l=G.cam.x-60, r=G.cam.x+VW+60, {p}=prop('kufer',0), w=p.w-1;
+    c.save(); c.beginPath(); c.rect(q.x-150,-1e5,q.w+300,2e5); c.clip();
+    // Das andere Ufer folgt dem Gefälle
+    for(let i=Math.floor((l-q.x)/w);q.x+i*w<r;i++) { const x=q.x+(i+.5)*w; if(x+w/2<q.x-150||x-w/2>q.x+q.w+150) continue; c.save(); c.transform(1,q.neig,0,1,x,q.grund(x)-6); if(i%2) c.scale(-1,1); c.fillStyle='#4d6b5c'; c.fillRect(-w/2,100,w+1,900); put(c,'kufer',0,0); c.restore(); }
+    // Grund: Kies und Geröll in drei Reihen, nach unten dunkler
+    for(const [d,n,v] of [[150,'kiesf',170],[205,'kiesel',205],[262,'kiesel',215]]) for(let i=Math.floor((l-160-q.x)/v);q.x+i*v<r+160;i++) { const x=q.x+(i+.5+.3*hash(i+d))*v; if(x<q.x-120||x>q.x+q.w+120) continue; put(c,n,x,q.grund(x)+d+16*hash(i*3+d),Math.floor(hash(i+d*2)*3),1,hash(i+d)<.5?-1:1); }
+    c.restore();
+  }
+  // Hinter der Badegumpe: dasselbe steinige Ufer, an beiden Enden weich
+  function poolufer(c,q) {
+    if(!q.ufer) {
+      const {p}=prop('kufer',0), W=q.w+260, z=1.4, cv=q.ufer=mk(W*z,p.h*z), g=cv.getContext('2d'); g.scale(z,z);
+      for(let i=0;i*(p.w-1)<W;i++) { g.save(); g.translate((i+.5)*(p.w-1),p.oy); if(i%2) g.scale(-1,1); put(g,'kufer',0,0); g.restore(); }
+      g.globalCompositeOperation='destination-in'; g.fillStyle=lg(g,0,0,W,0,'#0000','#000','#000','#000','#000','#000','#0000'); g.fillRect(0,0,W,p.h);
     }
+    c.drawImage(q.ufer,q.x-130,q.y-prop('kufer',0).p.oy+4,q.w+260,q.ufer.height/1.4);
   }
   function stromtreppe(c,q,t) {
     kontur(q);
     c.save(); c.lineJoin=c.lineCap='round';
-    for(const [f,p] of q.vorne) { c.fillStyle=f; c.fill(p); }
-    c.strokeStyle='#e9fffb'; c.lineWidth=4.5; c.stroke(q.flaeche);
-    for(const [d,w,m,v,f] of [[11,4,[40,34,18,46],300,'#ffffffd0'],[25,3,[22,60,50,38],240,'#ffffff90'],[44,3,[16,80],190,'#d6fffa70']]) {
-      c.translate(0,d); c.strokeStyle=f; c.lineWidth=w; c.setLineDash(m); c.lineDashOffset=-t*v; c.stroke(q.flaeche); c.translate(0,-d);
+    for(const [f,a,p] of q.vorne) { c.fillStyle=auslauf(c,q,f,a); c.fill(p); }
+    // Die Strömung: feine Linien, die über die Schwellen schießen
+    for(const [d,w,m,v,f,a] of [[1,3.4,[90,26,40,60,22,34],250,'#ffffff',.9],[9,2.2,[46,70,24,52],220,'#f2fffb',.7],[20,2,[30,96,60,80],185,'#e6fff8',.5],[36,2,[18,120,44,90],150,'#d6fff6',.38],[58,1.8,[26,150],120,'#c8f7ee',.3]]) {
+      c.translate(0,d); c.strokeStyle=auslauf(c,q,f,a); c.lineWidth=w; c.setLineDash(m); c.lineDashOffset=-t*v; c.stroke(q.flaeche); c.translate(0,-d);
     }
     c.setLineDash([]);
-    // Am Fuß jeder Stufe schäumt es.
+    // Lichtflecken auf dem Grund
+    for(let i=Math.floor((G.cam.x-q.x)/74);i*74<G.cam.x+VW-q.x;i++) { const x=q.x+i*74+40*hash(i); if(x<q.x+60||x>q.x+q.w-60) continue; c.fillStyle=`rgba(236,255,226,${.10+.09*Math.sin(t*1.7+i*2)})`; dot(c,x,linie(q,x)+74+60*hash(i+4),24+9*Math.sin(t*1.3+i),4); }
+    // Weißwasser unter jeder Schwelle und kleine Wirbel an den Steinen
     for(let i=0;i<q.stufen.length;i++) {
-      const [a,,y]=q.stufen[i], vor=i?q.stufen[i-1][2]:y;
-      if(!i || a<G.cam.x-200 || a>G.cam.x+VW+200) continue;
-      const kraft=sat((y-vor)/50);
-      for(let j=0;j<9;j++) {
-        const u=(t*1.5+j/9)%1, x=a-22+u*74+hash(a+j)*16;
-        c.globalAlpha=(1-u)*kraft; c.fillStyle=j%2?'#fff':'#c8f7f1';
-        dot(c,x,y+3-Math.sin(u*Math.PI)*(6+hash(j)*12),5+7*u,4+3*u);
+      const [a,b,y]=q.stufen[i], vor=i?q.stufen[i-1][2]:y; if(b<G.cam.x-200 || a>G.cam.x+VW+200) continue;
+      const kraft=sat((y-vor)/45);
+      if(kraft>.1) for(let j=0;j<16;j++) {
+        const u=(t*(.9+.4*hash(j))+j/16)%1, x=a-26+u*92+hash(a+j)*14, h=Math.sin(u*Math.PI);
+        c.globalAlpha=(1-u*u)*kraft*.95; c.fillStyle=j%3?'#ffffff':'#cdf3ea';
+        dot(c,x,linie(q,x)+4-h*(5+hash(j)*13),4+6*u*hash(j+2)+2,3+3*u);
       }
+      c.globalAlpha=.75; c.strokeStyle='#fff'; c.lineWidth=2.2;
+      for(const s of [a-4,b+4]) if(s>q.x+30&&s<q.x+q.w-30) { const Y=linie(q,s)+3; c.beginPath(); c.ellipse(s,Y,15+3*Math.sin(t*4+s),3.6,0,.2,Math.PI*1.5); c.stroke(); }
       c.globalAlpha=1;
     }
     c.restore();
@@ -959,6 +978,7 @@ const Korsika = (() => {
   function boden(c,L,x0,x1,t) {
     const k=L.kor,h=k.loch, da=(q,r=0)=>q.x+q.w>x0-r && q.x<x1+r;
     // Meer und Becken hinter den Felsen, damit zwischen ihnen keine Kanten zu sehen sind
+    for(const q of k.wasser) if(q.pool && q.fall && da(q,200)) poolufer(c,q);
     for(const q of k.wasser) if(q.meer && da(q)) {
       if(q.stufen) { bachbett(c,q); continue; }
       c.fillStyle=lg(c,0,q.y,0,q.y+240,...(q.bach?['#6fb7b4','#2f7f92','#1b5470']:['#9df0e0','#4bd6cf','#2bb7c4'])); c.fillRect(q.x,q.y+5,q.w,700);
@@ -1013,32 +1033,20 @@ const Korsika = (() => {
       if(fall) { // Wasserfall ins tiefe Becken
         const o=y-fall+55, H=y+10-o;
         // Über die Kuppe kippt ein freier Strahl. Beide Kanten schwingen, die Gischt läuft in der Gumpe aus.
-        const rand=v=>x+5+5.7*Math.sqrt(v)+4*Math.sin(v/27-t*6)+2*Math.cos(v/9-t*12);
-        const innen=v=>x-26+3.1*Math.sqrt(v)+4*Math.sin(v/22-t*7);
-        const p=new Path2D(); p.moveTo(x-162,o+71);
-        p.bezierCurveTo(x-102,o+69,x-96,o-9,x+5,o-6);
-        for(let v=0;v<=H;v+=5) p.lineTo(rand(v),o+v);
-        for(let v=H;v>20;v-=5) p.lineTo(innen(v),o+v);
-        p.bezierCurveTo(x-22,o-4,x-101,o+105,x-162,o+71);p.closePath();
-        c.save(); c.clip(p);
-        c.fillStyle=lg(c,0,o-4,0,y+8,'#49cdc9','#73deda','#a0e9ed','#e9fffb');c.fill(p);
-        c.lineCap=c.lineJoin='round';
-        for(let i=0;i<18;i++) {
-          const u=hash(i+8), v=(t*(420+hash(i)*210)+i*131)%(H+108)-108;
-          const path=new Path2D();
-          for(let j=0;j<=96;j+=4){
-            const h=v+j;
-            if(h<0) path.lineTo(x+h*1.5-13,o+Math.min(74,.009*h*h)+u*8);
-            else path.lineTo(lerp(innen(h),rand(h),u),o+h);
-          }
-          c.strokeStyle=i%4?'#ffffffba':'#0d95b67a'; c.lineWidth=2+u*4;c.stroke(path);
+        const S=L.S, vorn=X=>S[Math.round(X/ST)], faden=(u,v)=>v<0?[x+v, Math.min(o+60,(vorn(x+v)||o))+u*20-2]:[x+lerp(-6,8,u)+lerp(3,6.4,u)*Math.sqrt(v)+2.5*Math.sin(v/31-t*6+u*7),o+v+(1-u)*10];
+        c.save(); c.lineCap=c.lineJoin='round';
+        const huelle=new Path2D(); for(let v=-90;v<=H;v+=10) huelle.lineTo(...faden(1,v)); for(let v=H;v>=-90;v-=10) huelle.lineTo(...faden(0,v)); huelle.closePath();
+        c.fillStyle=lg(c,0,o,0,y,'#a9e4d6b0','#c9f2ea9c','#eafffac8'); c.fill(huelle);
+        for(let i=0;i<22;i++) {
+          const u=(i+.5*hash(i))/22, p=new Path2D(); for(let v=-90;v<=H;v+=12) p.lineTo(...faden(u,v));
+          c.strokeStyle=i%5===2?'#5fb3ab70':i%2?'#ffffffd0':'#e6fffa90'; c.lineWidth=1.4+3.2*hash(i+3); c.setLineDash([40+90*hash(i),14+50*hash(i+5)]); c.lineDashOffset=-t*(420+hash(i+9)*160)-i*37; c.stroke(p);
         }
-        c.restore();
-        c.fillStyle='#5bdbd9a1'; dot(c,x+81,y+5,126,14);
+        c.setLineDash([]); c.restore();
+        c.fillStyle='#e9fffa80'; dot(c,x+81,y+5,126,12);
         for(let i=0;i<18;i++) {
           const u=(t*1.4+i/18)%1, X=x+65+(hash(i+4)-.45)*180;
-          c.fillStyle=i%2?'#ecfffe':'#adf4f2';
-          dot(c,X,y-3-Math.sin(u*Math.PI)*9,11+6*u,5+8*u);
+          c.globalAlpha=1-u*u; c.fillStyle=i%2?'#ffffff':'#d6f6ee';
+          dot(c,X,y-2-Math.sin(u*Math.PI)*9,5+9*u*hash(i),3+4*u); c.globalAlpha=1;
         }
         for(let i=0;i<22;i++) {
           const u=(t*1.25+i/22)%1; c.globalAlpha=1-u; c.fillStyle='#fff';
@@ -1095,7 +1103,8 @@ const Korsika = (() => {
   function becken(c,L,q,t) { // Gumpe: das Wasser liegt genau in der Felswanne
     const S=L.S, y=q.y, tief=i=>{const h=S[i]; return h===h && h!==undefined && h>y;}; let i0=Math.round(q.x/10)+4, i1=i0; while(tief(i0-1) && i0>q.x/10-45) i0--; while(tief(i1+1) && i1<(q.x+q.w)/10+45) i1++;
     const a=i0*10-8, e=i1*10+8, l=welle(y,t), p=new Path2D(); for(let i=a;i<=e+7;i+=8) p.lineTo(Math.min(i,e),l(Math.min(i,e))); const f=new Path2D(p); for(let i=i1;i>=i0;i--) f.lineTo(i*10,S[i]+3); f.closePath();
-    c.fillStyle=lg(c,0,y,0,y+80,'rgba(150,240,220,.55)','rgba(48,190,190,.72)','rgba(20,128,150,.88)'); c.fill(f); c.strokeStyle='rgba(255,255,255,.95)'; c.lineWidth=4.5; c.stroke(p);
+    if(q.fall) { c.save(); c.clip(f); for(let i=0;a+i*190<e+100;i++) { const X=a+60+i*190, h=S[Math.round(X/10)]; if(h>y) put(c,'kiesf',X,h+8,i%3,1,i%2?-1:1); } c.restore(); }
+    c.fillStyle=q.fall?lg(c,0,y,0,y+90,'rgba(190,238,220,.35)','rgba(92,176,166,.42)','rgba(40,112,116,.6)'):lg(c,0,y,0,y+80,'rgba(150,240,220,.55)','rgba(48,190,190,.72)','rgba(20,128,150,.88)'); c.fill(f); c.strokeStyle='rgba(255,255,255,.95)'; c.lineWidth=4.5; c.stroke(p);
     c.save(); c.clip(f); glitzern(c,a,e,y,26,t); c.restore();
     if(!q.fall) for(let i=0;i<9;i++) { c.fillStyle='#fff'; const u=(t*.9+i/9)%1; c.globalAlpha=1-u; dot(c,a+20+u*150,y+3+Math.sin(t*7+i*2)*3,20-u*12,9-u*5); } c.globalAlpha=1;
   }

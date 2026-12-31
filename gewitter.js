@@ -1,11 +1,11 @@
 // ============ Gewitterburg: der Erinnerungssturm. Grummel flieht durch sechs Urlaubserinnerungen und staunt ============
 // Diese Bildbögen anderer Orte lädt die Burg zusätzlich.
-const STURMBILDER = ['ost', 'dus_2', 'atl_5', 'kor_st', 'lan_3', 'tha_3'];
-const ANDENKEN = [['leucht', 0, .24], ['haus', 9, .42], ['sch', 0, .85], ['kflach', 1, .6], ['casa', 0, .62], ['kopalme', 0, .5]];
+const STURMBILDER = ['ost', 'dus_2', 'atl_5', 'dus_haus', 'kor_fels', 'lan_3', 'tha_3'];
+const ANDENKEN = [['oturm', 0, .42], ['haus', 1, .42], ['sch', 0, .85], ['kflach', 1, .6], ['casa', 0, .62], ['kopalme', 0, .5]];
 Object.assign(Bau.prototype, {
   erinnerung(farbe, ruf, breite = 1000) { (this.sturm ||= []).push({ x: this.x, farbe, ruf, breite, y: this.y }); return this; },
   findling(dx, h, v, s = 1) { // flacher Bachstein auf einer kleinen Wolke
-    const X = this.x + dx, fy = this.y - h + 142 * s; this.deco.push({ n: 'kflach', x: X, v, s, f: 1, fy }, { n: platName('wolke', 200), x: X, v: 0, s: 1.25 * s, f: 1, fy: fy - 22 * s });
+    const X = this.x + dx, fy = this.y - h + 131 * s; this.deco.push({ n: 'kflach', x: X, v, s, f: 1, fy }, { n: platName('wolke', 200), x: X, v: 0, s: 1.25 * s, f: 1, fy: fy - 22 * s });
     this.plats.push({ x: X - 128 * s, w: 256 * s, y: this.y - h, kind: 'unsichtbar' }); return this;
   },
   // Hinter der letzten Arena schweben die Urlaubsorte blass im Dunst. Jeder Treffer holt einen davon zurück.
@@ -14,7 +14,7 @@ Object.assign(Bau.prototype, {
     const s = stufe(), weit = [0, 0, 20, 45][s];
     this.flat(260);
     // Ostfriesland: durch die Mühle hinauf
-    this.erinnerung('150,220,255', 'Schafe?!').d('leucht', 610, 0, { s: .42 }).mill(300, .95).plat(150, 150, 210, 'holz').plat(395, 285, 210, 'holz').row(175, 212, 4, 50).row(420, 347, 4, 50).ent('sheep', 40).ent('wisp', 520).flat(760);
+    this.erinnerung('150,220,255', 'Schafe?!').d('oturm', 610, 0).mill(300, .95).plat(150, 150, 210, 'holz').plat(395, 285, 210, 'holz').row(175, 212, 4, 50).row(420, 347, 4, 50).ent('sheep', 40).ent('wisp', 520).flat(760);
     this.gap(200 + weit, 'void').arc(-200, 150, 220, 60, 5);
     // Düsseldorf: von Balkon zu Balkon, darunter ist nichts
     this.erinnerung('255,196,120', 'Oh! Ein Turm!').d('laterne', 60).flat(150).gap(790 + weit * 2, 'void')

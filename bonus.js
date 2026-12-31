@@ -38,10 +38,10 @@ const BONUS = {
       const watt = w => { b.mat = 'mud'; return b.flat(w); }, see = w => b.sea(w, 16);
       const insel = (name, w, h, fn) => { nr++; b.mat = 'sand'; b.slope(320, h * .55); b.mat = 'grass'; b.slope(260, h * .45); b.ent('insel', 90, undefined, { name, nr }); fn(w); b.flat(w); b.slope(260, -h * .45); b.mat = 'sand'; b.slope(340, -h * .55); };
       b.mat = 'grass'; b.zone({ mode: 'kite', bg: 'ost2', hot: 1 });
-      b.d('leucht', 330, 0, { s: .55 }).d('fence', 560).d('sf', 120, 0).d('sf', 620, 1).flat(700).slope(400, -130);
+      b.d('oturm', 330, 0).d('fence', 560).d('sf', 120, 0).d('sf', 620, 1).flat(700).slope(400, -130);
       b.y = 730; ringe(500, 330, 420, 510); b.wave(300, 1500, 380, 80, 1, 12).d('kutter', 700, 1).d('seal', 1300).d('seal', 1370); watt(1900);
       b.ent('ballon', 900, 520); see(1100);
-      insel('Borkum', 1300, 90, w => { b.d('leucht', 420, 0, { s: .57 }).d('sf', 700, 0).d('ghaus', 950, 1); ringe(300, 300, 180, 300); b.arc(600, 420, 500, 160, 7); });
+      insel('Borkum', 1300, 90, w => { b.d('oturm', 420, 0).d('sf', 700, 0).d('ghaus', 950, 1); ringe(300, 300, 180, 300); b.arc(600, 420, 500, 160, 7); });
       ringe(200, 420, 240, 120, 240, 420); b.d('kutter', 700, 0, { dy: 26 }); see(1500); b.ent('thermik', 600).arc(560, 260, 40, 0, 1).row(560, 380, 1).row(560, 500, 1).row(560, 620, 1).d('seal', 200); watt(900);
       insel('Juist', 1700, 80, w => { ringe(-100, 640, 700, 640, 480); b.wave(100, 1500, 200, 90, 1.5, 12).d('ghaus', 300, 0).d('fence', 560).d('ghaus', 900, 2).d('sf', 1250, 1); });
       ringe(260, 200, 360, 520, 680); b.d('kutter', 1000, 2, { dy: 26 }); see(1700);
@@ -49,14 +49,14 @@ const BONUS = {
       b.wave(100, 1700, 330, 130, 2, 16); ringe(520, 220, 420, 220); watt(1000); see(900);
       insel('Baltrum', 900, 70, w => { ringe(250, 210, 210); b.d('sf', 300, 0).d('sf', 420, 1).d('ghaus', 640, 2).ent('ballon', 700, 330); });
       b.ent('thermik', 500).row(460, 400, 1).row(460, 520, 1).row(460, 640, 1); ringe(900, 720, 720, 560, 400, 240); b.d('seal', 700).d('seal', 1500); watt(1300); see(1500);
-      b.zone({ mode: 'kite', bg: 'ost2', hot: 1 }); insel('Langeoog', 1700, 130, w => { ringe(100, 220, 360, 500, 360); b.d('leucht', 850, 0, { s: .45 }).d('ghaus', 400, 0).d('fence', 1200).d('sf', 1400, 0).arc(900, 260, 600, 120, 8); });
+      b.zone({ mode: 'kite', bg: 'ost2', hot: 1 }); insel('Langeoog', 1700, 130, w => { ringe(100, 220, 360, 500, 360); b.d('oturm', 850, 0).d('ghaus', 400, 0).d('fence', 1200).d('sf', 1400, 0).arc(900, 260, 600, 120, 8); });
       b.wave(0, 1800, 380, 170, 1.5, 18); ringe(700, 500, 290, 500); b.d('kutter', 800, 1, { dy: 26 }); see(2000);
       insel('Spiekeroog', 1200, 100, w => { ringe(0, 300, 200, 300); b.d('baum', 300, 1).d('baum', 480, 0).d('ghaus', 720, 1).d('baum', 960, 2); });
       ringe(200, 300, 300, 300, 300, 300); b.d('seal', 500).d('seal', 900).d('seal', 960).row(330, 300, 3, 60).row(760, 300, 3, 60).row(1190, 300, 3, 60); watt(1400); see(900);
       insel('Wangerooge', 700, 90, w => { ringe(-200, 420, 300); b.d('sf', 260, 1).arc(200, 200, 420, 90, 6); });
       // auch ganz oben gibt es etwas zu holen
       for (let x = 1500; x < b.x - 1200; x += 2500) for (let i = 0; i < 4; i++) b.stars.push({ x: x + i * 62, hug: 690 + 18 * Math.sin(i * 1.05) });
-      b.mat = 'sand'; b.zone({ mode: 'foot', bg: 'ost2', hot: 1 }); b.ent('landeplatz', 420, undefined, { art: 'decke' }).goal(900).d('leucht', 1160, 0, { s: .60 }).d('ghaus', 1450, 0).flat(2100);
+      b.mat = 'sand'; b.zone({ mode: 'foot', bg: 'ost2', hot: 1 }); b.ent('landeplatz', 420, undefined, { art: 'decke' }).goal(900).d('oturm', 1160, 0).d('ghaus', 1450, 0).flat(2100);
     }
   },
   dus: {
@@ -79,7 +79,7 @@ const BONUS = {
       b.kick(220, 110).flug(5).flat(700);
       // Downhill durch die Altstadt
       b.mat = 'pflaster'; b.zone({ mode: 'skate', bg: 'dus1', hot: 1 });
-      const gasse = (w, v) => { for (let x = 100; x < w - 100; x += 178) b.d('haus', x, (v + Math.round(x / 178)) % 11, { gasse: 1 }); };
+      const gasse = (w, v) => { for (let x = 0, i = v; x < w - 200; i++) { const k = i % 8; b.d('haus', x + HAUSB[k] / 2, k, { gasse: 1 }); x += HAUSB[k] - 3; } };
       b.turbo(100).flat(300); gasse(2600, 0); b.sprungspur(900, 600).roll(2600, 780, 60, 3);
       b.kick(200, 100).tief(120).flug(5).roll(1500, 420).turbo(100); b.gelaender(120, 1500, .28).row(140, 90, 22, 62, -.28).roll(2000, 560); gasse(1900, 5); b.roll(1900, 800, 70, 2);
       b.kick(240, 130).tief(260).flug(5).gap(420, 'void').roll(1400, 420).flat(300).turbo(60).looping(520, 190).flat(1000);

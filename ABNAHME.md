@@ -46,6 +46,8 @@ Spaßprüfung von `studio9`: Ostfriesland 7,5, Düsseldorf 8, Atlantik 7,8, Lanz
 **studio18:** Keine Wolke mehr zwischen Landung und Ziel, die Warnung an den Lianen gilt je Griff neu.
 Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika 9, Ostfriesland, Atlantik, Lanzarote und Thailand je 8,5, Wolkenburg 9. Boni 8 bis 8,5. Mehr lässt sich ohne Kindertest nicht belegen.
 
+**studio19:** Grafikprüfung aller Level. Konturen der Requisiten angeglichen: 75 statt 66 % der gemessenen Bilder liegen zwischen 1,5 und 3,5 Einheiten, der Rest sind überwiegend dunkle Flächen und kleine Symbole. Felsen, Palmen und Häuser, die stark skaliert wurden, erhalten ihre Kontur erst in der Zielgröße. Neu gemalt: acht Düsseldorfer Häuser, ostfriesische Mühle, Leuchtturm, Schleuse, Gulfhof und drei Dorfhäuser nach Referenzfotos, korsische Küstenfelsen, Bach mit Kiesgrund und Ufer, Rutsche, Wasserfall und Gumpe. Acht Tricks und sechs Grinds für zehn Figuren, dazu `tests/tricks.py`.
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`
