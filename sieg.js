@@ -37,8 +37,13 @@
     await Promise.all(L.map((e, i) => { const [zx, zy, zw] = mitte(G.P[i].el.lastChild), dx = zx - x, dy = zy - y, s = zw / w, r = i + 1; return e.animate([t(0, 0, 1.06), { ...t(dx * .3 + 40 * r, dy * .22, .72, 8), offset: .33 }, { ...t(dx * .72 + 30 * r, dy * .68, .36, 5), offset: .68 }, t(dx, dy, s * 1.08)], { duration: 2700, easing: 'ease-in-out', fill: 'forwards' }).finished.catch(() => { }); })); clearInterval(spur); L.slice(1).forEach(e => e.remove()); if (weg()) return;
     h.hidden = true; h.getAnimations().forEach(a => a.cancel()); reihe(1); Sound.play('check'); for (const p of G.P) { const z = p.el.lastChild; z.animate([{ transform: 'scale(1)' }, { transform: 'scale(2.6)', filter: 'brightness(1.7)' }, { transform: 'scale(.8)' }, { transform: 'scale(1)' }], { duration: 650, easing: 'ease-out' }); knall(z, ['#ff4560', '#ff9aac', '#fff'], 16); } await warte(650);
   }
+  async function magnetFeier() { // alle Ringe der Reise: der Magnet gehört jetzt für immer dazu; kommt auch, wenn die Feier übersprungen wurde
+    G.ringNeu = false; const n = lauf, m = $('e-mag'), cv = m.firstChild, c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 640, 640); glow(c, 320, 320, 320, '#8ff0ff', 1); rays(c, 320, 320, 310, 10, 1); put(c, 'sp_magnet', 320, 320, 0, 5.4); m.hidden = false; Sound.play('jubel');
+    if (!ruhig()) cv.animate([{ transform: 'scale(0) rotate(-30deg)' }, { transform: 'scale(1.15) rotate(6deg)', offset: .7 }, { transform: 'none' }], { duration: 700, easing: 'ease-out' });
+    for (let i = 0; i < 7 && n === lauf && UI.cur === 'erg'; i++) { if (!ruhig()) knall(cv, ['#4fe3e0', '#ffe14a', '#fff'], 24); await warte(450); } m.hidden = true;
+  }
   function ende() { // alles steht, Knöpfe sind frei
-    lauf++; fertig = true; E.classList.add('tafelda', 'knoepfe'); for (const e of E.querySelectorAll('.pop')) { da(e); for (const a of e.getAnimations()) try { a.finish(); } catch (x) { } } $('e-sz').textContent = zahl(G.stars); $('e-uz').textContent = zeit(G.time); herzWeg(); if (G.neuHerz) reihe(1); if (document.body.classList.contains('tastatur')) UI.start();
+    lauf++; fertig = true; E.classList.add('tafelda', 'knoepfe'); for (const e of E.querySelectorAll('.pop')) { da(e); for (const a of e.getAnimations()) try { a.finish(); } catch (x) { } } $('e-sz').textContent = zahl(G.stars); $('e-uz').textContent = zeit(G.time); herzWeg(); if (G.neuHerz) reihe(1); if (document.body.classList.contains('tastatur')) UI.start(); if (G.ringNeu) magnetFeier();
   }
   async function feier() {
     const n = ++lauf, weg = () => n !== lauf || UI.cur !== 'erg', farben = [...GEM[G.L.D.gem], '#ffe14a', '#fff'], g = $('e-g'); fertig = false; seit = performance.now(); $('e-sz').textContent = '0'; $('e-uz').textContent = '0:00';
@@ -49,10 +54,6 @@
     da($('e-u')); await warte(160); await zaehlen(n, Math.floor(G.time), 650, w => { $('e-uz').textContent = zeit(w); }); if (weg()) return; await warte(180); if (weg()) return;
     da($('e-m')); Sound.play('check'); await warte(200); if (weg()) return; knall($('e-m'), ['#ffe14a', '#fff', MEDAL[G.med][1]], 18); if (!$('e-r').hidden) { await warte(240); if (weg()) return; da($('e-r')); Sound.play('trick'); funkeln($('e-r'), 6); } if (G.platz === 1) { await warte(280); if (weg()) return; da($('e-p')); Sound.play('trick'); funkeln($('e-p'), 6); } await warte(380); if (weg()) return;
     if (G.neuHerz) { setTimeout(() => weg() || knall($('e-h'), ['#ff4560', '#ff9aac', '#fff'], 40), 230); await herzFlug(weg); if (weg()) return; }
-    if (G.ringNeu) { // alle Ringe der Reise: der Magnet gehört jetzt für immer dazu
-      const m = $('e-mag'), cv = m.firstChild, c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 640, 640); glow(c, 320, 320, 320, '#8ff0ff', 1); rays(c, 320, 320, 310, 10, 1); put(c, 'sp_magnet', 320, 320, 0, 5.4); m.hidden = false; Sound.play('jubel'); cv.animate([{ transform: 'scale(0) rotate(-30deg)' }, { transform: 'scale(1.15) rotate(6deg)', offset: .7 }, { transform: 'none' }], { duration: 700, easing: 'ease-out' });
-      for (let i = 0; i < 6; i++) { knall(cv, ['#4fe3e0', '#ffe14a', '#fff'], 24); await warte(450); if (weg()) return; } m.hidden = true;
-    }
     ende(); Sound.play('pop');
   }
   Object.assign(UI, {

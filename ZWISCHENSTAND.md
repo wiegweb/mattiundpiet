@@ -16,6 +16,7 @@ Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123
 - `python3 -B tests/wege.py` prüft die Monsterkarten im Koop, die gezeichneten Plattformen, die beiden Lichträtsel, Tiere, Fähren, Skatepark und sechs Spielweisen auf drei Bonusstrecken. Geprüft werden auch die gemeinsame Ringserie und die Rückkehr aus dem Bonus.
 - `python3 -B tests/drachen.py` vergleicht den sicheren Überflug mit den Wegen zu den Ringen und zur Teetasse. Ab Schwer folgt ein Sinkflug unter der hohen Wolke.
 - `python3 -B tests/kletterwege.py` prüft die drei zusätzlichen Wege auf Korsika mit beiden Kindern auf allen vier Stufen.
+- `python3 -B tests/ringe.py` prüft die Windringe: zwölf je Level auf jeder Stufe, Schub, Windrausch, Sammeln über mehrere Läufe und den Magneten für alle 72.
 - `python3 -B tests/tricks.py` zeichnet jeden Trick und Grind in jedem Kostüm und fährt den Skatepark mit beiden Kindern.
 - `python3 -B tests/physik.py` prüft stehende und bewegte Plattformen, späte Sprünge und das Durchfallen bei fünf Schrittweiten.
 - `python3 -B tests/grummel.py` prüft beide Kämpfe, den Phasenwechsel, Spielwechsel, Koop und die vier Schwierigkeitsstufen.
@@ -79,6 +80,7 @@ Gemalte Comicbilder mit dunkelblauer Kontur (#191e3f), weicher Zellschattierung 
 
 ## Höhepunkte je Ort
 - Kleine Wolken: `WART` in `feinde.js` nennt die Sorten je Level, `wolkenSorten` in `levels.js` wechselt sie ab. Neue Sorte = fünf Bilder (0, 1, 2, 3, z) in `bande.webp` und `GRA`.
+- Windringe: `ringeOrdnen` (`levels.js`) nummeriert die zwölf Ringe eines Levels nach x, je drei bilden eine Gruppe. `rueckenwind` (`game.js`) gibt Schub und lädt die Kraft, der dritte Ring einer Gruppe löst den Windrausch aus (`p.rausch`, `p.stark`). `Save.d.ringe[id]` merkt sich je Level zwölf Bits, noch nie geholte Ringe tragen Sterne. Alle 72: `magnetSchenken`. Ringe nie nur für eine Stufe bauen, sonst verschieben sich die Nummern.
 - `atlantik.js`: Louis' Trecker mit Wohnwagen (`trecker`, Bilder in `p_atl_trecker.webp`; Bild 1 = springen, 2 = ducken, 3 = Ziel, 4 = Flug, 5 = Unterhose; Hindernisse `quer`, Flugbahn `rampenBahn`), Rettungsstation mit gelber Fahne, Pickup-Fahrt die Düne hinunter, Rettungseinsatz mit dem Jetski, Leuchtturm, Dünenrutsche.
 - `himmel.js`: Thailand endet nachts. Die große Laterne am Ufer trägt hinauf, dann geht es von Laterne zu Laterne über die Bucht (`bg/tha4_0.webp`, `fig/p_tha_nacht.webp`).
 - `gewitter.js`: Erinnerungssturm auf der Verfolgung in der Gewitterburg. `STURMBILDER` nennt die zusätzlich geladenen Bildbögen anderer Orte. Grummel greift ab dem zweiten Treffer in gemischter Folge an, ab Schwer kommt beim Magnet ein Blitz dazu.
