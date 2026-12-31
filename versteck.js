@@ -1,6 +1,7 @@
 // ============ Verstecke: in jedem Level liegt das Tor zum Bonuslevel woanders ============
 // Keller, Höhle und Vulkan sind Hohlräume unter der Oberfläche: L.H ist der wirkliche Boden (tief unten), L.S der sichtbare. Obendrüber führt der normale Weg über unsichtbare Plattformen.
 // Leuchtturm und Riesenwolke stehen vor dem Himmel; ihre Absätze (nur: v) tragen nur, wer drinnen ist (p.innen).
+const TURMFOLGE = [[2, 4, 1, 5, 3], [2, 4, 1, 5, 3], [3, 1, 5, 2, 4], [5, 2, 4, 1, 3]];
 Object.assign(Bau.prototype, {
   hohl(art, w, boden, top, o = {}) { const X = this.x, i0 = this.H.length, v = { art, x0: X, x1: X + w, yu: boden, top: x => top(clamp(x - X, 0, w)), decken: [], a: 1, ...o }; this._p(w, () => boden); for (let i = i0; i < this.H.length; i++) this.S[i] = top((i - i0 + 1) * ST); this.y = this.H[this.H.length - 1] = top(w); this.verst.push(v); return v; },
   rein(v, dx, y, w, kind, o) { this.plats.push({ x: v.x0 + dx, y, w, kind, nur: v, ...o }); return this; },
@@ -43,17 +44,19 @@ Object.assign(Bau.prototype, {
       [524, R + 321], [445, R + 290], [365, R + 316], [330, R + 375])
       .tor(v, 230, v.yu - 140, [X + 1230, y]);
   },
-  // Leuchtturm: durch die offene Tür springen, dann innen Absatz für Absatz hinauf ins Lampenzimmer
+  // Leuchtturm: durch die offene Tür springen, innen auf fünf Etagen die nummerierten Laternen der Reihe nach anspringen, dann ins Lampenzimmer.
+  // Die Zahlen stehen kreuz und quer: TURMFOLGE nennt je Schwierigkeit die Etage von Laterne 1, 2, 3, 4, 5.
   leuchtturm(dx) {
-    const c = this.x + dx, y = this.y, v = { art: 'turm', x0: c - 200, x1: c + 200, c, yu: y, yo: y - 960, a: 1, decken: [] }; this.verst.push(v);
-    for (const [x, h, o] of [[45, 134], [230, 264], [130, 394, { ax: 66, ay: 0, T: 4.6 }], [205, 524]]) this.rein(v, x - (o ? 5 : 0), y - h, 130, 'holz', o); this.rein(v, 152, y - 654, 164, 'unsichtbar'); v.oben = this.plats.at(-1);      // links bleibt eine Luke frei: dort geht es wieder hinunter
-    // Der Schalter fährt direkt mit dem Brett. Ein Sprung quer durch den
-    // Leuchtturm reicht nicht aus, zum Einschalten muss man wirklich landen.
-    v.lichter = this.plats.filter(q=>q.nur===v && q.kind==='holz' && (q.T || q.y===y-134))
-      .map(brett=>({brett}));
+    const c = this.x + dx, y = this.y, v = { art: 'turm', x0: c - 340, x1: c + 340, c, yu: y, yo: y - 1100, a: 1, decken: [] }; this.verst.push(v);
+    const etagen = [[60, 134, 230, 245], [-280, 264, 230, -235], [34, 394, 210, 192, { ax: 24, ay: 0, T: 5.2 }], [-244, 524, 210, -199], [10, 654, 214, 177]].map(([x, h, w, l, o]) => {
+      this.rein(v, 340 + x, y - h, w, 'holz', o); const brett = this.plats.at(-1);
+      this.rein(v, 340 + l - 33, y - h - 92, 66, 'unsichtbar', o); return { brett, kopf: this.plats.at(-1) };
+    });
+    this.rein(v, 118, y - 784, 356, 'unsichtbar'); v.oben = this.plats.at(-1);      // rechts bleibt über der obersten Laterne eine Luke frei: dort geht es wieder hinunter
+    v.etagen = etagen; v.lichter = TURMFOLGE[stufe()].map((e, i) => Object.assign(etagen[e - 1], { nr: i + 1 })); v.soll = 0;
     // Beim Vorbeilaufen bleibt der Stern über der Tür als Sprunghinweis stehen.
     this.wink([c, y - 170]);
-    return this.drinsterne(v, [110, y - 190], [285, y - 320], [122, y - 450], [270, y - 580]).tor(v, 200, y - 654, [c + 260, y]);
+    return this.drinsterne(v, [340, y - 200], [340, y - 330], [340, y - 460], [340, y - 590], [340, y - 720], [210, y - 850]).tor(v, 326, y - 784, [c + 400, y]);
   },
   // Riesenwolke: von unten durch die kleine Öffnung hineinspringen
   riesenwolke(dx, h) {
@@ -67,10 +70,10 @@ Object.assign(Bau.prototype, {
 // Ist die Figur im Versteck?
 const imVersteck = {
   unten: (v, p) => p.x > v.x0 - 6 && p.x < v.x1 + 6 && p.y > v.top(p.x) + 30,
-  turm: (v, p) => { const u = Math.abs(p.x - v.c), h = v.yu - p.y; return p.innen === v ? h > 60 || u < 150 : u < 60 && h > 40 && h < 170 && p.vy < 0; },
+  turm: (v, p) => { const u = Math.abs(p.x - v.c), h = v.yu - p.y; return p.innen === v ? h > 60 || u < 264 : u < 66 && h > 40 && h < 170 && p.vy < 0; },
   wolke: (v, p) => { const h = (v.yu - p.y + 50) / 697, u = Math.abs(p.x - v.c) / 380; return h > .08 && h < .98 && u < 1.02 - h * .72; }
 };
-const versteckBreit = (v, y) => lerp(166, 112, sat((v.yu - y) / 654));      // halbe Innenbreite des Leuchtturms
+const versteckBreit = (v, y) => lerp(322, 224, sat((v.yu - y) / 784));      // halbe Innenbreite des Leuchtturms
 function versteckSchritt(dt) {
   baden(dt);
   for (const v of G.L.verst) {
@@ -85,6 +88,7 @@ function versteckSchritt(dt) {
     }
     v.a = lerp(v.a, da ? 0 : 1, 1 - Math.exp(-(da ? 11 : 6) * dt)); if (da && !v.da) { v.da = 1; v.seit = G.t; Sound.play('trick'); Sound.play('item'); const p = G.P.find(q => q.innen === v); pop(p.x, p.y - 150, 'Geheimversteck!', '#8ff0ff', 42); }
     if(v.oben) for(const p of G.P) if(p.on===v.oben && p.pad.d) { p.gr=false; p.on=null; p.y+=10; p.vx=0; p.drop=.22; Sound.play('land'); }
+    if(v.lichter && v.art==='turm') laternen(v,dt);
     if(v.schacht) for(const p of G.P) {
       if(p.on===v.schacht && p.pad.d && p.x>v.x0+370 && p.x<v.x0+470) {
         p.gr=false; p.on=null; p.y+=10; p.vx=0; p.drop=.22;
@@ -117,9 +121,9 @@ function baden(dt) { // Platschen beim Hineinspringen und Waten
 function versteckHinten(c, t) {
   for (const v of verstNah()) {
     if (v.art === 'hoehle') { put(c, 'vlagune', v.g0 - 6, v.yo); put(c, 'fallfels', v.fall - 272.5, v.yu + 3); wasser(c, v.fall, v.yu - 640, v.yu - 20, t); put(c, 'vlippe', v.fall, v.yu - 640); }
-    if (v.art === 'turm') { shadow(c, v.c, v.yu - 2, 200); put(c, 'leucht', v.c, v.yu + 2); const y = v.yu - 760; glow(c, v.c, y, 150 + Math.sin(t * 2.6) * 26, '#ffe9a0', .8); if (v.a > .5) glow(c, v.c, v.yu - 60, 96, '#ffd25e', .5 + .2 * Math.sin(t * 4)); }
+    if (v.art === 'turm') { shadow(c, v.c, v.yu - 2, 340); put(c, 'leucht', v.c, v.yu + 2); const y = v.yu - 862; glow(c, v.c, y, (v.hell ? 230 : 150) + Math.sin(t * 2.6) * 26, '#ffe9a0', .8); if (v.a > .5) glow(c, v.c, v.yu - 60, 96, '#ffd25e', .5 + .2 * Math.sin(t * 4)); }
     if (v.art === 'wolke') { const y = v.yu; put(c, 'riese', v.c, y); if (v.a > .5) glow(c, v.c - 2, y - 40, 110, FARBEN[Math.floor(t * 3) % 6], .55); }
-    if (v.a < .985 && !v.top) { c.globalAlpha = 1 - v.a; put(c, v.art === 'turm' ? 'leuchtin' : 'riesein', v.c, v.yu + (v.art === 'turm' ? 2 : 0)); if (v.art === 'turm') { for (const s of [-1, 1]) turmTuer(c, v.c + s * 146, v.yu, s); turmLuke(c, v, t); } c.globalAlpha = 1; }
+    if (v.a < .985 && !v.top) { c.globalAlpha = 1 - v.a; put(c, v.art === 'turm' ? 'leuchtin' : 'riesein', v.c, v.yu + (v.art === 'turm' ? 2 : 0)); if (v.art === 'turm') { for (const s of [-1, 1]) turmTuer(c, v.c + s * 262, v.yu, s); turmLuke(c, v, t); } c.globalAlpha = 1; }
   }
 }
 // Felsrand um das Bild der Magmakammer: Brocken mit Kontur an den Seiten und unten
@@ -128,11 +132,41 @@ function kraterRand(c, v) {
   const F = (x, y, r, n) => pl(...Array.from({ length: 7 }, (_, i) => { const a = i * TAU / 7 + n, q = r * (.86 + .3 * hash(n + i * 5.3)); return [x + Math.cos(a) * q, y + Math.sin(a) * q]; }).flat());
   for (const [x, y, r] of K) { const n = x * .7 + y * .3; toon(c, [[F(x, y, r, n), '#3b344c']], 4); c.fillStyle = '#524866'; c.fill(F(x - r * .12, y - r * .26, r * .6, n)); }
 }
-// Luke im Lampenzimmer mit Leiter; fehlt noch ein Licht, zeigt ein Pfeil hinunter
+// Boden des Lampenzimmers, rechts die Luke mit Leiter
 function turmLuke(c, v, t) {
-  const x = v.c - 76, y = v.yu - 654; toon(c, [[rr(x - 31, y - 7, 62, 26, 5), '#7a4a34'], [rr(x - 24, y - 7, 48, 26, 3), '#1a1430']], 3.4); for (const d of [-13, 13]) ln(c, '#ffc247', 5, x + d, y - 34, x + d, y + 74); for (let i = 0; i < 5; i++) ln(c, '#e09a2c', 4, x - 13, y - 6 + i * 18, x + 13, y - 6 + i * 18);
-  if (!v.hell && G.P.some(p => p.innen === v && p.y < y + 40)) gpfeil(c, 'unten', x, y - 70, t);
+  const x = v.c + 205, y = v.yu - 784; toon(c, [[rr(v.c + 134, y - 4, 90, 22, 4), '#1a1430']], 3); for (const d of [-13, 13]) ln(c, '#ffc247', 5, x + d, y - 34, x + d, y + 92); for (let i = 0; i < 6; i++) ln(c, '#e09a2c', 4, x - 13, y - 6 + i * 18, x + 13, y - 6 + i * 18);
+  if (!v.hell && G.P.some(p => p.innen === v && p.y < y + 40)) gpfeil(c, 'unten', x, y - 74, t);
 }
+// Fünf Laternen: Wer obendrauf springt, schaltet sie ein, aber nur, wenn sie an der Reihe ist. Die nächste blinkt.
+// Eine falsche Laterne wackelt bloß; ab Schwer geht dabei die zuletzt angezündete wieder aus.
+function laternen(v, dt) {
+  if (G.P.some(p => p.on === v.oben)) v.frei = G.t + 1.3;      // wer durch die Luke auf eine Laterne fällt, macht nichts falsch
+  for (const l of v.lichter) { l.wackel = Math.max(0, (l.wackel || 0) - dt); l.druck = Math.max(0, (l.druck || 0) - dt);
+    const p = G.P.find(p => p.innen === v && p.gr && p.on === l.kopf && !p.bub && !p.ko), neu = p && !l.drauf; l.drauf = !!p; if (!neu || l.an) continue;
+    const x = l.kopf.x + l.kopf.w / 2, y = l.kopf.y; l.druck = .3;
+    if (l === v.lichter[v.soll]) {
+      l.an = true; v.soll++; v.hell = v.soll === v.lichter.length; [0, 4, 7].forEach((h, i) => Sound.tone({ f: 392 * 2 ** ((v.soll * 2 - 2 + h) / 12), t: .22, v: .1, type: 'triangle', d: i * .07 }));
+      burst(x, y + 30, 18, ['#fff9ce', '#fecc45', '#fff'], { k: 'star', v: 260 }); pop(x, y - 130, v.hell ? 'Licht an!' : v.soll + '/5', '#ffe14a', 42);
+      if (v.hell) { Sound.play('check'); shake(4); burst(v.c, v.yu - 862, 30, FARBEN, { k: 'star', v: 380 }); }
+    } else if (!(v.frei > G.t)) {
+      l.wackel = .5; Sound.tone({ f: 196, f2: 150, t: .22, v: .1, type: 'square', lp: 900 }); const n = v.lichter[v.soll].nr;
+      if (stufe() >= 2 && v.soll) { v.lichter[--v.soll].an = false; pop(x, y - 130, 'Erst die ' + v.lichter[v.soll].nr + '!', '#ffb0a0', 38); } else pop(x, y - 130, 'Erst die ' + n + '!', '#fff', 38);
+    }
+  }
+}
+function laternenBild(c, v, t) {
+  const dran = v.lichter[v.soll];
+  for (const l of v.lichter) {
+    const x = l.kopf.x + l.kopf.w / 2, y = l.brett.y + 2, blink = l === dran && t % .8 < .48, an = l.an || blink;
+    if (l.an) glow(c, x, y - 40, 92, '#ffe27a', .75); else if (l === dran) glow(c, x, y - 40, blink ? 130 : 80, '#fff2a0', blink ? .95 : .4);
+    c.save(); c.translate(x + (l.wackel ? Math.sin(t * 60) * 5 * l.wackel * 2 : 0), y); if (l.druck) c.scale(1 + l.druck * .25, 1 - l.druck * .4); put(c, 'olampe', 0, 0, an ? 1 : 0);
+    c.font = '900 34px "Barlow Condensed", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 6; c.strokeStyle = an ? '#fff8d0' : INK; c.fillStyle = an ? INK : '#fff'; c.strokeText(l.nr, 0, LATMITTE); c.fillText(l.nr, 0, LATMITTE); c.textBaseline = 'alphabetic'; c.restore();
+    if (l === dran) gpfeil(c, 'unten', x, y - 142, t);
+  }
+  // Liegt die nächste Laterne außerhalb des Bildes, zeigt ein Schild mit ihrer Zahl die Richtung
+  if (dran && G.P.some(p => p.innen === v)) { const y = dran.brett.y - 40, o = G.cam.y + 40, u = G.cam.y + VH - 30, hoch = y < o; if (hoch || y > u) { const Y = hoch ? G.cam.y + 150 : G.cam.y + VH - 190; gpfeil(c, hoch ? 'hoch' : 'unten', v.c, Y + (hoch ? -46 : 50), t); toon(c, [[el(v.c, Y, 27, 27), '#ffe14a']], 4); c.fillStyle = INK; c.font = '900 38px "Barlow Condensed", sans-serif'; c.textAlign = 'center'; c.fillText(dran.nr, v.c, Y + 13); } }
+}
+const LATMITTE = -46;
 // Im Leuchtturm sieht man unten auf beiden Seiten ins Freie: dort geht es hinaus
 function turmTuer(c, x, y, s) {
   const T = (w, h) => pa(`M${x - w} ${y} V${y - h + w} A${w} ${w} 0 0 1 ${x + w} ${y - h + w} V${y}Z`); toon(c, [[T(42, 142), '#f1e4c8']], 5); c.fillStyle = INK; c.fill(T(31, 131)); c.save(); c.clip(T(27, 127)); c.fillStyle = lg(c, 0, y - 130, 0, y, '#7cc8ff', '#e2f6ff'); c.fillRect(x - 40, y - 140, 80, 140); c.fillStyle = '#6cbf45'; c.fill(el(x + s * 10, y + 8, 46, 34)); c.restore(); glow(c, x, y - 60, 110, '#fff6cf', .4);
@@ -196,21 +230,19 @@ function versteckVorn(c, t) { // das Wasser fällt vor den Figuren herunter
 // Der Schaltzustand gehört dem Versteck und bleibt beim Verlassen erhalten.
 // Im Koop kann jeder der beiden ein Licht wecken.
 function lichtOrt(l,t) {
-  const b=l.brett;
-  if (b) return [b.x+b.w/2,b.y-8];
   const a=2.2*t+l.phase;
   return [l.x+Math.sin(a)*31,l.y+Math.cos(a*1.5)*22];
 }
 function lichtProbe(e) {
   const v=e.nur;
   if (v.hell) return true;
-  const turm=v.art==='turm';
+  const turm=v.art==='turm';      // die Laternen im Turm schaltet laternen()
   for (const p of G.P) {
     if (p.ko || p.bub || p.innen!==v) continue;
-    for (const l of v.lichter) {
+    if (!turm) for (const l of v.lichter) {
       if (l.an) continue;
       const [x,y]=lichtOrt(l,G.t);
-      if (turm ? !p.gr || p.on!==l.brett : Math.hypot(p.x-x,p.y-55-y)>57) continue;
+      if (Math.hypot(p.x-x,p.y-55-y)>57) continue;
       l.an=true;
       burst(x,y,10,['#fff9ce','#fecc45','#7dffdc'],{k:'star',v:130});
       v.hell=v.lichter.every(a=>a.an);
@@ -222,7 +254,7 @@ function lichtProbe(e) {
     }
     if (p.y<e.y+165 && Math.abs(p.x-e.x)<120 && G.t-(v.seit||0)>2 && !(v.erinnert>G.t)) {
       v.erinnert=G.t+5;
-      pop(e.x,e.y-148,turm?'Unten fehlt noch ein Licht!':'Fang die Glühwürmchen!','#fff2a1',40);
+      pop(e.x,e.y-148,turm?'Erst alle fünf Lichter!':'Fang die Glühwürmchen!','#fff2a1',40);
     }
   }
   return false;
@@ -230,19 +262,9 @@ function lichtProbe(e) {
 function lichtBild(c,e,t) {
   const v=e.nur;
   c.save();
-  for (const l of v.lichter) {
+  if (v.art==='turm') laternenBild(c,v,t); else for (const l of v.lichter) {
     const [x,y]=lichtOrt(l,t);
-    if (l.brett) {
-      const col=l.an?'#84ffd1':'#ffce44';
-      glow(c,x,y,70,col,.55+.25*Math.sin(t*5));
-      toon(c,[[rr(x-43,y+1,86,10,5),l.an?'#2ba385':'#c1792b'],
-              [rr(x-37,y-3,74,8,4),col]],2.6);
-      if (!l.an) {
-        const h=y-21+4*Math.sin(t*5);
-        ln(c,INK,9,x-10,h-8,x,h,x+10,h-8);
-        ln(c,'#fff8a0',4.5,x-10,h-8,x,h,x+10,h-8);
-      }
-    } else if (!l.an) {
+    if (!l.an) {
       glow(c,x,y,82,'#e1fd6a',.6+.2*Math.cos(t*6));
       const a=.65+.5*Math.sin(20*t);
       toon(c,[[el(x-11,y-8,8,14,-a),'#9dfff3'],[el(x+11,y-8,8,14,a),'#cbfff4'],
@@ -255,9 +277,9 @@ function lichtBild(c,e,t) {
     toon(c,[[rr(x-58,y-56,116,118,53),'#44506a'],[rr(x-46,y-44,92,106,42),'#202640'],
             [rr(x-65,y+52,130,13,5),'#d09345']],3.5);
     v.lichter.forEach((l,i)=>{
-      const X=x+(i?20:-20);
-      toon(c,[[el(X,y,17),'#ffc565'],[el(X,y,13),l.an?'#74ffce':'#485479']],2.5);
-      if(l.an){glow(c,X,y,40,'#76ffc1',.8);c.fillStyle='#fff';dot(c,X-3,y-3,5);}
+      const n=v.lichter.length, w=(i-(n-1)/2)*(n>2?.62:1), X=x+40*Math.sin(w), Y=n>2?y+14-46*Math.cos(w)+20:y, R=n>2?9:17;
+      toon(c,[[el(X,Y,R),'#ffc565'],[el(X,Y,R-(n>2?2.5:4)),l.an?'#74ffce':'#485479']],2.5);
+      if(l.an){glow(c,X,Y,40,'#76ffc1',.8);c.fillStyle='#fff';dot(c,X-2,Y-2,R*.3);}
     });
   }
   c.restore();

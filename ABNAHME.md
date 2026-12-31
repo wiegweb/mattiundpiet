@@ -54,6 +54,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio22:** Der Mann auf dem Einhorn sitzt wieder auf der Walfontäne; Opa und die Frau bleiben im Wasser, ebenso seine zweite Chance.
 
+**studio23:** Leuchtturm in Ostfriesland neu: 680 statt 380 Einheiten breit, fünf Etagen plus Lampenzimmer, neue Außen- und Innenansicht. Fünf nummerierte Laternen werden der Reihe nach angesprungen, die nächste blinkt, liegt sie außerhalb des Bildes, zeigt ein Schild die Richtung. Falsche Laterne: Wackeln, ab Schwer geht die letzte wieder aus. Ab Schwer andere Reihenfolge (`TURMFOLGE` in `versteck.js`). `tests/wege.py` löst das Rätsel nur mit Tasten in allen vier Schwierigkeitsgraden.
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`

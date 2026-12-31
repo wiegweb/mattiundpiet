@@ -37,6 +37,21 @@ ev("""()=>{
   };
   window.taktSchritt=p=>{G.fr++;sim(1/120);p.pad.jp+=1/120};
 }""")
+# Ein Spieler nur mit Tasten: auf Etage n (0 bis 4, 5 = Lampenzimmer) steigen oder fallen und auf Laterne n springen
+ev("""()=>{
+  const wo=(p,v)=>p.on===v.oben?5:v.etagen.findIndex(l=>l.brett===p.on||l.kopf===p.on);
+  window.hin=(p,x,n=300)=>{for(let i=0;i<n&&!(p.gr&&Math.abs(p.x-x())<9);i++){const d=x()-p.x-p.vx*.06;p.pad.r=+(d>5);p.pad.l=+(d<-5);taktSchritt(p)}p.pad.l=p.pad.r=0};
+  window.huepf=(p,x,n=160)=>{for(let i=0;i<30&&!p.gr;i++)taktSchritt(p);p.pad.j=1;p.pad.jp=0;for(let i=0;i<n;i++){const d=x()-p.x-p.vx*.06;p.pad.r=+(d>5);p.pad.l=+(d<-5);taktSchritt(p);if(p.gr&&i>12)break}p.pad.j=p.pad.l=p.pad.r=0;taktSchritt(p)};
+  window.etage=(p,v,ziel)=>{for(let k=0;k<24&&wo(p,v)!==ziel;k++){
+    let da=wo(p,v);if(da>ziel){if(da===5){hin(p,()=>v.c+178,300)}else hin(p,()=>v.c-(da%2?-1:1)*34,500);for(let i=0;i<200&&!p.gr;i++)taktSchritt(p);continue}
+    const q=da+1>4?{x:v.c-60,w:220}:v.etagen[da+1].brett, s=da+1>4?1:(da+1)%2?-1:1;
+    if(da+1>4){hin(p,()=>v.c+70);huepf(p,()=>v.c+60);continue}
+    if(da>=0&&p.on===v.etagen[da].kopf)hin(p,()=>v.c-s*50,120);
+    hin(p,()=>da<0?v.c+20*s:v.c-s*52);huepf(p,()=>v.c+s*(q.w/2-20));
+  }};
+  window.laterne=(p,v,n)=>{const l=v.lichter[n],e=v.etagen.indexOf(l),s=e%2?-1:1,m=()=>l.kopf.x+33;
+    for(let k=0;k<4&&!(p.gr&&p.on===l.kopf);k++){etage(p,v,e);if(p.on===l.kopf)break;hin(p,()=>m()-s*75,200);huepf(p,m)}};
+}""")
 # Neue Gegnerkarten auch dann auslösen, wenn die zweite Figur vorläuft.
 for welt,monster in [('dus','hopsi'),('atl','zapfi'),('kor','kiesel')]:
     level(welt)
@@ -99,18 +114,9 @@ for welt in ['ost','tha']:
           Object.assign(p,{x:startX,y:v.yu,gr:true});camSnap();
           const log=[];
           if(id==='ost'){
-            const treppe=L.plats.filter(q=>q.nur===v);
-            for(const q of treppe){
-              p.pad.j=1;p.pad.jp=0;
-              for(let i=0;i<140 && !e.zu;i++){
-                const dx=q.x+q.w/2-p.x-p.vx*.052;
-                p.pad.r=+(dx>7);p.pad.l=+(dx< -7);
-                taktSchritt(p);
-                if(p.gr&&i>10)break;
-              }
-              log.push([Math.round(p.x-v.x0),Math.round(v.yu-p.y),p.on===q]);
-              if(e.zu)break;
-            }
+            for(let n=0;n<5;n++){laterne(p,v,n);log.push([v.lichter[n].nr,v.soll]);if(v.soll!==n+1)break}
+            etage(p,v,5);const ziel=()=>{p.pad.r=+(p.x<e.x-6);p.pad.l=+(p.x>e.x+6)};
+            for(let i=0;i<400&&!e.zu;i++){ziel();taktSchritt(p)}
           }else{
             // Durchlaufen öffnet das Tor nicht. Die Lichter hängen über Kopfhöhe.
             p.pad.r=1;
@@ -132,20 +138,33 @@ for welt in ['ost','tha']:
         }""",[welt,wer])
         print(welt,wer,ergebnis)
         assert ergebnis[:2]==[True,True]
-# Leuchtturm: Ohne Licht oben angekommen, führt der Weg wieder hinunter, durch die Luke und mit ▼.
+# Leuchtturm: jede Schwierigkeit lösbar, falsche Laterne schaltet nichts ein, ohne Licht führt der Weg wieder hinunter.
 level('ost')
+for grad in range(4):
+    lauf=ev("""g=>{
+      Save.d=Save.neu();Save.d.hero='matti';Save.d.grade.matti=g;startLevel('ost');G.st='play';G.skip=G.paused=true;Input.clear();UI.hudInit();UI.hud();
+      const p=G.P[0],v=G.L.verst[0],e=G.L.ents.find(o=>o.type==='portal');
+      Object.assign(p,{x:v.c,y:v.yu,gr:true});camSnap();
+      laterne(p,v,0);const eins=v.soll===1;
+      laterne(p,v,3);const falsch=!v.lichter[3].an&&v.soll===(g>=2?0:1);      // ab Schwer geht die letzte wieder aus
+      for(let k=0;k<9&&!v.hell;k++)laterne(p,v,v.soll);
+      const zeit=G.t;etage(p,v,5);
+      return [eins,falsch,v.hell,p.on===v.oben,p.innen===v,v.lichter.map(l=>v.etagen.indexOf(l)+1).join('')];
+    }""",grad)
+    print('Laternen',grad,lauf)
+    assert lauf[:5]==[True]*5 and sorted(lauf[5])==list('12345')
 for wer in ['piet','matti']:
     for art in ['luke','runter']:
         weg=ev("""([w,art])=>{
           const p=neuerWeg('ost',w), v=G.L.verst[0], e=G.L.ents.find(o=>o.type==='portal');
-          Object.assign(p,{x:e.x,y:v.yu-656,vx:0,vy:0,innen:v,gr:false,on:null});camSnap();
+          Object.assign(p,{x:e.x,y:v.yu-786,vx:0,vy:0,innen:v,gr:false,on:null});camSnap();
           for(let i=0;i<40;i++)taktSchritt(p);
           const oben=p.on===v.oben, zu=!e.zu;
-          for(let i=0;i<900&&v.yu-p.y>20;i++){
-            // erst die Etage verlassen, danach über die Bretter nach links und rechts bis zum Boden
+          for(let i=0;i<1500&&v.yu-p.y>20;i++){
+            // erst die Etage verlassen, danach zur Mitte und hinunter bis zum Boden
             p.pad.d=+(art==='runter'&&p.on===v.oben);
-            p.pad.l=+(art==='luke'&&p.on===v.oben || !!p.on&&p.on!==v.oben&&p.on.x+p.on.w/2>v.c);
-            p.pad.r=+(!!p.on&&p.on!==v.oben&&p.on.x+p.on.w/2<=v.c);
+            p.pad.l=+(p.on!==v.oben&&p.gr&&p.x>v.c+20);
+            p.pad.r=+(art==='luke'&&p.on===v.oben || p.on!==v.oben&&p.gr&&p.x<v.c-20);
             taktSchritt(p);
           }
           return [oben,zu,v.yu-p.y<21,p.innen===v,!e.zu];

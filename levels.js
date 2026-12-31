@@ -116,7 +116,7 @@ const LEVELS = {
       // Mühle: auf den Flügeln nach oben fahren
       b.flat(200).d('ghaus', 560, 0).d('baum', 880, 2).mill(330).plat(700, 560, 190, 'wolke').row(720, 610, 4, 42).item(792, 690).arc(900, 480, 330, 40, 7).ent('sheep', 60).d('fence', 620).ent('wisp', 760).flat(1000);
       // Pilsumer Leuchtturm: durch die Tür hinauf zum Bonuslevel
-      b.d('fence', 60).leuchtturm(380).d('reed', 640, 1).flat(760);
+      b.d('fence', 40).leuchtturm(520).d('reed', 920, 1).flat(1020);
       // über den Dächern: Aufzug, Schwingseile und Wolken
       b.neu(b => { b.ent('hochkette', 1650, 0, { von: b.x, bis: b.x + 3300, gross: 1, bw: 3600 }); b.d('ghaus', 730, 0).d('baum', 980, 1).d('hof', 1500, 0).d('ghaus', 2050, 2).d('fence', 2400).ent('sheep', 700).ent('wisp', 1150).ent('flitz', 1700, 200).ent('hover', 2350, 205, { amp: 35 }).hug(500, 50, 10, 60).hochweg(['holz', 230], ['wolke', 150]).flat(3300); });
       // Schleuse: im Kahn auf den Poller hüpfen, mit dem Wasser hinauf

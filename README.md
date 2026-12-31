@@ -113,7 +113,7 @@ Jede der sieben Welten hat einen verborgenen Abzweig. Kleine Sternspuren, Graffi
 
 | Welt | Bonuslevel | Das Tor steht |
 |---|---|---|
-| Ostfriesland | Inselflug: mit dem Drachen von Borkum bis Wangerooge | oben im Leuchtturm, nachdem ihr die beiden leuchtenden Tritte berührt habt |
+| Ostfriesland | Inselflug: mit dem Drachen von Borkum bis Wangerooge | oben im Leuchtturm, nachdem ihr auf die fünf nummerierten Laternen der Reihe nach gesprungen seid |
 | Düsseldorf | Skatepark am Rhein: Halfpipes, Loopings, Downhill | hinter dem Rücksprung von der fahrenden Wolke über den Balkonen |
 | Atlantikküste | Dune du Pilat: Sandboarden | draußen die Dose einsammeln, im Bunker mit ↓ ins Untergeschoss und unter „Psssst!“ wieder ↓ drücken |
 | Korsika | Tauchen | am Strand von Santa Giulia zu den Blasen im flachen Wasser laufen und ↓ drücken |
