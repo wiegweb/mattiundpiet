@@ -94,6 +94,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio39:** Der Fadenschwung klappte seit studio37 nur einmal, weil ein Kommentar das Zurücksetzen verschluckt hatte. Behoben; `tests/nacht.py` schwingt jetzt zweimal.
 
+**studio43:** Rückseite des Kanonenlochs ohne Umriss, Fels im Ton der Wand und weich auslaufend. Tauchgang wieder in der Bucht auf dem Weg, mit Blasen und einem Pfeil, der erst beim Hineingehen erscheint.
+
 **studio42:** Kanonenloch noch einmal umgebaut: Statt der Schlucht ragt ein Felsvorsprung wie ein Sprungbrett ins Loch, rechts davon ist kein Boden mehr zu sehen. Kein „BUMM!“, kein Knall, kein Beben beim Durchspringen.
 
 **studio41:** Kanonenloch mit Felskante und Schlucht: Erst ein bewusster Sprung führt hindurch, der Sog ist weg. Hüpfer im Becken danach lösen keinen großen Platscher und keine Sterne mehr aus. Taucheinstieg auf Korsika ohne Schild, Pfeil und Flagge, versteckt zwischen den Einhörnern.
@@ -170,7 +172,7 @@ Im Düsseldorfer Versteck reicht es selten, sofort von Wolkenmitte zu Wolkenmitt
 | Atlantik, Strand | Vom dunkelgrünen Pickup nach links auf die Wache springen. Beide Figuren stehen auf der Dachkante. Weiter rechts trägt der Schwung über zwölf federnde Dächer bis zum Jetski. |
 | Korsika, Gebirge | Die begehbare Brücke liegt im Aufstieg. Durch das Felsenfenster sieht man die Landschaft. Die helle Oberkante zeigt, welche Vorsprünge tragen. Kiesels Würfe haben einen eigenen Bereich. |
 | Korsika, Abstieg | Elf kleine Flusssteine mit unregelmäßigen Abständen, danach eine lange Rutsche mit zwei Buckeln und Treibholz, am Ende der freie Sprung in die Gumpe am Strand. |
-| Korsika, Santa Giulia | Zwischen dem zweiten und dritten Einhorn steigen selten Blasen auf. Dort startet ↓ den Tauchgang. Über die Einhörner geht es auf der Hauptstrecke weiter. |
+| Korsika, Santa Giulia | In der ersten Bucht steigen Blasen auf. Dort startet ↓ den Tauchgang. Über die Einhörner geht es auf der Hauptstrecke weiter. |
 | Tauchgang | Loslassen lässt die Figur ausgleiten. Gegensteuern bremst. Bei einem ungeschützten Treffer gehen ein halbes Herz und bis zu drei Sterne aus diesem Tauchgang verloren. |
 | Zu zweit | Bei Fahrten bringt die Rettungsblase den Nachzügler zum fahrenden Partner. Ein Ring zählt einmal. Der Kampf gegen Grummel hält beide Kinder im Bild. |
 
