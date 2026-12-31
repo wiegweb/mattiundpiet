@@ -76,6 +76,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio29:** Batman läuft mit durchziehendem hinterem Bein (gleiche Bilder, richtige Reihenfolge: Schritt, Bein hinten, beide unten, Knie vorn). Method, Christ Air, Airwalk und die Haltung auf dem Gleitbrett sind neu gemalt (vom Auftraggeber geliefert, Augen weiß wie auf den übrigen Bildern).
 
+**studio30:** Atlantik: Die Badefahnen am Strand sind weg (zwei rot-gelbe, die gelbe am Jetski, die rot-gelbe bei der Ankunft). Die gelbe Fahne an der Rettungsstation und die Speicherfahnen sind geblieben.
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`

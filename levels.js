@@ -319,9 +319,8 @@ const LEVELS = {
       b.ent('chichi', 1795).ent('wisp', 745).ent('knuff', 3195);
       b.ent('sbrett', 2495, undefined, { v: 1 }).arc(2405, 100, 180, 80, 5);
       b.ent('sbrett', 3545, undefined, { v: 0 }).arc(3455, 100, 180, 80, 5);
-      // Rot-gelbe Fahnen am bewachten Badestrand, die gelbe am Jetski: draußen brauchen drei Leute Hilfe
-      b.ent('strandfahne', 640, undefined, { rot: 1 }).ent('strandfahne', 2760, undefined, { rot: 1 })
-        .ent('retter', 4350, undefined, { wer: 'retterin', rolle: 'strand' }).ent('strandfahne', 4570);
+      // Am Jetski wartet die Retterin: draußen brauchen drei Leute Hilfe
+      b.ent('retter', 4350, undefined, { wer: 'retterin', rolle: 'strand' });
       b.flat(4600).slope(300, -40).flat(100);
       // mit dem roten Jetski über die hohe Dünung: das Wasser selbst ist die Welle
       b.sternAbstand = 260;
@@ -342,7 +341,7 @@ const LEVELS = {
       for (const [x, h] of [[330, 250], [900, 290], [1480, 330]]) b.ent('ring', x, h, { heim: 1 }); b.sea(2000, 190);
       b.sternAbstand = 170;
       b.mat = 'sand'; b.zone({ mode: 'foot', bg: 'atl2', hot: 1 }); b.slope(300, 40)
-        .ent('strandfahne', -40, undefined, { rot: 1 }).ent('ankunft', 110).ent('retter', 440, undefined, { wer: 'retter', rolle: 'ankunft', f: -1 }).ent('retter', 530, undefined, { wer: 'retterin', rolle: 'ankunft', f: -1 }).flat(600);
+        .ent('ankunft', 110).ent('retter', 440, undefined, { wer: 'retter', rolle: 'ankunft', f: -1 }).ent('retter', 530, undefined, { wer: 'retterin', rolle: 'ankunft', f: -1 }).flat(600);
       b.d('ganiv', 260, 0).stranddach(520, 'sch', 1).row(60, 50, 6).goal(1350).flat(2100);
     }
   },

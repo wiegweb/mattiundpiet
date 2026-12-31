@@ -129,9 +129,8 @@ Object.assign(E, {
       }
     }
   },
-  // rot: bewachter Badestrand. Sonst der hohe Mast mit kleinem gelbem Tuch und Wellentafel: Vorsicht, hohe Wellen
+  // Nur an der Rettungsstation: der hohe Mast mit kleinem gelbem Tuch und Wellentafel: Vorsicht, hohe Wellen
   strandfahne: { u() { }, d(c, e, t) {
-    if (e.rot) { put(c, 'fahnerg', e.x, e.y + 6, Math.floor(t * 5 + e.x0) & 1); return; }
     const x = e.x, y = e.y + 6, H = 520, o = y - H, f = i => Math.sin(t * 7 - i * .8) * i * .75, T = new Path2D();
     T.moveTo(x + 4, o + 12); for (let i = 1; i <= 8; i++) T.lineTo(x + 4 + i * 9, o + 12 + f(i)); for (let i = 8; i >= 0; i--) T.lineTo(x + 4 + i * 9, o + 58 + f(i)); T.closePath();
     toon(c, [[T, '#ffd91f']], 3.4); toon(c, [[rr(x - 5, o, 10, H, 4), '#f4f6fb'], [el(x, o - 4, 9, 9), '#fff'], [el(x, y - 2, 40, 11), '#f2cf86']], 3.6);
