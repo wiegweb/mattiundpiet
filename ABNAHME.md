@@ -50,6 +50,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio20:** Tauchbonus neu gemalt: Riffe, Überhänge, Sand, Bewuchs, Mittel- und Hintergrund sowie die Höhlen der Muränen aus einem Guss. Die Felsbilder folgen der unveränderten Linie, an der die Taucher anstoßen; Muränen drei und vier sitzen in Sandmulden. Beim Surfen, Lavasurfen und Jetski liegen Brett und Figur vor der Wasserkante, nur ein Schaumsaum schwappt darüber. Atlantik: Alle drei zu Rettenden treiben im Wasser. Leuchtturm: Die oberste Etage hat eine Luke mit Leiter, ▼ führt ebenfalls hinunter; `tests/wege.py` prüft beide Wege.
 
+**studio21:** Handstand-Grind auf den Stangen entfernt.
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`

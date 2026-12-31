@@ -118,8 +118,8 @@ const loadTrick = (w, o = Save.d.hat[w] || 'none') => { const k = `tr_${w}_${o}`
 // Grinds auf der Stange und der Nosegrab in der Luft: je zwei Bilder, i = Nummer des Bildes in GRIND
 const GRINDS = { g50: 1, nose: 3, smith: 5, grab: 7 };
 function grindBild(c, who, i) { const fk = figKey(who), im = IMG[`tr_${fk}_g`], T = GRIND[fk]; if (!im || !T) return false; const s = T[0], q = T[i]; c.drawImage(im, q[0], q[1], q[2], q[3], -q[4] * s, -q[5] * s, q[2] * s, q[3] * s); return true; }
-// Luftbilder: Method, Christ Air, Airwalk, Handstand auf der Stange, Boardslide, Manual
-const LUFTB = { method: 1, christ: 2, airwalk: 3, hand: 4, slide: 5, manual: 6 };
+// Luftbilder: Method, Christ Air, Airwalk, Boardslide, Manual (Bild 4 im Bogen ist unbenutzt)
+const LUFTB = { method: 1, christ: 2, airwalk: 3, slide: 5, manual: 6 };
 function luftBild(c, who, a) { const fk = figKey(who), im = IMG[`tr_${fk}_l`], T = LUFT[fk]; if (!im || !T) return false; const s = T[0], q = T[LUFTB[a]]; c.drawImage(im, q[0], q[1], q[2], q[3], -q[4] * s, 3 - q[5] * s, q[2] * s, q[3] * s); return true; }
 // Batman hat eigene Bilder samt Rollbrett: anschieben, rollen, Hocke, Ollie, landen
 function brettBild(c, who, o) {

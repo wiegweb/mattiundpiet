@@ -1,7 +1,7 @@
 // Offline-Speicher: legt das ganze Spiel auf dem Gerät ab. Die Liste (Datei → Prüfsumme) schreibt offline.py.
 // Eine neue Fassung wird erst benutzt, wenn alle Dateien vollständig da sind; geladen wird nur, was sich geändert hat.
 const LISTE = {
-"art.js": "4808eed34c46df85",
+"art.js": "933eb69318758636",
 "atlantik.js": "e19724bcbb04aaa5",
 "atlas.js": "c746c08eab91a05e",
 "bg/atl1_0.webp": "ed7215f9185aa9a5",
@@ -206,13 +206,13 @@ const LISTE = {
 "fonts/barlow-condensed-latin-700-normal.woff2": "3787a5a419171630",
 "fonts/barlow-condensed-latin-800-italic.woff2": "59b48100622b2dea",
 "fonts/barlow-condensed-latin-900-italic.woff2": "b58672f4b4057243",
-"game.js": "9badf2eed207e52a",
+"game.js": "496ccb42842390f8",
 "gewitter.js": "4e01116dff35e715",
 "grummel.js": "a46106b079994a06",
 "himmel.js": "9a9f3828081c2b93",
 "icon-192.png": "ff9d56ea9d61de47",
 "icon-512.png": "698f0a26726252cd",
-"index.html": "29006904cba7acf7",
+"index.html": "4ee6fae3c8702761",
 "karten/atl_dose.webp": "dfc782de715e491f",
 "karten/atl_ducken.webp": "d52e5a5195f038b2",
 "karten/atl_spuck.webp": "58f7fe5cf531d1e3",
