@@ -42,8 +42,8 @@ assert r == [], r
 # freie Strecke in Düsseldorf: Gegner weg, damit nur der Schwung zählt
 start = """(who)=>{ Save.d.two=false; Save.d.hero=who; startLevel('dus'); G.st='play'; G.paused=true; const P=G.P[0]; let x=1500;
   G.L.ents=G.L.ents.filter(e=>!ZAEH.has(e.type)&&!e.solid&&!['cone','barrier','crate'].includes(e.type)); G.L.plats=[];
-  while([...Array(30).keys()].some(i=>!isFinite(G.L.raw(x+i*50))||Math.abs(G.L.raw(x+i*50)-G.L.raw(x))>30)) x+=50; P.x=x; P.y=G.L.raw(x); P.gr=true; camSnap(); return P.who; }"""
-lauf = """([n,halt])=>{ const P=G.P[0], aus=[]; for(let i=0;i<n;i++) { P.pad.j=halt; P.pad.jp+=1/120; P.pad.sp+=1/120; sim(1/120); aus.push([P.x,P.y,P.fs?1:0,poseOf(P).an]); } return aus; }"""
+  while([...Array(30).keys()].some(i=>!isFinite(G.L.raw(x+i*50))||Math.abs(G.L.raw(x+i*50)-G.L.raw(x))>30)) x+=50; P.x=x; P.y=G.L.raw(x); P.gr=true; UI.hudInit(); UI.hud(); camSnap(); return P.who; }"""
+lauf = """([n,halt])=>{ const P=G.P[0], aus=[]; for(let i=0;i<n;i++) { P.pad.j=halt; P.pad.jp+=1/120; P.pad.sp+=1/120; sim(1/120); const B=G.buddy?.o; aus.push([P.x,P.y,P.fs?1:0,poseOf(P).an,B&&P.fs?.t>.25?Math.hypot(B.x-P.x,B.y-P.y):999]); } return aus; }"""
 for who in ('matti', 'piet'):
     assert ev(start, who) == who
     x0 = ev("G.P[0].x"); ev("G.P[0].pad.r=1; G.P[0].pad.jp=0; G.P[0].pad.j=true"); a = ev(lauf, [20, True]); ev("G.P[0].pad.jp=0"); a += ev(lauf, [60, True])
@@ -53,8 +53,13 @@ for who in ('matti', 'piet'):
     for i in range(3): a += ev(lauf, [30, True]); bild(f'schwung_{who}_{i}')
     a += ev(lauf, [60, True]); bild(f'los_{who}'); a += ev(lauf, [6, False]); a += ev(lauf, [200, True])
     sch = sum(1 for u, v in zip(a, a[1:]) if v[2] and not u[2]); print(who, 'Schwünge', sch, 'Weite', round(a[-1][0]-x0), {q[3] for q in a})
+    print('Bruder nächster Abstand', round(min(q[4] for q in a))); assert min(q[4] for q in a) > 60      # der Bruder schwingt dahinter, nicht im Spieler
     assert 1 <= sch <= 2 and a[-1][0]-x0 > 900 and {'schwung', 'los'} <= {q[3] for q in a}
     ev(lauf, [240, False]); assert ev("G.P[0].gr && !G.P[0].fs"), 'nicht gelandet'
+if BILD:
+    ev("async()=>{ Save.d.hat.piet='none'; await loadFigs(); }"); ev(start, 'matti'); ev("G.P[0].pad.r=1; G.P[0].pad.jp=0"); a = ev(lauf, [80, True])
+    while not a[-1][2] and len(a) < 200: a += ev(lauf, [1, True])
+    ev(lauf, [70, True]); bild('ohne'); ev("async()=>{ Save.d.hat.piet='nacht'; await loadFigs(); }")
 # Ohne Halten kein Schwung; auf Brett und Tier ebenso
 ev(start, 'matti'); ev("G.P[0].pad.jp=0"); assert not any(q[2] for q in ev(lauf, [120, False]))
 assert ev("(()=>{G.P[0].mode='skate'; const a=Nacht.bereit(G.P[0]); G.P[0].mode='foot'; return a})()") is False

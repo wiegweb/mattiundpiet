@@ -88,6 +88,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio35:** Neues Kostüm Nachtspinne, eine eigene Figur mit voller Maske, für 1.200 Sterne. 63 gemalte Bilder je Kind, drei eigene Kräfte, drei Abzeichen. `tests/nacht.py` prüft Schwung, Landung, Schuss auf Wolken und Sterne, Spürsinn, Kauf und dass andere Kostüme unverändert bleiben.
 
+**studio36:** Beim Fadenschwung folgt der Bruder mit Abstand am eigenen Faden, statt sich mit dem Spieler zu decken (`tests/nacht.py` misst den Abstand).
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`
