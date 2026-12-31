@@ -73,10 +73,9 @@ const loadFig = (w, o = Save.d.hat[w] || 'none') => loadImg(`f_${w}_${o}`, `fig/
 const fr = (who, n) => ATLAS[figKey(who)][n];
 function spr(c, who, n, x = 0, y = 0) { const k = figKey(who), f = ATLAS[k][n]; if (!f) return; const s = f[6]; c.drawImage(IMG['f_' + k], f[0], f[1], f[2], f[3], x - f[4] * s, y - f[5] * s, f[2] * s, f[3] * s); }
 // Hand an der Lenkstange, wenn sich der Oberkörper um le zurücklehnt (in Welteinheiten)
-const KITE_LE = -.62, KITE_P = [-14, -92];   // so weit ist das gezeichnete Drachenbild schon geneigt; Drehpunkt
-const BATFAUST = [-99, 47], GRIFF = [16, -146];      // mit beiden gestreckten Armen an der Stange (Bild haengt), Batman hält sie mit einer Hand
-// → Griffmitte, bei Batman auch Winkel, halbe Länge der Stange und Lage der Fäuste darauf
-const kiteHand = (who, le) => { const A = ATLAS[figKey(who)]; if (A.haengt) return [GRIFF]; const c = Math.cos(le - KITE_LE), s = Math.sin(le - KITE_LE), P = (X, Y) => { const x = X - KITE_P[0], y = Y - KITE_P[1]; return [(KITE_P[0] + x * c - y * s) * CS, (KITE_P[1] + x * s + y * c) * CS]; }, a = P(A.hand[0], A.hand[1]), b = P(A.hand[0] + BATFAUST[0], A.hand[1] + BATFAUST[1]), d = Math.hypot(a[0] - b[0], a[1] - b[1]) / 2; return [[(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], Math.atan2(a[1] - b[1], a[0] - b[0]), d + 14, [-d, d]]; };
+const KITE_LE = -.62;      // Grundneigung am Drachen
+const GRIFF = [16, -146];      // mit beiden gestreckten Armen an der Stange (Bild haengt)
+const kiteHand = () => [GRIFF];
 // Kostüme: jede Haltung ist ein fertig gezeichnetes Bild
 const PROBE = { brems: 'brems0', wirbel: 'wirbel0', flug: 'flug0', segel: 'segel', haengt: 'haengt', gleit: 'haengt' }, ERSATZ = { brems: 'land', wirbel: 'run', flug: 'up', segel: 'down', haengt: 'up', gleit: 'down' };      // Spezialbilder hat nicht jedes Kostüm: der Bruder läuft die Haltung sonst einfach mit
 const GEHEN = ['walk1', 'run5', 'walk2', 'run1'];
@@ -100,7 +99,7 @@ function kostuem(c, who, p, h, t) {
     case 'duck': { const seit = t - (p.dz ?? t), st = seit < .09 && seit >= 0 ? .07 * Math.sin(seit / .09 * Math.PI) : 0, at = Math.sin(t * 3.9) * .015; c.scale(1 + st - at * .5, 1 - st + at); S('duck'); break; }
     case 'down': case 'land': case 'slide': case 'hurt': case 'ko': S(p.an); break;
     case 'ride': S('ride', Math.sin(h * TAU * 2) * 3); break;
-    case 'kite': if (T.haengt) { c.translate(GRIFF[0] / CS, GRIFF[1] / CS); c.rotate((p.lean ?? KITE_LE) - KITE_LE + .1 + Math.sin(t * 2.6) * .05); S('haengt'); break; } dreh(KITE_P[0], KITE_P[1], (p.lean ?? KITE_LE) - KITE_LE + Math.sin(t * 4.4) * .02); S('kite'); break;
+    case 'kite': c.translate(GRIFF[0] / CS, GRIFF[1] / CS); c.rotate((p.lean ?? KITE_LE) - KITE_LE + .1 + Math.sin(t * 2.6) * .05); S('haengt'); break;
     case 'board': case 'skate': c.rotate(.085); c.scale(1, 1 - (p.k || 0) * .06 + Math.sin(t * 9) * .008); S('skate'); break;
     case 'surf': S('surf', Math.sin(t * 5) * 1.6); break;
     default: { const br = Math.sin(t * 2.6) * .012; c.scale(1 - br * .6, 1 + br); S(t % 3.4 < .14 ? 'idle3' : 'idle'); }

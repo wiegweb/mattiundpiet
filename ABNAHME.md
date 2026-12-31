@@ -72,6 +72,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio27:** Korsika hat jetzt überall denselben rosigen Granit: Felsen am Strand, Kletterwand, Gipfeltor, Brücke, Bach, Santa Giulia und der Fels an den Wurzelästen sind auf den Ton der Kletterwand umgefärbt, Pflanzen und Flechten blieben. Die Fuge zwischen zwei Wandstücken ist keine harte Umrisslinie mehr. Beim Tauchen haben Riff und Muränenhöhlen denselben Stein und denselben Wasserton. Sieben zusätzliche Muränen wohnen in neu gemalten Löchern oben in Felswänden und Überhängen und schnappen nach links oder rechts; der Sternenweg bleibt ohne Treffer schaffbar.
 
+**studio28:** Batman hat neue Bilder (vom Auftraggeber geliefert, hier vergrößert und auf Größe und Fußpunkt der bisherigen Bilder gesetzt). Neu für ihn: Hängen mit beiden Händen an Schirm und Drachen sowie Method, Christ Air, Airwalk, Boardslide und Manual (`fig/luft_matti_batman.webp`). Heldenpose, Gesicht und Gleitbrett-Haltung sind die alten. Beim Laufen und Gehen ist weiter immer dasselbe Bein vorn.
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`
