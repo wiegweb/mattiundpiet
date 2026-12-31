@@ -371,9 +371,9 @@ const Korsika = (() => {
     const k=G.L.kor, h=k.loch, u=p.durch;
     if(p.ab) { // Kopfsprung nach hinten ins blaue Loch: im Bogen in die Tiefe des Bildes, dabei kleiner werden
       const a=p.ab, z=k.blau, vor=a.t; a.t+=dt/.85; const e=sat(a.t), v=ease(e);
-      p.x=lerp(a.x,z.x+a.i*46,v); p.y=lerp(a.y,z.y-74,v)-105*Math.sin(Math.PI*e); p.kl=1-.6*v; p.rot=p.f*2.5*ease(sat((e-.25)/.7)); p.rv=1; p.vx=p.vy=0; p.gr=false; p.on=null; p.dash=p.flug=p.wir=p.schirm=0; p.inv=Math.max(p.inv,.5);
-      if(vor<1 && a.t>=1) { p.fort=1; Sound.play('splash'); burst(p.x,z.y-84,26,['#fff','#c9fffe','#6fe0ea'],{up:430,v:150,g:1150,k:'spray'}); }
-      if(a.t>=1.35 && !G.blende && G.st==='play' && G.P.every(q=>!q.ab || q.bub || q.ko || q.ab.t>=1)) blende(z.x,z.y-90,()=>{ for(const q of G.P) Object.assign(q,{ab:null,fort:0,kl:0,rot:0,rv:0}); bonusRein(a.tor); });
+      p.x=lerp(a.x,z.x+8+a.i*36,v); p.y=lerp(a.y,z.y-84,v)-105*Math.sin(Math.PI*e); p.kl=1-.68*v; p.rot=p.f*2.5*ease(sat((e-.25)/.7)); p.rv=1; p.vx=p.vy=0; p.gr=false; p.on=null; p.dash=p.flug=p.wir=p.schirm=0; p.inv=Math.max(p.inv,.5);
+      if(vor<1 && a.t>=1) { p.fort=1; Sound.play('splash'); burst(p.x,z.y-94,22,['#fff','#c9fffe','#6fe0ea'],{up:330,v:110,g:1150,k:'spray'}); }
+      if(a.t>=1.35 && !G.blende && G.st==='play' && G.P.every(q=>!q.ab || q.bub || q.ko || q.ab.t>=1)) blende(z.x,z.y-98,()=>{ for(const q of G.P) Object.assign(q,{ab:null,fort:0,kl:0,rot:0,rv:0}); bonusRein(a.tor); });
       return true;
     }
     if(p.gross) { p.gross=Math.max(0,p.gross-dt*2.2); p.kl=1-.75*p.gross; if(!p.gross) p.kl=0; }
@@ -988,10 +988,10 @@ const Korsika = (() => {
     }
   }
 
-  // Das blaue Loch hinter der Bucht, sein Fuß verschwindet im flachen Wasser davor. Kreise laufen über die Öffnung.
+  // Das blaue Loch hinter der Bucht, gemalt samt Riffkante, die weich ins Meer ausläuft. Sanfte Kreise laufen über die Öffnung.
   function blauesLoch(c,k,t) {
-    const q=k.blau; put(c,'kblau',q.x,q.y+34);
-    c.save(); c.lineWidth=3; c.strokeStyle='#d8fbff'; for(let i=0;i<3;i++) { const u=(t*.28+i/3)%1; c.globalAlpha=.5*Math.sin(Math.PI*u); c.stroke(el(q.x,q.y-84,30+128*u,8+34*u)); } c.restore();
+    const q=k.blau; put(c,'kblau',q.x,q.y);
+    c.save(); c.lineWidth=2; c.strokeStyle='#bff2ff'; for(let i=0;i<2;i++) { const u=(t*.22+i/2)%1; c.globalAlpha=.32*Math.sin(Math.PI*u); c.stroke(el(q.x+8,q.y-98,20+92*u,4+17*u)); } c.restore();
   }
   function boden(c,L,x0,x1,t) {
     const k=L.kor,h=k.loch, da=(q,r=0)=>q.x+q.w>x0-r && q.x<x1+r;
@@ -1019,6 +1019,7 @@ const Korsika = (() => {
     if(k.gruppe && da({x:k.gruppe.x,w:1310})) put(c,'kgruppe',k.gruppe.x+655,k.gruppe.y);
     for(const q of k.wald) if(q.x>x0-1100 && q.x<x1+1100) setz(c,q);
     for(const q of L.plats) if(q.granit && da(q,100)) sims(c,L,q);
+    if(k.zeug.x>x0-200 && k.zeug.x<x1+200) put(c,'kzeug',k.zeug.x,L.raw(k.zeug.x)+13,0,1,1,-.02);      // der Sand davor deckt den Fuß zu
     for(const q of k.flaechen) if(da(q,200) && !bild(q) && q.art!=='wand') stein(c,L,q);
     for(const q of k.raender) if(!q.block && q.x>x0-160 && q.x<x1+160) saum(c,L,q,t);
     for(const q of k.teile) if(da(q,Math.max(250,q.w*.6)) && bild(q)) stein(c,L,q);
@@ -1028,7 +1029,6 @@ const Korsika = (() => {
     if(!drueb && h.x>x0-600 && h.x<x1+600) vorbau(c,h,t);
     for(const q of k.teile) if(da(q,170) && q.art==='rutsche') wasserfilm(c,L,q,t);
     for(const q of k.ufer) if(q.x>x0-300 && q.x<x1+300) setz(c,q);
-    if(k.zeug.x>x0-200 && k.zeug.x<x1+200) put(c,'kzeug',k.zeug.x,L.raw(k.zeug.x)+9);
     if(G.fr%5===0) { const q=k.flaechen.find(q=>q.x>x1+80 && q.x<x1+760 && q.art!=='wand' && !bilder.has(q)); if(q) bilder.set(q,malen(L,q)); }      // nächstes Stück vorab malen, damit nichts ruckelt
   }
   function wasser(c,L,t) {
@@ -1151,11 +1151,11 @@ E.spalte={
   d(c,e,t) {
     if(e.zu) return;
     c.save(); // Blasen aus der Tiefe, darüber der Pfeil hinein
-    for(let i=0;i<14;i++){
-      const u=(t*.45+i/14)%1, x=e.x+Math.sin(4*i)*58+Math.sin(t*3+i)*7, y=e.spiegel-66-u*46;
-      c.globalAlpha=Math.sin(Math.PI*u); c.strokeStyle='#edffff'; c.lineWidth=2.2; c.stroke(el(x,y,2+4*u+i%3)); c.fillStyle='#fff'; dot(c,x-1,y-2,1.3);
+    for(let i=0;i<9;i++){
+      const u=(t*.45+i/9)%1, x=e.x+8+Math.sin(4*i)*46+Math.sin(t*3+i)*5, y=e.spiegel-84-u*34;
+      c.globalAlpha=Math.sin(Math.PI*u); c.strokeStyle='#edffff'; c.lineWidth=2.2; c.stroke(el(x,y,1.5+2*u+i%3*.7)); c.fillStyle='#fff'; dot(c,x-1,y-1,1);
     }
-    c.restore(); gpfeil(c,'unten',e.x,e.spiegel-215,t);
+    c.restore(); gpfeil(c,'unten',e.x+8,e.spiegel-195,t);
   }
 };
 

@@ -94,6 +94,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio39:** Der Fadenschwung klappte seit studio37 nur einmal, weil ein Kommentar das Zurücksetzen verschluckt hatte. Behoben; `tests/nacht.py` schwingt jetzt zweimal.
 
+**studio45:** Das blaue Loch ist jetzt in die Meeresszene hineingemalt: flache Perspektive, Riffkante mit weichem Auslauf ins Türkis, wenige Felsen statt Steinring. Kreise, Blasen und Spritzer passen zur kleineren Öffnung. Das Tauchzeug steckt im Sand, davor wächst kein Gras.
+
 **studio44:** Taucheinstieg auffälliger: gemaltes blaues Loch hinter der Bucht, Tauchzeug am Strand, beide Kinder springen kopfüber in die Tiefe des Bildes. Figuren blinken beim Sprung durchs Kanonenloch nicht mehr.
 
 **studio43:** Rückseite des Kanonenlochs ohne Umriss, Fels im Ton der Wand und weich auslaufend. Tauchgang wieder in der Bucht auf dem Weg, mit Blasen und einem Pfeil, der erst beim Hineingehen erscheint.
