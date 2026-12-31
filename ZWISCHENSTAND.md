@@ -20,7 +20,7 @@ Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123
 - `python3 -B tests/tricks.py` zeichnet jeden Trick und Grind in jedem Kostüm und fährt den Skatepark mit beiden Kindern.
 - `python3 -B tests/physik.py` prüft stehende und bewegte Plattformen, späte Sprünge und das Durchfallen bei fünf Schrittweiten.
 - `python3 -B tests/grummel.py` prüft beide Kämpfe, den Phasenwechsel, Spielwechsel, Koop und die vier Schwierigkeitsstufen.
-- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `studio39`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
+- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `studio40`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
 
 ## Gemeinsame Spielwelt
 
@@ -64,6 +64,7 @@ Gemalte Comicbilder mit dunkelblauer Kontur (#191e3f), weicher Zellschattierung 
 - `reise.js` zeigt die Levelauswahl als Weltkarte (`bg/reise.webp`, Küsten nach Natural Earth). `REISE` enthält Fußpunkt und Breite jedes Ortes, `WEGE` die Reisewege. Ein Tipp fliegt hin, der zweite startet das Level.
 - `ruhe()` in `game.js` hält das Bild zu Fuß innerhalb von 36 Punkten still und schaut an tiefen Kanten nach unten. `schwungAb` belohnt den richtigen Absprung von der Schaukel.
 - Nachtspinne (`nacht.js`, `tests/nacht.py`): eigene Figur mit Fadenschwung (`p.fs`), Fadenschuss (`p.fd`) und Spürsinn (`G.sinn`, senkt `G.zl`). Matti leuchtet türkis, Piet gelbgrün; Piets Bilder sind umgefärbte Kopien von Mattis. Arme und Beine sind beidseitig violett, sonst flackert der Lauf.
+- Dino und Feuerwehrmann (`kostueme.js`, `tests/kostueme.py`): Dino mit `p.bru` (Brüller), `p.swz` (Schwanzschlag), `p.hautweg` (Dickhaut verbraucht). Feuerwehrmann mit `p.wsr` (Strahl), `p.dus`/`p.tank` (Düse); erkaltete Lava sind Plattformen mit `kalt` (Restsekunden). Matti grün/rot, Piet orange/gelb, beide aus denselben Bildern umgefärbt.
 - Stampfen ohne Bodenkontakt gibt +2, +4, +6, +8 Sterne (`p.kette`). Der Heldenflug lädt drei Sekunden (`p.fcd`). Ab Schwer gibt es am Ziel 15 oder 30 Prozent Sterne extra (`G.zuschlag`).
 - Ab der zweiten Bonusfahrt zählen Bodensterne halb (`G.boden`), Flugbahnen, Ringe und Tricks voll.
 - Grummels Finale: Doppelwelle ab Schwer sofort, später von beiden Seiten, vor dem letzten Treffer drei Blitze (nicht auf Leicht).

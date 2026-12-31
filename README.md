@@ -45,6 +45,8 @@ Kostümkräfte (`kraft` in `art.js`):
 | Superheld | 15 % schneller, springt 15 % höher; Heldenflug: dreimal springen, fliegt im 45-Grad-Winkel bis zur Oberkante des Bildschirms (`heldenflug`) |
 | Ninja | 15 % schneller, springt 50 % höher; Gegner und Geschosse sind 15 % langsamer (`ZAEH`, eigene Uhr `G.ft`) |
 | Batman | ein Herz mehr, springt 20 % höher; segelt mit dem Umhang, solange Springen gehalten wird |
+| Feuerwehrmann | 400 Sterne (`kostueme.js`). Wasserstrahl: Spezialkraft zweimal schnell, spült Gegner weg, löscht Feuer und lässt Lava für sechs Sekunden zu Stein werden. Wasserdüse: in der Luft Springen halten, trägt je Sprung gut eine Sekunde |
+| Dino | 800 Sterne (`kostueme.js`). Brüller: Spezialkraft zweimal schnell, trifft alles im Umkreis von 430 Einheiten. Schwanzschlag: ▼ am Boden, trifft beide Seiten. Dickhaut: Der erste Treffer prallt ab, an jeder Fahne wieder voll |
 | Nachtspinne | eigene Heldenfigur, 1.200 Sterne (`nacht.js`). Fadenschwung: im Fallen Springen halten, höchstens zweimal je Sprung. Der Faden hängt oberhalb des Bildrands. Aus großer Höhe folgt eine Heldenlandung. Fadenschuss: Spezialkraft zweimal schnell, trifft den nächsten Gegner bis 620 Einheiten, sonst holt der Faden bis zu fünf Sterne. Spürsinn: warnt vor nahen Gegnern und bremst sie gut eine Sekunde, lädt fünf Sekunden |
 
 Kostümkräfte, Gleitschirm, Dreifachsprung und Donnerstampfer gelten nur zu Fuß. Auf Skateboard, Surfbrett, Kamel, Elefant und Drachen sind sie aus (`zuFuss` in `game.js`); Sprint, Croc, Herzen, Schutzblase und Magnet bleiben.

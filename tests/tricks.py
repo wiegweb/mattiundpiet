@@ -31,7 +31,7 @@ p.wait_for_function("G.st==='play' && G.id==='dus'")
 ev("G.paused=true")
 BON="""async (hut)=>{ Save.d=Save.neu(); Save.d.hero='matti'; Save.d.two=true; Save.d.hat={matti:hut,piet:hut}; await loadFigs(); await Promise.all(['matti','piet'].map(w=>loadTrick(w))); }"""
 # Jede Figur zeichnet jeden Trick und jeden Grind aus ihrem eigenen Bogen
-for hut in ['none','pirate','knight','ninja','hero','batman','nacht']:
+for hut in ['none','pirate','knight','ninja','hero','batman','nacht','dino','feuer']:
     ev(BON, hut)
     fehlt=ev("""()=>{ const c=document.createElement('canvas').getContext('2d'), aus=[], leer=()=>{ const d=c.getImageData(0,0,300,300).data; let n=0; for(let i=3;i<d.length;i+=4) n+=d[i]>99; return n; };
       const zeig=(name,f)=>{ c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,300,300); c.translate(150,210); f(); const n=leer(); if(n<700) aus.push([name,n]); };

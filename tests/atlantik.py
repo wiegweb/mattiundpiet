@@ -201,7 +201,7 @@ for width, height in ((390, 844), (1024, 690)):
     p.set_viewport_size(dict(width=width, height=height))
     ev("resize()")
     for who, hat in [('matti', 'knight'), ('piet', 'none'), ('matti', 'hero'),
-                     ('piet', 'ninja'), ('piet', 'batman'), ('matti', 'nacht'), ('piet', 'nacht')]:
+                     ('piet', 'ninja'), ('piet', 'batman'), ('matti', 'nacht'), ('piet', 'nacht'), ('matti', 'dino'), ('piet', 'feuer')]:
         ride = ev("""([who, hat]) => {
           const jet = G.L.zones.find(q => q.jet).x, ende = G.L.zones.at(-1).x;
           const p = atlStart(who, hat, () => jet - 5120);
@@ -210,7 +210,7 @@ for width, height in ((390, 844), (1024, 690)):
           p.vx = 345*flott(p); p.pad.r = 1;
           for (let i=0; i<7200 && G.st === 'play'; i++) {
             if (!absprung && p.x >= jet - 5045) { atlJump(p); absprung = true; }
-            if (p.vy > 0) p.pad.j = 0;
+            if (hat === 'feuer' ? !p.gr && p.vy > -90 : p.vy > 0) p.pad.j = 0;   // ab -70 zündet die Wasserdüse und trüge über das erste Dach hinweg
             atlTick(p);
             for (const e of dach) if (e.sq === 1) treffer++;
             if (p.mode === 'surf') {

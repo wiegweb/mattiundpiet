@@ -131,7 +131,7 @@ prices = ev("""async()=>{
   Save.d=Save.neu();Save.put();return geprueft;
 }""")
 print('Shop',prices)
-assert len(prices)==14 and prices['slot2']==1200
+assert len(prices)==16 and prices['slot2']==1200
 load('ost')
 ev("""()=>{
   window.neu=(id,two=false,grade=1)=>{

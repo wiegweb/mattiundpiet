@@ -94,6 +94,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio39:** Der Fadenschwung klappte seit studio37 nur einmal, weil ein Kommentar das Zurücksetzen verschluckt hatte. Behoben; `tests/nacht.py` schwingt jetzt zweimal.
 
+**studio40:** Zwei neue Kostüme: Feuerwehrmann (400 Sterne) mit Wasserstrahl und Wasserdüse, Dino (800 Sterne) mit Brüller, Schwanzschlag und Dickhaut. `tests/kostueme.py` prüft alle fünf Kräfte mit beiden Kindern, die erkaltete Lava und den Kauf.
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`

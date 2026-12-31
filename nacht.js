@@ -37,7 +37,7 @@ const Nacht = {
     if (p.hl) { p.hl += dt; if (!p.gr || p.duck || p.dash > 0 || p.hurt > 0 || p.hl > (Math.abs(p.vx) > 60 ? .3 : .7)) p.hl = 0; }      // Bild nur: laufen und springen geht sofort weiter
     if (!pad.j) p.flos = 0; if (p.fsprung > 0) p.fsprung = p.gr ? 0 : p.fsprung - dt; if (p.fs && (p.hurt > 0 || !kann(p, 'faden'))) p.fs = null;
     const neu = pad.sp < (p.nsp ?? 9); p.nsp = pad.sp; p.ntz = (p.ntz ?? 9) + dt; p.ncd = Math.max(0, (p.ncd || 0) - dt);
-    if (neu && kann(p, 'schuss')) { if (p.ntz <= DOPPEL && p.ncd <= 0 && p.hurt <= 0 && !p.fs) { pad.sp = 9; p.ntz = 9; p.ncd = 1; p.dcd = Math.max(p.dcd, .6); this.schuss(p); } else p.ntz = p.dcd > 0 ? 9 : 0; }      // nur mit geladener Kraft
+    const art = ['schuss', 'bruell', 'strahl'].find(k => kann(p, k)); if (neu && art) { if (p.ntz <= DOPPEL && p.ncd <= 0 && p.hurt <= 0 && !p.fs) { pad.sp = 9; p.ntz = 9; p.ncd = 1; p.dcd = Math.max(p.dcd, .6); if (art === 'schuss') this.schuss(p); else if (art === 'bruell') Dino.bruell(p); else Feuer.strahl(p); } else p.ntz = p.dcd > 0 ? 9 : 0; }      // nur mit geladener Kraft
     const q = p.fd; if (q) { q.t += dt; if (q.e && q.t < .16) { q.x = q.e.x; q.y = MITTE(q.e); }
       if (q.t >= .14 && !q.da) { q.da = 1; if (q.e && !q.e.dead) { burst(q.x, q.y, 14, [FADEN[p.who], '#fff'], { k: 'star', v: 240 }); treffer(q.e, p, 9); } for (const s of q.st) if (!s.got) takeStar(s, p); } if (q.t > .42) p.fd = null; }
   },
