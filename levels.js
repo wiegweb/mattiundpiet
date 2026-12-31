@@ -326,7 +326,7 @@ const LEVELS = {
       // mit dem roten Jetski über die hohe Dünung: das Wasser selbst ist die Welle
       b.sternAbstand = 260;
       b.zone({ mode: 'surf', jet: 1, bg: 'atl2', hot: 1 }).ent('jetstart', 0);
-      // Drei Badende brauchen Hilfe: Opa auf der Luftmatratze, die Frau im Rettungsring, der Mann auf dem Einhorn. Alle treiben im Wasser. Verpasste winken später noch einmal.
+      // Drei Badende brauchen Hilfe: Opa auf der Luftmatratze, die Frau im Rettungsring, beide im Wasser, und der Mann auf dem Einhorn oben auf der Walfontäne. Verpasste winken später noch einmal.
       const w = (...x) => { for (const q of x) b.arc(q - 330, 130, 500, 140, 7); return b; }, sg = stufe(), boje = (ab, ...x) => { if (sg >= ab) for (const q of x) b.ent('buoy', q, undefined, { sea: 1 }); return b; };
       w(1050).hug(120, 60, 8, 56).badender(1500, 0, { nochmal: 3450 }).sea(1700, 110);
       w(420, 1250); boje(0, 1250).ent('ring', 880, 260).sea(2000, 150);
@@ -335,8 +335,8 @@ const LEVELS = {
       // Kurze ruhige Bucht mit Speicherboje
       b.hug(100, 58, 12, 65).fahne(700,1).hug(900, 64, 8, 65).ent('ring', 1300, 100).sea(2200, 45);
       w(520, 1580); boje(0, 1580); boje(3, 700).ent('ring', 440, 265).ent('ballon', 2000, 275).sea(2250, 165);
-      // erst über die Boje, dann das Einhorn einsammeln, danach vom Wal hochtragen lassen
-      b.hug(90, 60, 7, 60); boje(1, 640).badender(1000, 2, { nochmal: 3650 }).ent('whale', 1340, undefined, { sea: 1, sprung: 1 }).arc(1420, 420, 480, 120, 9); boje(2, 2130).sea(2400, 110);
+      // das Einhorn auf der Fontäne: vorher über die Boje, dann vom Wal hochtragen lassen
+      b.hug(90, 60, 7, 60); boje(1, 640).ent('whale', 1340, undefined, { sea: 1, sprung: 1 }).badender(1340, 2, { wal: 1, nochmal: 3650 }).arc(1420, 420, 480, 120, 9); boje(2, 2130).sea(2400, 110);
       b.hug(90, 60, 7, 60).arc(780, 130, 840, 240, 11); boje(2, 780).sea(1700, 150);
       // Heimfahrt: die höchsten Wellen, Ringe über den Kämmen und ein Satz auf den Strand
       for (const [x, h] of [[330, 250], [900, 290], [1480, 330]]) b.ent('ring', x, h, { heim: 1 }); b.sea(2000, 190);

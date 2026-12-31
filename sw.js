@@ -2,7 +2,7 @@
 // Eine neue Fassung wird erst benutzt, wenn alle Dateien vollständig da sind; geladen wird nur, was sich geändert hat.
 const LISTE = {
 "art.js": "933eb69318758636",
-"atlantik.js": "e19724bcbb04aaa5",
+"atlantik.js": "a96be4630ea2ceec",
 "atlas.js": "c746c08eab91a05e",
 "bg/atl1_0.webp": "ed7215f9185aa9a5",
 "bg/atl1_1.webp": "7844a3354316ac82",
@@ -212,7 +212,7 @@ const LISTE = {
 "himmel.js": "9a9f3828081c2b93",
 "icon-192.png": "ff9d56ea9d61de47",
 "icon-512.png": "698f0a26726252cd",
-"index.html": "4ee6fae3c8702761",
+"index.html": "5ace0699989c82d8",
 "karten/atl_dose.webp": "dfc782de715e491f",
 "karten/atl_ducken.webp": "d52e5a5195f038b2",
 "karten/atl_spuck.webp": "58f7fe5cf531d1e3",
@@ -247,7 +247,7 @@ const LISTE = {
 "karten.js": "3918d6d7a5b80018",
 "korsika.js": "ba8722b3a0148492",
 "lanzarote.js": "a11ab00754849564",
-"levels.js": "f32e54212bcfbe43",
+"levels.js": "5f89193b2739d7c9",
 "manifest.webmanifest": "174c8a0fef99f0a9",
 "mehr.js": "8bad1669f16d812d",
 "offline.js": "5e59ec6a2b6f0915",

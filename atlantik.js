@@ -142,11 +142,11 @@ Object.assign(E, {
   // Treibt im Wasser und winkt. Berühren genügt, dann sitzt er hinten auf dem Jetski.
   badender: {
     u(e) {
-      const L = G.L, R = L.gerettet ||= { n: 0, sitz: {}, namen: [] }; if (e.auf) return;
-      e.wy = L.ground(e.x, G.t); e.y = e.wy;
-      if (e.nochmal && G.P.every(p => p.x > e.x + 520)) { e.x = e.nochmal; e.nochmal = 0; return; }
+      const L = G.L, R = L.gerettet ||= { n: 0, sitz: {}, namen: [] }; if (e.auf) return; const w = e.wal && L.ents.find(q => q.type === 'whale' && Math.abs(q.x0 - e.x0) < 5);      // nur der Mann auf dem Einhorn reitet auf der Walfontäne
+      e.wy = L.ground(e.x, G.t); e.hoch = w ? 285 + Math.sin(G.t * 2.4) * 16 : 0; e.y = e.wy - e.hoch; if (w) e.wx = walLoch(w, G.t);
+      if (e.nochmal && G.P.every(p => p.x > e.x + 520)) { e.x = e.nochmal; e.nochmal = 0; e.wal = 0; return; }      // die zweite Chance treibt im Wasser
       const weit = [96, 84, 76, 70][stufe()];
-      for (const p of G.P) if (!p.bub && !p.ko && p.mode === 'surf' && Math.abs(p.x - e.x) < weit && p.y > e.y - 104 && p.y < e.y + 110) {
+      for (const p of G.P) if (!p.bub && !p.ko && p.mode === 'surf' && Math.abs(p.x - e.x) < weit && p.y > e.y - (e.hoch ? 130 : 104) && p.y < e.y + 110) {
         e.auf = 1; e.dead = 1; R.n++; R.namen.push(e.n);
         if (e.nochmal) addStars(p, 3);      // gleich beim ersten Mal erwischt
         // Zwei Plätze je Jetski; allein fährt der Bruder mit und nimmt den zweiten
@@ -156,7 +156,8 @@ Object.assign(E, {
     },
     d(c, e, t) {
       if (e.auf) return; const w = Math.sin(t * 2.2 + e.x0) * .06;
-      const k = clamp((G.L.ground(e.x + 40, t) - G.L.ground(e.x - 40, t)) / 80, -.3, .3), x = e.x; glow(c, x, e.y - 50, 130, '#fff2b0', .55 + .2 * Math.sin(t * 5)); put(c, 'bad', x, e.y + [18, 62, 26][e.n], e.n, 1, 1, w + Math.atan(k) * .8);      // alle drei liegen im Wasser, die Wellen decken Beine und Reifen halb zu
+      if (e.hoch && e.wx) saeule(c, e.wx[0], e.wx[1] + 10, Math.max(30, e.wx[1] - e.y + 6), 0, t);
+      const k = clamp((G.L.ground(e.x + 40, t) - G.L.ground(e.x - 40, t)) / 80, -.3, .3), x = e.hoch && e.wx ? e.wx[0] : e.x; glow(c, x, e.y - 50, 130, '#fff2b0', .55 + .2 * Math.sin(t * 5)); put(c, 'bad', x, e.y + (e.hoch ? 4 : [18, 62, 26][e.n]), e.n, 1, 1, w + (e.hoch ? 0 : Math.atan(k) * .8));      // im Wasser die Wellen decken Beine und Reifen halb zu
       // Noch außerhalb des Bildes: ein Gesicht am rechten Rand zeigt, wer als Nächstes wartet
       const X = G.cam.x + VW, d = e.x - X; if (d > 20 && d < 2300 && zoneAt(G.P[0].x).jet) { const x = X - 62, y = G.cam.y + VH * .33, r = 44 + 3 * Math.sin(t * 7); toon(c, [[pl(x + r - 6, y - 20, x + r + 20, y, x + r - 6, y + 20), '#ffd23e'], [el(x, y, r, r), '#fff']], 4); c.save(); c.beginPath(); c.arc(x, y, r - 3, 0, TAU); c.clip(); put(c, 'bad', x + [10, 6, 14][e.n], y + [62, 88, 78][e.n], e.n, .92); c.restore(); }
     }

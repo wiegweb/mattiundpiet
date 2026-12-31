@@ -52,6 +52,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio21:** Handstand-Grind auf den Stangen entfernt.
 
+**studio22:** Der Mann auf dem Einhorn sitzt wieder auf der Walfontäne; Opa und die Frau bleiben im Wasser, ebenso seine zweite Chance.
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`
