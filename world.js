@@ -136,7 +136,7 @@ function drawPlat(c, p, t) {
   c.globalAlpha = a; if (p.kind === 'rail') { drawRail(c, p); return; } const see = p.kind === 'schiff' && G.L.gaps.find(g => p.x + p.w / 2 > g.x0 && p.x + p.w / 2 < g.x1); if (see) { schiffBild(c, p, see, t); return; }
   const w = p.bildW ??= bildbreite(p.kind, p.w), n = platName(p.kind, w), boot = p.kind === 'longtail'; if (boot) { const mx = p.x + p.w / 2, my = p.y + (p.fall || 0), f = (p.x0 ?? p.x) * .013 + (p.ph || 0) * 6; c.save(); c.translate(mx, my + Math.sin(t * 2.3 + f) * 2.4); c.rotate(Math.sin(t * 1.7 + f) * .034); c.translate(-mx, -my); } put(c, n, p.x + sx + p.w / 2, p.y + (p.fall || 0), boot ? Math.round((p.ph || 0) * 3) % 3 : 0, boot ? (p.w + 50) / 248 : 1, p.w / w); if (p.morsch) risse(c, p, sx); c.globalAlpha = 1; if (boot) c.restore(); if (boot) welleVorn(c, p.x + p.w / 2, (p.y0 ?? p.y) + 19, p.w / 2 + 14, t);    // gerenderte Bilder sind mittig verankert
   if (p.kind === 'schaukel') { const e = p.pend, abstand = p.w * .38; for (const s of [-1, 1]) { const X = e.x + s * abstand; for (const [w, q] of [[7, INK], [3.4, '#e8c98a']]) ln(c, q, w, X, e.y, p.x + p.w / 2 + s * abstand, p.y + 2); for (const d of [-7, 0, 7]) toon(c, [[rr(X + d - 4, e.y - 19, 8, 30, 4), d ? '#d9b274' : '#e8c98a']], 2.6); } }      // oben ist das Seil dreimal um den Balken gewickelt
-  if (p.kind === 'lift') { const y = p.y0 - (p.ay || 0) - 216; for (const x of [p.x + 13, p.x + p.w - 13]) { ln(c, INK, 6, x, p.y, x, y); ln(c, '#e8c98a', 2.8, x, p.y, x, y); } put(c, 'kran', p.x + p.w / 2, y); }
+  if (p.kind === 'lift') { const y = p.y0 - (p.ay || 0) - 216; for (const x of [p.x + 13, p.x + p.w - 13]) { ln(c, INK, 6, x, p.y, x, y); ln(c, '#e8c98a', 2.8, x, p.y, x, y); } put(c, 'winde', p.x + p.w / 2, y); }
 }
 
 // ---------- Hintergründe: Panorama hinten, durchlaufende Kulisse vorn ----------
@@ -153,7 +153,25 @@ function rays(c, x, y, R, t, a) { // langsam drehender Strahlenkranz für Schät
   if (!raysC) { raysC = mk(512, 512); const q = raysC.getContext('2d'); q.translate(256, 256); for (let i = 0; i < 14; i++) { q.save(); q.rotate(i * TAU / 14 + hash(i) * .2); q.fillStyle = rg(q, 0, 0, 256, 'rgba(255,255,255,.5)', 'rgba(255,255,255,.18)', 'rgba(255,255,255,0)'); const w = .05 + hash(i + 9) * .07; q.beginPath(); q.moveTo(0, 0); q.lineTo(256, -256 * w); q.lineTo(256, 256 * w); q.fill(); q.restore(); } }
   c.save(); c.globalCompositeOperation = 'lighter'; c.translate(x, y); for (const [d, s] of [[1, 1], [-.6, .8]]) { c.save(); c.rotate(t * .035 * d); c.globalAlpha = a * s; c.drawImage(raysC, -R, -R, R * 2, R * 2); c.restore(); } c.restore();
 }
-const topC = {}; function topCol(th) { if (!topC[th]) { const q = mk(1, 1).getContext('2d'); q.drawImage(IMG['b_' + th], 0, 0, IMG['b_' + th].width, 3, 0, 0, 1, 1); const d = q.getImageData(0, 0, 1, 1).data; topC[th] = `rgb(${d[0]},${d[1]},${d[2]})`; } return topC[th]; }
+const topC = {};
+// Himmelsfarbe am oberen Bildrand: das Blau zwischen Wolken und Baumkronen, nicht der Mittelwert
+function topCol(th) {
+  if (!topC[th]) {
+    const q = mk(64, 1).getContext('2d'), im = IMG['b_' + th]; q.drawImage(im, 0, 2, im.width, 3, 0, 0, 64, 1);
+    const d = q.getImageData(0, 0, 64, 1).data, f = [...Array(64)].map((_, i) => [d[i * 4], d[i * 4 + 1], d[i * 4 + 2]]).sort((a, b) => a[2] - a[0] - b[2] + b[0])[48];
+    topC[th] = `rgb(${f})`;
+  }
+  return topC[th];
+}
+// Über dem Bild weiterlaufender Himmel: deckt die Bildkante ganz ab und läuft lang und weich aus
+function himmelssaum(c, th, top, z) {
+  const f = topCol(th).slice(4, -1), a = n => `rgba(${f},${n})`, h = 210 * z;
+  c.fillStyle = lg(c, 0, top - 2, 0, top + h, a(1), a(.86), a(.5), a(.16), a(0)); c.fillRect(0, top - 2, VW, h + 2);
+}
+// Reicht ein Hintergrundbild nicht bis unten, geht sein Boden gespiegelt weiter: keine senkrechten Streifen, keine Naht
+function spiegeln(c, im, sx, sw, x, w, y, VH, k, a) {
+  const h = Math.min(VH - y + 2, im.height / k * .5); c.save(); c.globalAlpha = a; c.translate(0, 2 * y - 1.5); c.scale(1, -1); c.drawImage(im, sx, im.height - h * k, sw, h * k, x, y - h, w, h); c.restore();
+}
 const KRATER = { x: 1245, y: 424 };   // Krater im Lava-Panorama: Abstand von links, Höhe über der Bodenlinie
 function drawBG(c, th, VW, VH, GY, cx, u, dy, t, a) { // u: Fortschritt 0..1 im Panorama
   if (th === 'lan4') return Lanzarote.hintergrund(c, VW, VH, GY, cx, dy, t, a);
@@ -174,13 +192,13 @@ function drawBG(c, th, VW, VH, GY, cx, u, dy, t, a) { // u: Fortschritt 0..1 im 
       const x=hash(i+44)*W-ox+Math.sin(t+i)*8, Y=y0+(94+84*hash(53+i))*z;
       if(x>-80 && x<VW) ln(c,'#ffffff90',2,x,Y,x+15+hash(i)*65,Y);
     }
-  } else c.drawImage(F,start,0,VW*s,F.height,0,top,VW,760*z); if (top > 0) { const q = topCol(th); c.fillStyle = lg(c, 0, top, 0, top + 110 * z, q, q.replace('rgb(', 'rgba(').replace(')', ',0)')); c.fillRect(0, top, VW, 110 * z); } if (bot < VH && th!=='atl1') c.drawImage(F, start, F.height - 2, VW * s, 1, 0, bot - 1, VW, VH - bot + 2);
+  } else c.drawImage(F,start,0,VW*s,F.height,0,top,VW,760*z); if (top > 0) himmelssaum(c, th, top, z); if (bot < VH && th!=='atl1') spiegeln(c, F, start, VW * s, 0, VW, bot, VH, F.height / (760 * z), a);
   if (B.tief && bot - 150 < VH) { const q = `rgba(${hex(B.tief)},`; c.fillStyle = lg(c, 0, bot - 150, 0, bot + 40, q + '0)', q + '.9)', q + '1)'); c.fillRect(0, bot - 150, VW, VH - bot + 152); }      // unter dem Bild: Dunst im Tal
   if (th === 'ost1') for (const [mx, my, k, sp] of [[808, 222, .41, .5], [1052, 220, .395, -.42]]) { const X = mx * z - ox, Y = y - my * z; if (X > -120 && X < VW + 120) for (let w = 0; w < 4; w++) put(c, 'wing', X, Y, 0, k * z, 1, t * sp + w * TAU / 4); }
   if (th === 'lan2') vulkan(c, KRATER.x * z - ox, y - KRATER.y * z, z, t, a, VW);
   if (th === 'boss2') { const X = VW * .5, Y = GY - 120, R = Math.max(VW, 900) * .5; c.save(); c.beginPath(); c.rect(0, 0, VW, Math.max(0, y - 112 * z)); c.clip(); ['#ff5a5f', '#ff9a3c', '#ffe14a', '#4fd37a', '#3fb8ff', '#9a7bff'].forEach((q, i) => { c.globalAlpha = a * .42; const e = y - 112 * z, k = `rgba(${hex(q)},`; c.strokeStyle = lg(c, 0, e - 430, 0, e - 20, q, k + '.75)', k + '.35)', k + '0)'); c.lineWidth = 15; c.beginPath(); c.arc(X, Y, R - i * 15, Math.PI, TAU); c.stroke(); }); c.restore(); }
   if (th === 'boss1') { const f = Math.floor(t / 2.7), v = t / 2.7 - f; if (hash(f) > .3 && v < .16) { const X = VW * hash(f + 3); c.globalAlpha = a * (1 - v * 6); bolt(c, X, -20, y - 190 * z, 4, f + Math.floor(v * 20)); c.globalAlpha = a * (.4 - v * 2.4); c.fillStyle = '#cfc4ff'; c.fillRect(0, 0, VW, VH); } }
-  c.globalAlpha = a; const N = IMG['n_' + th]; if (N) { const k = .34, y1 = GY - dy * .3 + (B.low || 0), x0 = -((cx * k) % 2000 + 2000) % 2000, sc = N.width / 2000; for (let x = x0; x < VW; x += 2000) { const l = Math.max(0, -x), w = Math.min(2000 - l, VW - x - l); if (w <= 0) continue; const e = y1 + 219; c.drawImage(N, l * sc, 0, w * sc, N.height, x + l, y1 - 420, w + .6, 640); if (e < VH) c.drawImage(N, l * sc, N.height - 3, w * sc, 1, x + l, e - 1, w + .6, VH - e + 2); } if (th === 'kor2' && y1 + 60 < VH) { c.fillStyle = lg(c, 0, y1 + 60, 0, y1 + 300, 'rgba(169,201,207,0)', 'rgba(169,201,207,.85)', '#a9c9cf'); c.fillRect(0, y1 + 60, VW, VH - y1 - 60); }      // Wald versinkt im Nebel
+  c.globalAlpha = a; const N = IMG['n_' + th]; if (N) { const k = .34, y1 = GY - dy * .3 + (B.low || 0), x0 = -((cx * k) % 2000 + 2000) % 2000, sc = N.width / 2000; for (let x = x0; x < VW; x += 2000) { const l = Math.max(0, -x), w = Math.min(2000 - l, VW - x - l); if (w <= 0) continue; const e = y1 + 219; c.drawImage(N, l * sc, 0, w * sc, N.height, x + l, y1 - 420, w + .6, 640); if (e < VH) spiegeln(c, N, l * sc, w * sc, x + l, w + .6, e, VH, N.height / 640, a); } if (th === 'kor2' && y1 + 60 < VH) { c.fillStyle = lg(c, 0, y1 + 60, 0, y1 + 300, 'rgba(169,201,207,0)', 'rgba(169,201,207,.85)', '#a9c9cf'); c.fillRect(0, y1 + 60, VW, VH - y1 - 60); }      // Wald versinkt im Nebel
   if (th.startsWith('dus') && y1 + 40 < VH) { c.fillStyle = lg(c, 0, y1 + 40, 0, y1 + 220, 'rgba(30,24,58,0)', 'rgba(30,24,58,.6)', 'rgba(22,16,44,.9)'); c.fillRect(0, y1 + 40, VW, VH - y1 - 40); }      // Ufer: nach unten ins Dunkle, damit Absprünge tief aussehen
  } if (DUNST[th]) { c.fillStyle = DUNST[th]; c.fillRect(0, 0, VW, VH); } c.globalAlpha = 1;
 }

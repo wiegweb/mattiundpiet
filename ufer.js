@@ -10,14 +10,19 @@ const Ufer = (() => {
   farben.famara = ['#ffd98a','#e0913a','#a85a38','#6b3a35']; farben.spiegel = ['#f3d9b4','#c79a78','#8a6a78','#5d4a6b'];
   farben.promenade = farben.pflaster;
 
-  // Die rechte Textur liegt im Überlappungsbereich auf einer eigenen Ebene.
+  // Zwei Beläge greifen wie abgelagerte Schichten ineinander: gewellte, klare Kante statt einer weichen Überblendung.
   function mischen(c, x, y, d, r) {
-    c.save();
-    c.globalCompositeOperation = 'destination-in';
-    const k = (hash(x) > .5 ? 1 : -1) * r / 18;
-    c.fillStyle = lg(c, x - d*r, y-k, x + d*r, y+k, '#0000','#0002','#0008','#000e','#000');
-    c.fillRect(x-5000, y-3000, 10000, 6000);
-    c.restore();
+    const p=new Path2D(), h=i=>hash(x+i*7)-.5; p.moveTo(x+d*5000,y-3000); p.lineTo(x,y-3000); p.lineTo(x,y-40);
+    p.lineTo(x-d*r*.35,y+4);
+    for(let i=0,Y=y+4,X=x-d*r*.35; Y<y+2000; i++) {
+      const s=44+60*(h(i)+.5), n=x+d*(r*(.62*((i%2)?1:-1)*(.55+h(i+30)*.9)+.12)+Math.min(90,i*13));
+      p.bezierCurveTo(X,Y+s*.45,n,Y+s*.55,n,Y+s); X=n; Y+=s;
+    }
+    p.lineTo(x+d*5000,y+2000); p.closePath();
+    const cv=mk(c.canvas.width,c.canvas.height), m=cv.getContext('2d'); m.setTransform(c.getTransform());
+    m.fillStyle='#000'; m.fill(p); m.globalCompositeOperation='destination-out'; m.lineWidth=3; m.strokeStyle='#0006'; m.stroke(p);
+    c.save(); c.globalCompositeOperation='source-atop'; c.strokeStyle='rgba(43,21,53,.30)'; c.lineWidth=15; c.stroke(p); c.strokeStyle='rgba(43,21,53,.55)'; c.lineWidth=5; c.stroke(p);
+    c.globalCompositeOperation='destination-in'; c.resetTransform(); c.drawImage(cv,0,0); c.restore();
   }
 
   function kies(c,x,y,r,F) {
@@ -38,11 +43,33 @@ const Ufer = (() => {
   }
 
   // Die Talseite der Kante ist lokal immer rechts. Die Sohle wächst erst unterhalb der Absprungstelle.
-  const randBilder = new Map();
-  function wand(m, breite, nass, seed, tief) {
-    const F=farben[m] || farben.grau, r=i=>hash(seed+i*13), B=breite, H=1280;
-    const cv=mk(112+B+8,H+6), c=cv.getContext('2d');
-    c.translate(112,6);
+  // Die Wand besteht aus demselben Erdreich wie der Boden: gleiche Textur, gleiche Lage, gleiche Schichten.
+  // Deshalb gibt es an der Landseite keine Naht. Nach außen wird sie nur dunkler und bröckelt ab.
+  const randBilder = new Map(), WR = 1.5;
+  function erdreich(c, m, x, y, d, x0, x1, H) {
+    const M=MAT[m];
+    // Die Erdschichten hängen wie im Boden an der geglätteten Geländehöhe, nicht an der Spitze einer Rampe.
+    const S=G.L.S, h0=S[clamp(Math.round((x-d*20)/ST),0,S.length-1)]; let s=0, n=0;
+    for(let k=-260;k<=260;k+=40) { const h=S[clamp(Math.round((x-d*20+k)/ST),0,S.length-1)]; if(h===h && !(Math.abs(h-h0)>600)) { s+=h; n++; } }
+    const ys=n ? s/n : y;
+    c.save(); c.scale(d,1); c.translate(-x,-y);      // ab hier Weltkoordinaten, damit das Muster anschließt
+    const a=Math.min(x+d*x0,x+d*x1), w=x1-x0, e=a+w;
+    c.fillStyle=M.deep; c.fillRect(a,y,w,H); c.fillStyle=pattern(c,m); c.fillRect(a,y,w,H);
+    if(!M.wand) {
+      const lage=(t,f1,h1,h2,farbe) => {
+        c.beginPath(); c.moveTo(a,y+H);
+        for(let X=a; X<=e+20; X+=20) c.lineTo(X,ys+t+Math.sin(X*f1+t)*h1+(h2 ? Math.sin(X*.031+t*2)*h2 : 0));
+        c.lineTo(e+20,y+H); c.closePath(); c.fillStyle=farbe; c.fill();
+      };
+      for(const [t,al] of [[64,.20],[128,.22],[196,.26],[264,.36]]) lage(t,.013,11,6,`rgba(${M.sh},${al})`);
+      for(const [t,al] of [[300,.3],[340,.45],[380,.6],[420,1]]) lage(t,.011,9,0,al<1 ? `rgba(${hex(M.deep)},${al})` : M.deep);
+    }
+    c.restore();
+  }
+  function wand(m, breite, nass, seed, tief, x, y, d) {
+    const F=farben[m] || farben.grau, r=i=>hash(seed+i*13), B=breite, H=1280, mauer=m==='pflaster'||m==='promenade';
+    const cv=mk((112+B+8)*WR,(H+6)*WR), c=cv.getContext('2d');
+    c.scale(WR,WR); c.translate(112,6);
     c.lineJoin=c.lineCap='round';
     const strand=nass==='see', oben=new Path2D();
     oben.moveTo(-42,2);
@@ -67,58 +94,70 @@ const Ufer = (() => {
     const p=new Path2D(rand);
     p.lineTo(-112,z); p.lineTo(-112,7); p.closePath();
     c.save(); c.clip(p);
-    c.fillStyle=m==='sand' ? lg(c,0,0,0,485,F[0],F[1],F[2],F[3],tief) : lg(c,0,0,0,485,F[1],F[2],F[2],F[3],tief);
-    c.fillRect(-112,0,B+128,H);
-    // Felskanten mit überhängenden Schichten, schmalen Lichtkanten und einzelnen Bruchlinien.
+    erdreich(c,m,x,y,d,-112,B+8,H);
+    // Abgebrochene Schichten an der Außenseite: kurze Schattenfugen mit Lichtkante, nach innen auslaufend.
     for(const {x,y,h,i} of lagen) {
-      const a=15+65*r(21+i), dy=(r(i+34)-.5)*h*.55;
-      const l=new Path2D(); l.moveTo(-a,y+dy);
-      l.bezierCurveTo(-a*.4,y+dy-12,x-24,y-6,x+2,y-14);
-      l.lineTo(x+14,y+16); l.lineTo(x-14,y+8); l.lineTo(-a*.55,y+dy+4);
-      c.fillStyle='rgba(36,21,45,.28)'; c.fill(l);
-      ln(c,'#301e3f99',2.4,-a,y+dy,-a*.5,y+dy-3,x-11,y-6,x+1,y-2);
-      ln(c,'#fff5d755',3,-a*.37,y+dy+4,x-8,y+3);
-      if (i%2) ln(c,'#42264177',2.5,-a*.41,y+dy-3,-a*.27,y-h*.28,-a*.3,y-h*.57,-a*.1,y-h*.73);
+      const a=6+22*r(21+i), dy=(r(i+34)-.5)*h*.3, fuge=(q,w,v)=>{
+        c.strokeStyle=lg(c,-a,0,x,0,q+'0)',q+v+')'); c.lineWidth=w; };
+      const l=new Path2D(); l.moveTo(-a,y+dy); l.bezierCurveTo(-a*.3,y+dy-8,x*.5,y-4,x+3,y-3);
+      fuge('rgba(38,18,40,',9,'.22'); c.stroke(l); fuge('rgba(38,18,40,',2.4,'.7'); c.stroke(l);
+      c.save(); c.translate(0,4); fuge('rgba(255,245,215,',2.6,mauer?'.18':'.34'); c.stroke(l); c.restore();
     }
-    c.fillStyle=lg(c,-20,0,B,0,'#2b153500','#2b153524','#2b15356e'); c.fill(p);
-    c.strokeStyle='rgba(255,235,191,.30)'; c.lineWidth=8; c.stroke(rand);
-    for(let i=0; i<55; i++) {
-      const y=6+Math.pow(r(i+190),1.7)*360;
-      kies(c,-72+r(i+103)*94,y,1+r(i+402)*4,F);
+    c.fillStyle=lg(c,-34,0,Math.max(26,B*.8),0,'#2b153500','#2b153516','#2b15354a'); c.fill(p);
+    c.strokeStyle='rgba(43,21,53,.20)'; c.lineWidth=22; c.stroke(rand);
+    c.strokeStyle='rgba(255,235,191,.26)'; c.lineWidth=8; c.stroke(rand);
+    if(!mauer) for(let i=0; i<26; i++) {
+      const y=14+Math.pow(r(i+190),1.5)*330;
+      kies(c,-20+r(i+103)*(26+B*.4),y,1+r(i+402)*3.4,F);
     }
-    c.fillStyle=lg(c,0,85,0,550,tief+'00',tief+'33',tief+'cc'); c.fill(p);
-    if(nass) {
-      const y=nass==='see' ? 5 : nass;
-      c.fillStyle=lg(c,0,y,0,y+415,'#98fff441','#228c9f96','#145e7ac9','#132e52ee'); for(let k=0;k<9;k++){ c.globalAlpha=(k+1)/9*.8; const x=-26+k*4; c.fillRect(x,y,k===8?B+40:4,H); } c.globalAlpha=1;      // unter Wasser nur die freie Wand, nicht das Erdreich
-      for(let j=0;j<7;j++) { c.fillStyle='#cefefa59'; dot(c,r(314+j)*B*.56,y+8+r(j+150)*120,6+r(j+235)*19,1.8); }
+    if(nass) {      // unter Wasser schimmert nur der äußerste Saum
+      c.save(); c.beginPath(); c.rect(-112,nass==='see' ? 5 : nass,B+130,H); c.clip();
+      c.strokeStyle='#3fb7c226'; c.lineWidth=34; c.stroke(rand); c.strokeStyle='#8feaf033'; c.lineWidth=13; c.stroke(rand);
+      c.restore();
     }
     c.restore();
-    c.strokeStyle=nass ? '#1e3a5ce0' : INK; c.lineWidth=4; c.stroke(rand);
-    c.strokeStyle=INK; c.lineWidth=3.5; c.stroke(oben);
-    // An der Landseite bleibt die vorhandene Textur sichtbar.
+    c.strokeStyle=INK; c.lineWidth=4; c.stroke(rand);
+    c.lineWidth=3.5; c.stroke(oben);
+    // Landseite: die Schichten des Bodens folgen dem Gelände, darum ein kurzer weicher Übergang in gleichfarbiges Erdreich.
     c.globalCompositeOperation='destination-in';
-    c.fillStyle=lg(c,-30,0,-4,0,'#0000','#0006','#000');
+    c.fillStyle=lg(c,-44,0,-6,0,'#0000','#0008','#000');
     c.fillRect(-112,-6,cv.width,cv.height);
+    // Der gemalte Belag (Gras, Gehweg, heller Sand) läuft bis an die Kante durch; die Wand beginnt erst darunter.
+    const belag={grass:34,pflaster:25,promenade:25,sand:15,asche:22,lava:20,mud:18}[m] || 0;
+    if(belag) { c.globalCompositeOperation='destination-out'; c.fillStyle=lg(c,0,belag-5,0,belag+7,'#000','#0000'); c.fillRect(-112,-6,111,belag+13); }
     return cv;
+  }
+  // Der Steg endet nicht in Erde, sondern an seinem letzten Pfosten.
+  function pfosten(c, x, y, d) {
+    c.save(); c.translate(x,y); c.scale(d,1);
+    c.fillStyle='#2e2030'; c.fillRect(-26,14,20,480);
+    c.fillStyle=INK; c.fillRect(-9.4,12,22.8,486); c.fillStyle='#b07c49'; c.fillRect(-7,12,18,484);
+    c.fillStyle=d>0 ? '#d3a068' : '#8a5a34'; c.fillRect(-7,12,6,484); c.fillStyle=d>0 ? '#8a5a34' : '#d3a068'; c.fillRect(6,12,5,484);
+    toon(c,[[rr(-22,-1,40,19,4),'#c79a66']],3); c.fillStyle='rgba(255,240,205,.5)'; c.fillRect(-20,1,36,4);
+    c.restore();
   }
 
   function kante(c, x,y,d,w,m,nass,t, tief=MAT[m]?.deep || '#33305a') {
     if (!Number.isFinite(y) || !farben[m]) return;
+    if (m==='steg') { pfosten(c,x,y,d); if(nass) spritzer(c,x,y,d,12,nass==='see'?4:nass,t,Math.floor(x/10)); return; }
     const b=Math.max(12,Math.min(nass==='see'?146:76,Math.floor(w*.28)));
-    const seed=Math.floor(x/10), key=[seed,m,b,nass,tief].join('/');
+    const seed=Math.floor(x/10), key=[seed,m,b,nass,d,Math.round(y)].join('/');
     let cv=randBilder.get(key);
     if(!cv) {
-      cv=wand(m,b,nass,seed,tief); randBilder.set(key,cv);
+      cv=wand(m,b,nass,seed,tief,x,y,d); randBilder.set(key,cv);
       if(randBilder.size>14) randBilder.delete(randBilder.keys().next().value);
     }
     c.save(); c.translate(x,y); c.scale(d,1);
-    c.drawImage(cv,-112,-6);
-    if(nass) {
-      const h=nass==='see'?4:nass, a=Math.sin(t*2.9+seed)*4;
-      for(let i=0;i<5;i++){
-        c.fillStyle=i%2?'#ffffffbd':'#affffbe6';
-        dot(c,5+i*4+a,h+1.5*Math.sin(t*4+i),6+.8*a,2+i%3);
-      }
+    c.drawImage(cv,-112,-6,cv.width/WR,cv.height/WR);
+    c.restore();
+    if(nass) spritzer(c,x,y,d,0,nass==='see'?4:nass,t,seed);
+  }
+  function spritzer(c,x,y,d,dx,h,t,seed) {
+    c.save(); c.translate(x,y); c.scale(d,1);
+    const a=Math.sin(t*2.9+seed)*4;
+    for(let i=0;i<5;i++){
+      c.fillStyle=i%2?'#ffffffbd':'#affffbe6';
+      dot(c,dx+5+i*4+a,h+1.5*Math.sin(t*4+i),6+.8*a,2+i%3);
     }
     c.restore();
   }

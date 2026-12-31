@@ -120,9 +120,9 @@ const LEVELS = {
       // über den Dächern: Aufzug, Schwingseile und Wolken
       b.neu(b => { b.ent('hochkette', 1650, 0, { von: b.x, bis: b.x + 3300, gross: 1, bw: 3600 }); b.d('ghaus', 730, 0).d('baum', 980, 1).d('hof', 1500, 0).d('ghaus', 2050, 2).d('fence', 2400).ent('sheep', 700).ent('wisp', 1150).ent('flitz', 1700, 200).ent('hover', 2350, 205, { amp: 35 }).hug(500, 50, 10, 60).hochweg(['holz', 230], ['wolke', 150]).flat(3300); });
       // Schleuse: im Kahn auf den Poller hüpfen, mit dem Wasser hinauf
-      if (s < 3) b.fahne(150); b.d('oschilf', 60, 0).flat(320).schleuse(300).row(90, 62, 5, 60).d('fence', 330).ent('wisp', 500).flat(640).slope(420, -300).flat(60);
+      if (s < 3) b.fahne(150); b.d('oschilf', 60, 0).flat(320).schleuse(300).row(90, 62, 5, 60).d('fence', 318).ent('wisp', 500).flat(640).slope(420, -300).flat(60);
       // Takt 1 ab Schwer: von Wisp zu Wisp hüpfen
-      b.d('ghaus', 90, 2).ent('wisp', 260).plat(420, 240, 210, 'holz').row(440, 290, 4).spuck(560, 240).ent('sheep', 700).d('hof', 800, 1); if (schwer) b.ent('wisp', 535); b.flat(1000);
+      b.d('ghaus', 90, 2).ent('wisp', 260).plat(420, 240, 210, 'holz').row(440, 290, 4).spuck(560, 240).ent('sheep', 700).d('hof', 706, 1); if (schwer) b.ent('wisp', 535); b.flat(1000);
       // Takt 2 ab Schwer: breitere Gräben, dazwischen nur ein schmaler Damm
       const gr = schwer ? 195 : 150; b.gap(gr).flat(570 - 2 * gr).gap(gr).arc(-590, 100, 190, 70, 5).arc(-170, 100, 190, 70, 5);
       b.d('baum', 560, 0).ent('sheep', 60).ent('sheep', 330).plat(150, 250, 170, 'holz').row(170, 300, 3).plat(420, 330, 170, 'wolke').row(440, 380, 3).ent('flitz', 540, 200).flat(700).row(-172, 445, 3).plat(-190, 395, 130, 'wolke');

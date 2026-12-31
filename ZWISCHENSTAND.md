@@ -9,6 +9,7 @@ Der [Abnahmebericht](ABNAHME.md) fasst die Änderungen an Spielphysik, Weltgesta
 Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123/ öffnen. Die Konsole lädt mit `UI.load('kor')` die Hauptstrecke und mit `UI.load('kor',1)` den Bonus. Die Level heißen `ost`, `dus`, `atl`, `kor`, `lan`, `tha` und `boss`.
 
 - `python3 -B tests/requisiten.py` lädt jeden Ort und jedes Bonuslevel echt und meldet fehlende Bilder. Vor jeder Veröffentlichung laufen lassen.
+- `python3 -B tests/bilder.py` prüft in Sekunden alle Bildbögen auf fehlende, leere oder überlappende Figuren und doppelte Namen. Nach jedem Umpacken laufen lassen; Figuren aus `GRA` können in `p_`-Bögen liegen (Zapfi in `p_atl_8`).
 - `python3 -B tests/abnahme.py` prüft den Start, gespeicherte Spielstände, Shop, 28 Levelvarianten, Sterne, Fundkisten, Aufhängungen, Zapfis Ziel, Koop und die Tauchroute.
 - `python3 -B tests/atlantik.py` prüft unter anderem die Extras, die Sichtbarkeit der Stege, Zapfi, den Sprung vom Pickup zur Wache, beide Bunkerwege, die Stranddächer und die Jetski-Fahrt.
 - `python3 -B tests/korsika.py` prüft Freischaltung, Eingaben, Rutschen, Wasserlinie, Kiesel, Hauptstrecke, Luftvorrat, Treffer und Rückkehr aus dem Tauchbonus. Alle Tests verwenden Python mit Playwright und Chromium.
@@ -18,7 +19,7 @@ Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123
 - `python3 -B tests/tricks.py` zeichnet jeden Trick und Grind in jedem Kostüm und fährt den Skatepark mit beiden Kindern.
 - `python3 -B tests/physik.py` prüft stehende und bewegte Plattformen, späte Sprünge und das Durchfallen bei fünf Schrittweiten.
 - `python3 -B tests/grummel.py` prüft beide Kämpfe, den Phasenwechsel, Spielwechsel, Koop und die vier Schwierigkeitsstufen.
-- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `studio23`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
+- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `studio24`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
 
 ## Gemeinsame Spielwelt
 

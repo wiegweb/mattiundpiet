@@ -56,6 +56,16 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio23:** Leuchtturm in Ostfriesland neu: 680 statt 380 Einheiten breit, fünf Etagen plus Lampenzimmer, neue Außen- und Innenansicht. Fünf nummerierte Laternen werden der Reihe nach angesprungen, die nächste blinkt, liegt sie außerhalb des Bildes, zeigt ein Schild die Richtung. Falsche Laterne: Wackeln, ab Schwer geht die letzte wieder aus. Ab Schwer andere Reihenfolge (`TURMFOLGE` in `versteck.js`). `tests/wege.py` löst das Rätsel nur mit Tasten in allen vier Schwierigkeitsgraden.
 
+**studio24:** Grafik- und Immersionscheck über alle Welten, Bonuslevel und Übergänge (iPad quer, Handy quer, Desktop; Hochformat zeigt wie bisher den Drehhinweis).
+- **Überall:** Ufer, Grabenränder, Stufen und Absprungrampen bestehen aus der echten Bodentextur mit durchlaufenden Schichten statt aus verwischten Streifen. Materialwechsel haben eine klare, verzahnte Kante. Himmel und Boden laufen über den Bildrand der Hintergründe hinaus nahtlos weiter. Der Szenenwechsel zieht als kurze Dunstbank durch, getönt aus beiden Hintergründen.
+- **Ostfriesland:** Bauernhaus steht ganz auf dem Boden, Wattstreifen im Bonuslevel ohne senkrechte Schlieren.
+- **Düsseldorf:** Falscher Riesenkran am ersten Graben entfernt (zwei Bilder trugen denselben Namen).
+- **Atlantik:** Kiefern haben ihre Äste zurück. Zapfi ist wieder sichtbar; seine Bilder fehlten seit studio19 im Bogen. Im Bunker blitzt die Außenwand nicht mehr durch.
+- **Korsika:** Muränenhöhlen sinken in Sandverwehungen ein, mit Kieseln, Seegras und Schatten. Farbsäume an Kiefern, Oliven, Schilf und Wolken entfernt. Übergänge aus Felsblöcken. Becken unter dem Wasserfall mit Steingrund, Steilwand mit nur einer Kante.
+- **Lanzarote:** Kanten zur Lava und Übergang zum Sand überarbeitet, Himmel über dem Gleitflug nahtlos.
+- **Thailand:** Übergänge zwischen Sand, Steg und Dschungelerde überarbeitet.
+- Neuer Test `tests/bilder.py`: Jede Figur liegt vollständig, sichtbar und ohne Überlappung in ihrem Bogen, kein Name ist in einer Welt doppelt.
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`

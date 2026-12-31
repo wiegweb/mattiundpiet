@@ -748,11 +748,14 @@ function camera(dt) {
 let vig; function vignette(c, col, a) { if (!vig || vig.k !== col) { vig = mk(256, 144); vig.k = col; const q = vig.getContext('2d'), [R, Gc, B] = hex(col); const g = q.createRadialGradient(128, 62, 50, 128, 72, 168); g.addColorStop(0, 'rgba(10,14,34,0)'); g.addColorStop(1, 'rgba(10,14,34,.30)'); q.fillStyle = g; q.fillRect(0, 0, 256, 144); q.fillStyle = lg(q, 0, 0, 0, 90, `rgba(${R},${Gc},${B},${a * 1.8})`, `rgba(${R},${Gc},${B},0)`); q.fillRect(0, 0, 256, 144); } c.drawImage(vig, 0, 0, VW, VH); }
 // Neuer Hintergrund schiebt sich mit weichem Verlauf von rechts herein (kein doppeltes Bild wie beim Überblenden)
 let wischCv;
-function hereinschieben(c, T, zeig, fw = VW * .3) {
-  const cv = c.canvas, x = VW - T * (VW + fw); if (!wischCv || wischCv.width !== cv.width || wischCv.height !== cv.height) wischCv = mk(cv.width, cv.height);
+function hereinschieben(c, T, zeig, fw = VW * .2) {
+  if (T <= 0) return; const cv = c.canvas, x = VW - T * (VW + fw); if (!wischCv || wischCv.width !== cv.width || wischCv.height !== cv.height) wischCv = mk(cv.width, cv.height);
   const q = wischCv.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-over'; q.globalAlpha = 1; q.clearRect(0, 0, cv.width, cv.height); q.setTransform(S, 0, 0, S, 0, 0); zeig(q);
   q.globalCompositeOperation = 'destination-in'; q.globalAlpha = 1; q.fillStyle = lg(q, x, 0, x + fw, 0, 'rgba(0,0,0,0)', '#000'); q.fillRect(0, 0, VW + 2, VH + 2); q.globalCompositeOperation = 'source-over';
   c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.drawImage(wischCv, 0, 0); c.restore();
+  // Eine helle Dunstbank zieht mit der Naht mit und verdeckt sie
+  const m = x + fw / 2, b = fw * 1.5, T2 = n => (IMG['b_' + n] ? topCol(n) : 'rgb(180,205,230)').match(/\d+/g).map(Number), A = T2(G.bgA || G.bgB), B = T2(G.bgB), h = A.map((v, i) => Math.round((v * .5 + B[i] * .5) * .72 + 240 * .28)).join(','), f = a => `rgba(${h},${a})`;
+  c.save(); c.fillStyle = lg(c, m - b, 0, m + b, 0, f(0), f(.42), f(.86), f(.94), f(.86), f(.42), f(0)); c.fillRect(m - b, 0, b * 2, VH); c.restore();
 }
 // Das Brett liegt vor der Wasserkante; nur ein schmaler Schaumsaum schwappt über seine Unterseite
 function brettsaum(c, t) {

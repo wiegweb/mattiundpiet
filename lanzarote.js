@@ -68,7 +68,7 @@ const Lanzarote = {
     const F = IMG.b_lan4; if (!F) return; const z = Math.max(1, (GY + 46) / 600), k = .86 * z, w = F.width * k, h = F.height * k, fuss = GY - 58 * z - dy * .075 - Math.min(0, dy + 420) * .3, top = fuss - 608 * k, ox = ((cx * .11 + 60) % w + w) % w; c.globalAlpha = a;
     if (top > 0) { c.fillStyle = topCol('lan4'); c.fillRect(0, 0, VW, top + 1); }
     for (let x = -ox; x < VW; x += w) { c.drawImage(F, x, top, w + .8, h); if (top + h < VH) c.drawImage(F, 0, F.height - 3, F.width, 2, x, top + h - 1, w + .8, VH - top - h + 2); }
-    if (top > 0) { const q = topCol('lan4'); c.fillStyle = lg(c, 0, top, 0, top + 90 * z, q, q.replace('rgb(', 'rgba(').replace(')', ',0)')); c.fillRect(0, top, VW, 90 * z); }
+    if (top > 0) himmelssaum(c, 'lan4', top, z);
     // ferne Gleitschirme kreisen vor der Wand
     if (SPR.gschirm0) for (let i = 0; i < 4; i++) { const W = VW + 260, u = ((hash(i + 3) * W + t * (15 + i * 5) - cx * .16) % W + W) % W - 130, Y = fuss - (190 + hash(i + 8) * 230) * z + Math.sin(t * .5 + i * 2) * 22; put(c, 'gschirm', u, Y, i & 1, .15 + hash(i) * .07, 1, Math.sin(t * .6 + i) * .1); }
     c.lineCap = 'round'; for (let i = 0; i < 26; i++) { const u = (Math.sin(t * 1.2 + i * 1.7) + 1) / 2, X = ((hash(i + 21) * w - ox) % w + w) % w, Y = fuss + (30 + hash(i + 51) * 240) * z; ln(c, `rgba(255,255,255,${.12 + .4 * u})`, 2, X, Y, X + 22 + hash(i) * 60, Y); }

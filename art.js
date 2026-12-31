@@ -29,7 +29,7 @@ function prop(n, v = 0) {
 }
 const blit = (c, q, x, y) => { const p = q.p, s = q.s; if (q.im) c.drawImage(q.im, s[1], s[2], s[3], s[4], x - p.ox, y - p.oy, p.w, p.h); };
 // Bilder, die in vielen Größen vorkommen, sind ohne Außenkontur gemalt. Sie bekommen hier bei jeder Größe dieselbe Linie.
-const KONTUR = 2.4, NACKT = new Set('casa felsen kopalme huette brocken kstein kmass kkup kfet kblock krund kfels pinie kandel nadel kgran kflach kbach'.split(' ')), umrisse = new Map();
+const KONTUR = 2.4, NACKT = new Set('casa felsen kopalme huette brocken kstein kmass kkup kfet kblock krund kfels kandel nadel kgran kflach kbach'.split(' ')), umrisse = new Map();
 function umranden(cv, r) {      // dunkle Linie der Breite r (Bildpunkte) rund um alles, was auf cv gemalt ist
   const f = mk(cv.width, cv.height), a = f.getContext('2d'), o = mk(cv.width, cv.height), b = o.getContext('2d');
   a.drawImage(cv, 0, 0); a.globalCompositeOperation = 'source-in'; a.fillStyle = INK; a.fillRect(0, 0, f.width, f.height);
