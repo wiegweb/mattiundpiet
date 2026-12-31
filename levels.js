@@ -244,11 +244,11 @@ const LEVELS = {
           .plat(1740,292,190).row(1760,355,2).fundkiste(1880,292)
           .schwing(2150,265,230).arc(2035,350,230,-36,5)
           .mov(2450,160,190,'holz',90,0,4).row(2480,228,3).flat(2820);
-        // Mit der Bimmelbahn durch den Kiefernwald: über die Gewitterwolken springen, Sterne fangen
-        b.halteFrei(0, 3700); if (stufe() < 2) b.fahne(230); b.ent('bahn', 520, 0, { von: b.x + 520, weit: 2150, gross: 1, bw: 6500 });
+        // Auf dem Wohnwagendach hinter Louis' Trecker durch den Kiefernwald: über die Gewitterwolken springen, Sterne fangen
+        b.halteFrei(0, 3700); if (stufe() < 2) b.fahne(230); b.ent('trecker', 620, 0, { von: b.x + 620, weit: 2350, gross: 1, bw: 6500 }).plat(280, 63, 104, 'unsichtbar');
         // Springen, ducken, springen. Ab Schwer folgt die Wolke zum Ducken dichter
-        const st = stufe(); for (const [x, h] of [[1560, 205], ...st ? [[st > 1 ? 1960 : 2120, 260]] : [], ...st > 1 ? [[2330, 205]] : [], [2720, 205]]) { b.ent('hover', x, h, { amp: h > 250 ? 1 : 6, pfeil: h > 250 }); if (h > 250) b.row(x - 90, 196, 4, 60); else b.arc(x - 170, 235, 340, 100, 5); }
-        b.ent('ring', 1840, 350).ent('ring', 2960, 350, { wert: 5 }).flat(3750);
+        const st = stufe(); for (const [x, h] of [[1660, 265], ...st ? [[st > 1 ? 2060 : 2220, 320]] : [], ...st > 1 ? [[2430, 265]] : [], [2820, 265]]) { b.ent('hover', x, h, { amp: h > 300 ? 1 : 6, pfeil: h > 300 }); if (h > 300) b.row(x - 90, 256, 4, 60); else b.arc(x - 170, 295, 340, 100, 5); }
+        b.ent('ring', 1940, 410).ent('ring', 3060, 410, { wert: 5 }).flat(3750);
         b.pinienwald();
       });
       // Anne und Martin winken vor ihrem Wagen, daneben die erste Fahne
@@ -294,10 +294,10 @@ const LEVELS = {
       b.sandsteg(40, 2050).hug(60, 60, 26, 60).ent('wisp', 700, undefined).ent('wisp', 1500, undefined).slope(2050, 580);
       // Dachkante 252 über der Bildbasis, Bild 3 im Sand. Die Sohlen enden 2,5 über dem Fußpunkt.
       const station = .82, dach = 252 * station - 3 - 2.5;
-      // Rettungsstation: unter der gelben Fahne warten die Retter. Eine Wolke hat ihren Turm besetzt und rollt Rettungsringe herunter.
+      // Rettungsstation: unter der gelben Fahne wartet der Retter. Eine Wolke hat ihren Turm besetzt und rollt Rettungsringe herunter.
       b.ent('strandfahne', 170).ent('retter', 400, undefined, { wer: 'retter', rolle: 'basis' })
         .d('rstation', 810, 0, { s: station }).plat(706, dach, 226, 'unsichtbar').row(732, dach + 66, 4, 52)
-        .ent('retter', 1130, undefined, { wer: 'retterin', rolle: 'basis' }).turm(1470, { wache: 1 }).row(1410, 355, 3).plat(1630, 116, 120, 'holz', { fest: 1 });
+        .turm(1470, { wache: 1 }).row(1410, 355, 3).plat(1630, 116, 120, 'holz', { fest: 1 });
       b.flat(2250).sandsteg(0, 1660);
       // Der Pickup fährt die Kinder auf dem Dach die Düne hinunter bis an den Badestrand
       b.jeep(-290, 3560).hug(-230, 230, 3, 170).ent('wisp', 520).ent('wisp', 1240).ent('wisp', 2100);

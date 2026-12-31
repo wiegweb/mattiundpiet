@@ -121,10 +121,10 @@ Object.assign(E, {
       e.z = e.rolle === 'ankunft' ? (L.gerettet?.da ? 4 : e.wer === 'retter' ? 1 : 0) : e.froh ? (G.t - e.ft < 2.2 ? 4 : 5) : !nah ? (e.wer === 'retterin' ? 1 : 0) : d < -60 ? 5 : e.wer === 'retter' && e.nt < 1 ? 3 : 2;
     },
     d(c, e, t) {
-      const z = e.z || 0, hopp = z === 4 ? Math.abs(Math.sin(t * 7 + e.x0)) * 16 : 0, a = Math.sin(t * 3 + e.x0) * .012; shadow(c, e.x, e.y - 2, 34);
-      c.save(); c.translate(e.x, e.y + 4 - hopp); c.scale(e.f || 1, 1 + a); if (z === 1 && e.wer === 'retter') c.rotate(Math.sin(t * 6) * .03); put(c, e.wer, 0, 0, z); c.restore();
+      const z = e.z || 0, hopp = z === 4 ? Math.abs(Math.sin(t * 7 + e.x0)) * 16 : 0, a = Math.sin(t * 3 + e.x0) * .012, g = 1.24; shadow(c, e.x, e.y - 2, 42);
+      c.save(); c.translate(e.x, e.y + 4 - hopp); c.scale((e.f || 1) * g, (1 + a) * g); if (z === 1 && e.wer === 'retter') c.rotate(Math.sin(t * 6) * .03); put(c, e.wer, 0, 0, z); c.restore();
       if (e.rolle === 'strand' && e.nt > 0) { // Gedankenblase ohne Worte: diese drei treiben draußen
-        const k = Math.min(1, e.nt * 4), X = e.x - 6, Y = e.y - 232; c.save(); c.translate(X, Y); c.scale(k, k); toon(c, [[rr(-150, -106, 300, 112, 34), '#fff'], [pl(-16, 2, 20, 2, 8, 34), '#fff']], 4); c.fillStyle = '#fff'; c.fillRect(-13, -6, 28, 10);
+        const k = Math.min(1, e.nt * 4), X = e.x - 6, Y = e.y - 270; c.save(); c.translate(X, Y); c.scale(k, k); toon(c, [[rr(-150, -106, 300, 112, 34), '#fff'], [pl(-16, 2, 20, 2, 8, 34), '#fff']], 4); c.fillStyle = '#fff'; c.fillRect(-13, -6, 28, 10);
         for (let i = 0; i < 3; i++) put(c, 'bad', (i - 1) * 92, -10 + Math.sin(t * 5 + i * 1.6) * 5, i, .5); c.restore();
       }
     }
@@ -161,33 +161,44 @@ Object.assign(E, {
       const X = G.cam.x + VW, d = e.x - X; if (d > 20 && d < 2300 && zoneAt(G.P[0].x).jet) { const x = X - 62, y = G.cam.y + VH * .33, r = 44 + 3 * Math.sin(t * 7); toon(c, [[pl(x + r - 6, y - 20, x + r + 20, y, x + r - 6, y + 20), '#ffd23e'], [el(x, y, r, r), '#fff']], 4); c.save(); c.beginPath(); c.arc(x, y, r - 3, 0, TAU); c.clip(); put(c, 'bad', x + [10, 6, 14][e.n], y + [62, 88, 78][e.n], e.n, .92); c.restore(); }
     }
   },
-  // Die Bimmelbahn: aufs Dach springen, dann fährt sie durch den Kiefernwald. Unterwegs hängen Gewitterwolken über den Schienen.
-  bahn: {
-    start(e) { const q = { kind: 'unsichtbar', w: 743, x: e.x0 - 151, y: e.y0 - 143, x0: e.x0 - 151, y0: e.y0 - 143, dx: 0, dy: 0, rot: { x: e.x0 + 220.5, y: e.y0 - 143, r: 0, a: 0 } }; G.L.plats.push(q); e.q = q; e.px = e.x0; e.v = 0; e.st = 'da'; e.z = 0; },
+  // Louis zieht mit seinem Trecker einen Wohnwagen über den Campingplatz: aufs Dach springen, dann fährt er los.
+  // Vor jeder Gewitterwolke zeigt er, was kommt: Arm hoch heißt springen, Kopf einziehen heißt ducken.
+  trecker: {
+    start(e) { const q = { kind: 'unsichtbar', w: 417, x: e.x0 - 203, y: e.y0 - 203, x0: e.x0 - 203, y0: e.y0 - 203, dx: 0, dy: 0, rot: { x: e.x0 + 5.5, y: e.y0 - 203, r: 0, a: 0 } }; G.L.plats.push(q); e.q = q; e.px = e.x0; e.v = 0; e.st = 'da'; e.z = 0; e.pose = 0; },
+    hupe() { for (const d of [0, .19]) for (const f of [392, 494]) Sound.tone({ f, t: .14, v: .06, type: 'square', lp: 1500, d }); },
     u(e, dt) {
-      if (!e.q) E.bahn.start(e); const q = e.q, W = wachP(), drauf = W.filter(p => p.on === q); e.z += dt;
-      for (const p of G.P) { if (p.on === q) p.ritt = e; else if (p.gr || p.bub || p.ko) p.ritt = 0; else if (p.ritt === e) p.x += e.v * dt; }
+      if (!e.q) E.trecker.start(e); const q = e.q, W = wachP(), drauf = W.filter(p => p.on === q); e.z += dt;
+      // Beim Springen fahren die Kinder mit und landen auch mit gehaltener Taste wieder auf dem Dach, nicht vor den Rädern
+      for (const p of G.P) { if (p.on === q) p.ritt = e; else if (p.gr || p.bub || p.ko || p.on) p.ritt = 0; else if (p.ritt === e) { p.x += e.v * dt; if (e.st === 'los') p.x = Math.min(p.x, q.x + q.w - 20); } }
       const an = W.filter(p => p.on === q || p.ritt === e), vorn = e.von + e.weit;
       if (e.st === 'da') {
-        if (!drauf.length) e.z = 0; if (!e.gruss && W.some(p => Math.abs(p.x - e.x0) < 520)) { e.gruss = 1; for (const d of [0, .22, .44]) Sound.tone({ f: 1320, t: .3, v: .07, type: 'sine', d }); pop(e.x0 + 60, e.y0 - 250, 'Einsteigen, aufs Dach!', '#ffe14a', 38); }
-        if (drauf.length && (drauf.length === W.length && e.z > .4 || e.z > 3)) { e.st = 'los'; for (const d of [0, .25]) Sound.tone({ f: 620, f2: 590, t: .2, v: .1, type: 'square', lp: 1700, d }); }
+        if (!drauf.length) e.z = 0; if (!e.gruss && W.some(p => Math.abs(p.x - e.x0) < 520)) { e.gruss = 1; E.trecker.hupe(); pop(e.x0 + 420, e.y0 - 290, 'Hüpft aufs Dach!', '#ffe14a', 38); }
+        if (drauf.length && (drauf.length === W.length && e.z > .4 || e.z > 3)) { e.st = 'los'; E.trecker.hupe(); }
+        e.pose = e.gruss && G.t % 2.6 < 1.5 ? 1 : 0;
       } else if (e.st === 'los') {
         const allein = W.some(p => !an.includes(p) && p.x < e.px - 480); e.v = Math.max(0, e.v + clamp((an.length && !allein ? Math.min(430, (vorn - e.px) * 3 + 20) : 0) - e.v, -1100 * dt, 420 * dt)); e.px = Math.min(vorn, e.px + e.v * dt);
         for (const p of drauf) p.x = Math.min(p.x, q.x + q.w - 20);
-        if (e.v > 60 && Math.random() < dt * 11) part({ x: e.px + 660, y: e.y0 - 170, vx: rand(120, 260), vy: rand(-250, -190), l: .75, r: rand(9, 16), c: '#fff', k: 'puff' });
-        if (e.v > 60) { e.takt = (e.takt || 0) + e.v * dt; if (e.takt > 190) { e.takt = 0; Sound.tone({ f: 130, t: .05, v: .05, type: 'square', lp: 500 }); } }
-        if (vorn - e.px < 2) { e.st = 'ziel'; e.v = 0; for (const d of [0, .22, .44]) Sound.tone({ f: 1320, t: .3, v: .07, type: 'sine', d }); for (const p of an) addStars(p, 3); if (an.length) pop(e.px + 220, e.y0 - 290, 'Endstation! +3', '#ffe14a', 42); }
+        const hinten = Math.min(e.px, ...an.map(p => p.x)) - 50, w = G.L.ents.filter(w => w.type === 'hover' && !w.dead && !w.gone && w.x > hinten && w.x < e.px + 900).sort((a, b) => a.x - b.x)[0], pose = w ? w.pfeil ? 2 : 1 : 0; if (pose !== e.pose) { e.pose = pose; if (pose) E.trecker.hupe(); }
+        if (e.v > 60 && Math.random() < dt * 12) part({ x: e.px + pick([-60, 350]), y: e.y0 - 8, vx: rand(-160, -60), vy: rand(-90, -30), l: .6, r: rand(7, 13), c: '#e6c79a', k: 'puff' });
+        if (e.v > 60) { e.takt = (e.takt || 0) + e.v * dt; if (e.takt > 62) { e.takt = 0; Sound.tone({ f: 74, f2: 58, t: .07, v: .05, type: 'square', lp: 320 }); } }
+        // Das ganze Gespann im Bild: Louis' Zeichen müssen zu sehen sein, auch über den Tasten
+        if (e.v > 60 && an.includes(G.P[0])) { const c = G.cam, u = sat(e.v / 300); G.zoom = lerp(G.zoom, 1.2, 1 - Math.exp(-3 * dt)); c.x += 5 * dt * 150 * u; if (c.gy < e.y0) c.gy += Math.min(e.y0 - c.gy, 4.5 * dt * 200 * u); }
+        if (vorn - e.px < 2) { e.st = 'ziel'; e.v = 0; e.pose = 3; E.trecker.hupe(); for (const p of an) addStars(p, 3); if (an.length) pop(e.px + 220, e.y0 - 330, 'Danke, Louis! +3', '#ffe14a', 42); }
       }
-      if (e.st !== 'da' && W.length && !an.length && W.every(p => p.x < e.x0 - 900 || p.x < e.x0 && p.x < e.px - 700)) { e.px = e.x0; e.v = 0; e.st = 'da'; e.z = 0; }      // zurück an der Fahne: die Bahn wartet wieder
-      q.rot.x = e.px + 220.5;
+      if (e.st !== 'da' && W.length && !an.length && W.every(p => p.x < e.x0 - 900 || p.x < e.x0 && p.x < e.px - 700)) { e.px = e.x0; e.v = 0; e.st = 'da'; e.z = 0; }      // zurück an der Fahne: Louis wartet wieder
+      q.rot.x = e.px + 5.5;
     },
     d(c, e, t) {
-      if (!e.q) return; const y = e.y0, a = Math.max(e.von - 260, G.cam.x - 60), z = Math.min(e.von + e.weit + 800, G.cam.x + VW + 60);
-      c.fillStyle = '#8a5a34'; for (let x = Math.ceil(a / 46) * 46; x < z; x += 46) { c.fillRect(x - 13, y - 2, 26, 9); } ln(c, INK, 9, a, y - 4, z, y - 4); ln(c, '#aab6cc', 4.5, a, y - 5, z, y - 5);
-      const w = Math.sin(t * 24) * 1.1 * sat(e.v / 200), rad = (n, X, u, r, s = 1) => { for (const k of u) { c.save(); c.translate(X + k * s, y - 7 - r * s); c.beginPath(); c.arc(0, 0, r * s, 0, TAU); c.clip(); c.rotate((e.px - e.x0) / r); c.translate(-X - k * s, -y + 7 + r * s); put(c, n, X, y - 7, 0, s); c.restore(); } };
-      for (const X of [e.px, e.px + 326]) { put(c, 'bwagen', X, y - 7 + w); rad('bwagen', X, [-92.6, 92.7], 19.5); }
-      put(c, 'blok', e.px + 538, y - 7 - w, 0, .945); rad('blok', e.px + 538, [5, 112], 19.5, .945);
-      if (e.st === 'da' && !G.P.some(p => p.on === e.q)) gpfeil(c, 'unten', e.px, y - 200, t);
+      if (!e.q) return; const y = e.y0 + 3, a = Math.max(e.von - 200, G.cam.x - 60), z = Math.min(e.von + e.weit + 700, G.cam.x + VW + 60);
+      // Reifenspur im Waldboden
+      c.save(); c.globalAlpha = .32; c.strokeStyle = '#5b3a22'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); for (let x = Math.ceil(a / 24) * 24; x < z; x += 24) { c.moveTo(x, y + 8); c.lineTo(x + 9, y + 14); } c.stroke(); c.restore();
+      put(c, 'tritt', e.von - 288, y, 0);
+      const k = sat(e.v / 200), w = Math.sin(t * 24) * 1.1 * k + (e.st === 'ziel' ? 0 : Math.sin(t * 38) * .5), T = e.px + 296;
+      const rad = (n, X, u, h, r) => { c.save(); c.translate(X + u, y - h); c.beginPath(); c.arc(0, 0, r, 0, TAU); c.clip(); c.rotate((e.px - e.x0) / r); c.translate(-X - u, h - y); put(c, n, X, y, 0); c.restore(); };
+      shadow(c, e.px, y, 215); shadow(c, T + 165, y, 160);
+      put(c, 'trecker', T, y + w, e.pose); rad('trecker', T, 78.3, 59.4, 57); rad('trecker', T, 250.9, 40.6, 39.5);
+      put(c, 'wohnanh', e.px, y - w); rad('wohnanh', e.px, -48, 32.3, 31.5);
+      if (e.st === 'da' && !G.P.some(p => p.on === e.q)) gpfeil(c, 'unten', e.px, y - 262, t);
     }
   },
   // Genau vom Wellenkamm abspringen gibt eine Kette: +2, +4, +6

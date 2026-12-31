@@ -78,6 +78,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio30:** Atlantik: Die Badefahnen am Strand sind weg (zwei rot-gelbe, die gelbe am Jetski, die rot-gelbe bei der Ankunft). Die gelbe Fahne an der Rettungsstation und die Speicherfahnen sind geblieben.
 
+**studio31:** Atlantik: Statt der Bimmelbahn zieht Louis mit seinem orangen Trecker einen Wohnwagen durch den Kiefernwald (neue Bilder). Die Kinder fahren auf dem Dach mit. Vor jeder Wolke hupt Louis und zeigt, was kommt: Arm hoch = springen, Kopf einziehen = ducken. Beim Springen fällt man mit gehaltener Rechts-Taste nicht mehr vom Dach. An der Rettungsstation steht nur noch ein Rettungsschwimmer, alle Rettungsschwimmer sind 24 % größer. `tests/atlantik.py` fährt die Strecke auf allen vier Stufen ohne Treffer durch.
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`
