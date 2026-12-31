@@ -19,9 +19,11 @@ const Tauchen = (() => {
     if(x<=10400 || x>=11300) return dach(x); const m=Math.abs(x-10850), y=m>225 ? lerp(34,150,ease(sat((m-225)/200)))+9*Math.sin(x/19)+5*Math.sin(x/8.3) : lerp(-30,34,ease(sat((m-150)/75)));
     return x<=10460 || x>=11240 ? Math.max(dach(x),y) : y;
   }
+  // Felsen am Grund: Mitte, Höhe, halbe Breite
+  const huegel=[[2300,210,310],[3330,293,360],[4240,135,125],[5130,301,290],[5830,125,155],[6540,360,240],[7080,173,162],[7460,170,170],[7860,290,220],[8350,175,160],[9060,155,250],[9830,155,160],[10260,163,160],[10800,252,360],[11450,181,173],[11940,190,160],[12800,310,470]];
   function grund(x) {
     let y=680-24*Math.sin(x/172)-17*Math.cos(x/78);
-    for(const [a,h,r] of [[2300,210,310],[3330,293,360],[4240,135,125],[5130,301,290],[5830,125,155],[6540,360,240],[7080,173,162],[7460,170,170],[7860,290,220],[8350,175,160],[9060,155,250],[9830,155,160],[10260,163,160],[10800,252,360],[11450,181,173],[11940,190,160],[12800,310,470]]) {
+    for(const [a,h,r] of huegel) {
       if(Math.abs(x-a)<r) y-=h*(1+Math.cos(Math.PI*(x-a)/r))/2;
     }
     return y;
@@ -38,8 +40,8 @@ const Tauchen = (() => {
       L.tiere.push({x,y:dach(x)+17,art:'igel'});
     for(const [x,y,a] of [[2730,365,119],[3590,366,68],[4860,424,133],[6320,430,45],[7280,561,26],[8660,352,118],[10040,571,33],[11700,575,35]]) L.tiere.push({x,y,a,art:'fisch'});
     // Muränen lauern hinter Felsen, schauen heraus und schnappen im festen Takt zu
-    for(const x of [2060,4760,8900,10620]) {
-      const y=grund(x)-31;
+    for(const x of [2060,4760,8690,10435]) {
+      const y=Math.min(grund(x),664)-31;
       L.tiere.push({art:'mur',wx:x,wy:y,x,y,v:0,aus:0});
     }
     for(let i=0;i<36;i++) for(let j=0;j<5;j++) {
@@ -271,45 +273,73 @@ const Tauchen = (() => {
     }
   }
 
-  // Posidonia wurzelt im Sand. Die Halme schwanken gemeinsam und verschwinden unten hinter dem Grund.
-  function seegras(c,cx,t) {
-    for(let i=Math.floor(cx/180)-1;i<(cx+VW+120)/180;i++) {
-      const a=i*180+hash(i+6)*86;
-      if(grund(a)<542 || hash(i+15)<.24) continue;
-      for(let j=0;j<15;j++){
-        const x=a+hash(i+11*j)*122-61,y=grund(x)+15;
-        if(y<538 || Math.abs(grund(x+15)-grund(x-15))>27) continue;
-        const h=35+hash(i*15+j)*58, b=14*Math.sin(t*1.35+x*.016)+7*Math.cos(j);
-        c.beginPath();c.moveTo(x-5,y);
-        c.bezierCurveTo(x-7,y-.6*h,x+b-19,y-.68*h,x+b,y-h);
-        c.bezierCurveTo(x+b-6,y-.68*h,x+8,y-.53*h,x+6,y);
-        c.strokeStyle='#114560';c.lineWidth=2.4;c.stroke();
-        c.fillStyle=['#347d6b','#429965','#71b654','#93c756'][j%4];c.fill();
-      }
+  // ---------- Riff: gemalte Felsen, verschoben auf die Linie, an der die Taucher anstoßen ----------
+  // Oberkante (bei Überhängen Unterkante) der Bilder, 33 Stützstellen, Anteil der Bildhöhe
+  const RIFF={"triffk0":[0.884,0.79,0.669,0.556,0.484,0.441,0.407,0.383,0.367,0.343,0.293,0.229,0.174,0.13,0.097,0.074,0.054,0.038,0.026,0.02,0.017,0.025,0.046,0.081,0.129,0.196,0.281,0.364,0.433,0.508,0.616,0.754,0.874],"triffk1":[0.894,0.821,0.734,0.643,0.562,0.492,0.425,0.362,0.31,0.276,0.256,0.247,0.234,0.196,0.139,0.088,0.054,0.034,0.024,0.02,0.035,0.101,0.212,0.311,0.376,0.427,0.477,0.527,0.574,0.621,0.684,0.778,0.877],"triffk2":[0.771,0.638,0.521,0.429,0.329,0.226,0.149,0.097,0.059,0.033,0.018,0.012,0.016,0.03,0.056,0.09,0.133,0.187,0.241,0.274,0.29,0.313,0.362,0.425,0.475,0.508,0.544,0.598,0.665,0.726,0.774,0.826,0.887],"triffk3":[0.863,0.767,0.66,0.567,0.502,0.457,0.407,0.335,0.249,0.175,0.121,0.082,0.055,0.035,0.019,0.01,0.008,0.016,0.03,0.051,0.083,0.127,0.184,0.253,0.318,0.36,0.394,0.444,0.514,0.59,0.668,0.754,0.843],"triffm0":[0.94,0.881,0.796,0.704,0.621,0.547,0.473,0.396,0.323,0.264,0.222,0.186,0.142,0.094,0.05,0.022,0.009,0.009,0.022,0.051,0.092,0.141,0.193,0.248,0.322,0.416,0.511,0.606,0.7,0.782,0.853,0.911,0.953],"triffm1":[0.962,0.928,0.879,0.819,0.748,0.662,0.569,0.482,0.405,0.339,0.282,0.229,0.173,0.113,0.062,0.029,0.015,0.019,0.042,0.079,0.12,0.166,0.226,0.312,0.418,0.515,0.594,0.667,0.739,0.81,0.877,0.931,0.964],"triffg0":[0.94,0.887,0.822,0.746,0.66,0.573,0.495,0.424,0.349,0.28,0.225,0.178,0.131,0.088,0.052,0.026,0.013,0.015,0.032,0.059,0.098,0.142,0.19,0.253,0.331,0.418,0.517,0.623,0.717,0.793,0.861,0.919,0.957],"tdecka0":[0.414,0.444,0.49,0.55,0.618,0.679,0.728,0.769,0.81,0.855,0.894,0.921,0.941,0.96,0.978,0.99,0.995,0.992,0.985,0.973,0.956,0.936,0.914,0.888,0.858,0.829,0.802,0.776,0.752,0.722,0.679,0.632,0.594],"tdecka1":[0.413,0.556,0.676,0.744,0.79,0.831,0.865,0.892,0.915,0.935,0.951,0.964,0.977,0.988,0.994,0.992,0.983,0.968,0.948,0.927,0.905,0.882,0.859,0.833,0.795,0.746,0.703,0.675,0.641,0.578,0.487,0.395,0.317],"tdeckb0":[0.3,0.451,0.531,0.568,0.597,0.631,0.677,0.726,0.761,0.783,0.804,0.837,0.885,0.934,0.964,0.975,0.967,0.94,0.902,0.867,0.839,0.816,0.788,0.749,0.709,0.677,0.654,0.626,0.598,0.579,0.55,0.459,0.29]};
+  const HOEHLE={"thoehle0": [38.2, 38.6], "thoehle1": [34.3, 39.0]};      // halbe Breite und Höhe der Öffnung
+  const sandlinie=x=>Math.max(grund(x),652+9*Math.sin(x/90)+5*Math.sin(x/37)), FS=1.6, gemalt=new Map();
+  const felsen=[...huegel.map(([a,h,r],i)=>({n:r<180?'triffk'+i%4:r<330?'triffm'+i%2:'triffg0',x:a,w:r*2.08,f:i%3===1?-1:1})),
+    ...tunnel.map(([a,b,y],i)=>({n:b-a<600?'tdecka'+i%2:'tdeckb0',x:(a+b)/2,w:(b-a)*(b-a<600?1.16:1.07),f:i%4===2?-1:1,tief:y,a,b})),
+    {n:'tdeckb0',x:13130,w:900,f:-1,tief:640,frei:1}];      // die Steilküste hinter dem Ziel
+  function felsbild(q) {
+    let cv=gemalt.get(q); if(cv) { gemalt.delete(q); gemalt.set(q,cv); return cv; }
+    const {im,s:[,sx,sy,sw,sh],p}=prop(q.n.slice(0,-1),+q.n.slice(-1)); if(!im) return null;
+    const K=RIFF[q.n], k=q.w/p.w, spitze=q.tief?Math.max(...K):Math.min(...K), gipfel=q.tief||grund(q.x);
+    // Höhe höchstens leicht gestreckt, damit die Steine Steine bleiben
+    const H=p.h*k*clamp((q.tief?(q.tief+90)/spitze:(712-gipfel)/(1-spitze))/(p.h*k),.8,1.4), oben=gipfel-H*spitze, y0=q.tief?-20:gipfel-60, hoch=(q.tief?q.tief+90:830-y0), x0=q.x-q.w/2;
+    cv=mk(q.w*FS,hoch*FS); const c=cv.getContext('2d'), n=cv.width, d=2;
+    for(let X=0;X<n;X+=d) {
+      const u=(X+d/2)/n, U=q.f<0?1-u:u, z=clamp((U-.01)/.98,q.tief?.09:0,q.tief?.91:1)*32, i=Math.min(31,Math.floor(z)), x=x0+u*q.w, kante=lerp(K[i],K[i+1],z-i)*H+oben, ziel=q.frei?kante:q.tief?lerp(kante,dach(clamp(x,lerp(q.a,q.b,.07),lerp(q.a,q.b,.93))),ease(sat((Math.min(u,1-u)-.03)/.2))):grund(x);
+      const b=Math.min(d/n*sw,sw-X/n*sw), l=sx+(q.f<0?sw-X/n*sw-b:X/n*sw); if(q.f<0) { c.save(); c.translate(X*2+d,0); c.scale(-1,1); }
+      if(q.tief) c.drawImage(im,l,sy,b,sh,X,(oben-y0)*FS,d,H*(ziel-oben)/(kante-oben)*FS); else c.drawImage(im,l,sy,b,sh,X,(oben+ziel-kante-y0)*FS,d,H*FS); if(q.f<0) c.restore();      // Überhänge werden gedehnt, Hügel verschoben
+    }
+    // Wasser schluckt das Licht: nach unten kühler und dunkler, über dem Spiegel bleibt der Granit warm
+    c.globalCompositeOperation='source-atop'; c.setTransform(FS,0,0,FS,0,-y0*FS);
+    c.fillStyle=lg(c,0,spiegel,0,720,'rgba(50,176,196,.22)','rgba(24,120,166,.34)','rgba(10,70,126,.52)'); c.fillRect(0,spiegel,q.w,900);
+    if(q.tief) { c.fillStyle=lg(c,0,spiegel,0,q.tief,'rgba(8,40,96,0)','rgba(8,40,96,.34)'); c.fillRect(0,spiegel,q.w,q.tief); }
+    c.setTransform(1,0,0,1,0,0); cv.y0=y0; cv.hoch=hoch; gemalt.set(q,cv); if(gemalt.size>8) gemalt.delete(gemalt.keys().next().value); return cv;
+  }
+  function felsenBild(c,cx,decken) {
+    for(const q of felsen) { if(q.frei || (!!q.tief&&!q.frei)!==decken || q.x+q.w/2<cx-20 || q.x-q.w/2>cx+VW+20) continue; const cv=felsbild(q); if(cv) c.drawImage(cv,q.x-q.w/2,cv.y0,q.w,cv.hoch); }
+    // den nächsten Felsen schon malen, bevor er ins Bild kommt
+    if(G.fr%9===4) { const q=felsen.find(q=>!gemalt.has(q)&&q.x-q.w/2>cx+VW-40&&q.x-q.w/2<cx+VW+700); if(q) felsbild(q); }
+  }
+  function brandung(c,cx,t) {      // Schaumsaum, wo der Fels durch den Wasserspiegel ragt
+    for(const [a,b] of tunnel) for(const [x,f] of [[a,-1],[b,1]]) {
+      if(x<cx-60 || x>cx+VW+60 || (f>0?x===10460:x===11240)) continue;
+      c.fillStyle='#fff'; for(let j=0;j<6;j++) dot(c,x+f*(j*9-8),welle(x+f*(j*9-8),t)+2,8-j*.8+1.6*Math.sin(t*3+j*2),4.6-j*.5);
     }
   }
-  function schlupf(c,o,t){
-    const x=o.wx,y=o.wy;
-    c.save(); c.translate(x,y);
-    const stein=pa('M-65 62 Q-50 -22 -23 -33 Q19 -53 46 -20 Q62 -11 73 60Z');
-    toon(c,[[stein,lg(c,0,-38,0,45,'#739ab3','#416f96','#224775')]],4);
-    c.fillStyle='#86c5cf';dot(c,7,-31,17,3,-.13);
-    c.fillStyle='#163051';dot(c,-7,4,36,26,-.33);
-    c.fillStyle='#091b3a';dot(c,-9,6,30,21,-.33);
-    c.save();
-    // Die Schnauze und der Trefferpunkt teilen die gleiche Position.
-    c.beginPath(); c.rect(-210,-83,205,136); c.clip();
+  function sandboden(c,cx) {
+    const im=IMG.tauch_sand, w=728, h=173, n=28; c.fillStyle='#8f9f84'; c.beginPath(); for(let x=cx-20;x<cx+VW+30;x+=14) c.lineTo(x,sandlinie(x)+60); c.lineTo(cx+VW+40,VH+60); c.lineTo(cx-20,VH+60); c.fill(); if(!im) return;
+    for(let x=Math.floor((cx-20)/n)*n;x<cx+VW+20;x+=n) {      // schmale Streifen folgen der Linie, jedes zweite Bild gespiegelt
+      const m=((x%(2*w))+2*w)%(2*w), f=m>=w, u=f?2*w-m-n:m, a=sandlinie(x), b=sandlinie(x+n), px=im.width/w; c.save(); c.transform(1,(b-a)/n,0,1,x,a-2); if(f) { c.translate(n,0); c.scale(-1,1); }
+      c.drawImage(im,clamp(u*px,1,im.width-n*px-1),0,n*px,im.height,-.4,0,n+.8,h); c.restore();
+    }
+    c.fillStyle=lg(c,0,640,0,VH,'rgba(24,130,165,.10)','rgba(10,72,120,.42)'); c.beginPath(); for(let x=cx-20;x<cx+VW+30;x+=14) c.lineTo(x,sandlinie(x)); c.lineTo(cx+VW+40,VH+60); c.lineTo(cx-20,VH+60); c.fill();
+  }
+  // Bewuchs: Posidonia wiegt sich im Sand, auf den Felsen wachsen Fächer, Schwämme und Algen. Um Gefahren herum bleibt es frei.
+  function bewuchs(c,cx,t) {
+    for(let i=Math.floor((cx-120)/78);i*78<cx+VW+120;i++) {
+      if(hash(i+3)<.2) continue; const x=i*78+hash(i+11)*50; if(x>12300) continue; const y=grund(x), sand=y>sandlinie(x)-3, m=(grund(x+16)-grund(x-16))/32;
+      if(G.L.tiere.some(o=>!o.a && Math.abs((o.wx??o.x)-x)<(o.art==='mur'?230:78) && Math.abs((o.wy??o.y)-y)<90) || Math.abs(x-G.L.kiste.x)<120) continue;
+      const w=hash(i+29), s=(.9+.2*hash(i+5)), f=hash(i+7)<.5?-1:1;
+      if(sand) { const v=w<.74?Math.floor(w/.74*4):[9,10,8][Math.floor((w-.74)/.26*3)%3]; c.save(); c.translate(x,sandlinie(x)+7); if(v<4) c.transform(1,0,-.09*Math.sin(t*1.25+x*.012)-.04*Math.sin(t*2.1+i),1,0,0); put(c,'tdeko',0,0,v,v===9?.55:v===10?.8:s,f); c.restore(); }
+      else if(Math.abs(m)<1.05 && w<.62) { const v=[5,6,11,8,7][Math.floor(w/.62*5)%5]; c.save(); c.translate(x,y+7); c.rotate(Math.atan(m)*.55); if(v===5||v===11||v===7) c.transform(1,0,-.05*Math.sin(t*1.4+x),1,0,0); put(c,'tdeko',0,0,v,s*.72,f); c.restore(); }
+    }
+  }
+  // Muränenhöhle: erst der Fels mit dem dunklen Loch, dann das Tier, dann wieder Dunkelheit über seinem hinteren Ende
+  function schlupf(c,o,t) {
+    const v=o.wx%8>3?1:0, [rx,ry]=HOEHLE['thoehle'+v], X=o.wx-14, Y=o.wy-2;
+    c.save(); put(c,'thoehle',X,Y,v);
     if(o.aus>.04) {
-      const s=.56, laenge=prop('kmur',o.v).p.w*s;
-      put(c,'kmur',o.x-x+laenge-13,o.y-y+3,o.v,s,-1);
-    } else {
-      c.fillStyle='#ffe77e';dot(c,-25,0,3);dot(c,-15,-2,3);
+      const s=.56, laenge=prop('kmur',o.v).p.w*s, loch=new Path2D(); loch.rect(X-300,Y-170,300-rx*.2,300); loch.ellipse(X,Y,rx,ry,0,0,TAU);
+      c.save(); c.clip(loch); put(c,'kmur',o.x+laenge-13,o.y+3,o.v,s,-1); c.restore();
+      c.save(); c.beginPath(); c.ellipse(X,Y,rx+1,ry+1,0,0,TAU); c.clip(); c.fillStyle=lg(c,X-rx*.55,0,X+rx*.12,0,'rgba(7,7,22,0)','#07071a'); c.fillRect(X-rx*.55,Y-ry-2,rx*1.6,ry*2+4); c.restore();
+    } else { // zwei Augen glimmen im Dunkeln
+      const z=(t*.6+o.wx)%4<.14?.15:1; c.fillStyle='#ffe77e'; for(const d of [-16,-4]) dot(c,X+d,Y-3,3.4,3.4*z);
     }
-    c.restore();
-    if(o.angriff && o.angriff<.58) {
-      c.strokeStyle='#fff9';c.lineWidth=2.2;
-      for(let j=0;j<3;j++) c.stroke(el(-40+4*j,-6-((t*68+12*j)%39),2+j));
-    }
+    if(o.angriff && o.angriff<.58) { c.strokeStyle='#fffc'; c.lineWidth=2.2; for(let j=0;j<3;j++) c.stroke(el(X-26+4*j,Y-8-((t*68+12*j)%39),2+j)); }
     c.restore();
   }
 
@@ -321,32 +351,21 @@ const Tauchen = (() => {
     c.save(); c.beginPath(); c.rect(cx,0,VW,spiegel+20); c.clip(); { const im=IMG.b_kor1, h=330; if(im) panorama(c,im,cx,.12,spiegel-h*.525,h); } c.restore();
     const grotte=cx<11330 && end>10370;
     if(grotte) { // Luftkammer: Rückwand, Kristalle und Simse; die Decke davor gehört zum Fels der Überhänge
-      put(c,'kgrotte',10850,spiegel+14); glow(c,10850,80,260,'#fff2a0',.45);
-      put(c,'kkris',10552,spiegel+16,3,.95); put(c,'kkris',11150,spiegel+16,4,.95); put(c,'kkris',10672,spiegel+14,0,.62); put(c,'kkris',11035,spiegel+14,0,.7,-1); put(c,'kkris',10745,spiegel+12,5,.42);
+      put(c,'kgrotte',10850,spiegel+14); glow(c,10850,60,230,'#fff2a0',.35+.06*Math.sin(t*1.3));
+put(c,'kkris',10560,spiegel+20,5,.62); put(c,'kkris',11132,spiegel+18,5,.8,-1);
     }
     c.save(); { const p=new Path2D(); for(let x=cx;x<end+10;x+=8) p.lineTo(x,welle(x,t)); const u=new Path2D(p); p.lineTo(end+10,VH);p.lineTo(cx,VH); p.closePath(); c.clip(p);
-      if(IMG.b_kor4) panorama(c,IMG.b_kor4,cx,.35,spiegel-6,VH-spiegel+10); else { c.fillStyle='#1290b4'; c.fillRect(cx,0,VW,VH); }
+      if(IMG.b_kor4) { panorama(c,IMG.b_kor4,cx,.22,spiegel-30,Math.max(610,VH-spiegel)+10); const m=IMG.tauch_mitte; if(m) panorama(c,m,cx,.5,404,300); } else { c.fillStyle='#1290b4'; c.fillRect(cx,0,VW,VH); }
       for(let i=Math.floor(cx*.5/190)-2;i<end/190-cx*.5/190+2;i++) { // Lichtstrahlen
         const u=cx*.5+i*190+54*Math.sin(t*.7+i); c.fillStyle=lg(c,0,155,0,600,'rgba(255,255,225,.24)','rgba(255,255,225,0)'); c.fill(pl(u,150,u+46,150,u-60,640,u-270,640));
       }
       if(grotte) { for(let i=0;i<5;i++) { const w=70+i*32; c.fillStyle=lg(c,0,spiegel,0,540-i*20,'rgba(255,220,110,.17)','rgba(255,220,110,0)'); c.fill(pl(10850-w,spiegel,10850+w,spiegel,10850+w*1.7,560,10850-w*1.7,560)); } }
       c.restore(); c.strokeStyle='#fff';c.lineWidth=6;c.stroke(u); c.save(); c.translate(0,9); c.strokeStyle='rgba(255,255,255,.4)'; c.lineWidth=3; c.stroke(u); }
     c.restore();
-    if(end>12200) { put(c,'kpin',12930,80,1,.95); put(c,'kblock',12860,430,2,1.6); put(c,'kblock',13290,700,1,1.6); }
-    seegras(c,cx,t);
-    for(const o of G.L.tiere) if(o.art==='mur' && o.wx>cx-105 && o.wx<end+200) schlupf(c,o,t);
-    // Fels und Sand folgen genau den Rändern, an denen die Taucher anstoßen
-    for(const oben of [true,false]) {
-      const fn=oben?decke:grund, r=new Path2D(); let etwas=!oben;
-      for(let x=Math.floor(cx/8)*8-16;x<end+24;x+=8) { const y=fn(x); r.lineTo(x,y); if(y>0) etwas=true; }
-      if(!etwas) continue; const linie=new Path2D(r), rand=oben?-60:VH+30; r.lineTo(end+30,rand); r.lineTo(cx-30,rand); r.closePath();
-      c.save(); c.clip(r); c.fillStyle=pattern(c,'kfels'); c.fillRect(cx-10,-60,VW+20,VH+90);
-      c.fillStyle=oben?lg(c,0,0,0,420,'rgba(14,24,70,.72)','rgba(14,40,90,.12)'):lg(c,0,330,0,VH,'rgba(14,40,90,0)','rgba(14,40,90,.45)'); c.fillRect(cx-10,-60,VW+20,VH+90);
-      if(!oben) { const s=new Path2D(), k=new Path2D(); for(let x=Math.floor(cx/12)*12-24;x<end+30;x+=12) { const y=652+9*Math.sin(x/90)+5*Math.sin(x/37); s.lineTo(x,y); k.lineTo(x,y); } s.lineTo(end+40,VH+40); s.lineTo(cx-40,VH+40); s.closePath(); c.fillStyle=pattern(c,'ksand'); c.fill(s); c.fillStyle='rgba(30,130,170,.30)'; c.fill(s); c.strokeStyle=INK; c.lineWidth=4; c.stroke(k); c.save(); c.translate(0,7); c.strokeStyle='rgba(255,246,200,.75)'; c.lineWidth=9; c.stroke(k); c.restore(); }
-      c.strokeStyle=oben?'rgba(20,24,72,.5)':'rgba(150,232,240,.5)'; c.lineWidth=oben?34:18; c.stroke(linie); c.restore();
-      c.lineJoin='round'; c.lineWidth=5.5; c.strokeStyle=INK; c.stroke(linie);
-    }
-    if(grotte) { put(c,'kkris',10612,28,1,.62); put(c,'kkris',11085,30,2,.6); put(c,'kkris',10530,64,1,.42); put(c,'kkris',11172,62,1,.45,-1); }
+    { const q=felsen.at(-1), cv=end>q.x-q.w/2 && felsbild(q); if(cv) c.drawImage(cv,q.x-q.w/2,cv.y0,q.w,cv.hoch); }
+    felsenBild(c,cx,false);
+    for(const o of G.L.tiere) if(o.art==='mur' && o.wx>cx-330 && o.wx<end+260) schlupf(c,o,t);
+    sandboden(c,cx); bewuchs(c,cx,t); felsenBild(c,cx,true); brandung(c,cx,t);
     for(let i=Math.floor(cx/23);i<end/23;i++) {
       const x=i*23+9*Math.sin(i+t), y=660-(hash(i)*500+t*56)%510;
       if(y<grund(x) && y>Math.max(spiegel+8,dach(x)) && hash(i+6)<.6) { c.strokeStyle='#dcffff94';c.lineWidth=2;c.stroke(el(x,y,3+hash(i+2)*5)); }

@@ -7,7 +7,7 @@ const CW = 640; let chunks = new Map();
 const MAT = {
   grass: { tex: 'erde', deep: '#2a1409', sh: '34,14,6' }, mud: { tex: 'watt', deep: '#3a2f24', sh: '40,30,20' }, pflaster: { tex: 'kai', deep: '#25211e', sh: '20,18,22' }, promenade: { tex: 'kai', deep: '#25211e', sh: '20,18,22' },
   sand: { tex: 'sand', deep: '#8a5a2c', sh: '110,62,22' }, asche: { tex: 'asche', deep: '#121315', sh: '6,7,10' }, lava: { tex: 'lava', deep: '#140c0b', sh: '10,6,8' }, steg: { tex: 'sand', deep: '#5a3a1c', sh: '50,28,10' }, cloud: { tex: 'wolke', deep: '#5d489e', sh: '92,72,170' }, bogen: { tex: 'wolke', deep: '#8f7bd2', sh: '120,96,200' }, sea: { tex: 'sand', deep: '#0b3a58', sh: '0,0,0' },
-  granit: { tex: 'granit' }, grau: { tex: 'grau' }, kalk: { tex: 'kalk' }, ksand: { tex: 'ksand' }, kfels: { tex: 'kfels' }, kwand: { tex: 'kwand' }      // Korsika: Fels und Meeresboden
+  granit: { tex: 'granit' }, grau: { tex: 'grau' }, kalk: { tex: 'kalk' }, ksand: { tex: 'ksand' }, kwand: { tex: 'kwand' }      // Korsika: Fels und Meeresboden
 };
 const patC = {}; function pattern(c, m) { const n = MAT[m].tex, im = IMG['t_' + n]; if (!im) return MAT[m].deep; const p = patC[n] || (patC[n] = c.createPattern(im, 'repeat')); return p; }
 const loadTex = m => loadImg('t_' + MAT[m].tex, `bg/t_${MAT[m].tex}.webp`);

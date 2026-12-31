@@ -48,6 +48,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio19:** Grafikprüfung aller Level. Konturen der Requisiten angeglichen: 75 statt 66 % der gemessenen Bilder liegen zwischen 1,5 und 3,5 Einheiten, der Rest sind überwiegend dunkle Flächen und kleine Symbole. Felsen, Palmen und Häuser, die stark skaliert wurden, erhalten ihre Kontur erst in der Zielgröße. Neu gemalt: acht Düsseldorfer Häuser, ostfriesische Mühle, Leuchtturm, Schleuse, Gulfhof und drei Dorfhäuser nach Referenzfotos, korsische Küstenfelsen, Bach mit Kiesgrund und Ufer, Rutsche, Wasserfall und Gumpe. Acht Tricks und sechs Grinds für zehn Figuren, dazu `tests/tricks.py`.
 
+**studio20:** Tauchbonus neu gemalt: Riffe, Überhänge, Sand, Bewuchs, Mittel- und Hintergrund sowie die Höhlen der Muränen aus einem Guss. Die Felsbilder folgen der unveränderten Linie, an der die Taucher anstoßen; Muränen drei und vier sitzen in Sandmulden. Beim Surfen, Lavasurfen und Jetski liegen Brett und Figur vor der Wasserkante, nur ein Schaumsaum schwappt darüber. Atlantik: Alle drei zu Rettenden treiben im Wasser. Leuchtturm: Die oberste Etage hat eine Luke mit Leiter, ▼ führt ebenfalls hinunter; `tests/wege.py` prüft beide Wege.
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`

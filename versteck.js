@@ -46,7 +46,7 @@ Object.assign(Bau.prototype, {
   // Leuchtturm: durch die offene Tür springen, dann innen Absatz für Absatz hinauf ins Lampenzimmer
   leuchtturm(dx) {
     const c = this.x + dx, y = this.y, v = { art: 'turm', x0: c - 200, x1: c + 200, c, yu: y, yo: y - 960, a: 1, decken: [] }; this.verst.push(v);
-    for (const [x, h, o] of [[45, 134], [230, 264], [130, 394, { ax: 66, ay: 0, T: 4.6 }], [205, 524]]) this.rein(v, x - (o ? 5 : 0), y - h, 130, 'holz', o); this.rein(v, 84, y - 654, 232, 'unsichtbar');
+    for (const [x, h, o] of [[45, 134], [230, 264], [130, 394, { ax: 66, ay: 0, T: 4.6 }], [205, 524]]) this.rein(v, x - (o ? 5 : 0), y - h, 130, 'holz', o); this.rein(v, 152, y - 654, 164, 'unsichtbar'); v.oben = this.plats.at(-1);      // links bleibt eine Luke frei: dort geht es wieder hinunter
     // Der Schalter fährt direkt mit dem Brett. Ein Sprung quer durch den
     // Leuchtturm reicht nicht aus, zum Einschalten muss man wirklich landen.
     v.lichter = this.plats.filter(q=>q.nur===v && q.kind==='holz' && (q.T || q.y===y-134))
@@ -84,6 +84,7 @@ function versteckSchritt(dt) {
       }
     }
     v.a = lerp(v.a, da ? 0 : 1, 1 - Math.exp(-(da ? 11 : 6) * dt)); if (da && !v.da) { v.da = 1; v.seit = G.t; Sound.play('trick'); Sound.play('item'); const p = G.P.find(q => q.innen === v); pop(p.x, p.y - 150, 'Geheimversteck!', '#8ff0ff', 42); }
+    if(v.oben) for(const p of G.P) if(p.on===v.oben && p.pad.d) { p.gr=false; p.on=null; p.y+=10; p.vx=0; p.drop=.22; Sound.play('land'); }
     if(v.schacht) for(const p of G.P) {
       if(p.on===v.schacht && p.pad.d && p.x>v.x0+370 && p.x<v.x0+470) {
         p.gr=false; p.on=null; p.y+=10; p.vx=0; p.drop=.22;
@@ -118,7 +119,7 @@ function versteckHinten(c, t) {
     if (v.art === 'hoehle') { put(c, 'vlagune', v.g0 - 6, v.yo); put(c, 'fallfels', v.fall - 272.5, v.yu + 3); wasser(c, v.fall, v.yu - 640, v.yu - 20, t); put(c, 'vlippe', v.fall, v.yu - 640); }
     if (v.art === 'turm') { shadow(c, v.c, v.yu - 2, 200); put(c, 'leucht', v.c, v.yu + 2); const y = v.yu - 760; glow(c, v.c, y, 150 + Math.sin(t * 2.6) * 26, '#ffe9a0', .8); if (v.a > .5) glow(c, v.c, v.yu - 60, 96, '#ffd25e', .5 + .2 * Math.sin(t * 4)); }
     if (v.art === 'wolke') { const y = v.yu; put(c, 'riese', v.c, y); if (v.a > .5) glow(c, v.c - 2, y - 40, 110, FARBEN[Math.floor(t * 3) % 6], .55); }
-    if (v.a < .985 && !v.top) { c.globalAlpha = 1 - v.a; put(c, v.art === 'turm' ? 'leuchtin' : 'riesein', v.c, v.yu + (v.art === 'turm' ? 2 : 0)); if (v.art === 'turm') for (const s of [-1, 1]) turmTuer(c, v.c + s * 146, v.yu, s); c.globalAlpha = 1; }
+    if (v.a < .985 && !v.top) { c.globalAlpha = 1 - v.a; put(c, v.art === 'turm' ? 'leuchtin' : 'riesein', v.c, v.yu + (v.art === 'turm' ? 2 : 0)); if (v.art === 'turm') { for (const s of [-1, 1]) turmTuer(c, v.c + s * 146, v.yu, s); turmLuke(c, v, t); } c.globalAlpha = 1; }
   }
 }
 // Felsrand um das Bild der Magmakammer: Brocken mit Kontur an den Seiten und unten
@@ -126,6 +127,11 @@ function kraterRand(c, v) {
   const u = v.yu + 34, K = []; for (let y = v.rand + 190; y < u + 20; y += 34) for (const s of [0, 1]) K.push([s ? v.x1 + 8 : v.x0 - 8, y, 24 + 26 * hash(y * .37 + s * 9)]); for (let x = v.x0; x <= v.x1; x += 36) K.push([x, u + 14, 20 + 24 * hash(x * .31)]);
   const F = (x, y, r, n) => pl(...Array.from({ length: 7 }, (_, i) => { const a = i * TAU / 7 + n, q = r * (.86 + .3 * hash(n + i * 5.3)); return [x + Math.cos(a) * q, y + Math.sin(a) * q]; }).flat());
   for (const [x, y, r] of K) { const n = x * .7 + y * .3; toon(c, [[F(x, y, r, n), '#3b344c']], 4); c.fillStyle = '#524866'; c.fill(F(x - r * .12, y - r * .26, r * .6, n)); }
+}
+// Luke im Lampenzimmer mit Leiter; fehlt noch ein Licht, zeigt ein Pfeil hinunter
+function turmLuke(c, v, t) {
+  const x = v.c - 76, y = v.yu - 654; toon(c, [[rr(x - 31, y - 7, 62, 26, 5), '#7a4a34'], [rr(x - 24, y - 7, 48, 26, 3), '#1a1430']], 3.4); for (const d of [-13, 13]) ln(c, '#ffc247', 5, x + d, y - 34, x + d, y + 74); for (let i = 0; i < 5; i++) ln(c, '#e09a2c', 4, x - 13, y - 6 + i * 18, x + 13, y - 6 + i * 18);
+  if (!v.hell && G.P.some(p => p.innen === v && p.y < y + 40)) gpfeil(c, 'unten', x, y - 70, t);
 }
 // Im Leuchtturm sieht man unten auf beiden Seiten ins Freie: dort geht es hinaus
 function turmTuer(c, x, y, s) {
@@ -216,7 +222,7 @@ function lichtProbe(e) {
     }
     if (p.y<e.y+165 && Math.abs(p.x-e.x)<120 && G.t-(v.seit||0)>2 && !(v.erinnert>G.t)) {
       v.erinnert=G.t+5;
-      pop(e.x,e.y-148,turm?'Auf die Lichtbretter!':'Fang die Glühwürmchen!','#fff2a1',40);
+      pop(e.x,e.y-148,turm?'Unten fehlt noch ein Licht!':'Fang die Glühwürmchen!','#fff2a1',40);
     }
   }
   return false;

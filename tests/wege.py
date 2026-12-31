@@ -132,6 +132,26 @@ for welt in ['ost','tha']:
         }""",[welt,wer])
         print(welt,wer,ergebnis)
         assert ergebnis[:2]==[True,True]
+# Leuchtturm: Ohne Licht oben angekommen, führt der Weg wieder hinunter, durch die Luke und mit ▼.
+level('ost')
+for wer in ['piet','matti']:
+    for art in ['luke','runter']:
+        weg=ev("""([w,art])=>{
+          const p=neuerWeg('ost',w), v=G.L.verst[0], e=G.L.ents.find(o=>o.type==='portal');
+          Object.assign(p,{x:e.x,y:v.yu-656,vx:0,vy:0,innen:v,gr:false,on:null});camSnap();
+          for(let i=0;i<40;i++)taktSchritt(p);
+          const oben=p.on===v.oben, zu=!e.zu;
+          for(let i=0;i<900&&v.yu-p.y>20;i++){
+            // erst die Etage verlassen, danach über die Bretter nach links und rechts bis zum Boden
+            p.pad.d=+(art==='runter'&&p.on===v.oben);
+            p.pad.l=+(art==='luke'&&p.on===v.oben || !!p.on&&p.on!==v.oben&&p.on.x+p.on.w/2>v.c);
+            p.pad.r=+(!!p.on&&p.on!==v.oben&&p.on.x+p.on.w/2<=v.c);
+            taktSchritt(p);
+          }
+          return [oben,zu,v.yu-p.y<21,p.innen===v,!e.zu];
+        }""",[wer,art])
+        print('Leuchtturm hinunter',wer,art,weg)
+        assert weg==[True]*5
 # Fluchttiere müssen vom Ruhebild in den Lauf und bis zum Versteck kommen.
 for welt,tier in [('tha','affe'),('kor','echse')]:
     level(welt)
