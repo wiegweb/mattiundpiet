@@ -283,15 +283,22 @@ assert ev("""()=>{
  Save.d.two=true; startLevel('kor');G.st='play';G.skip=false;G.paused=true;
  UI.hudInit();UI.hud();const L=G.L,p=G.P[0],tor=L.ents.find(o=>o.type==='spalte');
  p.hp=2; p.x=tor.x;p.y=tor.y;p.gr=true;p.pad.d=1;
- sim(.005);if(!G.blende)return false;
+ sim(.005);if(!G.P.every(q=>q.ab)||G.blende)return false; p.pad.d=0;      // Kopfsprung ins blaue Loch, erst danach die Blende
+ for(let i=0;i<300&&!G.blende;i++)sim(1/120); if(!G.blende)return false;
  for(let i=0;i<14 && G.blende;i++)blendeSchritt(.1);
  if(!G.bonus || document.querySelectorAll('.luft').length!==2)return false;
  G.skip=true;
  for(let i=0;i<3000&&!G.blende;i++)sim(1/120);
  if(!G.blende||G.L.erfolg)return false;
  G.skip=false;for(let i=0;i<14 && G.blende;i++)blendeSchritt(.1);
- return L===G.L && !G.bonus && !p.tauch && p.hp===2 && !document.querySelector('.luft') && G.P.every(q=>q.x>tor.x && isFinite(L.raw(q.x)));
+ return L===G.L && !G.bonus && G.P.every(q=>!q.ab && !q.fort && !q.kl) && !p.tauch && p.hp===2 && !document.querySelector('.luft') && G.P.every(q=>q.x>tor.x && isFinite(L.raw(q.x)));
 }""")
+assert ev('''()=>{ // beide nebeneinander: beide springen, danach sind sie im Tauchgang
+ Save.d.two=true; startLevel('kor');G.st='play';G.skip=false;G.paused=true; UI.hudInit();UI.hud(); const tor=G.L.ents.find(o=>o.type==='spalte');
+ G.P.forEach((q,i)=>Object.assign(q,{x:tor.x-i*70,y:tor.y,gr:true})); G.zone=zoneAt(tor.x); camSnap(); G.P[1].pad.d=1; sim(.005); G.P[1].pad.d=0;
+ for(let i=0;i<400&&!G.blende;i++)sim(1/120); if(!G.blende||!G.P.every(q=>q.fort))return false;
+ for(let i=0;i<14&&G.blende;i++)blendeSchritt(.1); const ok=!!G.bonus&&G.P.every(q=>q.tauch&&!q.fort&&!q.ab); Tauchen.aufraeumen(); Save.d.two=false; return ok;
+}''')
 assert not errors, errors
 print('Bonuszugang und Rückkehr nach Fehlschlag zu zweit OK')
 b.close()
