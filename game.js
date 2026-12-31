@@ -399,6 +399,7 @@ function addStars(p, n) { if (G.st !== 'play') return; G.stars += n; UI.hud(); }
 function poseOf(p) {
   p.dz = p.duck ? p.dz ?? G.t + p.i : undefined;
   const o = { ele: p.mode === 'camel' && G.id === 'tha', spritzt: p.ruessel?.t > 0, who: p.who, x: p.x, y: p.y, f: p.f, ph: p.ph, rot: p.rot, tilt: p.tilt, k: p.k, sx: (1 + p.sq * .6) * (p.kl || 1), sy: (1 - p.sq) * (p.kl || 1), t: G.t + p.i, cv: ['foot', 'boss'].includes(p.mode) ? Math.abs(p.vx) / 380 : .95, cvy: p.gr ? 0 : p.vy / 900, m: p.mode === 'surf' || p.mode === 'sand' ? (p.nass || zoneAt(p.x).jet ? 'surf' : 'sand') : p.mode, jet: p.mode === 'surf' && zoneAt(p.x).jet, wade: p.mode === 'camel' ? p.wade || 0 : 0, sch: p.schirm, cape: kraft(p.who, 'segel'), gr: p.gr && !p.on, tr: p.tr && p.tr.t < p.tr.d ? { a: p.tr.a, u: p.tr.t / p.tr.d } : null, gz: p.mode === 'skate' && p.on?.kind === 'rail' ? p.gz : '', man: p.gr && !p.on && !p.duck && p.man > 0, kx: p.kx - p.x, ky: p.ky - p.y, segler: p.mode === 'kite' && zoneAt(p.x).schirm, an: 'idle', lu: !p.gr && !p.on, du: !!p.duck, dz: p.dz, la: p.land > 0 };
+  if (p.kopf != null) { o.kopf = p.kopf; o.sx = p.kl || 1; return o; }
   if (p.wurf) return wurfPose(p, o);
   if (p.kran) { o.an = 'gleit'; o.m = 'foot'; return o; }
   if (G.st === 'aus') o.an = 'ko'; else if (p.ko > 0) o.an = p.gr ? 'ko' : 'hurt'; else if (p.bub) { o.an = 'land'; o.bub = 1; o.m = 'foot'; o.tilt = Math.sin(G.t * 3) * .1; } else if (p.mode === 'kite') o.an = 'kite'; else if (p.mode === 'skate' || p.mode === 'surf' || p.mode === 'sand') { o.an = p.rv ? 'salto' : p.hurt > 0 ? 'hurt' : 'board'; if (!p.gr && !p.on) o.k = .75; } else if (p.mode === 'camel') { o.an = 'ride'; }
@@ -406,7 +407,8 @@ function poseOf(p) {
   return o;
 }
 function drawActor(c, o, a = 1) {
-  const z = SIZE[o.who]; c.save(); c.globalAlpha *= a; c.translate(o.x, o.y); c.scale(z, z); const h = { ...o, x: 0, y: 0, a: undefined }; if (a < 1) h.a = a;
+  const z = SIZE[o.who]; c.save(); c.globalAlpha *= a; c.translate(o.x, o.y); c.scale(z, z); if (o.kopf != null) { put(c, o.who === 'matti' ? 'tkm' : 'tkp', 0, 0, o.kopf, o.sx, o.f || 1); c.restore(); return; }
+  const h = { ...o, x: 0, y: 0, a: undefined }; if (a < 1) h.a = a;
   if (o.an === 'flug' && o.fl >= .13 && a === 1) { const f = o.f || 1, s = Math.min(1, (o.fl - .13) * 7); put(c, 'heldschweif', -f * 62, 10, Math.floor(o.t * 14) & 1, s, f, -f * Math.PI / 4); }
   if (o.wir) put(c, 'schwung', 0, 4, Math.floor(o.t * 20) % 3, 1, o.f || 1);
   if (o.m === 'surf' && o.jet) jetBild(c, o, h);
@@ -472,7 +474,7 @@ function eigen(o, who) { // geliehene Haltung ohne geliehene Kraft
   o.cape = kraft(who, 'segel'); if (o.an === 'segel' && !o.cape) { o.an = 'down'; o.sch = 0; } else if (o.an === 'gleit' && o.cape) o.an = 'segel'; if (o.an === 'wirbel' && !kraft(who, 'wirbel')) { o.an = 'run'; o.wir = 0; } if (o.an === 'flug' && !kraft(who, 'start')) { o.an = 'up'; o.fl = 0; } if (['schwung', 'los'].includes(o.an) && !kraft(who, 'faden')) o.an = 'up'; else if (o.an === 'helden' && !kraft(who, 'faden')) o.an = 'land'; else if (['bruell', 'schwanz', 'strahl', 'duese'].includes(o.an) && !kraft(who, o.an)) o.an = o.an === 'duese' || !o.gr ? 'up' : o.an === 'schwanz' ? 'duck' : 'run'; else if (o.an === 'schuss' && !kraft(who, 'schuss') || o.an === 'alarm') o.an = o.gr ? 'run' : 'up'; return o;
 }
 function drawBuddy(c) {
-  const b = G.buddy; if (!b || !b.o || (b.a ?? 1) < .03) return; const s = b.o, o = { ...s, who: b.who, t: G.t + 1.7, x: s.x, y: s.y }; if (s.bub || s.an === 'hurt' || s.an === 'ko') { o.an = 'up'; o.bub = 0; } if (o.an === 'dash') o.an = 'run';
+  const b = G.buddy; if (!b || !b.o || (b.a ?? 1) < .03) return; const s = b.o, o = { ...s, who: b.who, t: G.t + 1.7, x: s.x, y: s.y }; if (s.bub || s.an === 'hurt' || s.an === 'ko') { o.an = 'up'; o.bub = 0; } if (o.an === 'dash') o.an = 'run'; if (o.kopf >= 2) o.x += 38;
   { const k = Math.exp(-14 * (b.idle || 0)); o.sx = 1 + (o.sx - 1) * k; o.sy = 1 + (o.sy - 1) * k; }      // steht er, federt er selbst wieder hoch
   const g = G.L.ground(o.x, G.t); if (s.gr && (g < 1e8)) o.y = g; if (o.an !== 'slide' && b.idle > .08 && ['foot', 'boss'].includes(o.m)) { o.an = G.st === 'win' ? (Math.sin(G.t * 7) > 0 ? 'win' : 'idle') : unterWand(o.x, o.y) ? 'duck' : 'idle'; o.f = Math.sign(G.P[0].x - o.x) || o.f; if (G.st === 'win') o.y -= Math.max(0, Math.sin(G.t * 7)) * 40; } o.ph = s.ph; eigen(o, b.who); if (s.cape && !o.cape) o.sch = 0;
   const p = G.P[0], k = b.halt || 0; if (k > .02 && b.wo) { // Griff sitzt an den Füßen, der Körper schwingt nach

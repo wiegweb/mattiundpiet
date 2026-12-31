@@ -372,18 +372,22 @@ const Korsika = (() => {
     if(dt) stuerzen(p,dt);
   }
   // ---------- Durchs Kanonenloch und am Wasserfall in die Tiefe ----------
-  function hinab(p,a,z,vor,e) { // ins Felsloch: wer schon drin steht, sinkt gleich, das andere Kind springt im Bogen hinterher
-    const hin=a.nah?0:.45, u=sat(e/(hin||1)), s=sat((e-hin)/(1-hin)), nass=hin||.001;
-    p.x=lerp(a.x,z.x+a.i*26-10,a.nah?ease(sat(e*2.5)):ease(u)); p.y=(a.nah?a.y:lerp(a.y,z.y,u)-120*Math.sin(Math.PI*u))+250*s**1.35;
-    p.kl=1-.3*s; p.rot=p.f*2.7*ease(sat(s*2.2)); p.rv=1; p.vx=p.vy=0; p.gr=false; p.on=null; p.dash=p.flug=p.wir=p.schirm=0; p.inv=Math.max(p.inv,.5);
-    if(vor<nass && a.t>=nass) { Sound.play('splash'); burst(p.x,z.y,26,['#fff','#c9fffe','#6fe0ea'],{up:430,v:150,g:1150,k:'spray'}); }
+  // Kopfsprung ins Felsloch: Absprung, gestreckter Bogen, Hände voran ins Wasser, dann mit Beinschlag senkrecht hinab. Bilder tkm/tkp: 0 bis 3 Sprung, 4 bis 7 Tauchen.
+  const LUFT=.4;
+  function hinab(p,a,z,vor,e) {
+    const u=sat(e/LUFT), s=sat((e-LUFT)/(1-LUFT)), X=z.x+a.i*34-14;
+    if(!a.los && a.t>0) { a.los=1; Sound.play('jump'); burst(p.x,p.y-55,9,['#fff','#ffe14a','#8ff0ff'],{up:120,v:130,g:200,k:'star'}); }      // ein Funkeln, schon sitzt die Tauchmaske
+    p.x=lerp(a.x,X,ease(u)); p.y=lerp(a.y,z.y,u*u*.5+u*.5)-a.hoch*Math.sin(Math.PI*u)+270*(.35*(1-(1-s)**3)+.65*s);
+    p.kopf=a.t<=0?null:s?(s<.14?3:4+Math.floor((G.t*8+a.i*2)%4)):u<.26?0:u<.56?1:u<.84?2:3; p.kl=1-.16*s; p.rot=0; p.vx=p.vy=0; p.gr=false; p.on=null; p.dash=p.flug=p.wir=p.schirm=p.duck=0; p.inv=Math.max(p.inv,.5);
+    if(vor<LUFT && a.t>=LUFT) { Sound.play('splash'); burst(p.x,z.y,26,['#fff','#c9fffe','#6fe0ea'],{up:430,v:150,g:1150,k:'spray'}); }
+    if(s && Math.random()<.3) part({x:p.x+rand(-14,14),y:p.y-90,vx:rand(-12,12),vy:-70,k:'dot',c:'#dffcff',r:rand(2,4.5),l:.6});
     if(vor<1 && a.t>=1) p.fort=1;
-    if(a.t>=1.05 && !G.blende && G.st==='play' && G.P.every(q=>!q.ab || q.bub || q.ko || q.ab.t>=1)) blende(z.x,z.y,()=>{ for(const q of G.P) Object.assign(q,{ab:null,fort:0,kl:0,rot:0,rv:0}); bonusRein(a.tor); });      // sind alle im Wasser, zieht die Blende zu
+    if(a.t>=1.05 && !G.blende && G.st==='play' && G.P.every(q=>!q.ab || q.bub || q.ko || q.ab.t>=1)) blende(z.x,z.y,()=>{ for(const q of G.P) Object.assign(q,{ab:null,fort:0,kl:0,rot:0,rv:0,kopf:null}); bonusRein(a.tor); });      // sind alle im Wasser, zieht die Blende zu
     return true;
   }
   function durchflug(p,dt) { // mit Schwung ins Loch, dann öffnet sich die andere Seite
     const k=G.L.kor, h=k.loch, u=p.durch;
-    if(p.ab) { const a=p.ab, vor=a.t; a.t+=dt/.85; return hinab(p,a,k.blau,vor,sat(a.t)); }
+    if(p.ab) { const a=p.ab, vor=a.t; a.t+=dt/1.3; return hinab(p,a,k.blau,vor,sat(a.t)); }
     if(p.gross) { p.gross=Math.max(0,p.gross-dt*2.2); p.kl=1-.75*p.gross; if(!p.gross) p.kl=0; }
     // Nach Stoß und Feder trägt der Schwung zum Ziel, auch wenn die Taste noch gedrückt ist.
     if(p.lenk>0) { p.lenk=p.gr?0:Math.max(0,p.lenk-dt); p.vx=clamp(((p.wohin.x??p.wohin)-p.x)*3.4,-520,520); if(p.fest && p.pad.l && !p.pad.r || p.bub || p.ko) p.lenk=0; if(!p.lenk) p.fest=0; }
@@ -1143,9 +1147,10 @@ const Korsika = (() => {
 LEVELS.kor={name:'Korsika',sub:'Vom Meer ins Gebirge und zurück',gem:4,song:'atl',item:'kastanie',itemName:'Kastanien',build:Korsika.bauen};
 E.spalte={
   u(e) { // Felsloch im Weg: Wer die Wasserfläche berührt, taucht ab. Nach dem Tauchgang trägt ein Sprudel hinaus.
-    if(G.blende || G.st!=='play') return; const k=G.L.kor.blau, drin=p=>!p.bub && !p.ko && !p.ab && p.gr && Math.abs(p.x-k.x)<82;
+    if(G.blende || G.st!=='play') return; const k=G.L.kor.blau, da=p=>!p.bub && !p.ko && !p.ab, drin=p=>da(p) && p.gr && Math.abs(p.x-k.x)<82,
+      faellt=p=>da(p) && !p.gr && !p.dash && !p.flug && !p.schirm && p.vy>260 && p.y>k.y-105 && p.y<k.y && Math.abs(p.x+p.vx*.1-k.x)<62;      // kurz über dem Wasser: gleich mit den Händen voran
     if(!e.zu && !e.tipp && G.P.some(p=>p.x>k.x-460 && p.x<k.x)) { e.tipp=1; UI.hint('Drüberspringen oder ins Loch hüpfen!'); }
-    if(!e.zu && G.P.some(drin)) { e.zu=true; let i=0; for(const p of G.P) if(!p.bub && !p.ko) { const nah=drin(p); p.ab={x:p.x,y:p.y,t:nah?0:-.12*i,i:i++,nah,tor:e}; } }
+    if(!e.zu && G.P.some(p=>drin(p)||faellt(p))) { e.zu=true; let i=0; for(const p of G.P) if(!p.bub && !p.ko) { const f=faellt(p); p.ab={x:p.x,y:p.y,t:f||drin(p)?0:-.12*i,hoch:f?34:Math.abs(p.x-k.x)<260?78:120,i:i++,tor:e}; } }
     else if(e.zu) for(const p of G.P) if(drin(p)) { p.gr=false; p.vy=-780; p.lenk=1.2; p.wohin=k.x+p.f*140; Sound.play('splash'); burst(p.x,k.y,22,['#fff','#c9fffe','#6fe0ea'],{up:430,v:130,g:1150,k:'spray'}); }
   },
   d(c,e,t) {

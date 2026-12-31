@@ -306,6 +306,7 @@ assert ev('''()=>{ // Felsloch: ein Sprung trägt hinüber, ohne Sprung geht es 
  let [k,p,e]=start(), ab=0; for(let i=0;i<300;i++){ p.pad.r=1; if(p.gr&&p.x>k.x-110&&p.x<k.x-80){p.pad.j=1;p.pad.jp=0;} sim(1/120); ab|=!!p.ab; if(p.x>k.x+240)break; }
  if(ab||p.x<k.x+200||p.hp<1||e.zu)return 'Sprung '+[ab,p.x-k.x,p.hp];
  [k,p,e]=start(); for(let i=0;i<400&&!p.ab;i++){ p.pad.r=1; sim(1/120); } if(!p.ab)return 'kein Einstieg';
+ [k,p,e]=start(); Object.assign(p,{x:k.x-20,y:k.y-160,gr:false,vy:200,vx:0}); { const b=new Set(); let nass=0; for(let i=0;i<300&&!G.blende;i++){ sim(1/120); if(p.kopf!=null)b.add(p.kopf); if(i===3)render(.01); nass=Math.max(nass,p.y-k.y); } if(b.size!==8||nass<200||!G.blende)return 'Kopfsprung '+[[...b],nass]; render(.01); for(let i=0;i<14&&G.blende;i++)blendeSchritt(.1); if(!G.bonus||p.kopf!=null)return 'Bild bleibt'; Tauchen.aufraeumen(); }
  for(const f of [1,-1]) { [k,p,e]=start(); e.zu=true; const hp=p.hp; Object.assign(p,{x:k.x,y:k.y,f,gr:true,vy:0}); for(let i=0;i<260;i++)sim(1/120); if(p.ab||p.hp!==hp||!p.gr||Math.abs(p.x-k.x)<80)return 'Sprudel '+[f,p.x-k.x,p.gr]; }
  return true;
 }''') is True

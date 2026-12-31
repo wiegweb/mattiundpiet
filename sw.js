@@ -164,7 +164,7 @@ const LISTE = {
 "fig/p_kor_7.webp": "6f9da3c30bd7d1cb",
 "fig/p_kor_8.webp": "648c8a7a02204afc",
 "fig/p_kor_bach.webp": "e7b332a98b5ff0b0",
-"fig/p_kor_blau.webp": "c015322f0c936f34",
+"fig/p_kor_blau.webp": "87487ae206059a65",
 "fig/p_kor_delf.webp": "94f1eed24e000610",
 "fig/p_kor_fels.webp": "649f4554c0aea76e",
 "fig/p_kor_gipfel.webp": "60196b7b938ddab4",
@@ -237,13 +237,13 @@ const LISTE = {
 "fonts/barlow-condensed-latin-700-normal.woff2": "3787a5a419171630",
 "fonts/barlow-condensed-latin-800-italic.woff2": "59b48100622b2dea",
 "fonts/barlow-condensed-latin-900-italic.woff2": "b58672f4b4057243",
-"game.js": "1775e1d642b3bca2",
+"game.js": "1ee60213f1c4ebe3",
 "gewitter.js": "4e01116dff35e715",
 "grummel.js": "a46106b079994a06",
 "himmel.js": "4d11454db2dd0e8f",
 "icon-192.png": "ff9d56ea9d61de47",
 "icon-512.png": "698f0a26726252cd",
-"index.html": "16b444423f51e68f",
+"index.html": "e34bba464918db3d",
 "karten/atl_dose.webp": "dfc782de715e491f",
 "karten/atl_ducken.webp": "d52e5a5195f038b2",
 "karten/atl_spuck.webp": "58f7fe5cf531d1e3",
@@ -276,7 +276,7 @@ const LISTE = {
 "karten/tha_reiten.webp": "46b7c308eff607d8",
 "karten/tha_spuck.webp": "d6c2a0d7e1b907ff",
 "karten.js": "ba74b7cce046da5c",
-"korsika.js": "bea01734c1cc61ed",
+"korsika.js": "3ca28ddaad3a6bff",
 "kostueme.js": "4555881cd90fe172",
 "lanzarote.js": "007f14bb2cd7589c",
 "levels.js": "093b50abbd962a46",
@@ -286,7 +286,7 @@ const LISTE = {
 "offline.js": "949c2935e64b5798",
 "ostfriesland.js": "11ae53168b81e392",
 "pinien.js": "78aef5a8e9203143",
-"props.js": "b8aaacab266cc5c8",
+"props.js": "39d40b16ecb58ce1",
 "reise.js": "a53cd94d2e5d70da",
 "rekord.js": "5bee92de89c1b3c1",
 "sieg.js": "637f7a12cac65785",
@@ -301,7 +301,7 @@ const LISTE = {
 "wesen.js": "5d39f3d11549eb68",
 "world.js": "e9baa7ad0bddf183"
 };
-const FASSUNG = '?v=studio47'; // ?v=… aus index.html, trägt offline.py ein
+const FASSUNG = '?v=studio48'; // ?v=… aus index.html, trägt offline.py ein
 const LAGER = 'mattiundpiet', DATEIEN = Object.keys(LISTE), basis = new URL('./', self.location).href, schluessel = d => `${basis}${d}?h=${LISTE[d]}`;
 
 async function pruefsumme(buf) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16); }
