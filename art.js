@@ -55,7 +55,8 @@ function glow(c, x, y, r, col, a = 1) {
 const CS = .556;                    // Sprite-Pixel → Welteinheiten
 const OUTFITS = [   // kraft: herz = ein Herz mehr, flink = 15 % schneller und 15 % höher, sprung = 15 % schneller und 50 % höher, hops = 20 % höher, zeit = Gegner und Geschosse 15 % langsamer, wirbel = Säbeltornado (Krafttaste zweimal schnell), segel = mit dem Umhang gleiten (Springen halten), start = Heldenflug (dreimal springen)
   { id: 'none', n: 'Alltag', cost: 0 }, { id: 'pirate', n: 'Pirat', cost: 350, kraft: ['wirbel'] },
-  { id: 'knight', n: 'Ritter', cost: 500, kraft: ['herz'] }, { id: 'hero', n: 'Superheld', cost: 700, kraft: ['flink', 'start'] }, { id: 'ninja', n: 'Ninja', cost: 1000, kraft: ['sprung', 'zeit'] }, { id: 'batman', n: 'Batman', cost: 1000, kraft: ['herz', 'hops', 'segel'] }
+  { id: 'knight', n: 'Ritter', cost: 500, kraft: ['herz'] }, { id: 'hero', n: 'Superheld', cost: 700, kraft: ['flink', 'start'] }, { id: 'ninja', n: 'Ninja', cost: 1000, kraft: ['sprung', 'zeit'] }, { id: 'batman', n: 'Batman', cost: 1000, kraft: ['herz', 'hops', 'segel'] },
+  { id: 'nacht', n: 'Nachtspinne', cost: 1200, kraft: ['faden', 'schuss', 'sinn'] }      // siehe nacht.js
 ];
 const SPEZ = [   // Extras aus dem Kleiderschrank, zusätzlich zu Turbo-Sprint und Croc-Wurf; nach Preis sortiert
   { id: 'gleit', n: 'Gleitschirm', t: 'Springen halten', cost: 150 }, { id: 'drei', n: 'Dreifachsprung', t: 'Dreimal springen', cost: 200 },
@@ -68,7 +69,7 @@ const WEIT = {   // einmal gekauft, für immer dabei; braucht keinen Platz
 const kraft = (w, k) => !!OUTFITS.find(o => o.id === Save.d.hat[w])?.kraft?.includes(k), weit = w => Save.d.weit.includes(WEIT[w].id);
 const figKey = w => w.includes('_') ? w : w + '_' + ((Save.d.hat[w] && IMG['f_' + w + '_' + Save.d.hat[w]]) ? Save.d.hat[w] : 'none');
 const bogen = (w, o) => (o === 'batman' ? 'matti' : w) + '_' + o;      // Batman: beide teilen sich die Bilder, Piet wird ohnehin kleiner gezeichnet
-const brettV = w => w === 'piet' && Save.d.hat[w] !== 'batman' ? 1 : 0; // Brettfarbe
+const brettV = w => w === 'piet' && !['batman', 'nacht'].includes(Save.d.hat[w]) ? 1 : 0; // Brettfarbe
 const loadFig = (w, o = Save.d.hat[w] || 'none') => loadImg(`f_${w}_${o}`, `fig/${bogen(w, o)}.webp`);
 const fr = (who, n) => ATLAS[figKey(who)][n];
 function spr(c, who, n, x = 0, y = 0) { const k = figKey(who), f = ATLAS[k][n]; if (!f) return; const s = f[6]; c.drawImage(IMG['f_' + k], f[0], f[1], f[2], f[3], x - f[4] * s, y - f[5] * s, f[2] * s, f[3] * s); }
@@ -77,7 +78,7 @@ const KITE_LE = -.62;      // Grundneigung am Drachen
 const GRIFF = [16, -146];      // mit beiden gestreckten Armen an der Stange (Bild haengt)
 const kiteHand = () => [GRIFF];
 // Kostüme: jede Haltung ist ein fertig gezeichnetes Bild
-const PROBE = { brems: 'brems0', wirbel: 'wirbel0', flug: 'flug0', segel: 'segel', haengt: 'haengt', gleit: 'haengt' }, ERSATZ = { brems: 'land', wirbel: 'run', flug: 'up', segel: 'down', haengt: 'up', gleit: 'down' };      // Spezialbilder hat nicht jedes Kostüm: der Bruder läuft die Haltung sonst einfach mit
+const PROBE = { brems: 'brems0', wirbel: 'wirbel0', flug: 'flug0', segel: 'segel', haengt: 'haengt', gleit: 'haengt', schwung: 'schw0', schuss: 'schuss', alarm: 'alarm', los: 'los' }, ERSATZ = { schwung: 'up', schuss: 'dash', alarm: 'idle', los: 'top', brems: 'land', wirbel: 'run', flug: 'up', segel: 'down', haengt: 'up', gleit: 'down' };      // Spezialbilder hat nicht jedes Kostüm: der Bruder läuft die Haltung sonst einfach mit
 const GEHEN = ['walk1', 'run5', 'walk2', 'run1'];
 function kostuem(c, who, p, h, t) {
   const T = ATLAS[figKey(who)], S = (n, y = 0) => spr(c, who, n, 0, y), dreh = (x, y, a) => { c.translate(x, y); c.rotate(a); c.translate(-x, -y); }, u = h - Math.floor(h);
@@ -92,6 +93,9 @@ function kostuem(c, who, p, h, t) {
     case 'segel': dreh(0, -100, .12 + Math.sin(t * 3) * .05); S('segel'); break;
     case 'haengt': S('haengt'); break;      // Griff bei 0/0: der Bruder hält sich an den Füßen fest
     case 'gleit': c.translate(GRIFF[0] / CS, GRIFF[1] / CS); c.rotate(.12 + Math.sin(t * 2.4) * .07); S('haengt'); break;      // am Gleitschirm
+    case 'schwung': c.translate(0, -Nacht.HAND / CS); c.rotate((p.fw || 0) * -.45); S('schw' + (p.fw < -.3 ? 0 : p.fw < .28 ? 1 : 2)); break;      // Nachtspinne: Griff am Faden
+    case 'schuss': S(p.lu ? 'schussl' : 'schuss'); break;
+    case 'alarm': case 'los': S(p.an); break;
     case 'throw': S('dash'); break;
     case 'up': S('up'); break;
     case 'top': case 'win': S(T.luft ? 'luft' : 'salto'); break;

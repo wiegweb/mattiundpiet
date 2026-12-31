@@ -201,7 +201,7 @@ for width, height in ((390, 844), (1024, 690)):
     p.set_viewport_size(dict(width=width, height=height))
     ev("resize()")
     for who, hat in [('matti', 'knight'), ('piet', 'none'), ('matti', 'hero'),
-                     ('piet', 'ninja'), ('piet', 'batman')]:
+                     ('piet', 'ninja'), ('piet', 'batman'), ('matti', 'nacht'), ('piet', 'nacht')]:
         ride = ev("""([who, hat]) => {
           const jet = G.L.zones.find(q => q.jet).x, ende = G.L.zones.at(-1).x;
           const p = atlStart(who, hat, () => jet - 5120);

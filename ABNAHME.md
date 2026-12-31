@@ -86,6 +86,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio34:** Windringe mit Sinn. Jeder Ring gibt Schub und lädt Sprint oder Croc sofort auf, der dritte einer Gruppe bringt fünf Sekunden Windrausch (unverwundbar, Sterne fliegen herbei, Wolken zerplatzen). Jedes Reiselevel hat auf allen Stufen dieselben zwölf Ringe in vier Dreiergruppen. Gesammelt wird über mehrere Läufe; noch nie geholte Ringe tragen Sterne. Zähler im Level, im Siegerbild und auf der Karte. Alle 72 zusammen schenken den Sternenmagneten für immer. Alle Gruppen hat ein Testspieler mit Tasten auf den Stufen 0 bis 3 geholt. `tests/ringe.py` ist neu. Martin ist kräftiger.
 
+**studio35:** Neues Kostüm Nachtspinne, eine eigene Figur mit voller Maske, für 1.200 Sterne. 63 gemalte Bilder je Kind, drei eigene Kräfte, drei Abzeichen. `tests/nacht.py` prüft Schwung, Landung, Schuss auf Wolken und Sterne, Spürsinn, Kauf und dass andere Kostüme unverändert bleiben.
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`
