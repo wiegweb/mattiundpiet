@@ -41,7 +41,7 @@ const Korsika = (() => {
       for(let i=0;i<n;i++) { const u=(i+1)/(n+1); if(n>4 || i) b.star(dx+weit*u,b.y-y+up*up/4600*(.35+.6*Math.sin(Math.PI*u))); }
     };
     // fest: Der Flug führt sicher bis zum nächsten Adler und zuletzt auf Boden. Wer nach links drückt, steigt aus.
-    const adlertreppe=(dx,h,n,dh=135,abst=250)=>{ const e0=b.ents.length; for(let i=0;i<n;i++) { const x=b.x+dx+i*abst, y=b.y-h-i*dh; b.ents.push({type:'adler',x,y,x0:x,y0:y,ph:i*1.7,r:70,bw:300,leicht:1,erst:!i}); } b.ent('ring',dx+n*abst-30,h+n*dh-10,{wert:1}); for(let i=0;i<n;i++) Object.assign(b.ents[e0+i],i<n-1?{naechst:b.ents[e0+i+1],up:Math.sqrt(4600*(Math.max(0,dh)+95))}:{ziel:b.ents[e0+i].x0+330,up:720}); };
+    const adlertreppe=(dx,h,n,dh=135,abst=250)=>{ const e0=b.ents.length; for(let i=0;i<n;i++) { const x=b.x+dx+i*abst, y=b.y-h-i*dh; b.ents.push({type:'adler',x,y,x0:x,y0:y,ph:i*1.7,r:70,bw:300,leicht:1,erst:!i}); } b.ent('ring',dx+(n-1.5)*abst,h+(n-2)*dh+340).ent('ring',dx+n*abst-30,h+n*dh-10); for(let i=0;i<n;i++) Object.assign(b.ents[e0+i],i<n-1?{naechst:b.ents[e0+i+1],up:Math.sqrt(4600*(Math.max(0,dh)+95))}:{ziel:b.ents[e0+i].x0+330,up:720}); };
     // Einhorn-Schwimmtiere: von Tier zu Tier hüpfen, das letzte schleudert durch den Ring
     const einhorn=(dx,n,abst=290,ende=0)=>{ const e0=b.ents.length; for(let i=0;i<n;i++) b.ents.push({type:'schwimmtier',x:b.x+dx+i*abst,y:NN,x0:b.x+dx+i*abst,y0:NN,ph:i,erst:!i}); for(let i=0;i<n;i++) Object.assign(b.ents[e0+i],i<n-1?{naechst:b.ents[e0+i+1],up:790}:{ziel:b.x+dx+i*abst+(ende||330),up:1130}); };
     ort('Palombaggia','kor1');
@@ -57,6 +57,8 @@ const Korsika = (() => {
     const {x:gx,y:gy}=k.gruppe, stand=(q,x,y,w,o={})=>b.plats.push({x,y,w,kind:'unsichtbar',...o});
     for(const [x,h,w] of [[284,293,196],[498,392,58],[594,475,268],[936,255,206]]) stand(0,gx+x,gy-h,w);
     for(const [x,h] of [[330,365],[432,365],[528,470],[930,480],[1010,395],[1085,330]]) b.star(gx+x-b.x,h+b.y-gy);
+    // Windringe 1–3: im Bogen über die Schulter auf den Gipfel und drüben wieder hinab.
+    for(const [x,h] of [[400,515],[650,615],[935,545]]) b.ent('ring',gx+x-b.x,h+b.y-gy);
     // Die Kiste über einem Brocken, damit man sie auch von unten im Sprung erreicht.
     const kx=[735,775,695,815,655].find(d=>[-30,0,30].every(e=>Number.isFinite(b.H[Math.round((gx+d+e)/ST)])))||735;
     b.fundkiste(gx+kx-b.x,475+b.y-gy);
@@ -105,11 +107,13 @@ const Korsika = (() => {
     for(const [l,h,w] of [[90,118,210],[120,90,170],[80,116,190],[140,108,340]]) {
       sprung(l,h,w); b.star(-w/2,104);
     }
-    b.ent('ring',110,315);
+    b.ent('ring',110,315);      // Windringe 4–6: Von hier fällt man auf den ersten Adler, die anderen beiden hängen an seiner Treppe
     sprung(weit+20,-142,430);
     adlertreppe(-330,200,3);      // hier oben segeln die Adler: der schnelle Weg hinauf
-    b.hug(120,66,8,76); weg(740,300);
-    rast();
+    // Nach dem dritten Ring landet man oben am Hang mitten im Windrausch: eine Wolke zum Zerplatzen, Sterne bis zur Steilwand
+    b.hug(120,66,8,76).ent('wisp',540); weg(740,300);
+    b.hug(30,64,7,60); rast();
+    b.hug(20,64,5,70);
 
     // Die Steilwand: Von Vorsprung zu Vorsprung klettern, das Mufflon stößt einen hinauf, morsche Tritte
     // bröckeln, eine Pinie federt zum letzten Stück. Wer fällt, landet unten und fängt nochmal an.
@@ -150,7 +154,8 @@ const Korsika = (() => {
     st.loch={x:b.x+330,y:b.y-10}; st.fallX=b.x+800; st.ziel=b.x+470; st.quelle=b.y+1750; st.wolken=b.y+1150;
     const sx=d=>Math.sin(d/330+.9)*300+560;
     for(let d=330;d<st.tief-330;d+=112) if(Math.abs((d%700)-420)>60) b.star(sx(d),-d);
-    for(const [i,d] of [760,1900,2700,3350].entries()) b.ent('ring',sx(d),-d+60,{wert:15,nr:i});
+    // Windringe 7–9: im Zickzack zwischen den Kronen hindurch. Danach ist noch genug Fall übrig, um die Sterne im Windrausch einzusammeln.
+    for(const [i,[d,m]] of [[760,540],[1680,390],[2330,830]].entries()) b.ent('ring',m,-d+60,{wert:15,nr:i});
     for(const [m,d,v] of [[250,1000,0],[930,1650,1],[270,2350,2],[930,3000,0]]) b.ents.push({type:'federast',x:b.x+m,y:b.y+d,x0:b.x+m,y0:b.y+d,up:760,v,f:m>600?-1:1,bw:400,fall:1});
     for(let i=0;i<[2,3,4,4][s];i++) { const y=b.y+[1350,2050,700,2650][i]; b.ents.push({type:'adler',x:b.x+500,y,x0:b.x+560,y0:y,ph:i*2.1,r:400,bw:900}); }
     b.step(-st.tief); st.see=b.y-95;
@@ -179,7 +184,7 @@ const Korsika = (() => {
       for(const [u,ab] of [[.44,0],[.8,1]]) if(s>=ab) { const X=Math.round((x+w*u)/ST)*ST; b.ent('treibholz',X-b.x,undefined,{v:ab}); for(const [d,h] of [[-60,150],[70,160]]) frei(X-x+d,h); }
       for(const d of [140,210,280,350,820,890,960,1130,1200,1550,1620,1870,1940]) frei(d,64);
       for(const [u,h] of [[.27,150],[.33,182],[.62,160]]) frei(u*w,h);
-      b.ent('ring',.68*w-w,b.y-H(x+.68*w)+215,{wert:16});
+      for(const [u,h] of [[.655,185],[.68,215],[.705,215],[.73,185]]) frei(u*w,h);
       k.rutschen.push({von:x,bis:b.x,fall:true});
       b.arc(10,90,260,75,6); b.step(-330);
       k.wasser.push({x:b.x,y:b.y-55,w:760,pool:true,fall:330});
@@ -211,14 +216,14 @@ const Korsika = (() => {
       meerfels(h,w,'kugel');
       if (i===2) platte(-216,160,230,-.14);
       if (i===3) platte(-278,315,250,.07,2);
-      if (i===4) { platte(-245,220,205,.10,2); b.ent('ring',92,440); }
-      if (i===5) platte(-290,227,235,.14,2);
+      if (i===4) platte(-245,220,205,.10,2);
+      if (i===5) { platte(-290,227,235,.14,2); b.ent('ring',45,400,{wert:5}); }      // Windringe 10–12: vom Grat, dann zweimal vom Delfin
       if (i===6) platte(-225,174,205,.12);
     });
     // Der Delfin wartet am letzten Block und trägt die Kinder in drei Sprüngen zum Ufer. Wer am höchsten Punkt abspringt, erreicht die Ringe.
     { const w=2450, x=b.x, y=NN-42, q={kind:'unsichtbar',w:186,x:x+60,y,x0:x+60,y0:y,dx:0,dy:0,rot:{x:x+153,y,r:0,a:0}}; b.plats.push(q);
       const e={type:'delfin',x:x+w/2,y,x0:x+w/2,y0:y,q,a:x+153,b:x+w-130,huepf:[620,1180,1740].map(d=>x+d),gross:1,bw:w+500}; b.ents.push(e);
-      for(const X of e.huepf) b.ent('ring',X-b.x,b.y-y+372,{wert:5});
+      for(const [i,X] of e.huepf.entries()) if(i<2) b.ent('ring',X-b.x,b.y-y+372,{wert:5}); else b.arc(X-b.x-90,b.y-y+330,180,40,4);
       sprung(w,b.y-(NN-100),[330,300,280,260][s],'flach',true,false); }
     k.wasser.push({x:k.meer+440,w:b.x-k.meer-440,y:NN,meer:true});
     // Letzter Riesenhüpfer: Die Pinie am Ufer federt in hohem Bogen bis vor die Empore.
@@ -414,7 +419,7 @@ const Korsika = (() => {
       const drinRing=Math.abs(p.x-st.ziel)<95;
       burst(p.x,st.see,70,['#fff','#c9fffe','#6fe0ea'],{up:980,v:360,g:1150,k:'spray'}); shake(13); Sound.play('splash'); Sound.play('boom');
       addStars(p,drinRing?10:4); if(drinRing) { Sound.play('jubel'); burst(p.x,st.see-60,30,['#ffe14a','#fff'],{k:'star',v:520}); }
-      const flug=G.L.ents.filter(e=>e.type==='ring' && e.wert===15); if(!st.adler && flug.length===4 && flug.every(e=>e.done)) { st.adler=1; addStars(p,20); pop(p.x,st.see-360,'Adlerflug! +20','#8ff0ff',60); Sound.play('win'); }
+      const flug=G.L.ents.filter(e=>e.type==='ring' && e.wert===15); if(!st.adler && flug.length===3 && flug.every(e=>e.done)) { st.adler=1; addStars(p,20); pop(p.x,st.see-360,'Adlerflug! +20','#8ff0ff',60); Sound.play('win'); }
       pop(p.x,st.see-230,drinRing?'Volltreffer!':'PLATSCH!',drinRing?'#ffe14a':'#c9fffe',58);
     }
   }

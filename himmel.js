@@ -15,7 +15,8 @@ Object.assign(Bau.prototype, {
       const x = 175 + i * abstand; this.laterne(x - w / 2, H[i], { w, v: i % 3, ph: i * .37, weit: i === 3 || i === 5 ? [30, 45, 60, 75][s] : 0, aus: s > 2 && i % 3 === 1 ? 1.6 : 0 }).row(x - 50, H[i] + 74, 3, 50);
       if (s > 1 && (i === 2 || i === 4)) this.ent('hover', x + abstand / 2, H[i] + 40);
     }
-    this.ent('ring', 175 + abstand * 2.5, 600).ent('ring', 175 + abstand * 5.5, 610).gap(W, 'water');
+    // Windringe 10–12: über jeder zweiten Lücke einer, dazwischen schweben ab Schwer die Wolken
+    this.ent('ring', 175 + abstand * 1.5, 590).ent('ring', 175 + abstand * 3.5, 620).ent('ring', 175 + abstand * 5.5, 610).gap(W, 'water');
     // drüben wartet das Lichterfest
     return this.arc(-60, 330, 240, -160, 5).d('kopalme', 130, 0).d('huette', 620, 0).d('strohhut', 860).affe(560, 430).affe(640, 370).goal(1330).d('kopalme', 2010, 1).flat(2200);
   }

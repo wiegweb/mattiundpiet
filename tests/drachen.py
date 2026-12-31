@@ -36,10 +36,10 @@ for kind in ['matti', 'piet']:
     for gas in [0, 1]:
         daten = ev("""([wer, gas]) => ['oben', 'ringe', 'tee'].map(weg => {
           Save.d = Save.neu(); Save.d.hero = wer; Save.d.grade[wer] = 1;
-          startLevel('ost'); G.st = 'play'; G.skip = G.paused = true;
+          startLevel('ost'); G.t = 0; G.st = 'play'; G.skip = G.paused = true;
           Input.clear(); UI.hudInit(); UI.hud();
           const p = G.P[0], L = G.L, start = L.zones.find(z => z.mode === 'kite').x;
-          const x = start - 180, tee = L.items[2], ringe = L.ents.filter(e => e.type === 'ring').slice(0, 3);
+          const x = start - 180, tee = L.items[2], ringe = L.ents.filter(e => e.type === 'ring' && e.x > start).slice(0, 3);
           const ende = weg === 'oben' ? L.zones.find(z => z.x > start).x :
                        weg === 'tee' ? tee.x + 60 : ringe[2].x + 60;
           Object.assign(p, { x, y: L.raw(x), gr: true, vx: 345 });
@@ -94,7 +94,7 @@ for stufe in range(4):
         if stufe >= 2:
             assert sinkflug[:3] == [True, 318, 0] and sinkflug[3] >= 7
 
-# Letzter Sprung im Hafen: gut abgesprungen und nach rechts gelenkt gibt es alle Ringe und die Mitte.
+# Letzter Sprung im Hafen: gut abgesprungen und nach rechts gelenkt gibt es alle Sterne des Bogens und die Mitte.
 hafen = ev("""() => [0,1,3].map(g => {
   Save.d.hero='matti'; Save.d.grade.matti=g; startLevel('dus'); G.st='play'; G.skip=true; UI.hudInit(); UI.hud();
   const L=G.L, e=L.ents.find(e=>e.type==='schwung'), z=L.ents.find(e=>e.type==='landeplatz'), q=G.P[0], X=e.x-260;
@@ -104,10 +104,10 @@ hafen = ev("""() => [0,1,3].map(g => {
     if(!ab && q.x>e.kante-150) { ab=1; q.pad.j=1; q.pad.jp=0; } else if(q.pad.jp>.3) q.pad.j=0;
     G.fr++; sim(1/120);
   }
-  return [L.ents.filter(r=>r.type==='ring' && r.x>e.x && r.done).length, Math.round(q.x-z.x)];
+  const S=L.stars.filter(s=>s.arc && s.x>e.kante && s.x<z.x); return [S.filter(s=>s.got).length, S.length, Math.round(q.x-z.x)];
 })""")
 print('Hafensprung', hafen)
-assert all(r == 3 and abs(d) < 110 for r, d in hafen)
+assert all(n >= 6 and r == n and abs(d) < 110 for r, n, d in hafen)
 
 # Hafenkran: Ohne Zutun kommt man trocken hinüber, im richtigen Augenblick gibt es alle drei Ringe.
 kran = ev("""() => [0,1,3].flatMap(g => [0,1].map(gut => {

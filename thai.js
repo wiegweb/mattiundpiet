@@ -110,7 +110,7 @@ function ruesselStep(p, dt) {
 const LIANE = { r: 340, h: 540, D: 620, A: .85, w: 2.15 };
 Bau.prototype.lianen = function (n) {
   const { h, r, D } = LIANE, k = [];
-  for (let i = 0; i < n; i++) { const dx = 130 + i * D; this.d('spalme', dx - 492, 0, { s: 1.406, fy: this.y + 126 }); k.push(this.ent('liane', dx, 0, { boden: this.y, nr: i, gross: 1, bw: 1500 }) && this.ents.at(-1)); if (i) this.arc(dx - D + 190, 330, D - 420, 60, 4); }
+  for (let i = 0; i < n; i++) { const dx = 130 + i * D; this.d('spalme', dx - 492, 0, { s: 1.406, fy: this.y + 126 }); k.push(this.ent('liane', dx, 0, { boden: this.y, nr: i, gross: 1, bw: 1500 }) && this.ents.at(-1)); if (i) this.ent('ring', dx - D + 335, 300, { wert: 1 }).star(dx - D + 430, 300); }
   k.forEach((e, i) => { e.naechste = k[i + 1]; e.land = this.x + 130 + (n - 1) * D + 540; e.anzahl = n; });
   return this.gap(130 + (n - 1) * D + 340);
 };

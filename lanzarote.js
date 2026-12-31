@@ -39,10 +39,11 @@ Object.assign(Bau.prototype, {
     // Sturzflug zum Strand, knapp über die Spiegelung, mit dem Schwung in den ersten Aufwind
     [[90, 800], [190, 700], [290, 575], [390, 440], [490, 310], [590, 200], [700, 130]].forEach(q => this.star(...q)); this.row(790, 96, 3, 62); auf(1050);
     // die hohe Bahn über den Wolken, unten geht es flach zwischen den Nadeln weiter
-    [[1180, 860], [1280, 935], [1390, 975], [1510, 985], [1630, 960]].forEach(q => this.star(...q)); this.ent('ring', 1760, 900).ent('nadel', 1560, 0, { v: 0, s: .9 * k }).row(1860, 92, 4, 66);
+    [[1180, 860], [1280, 935], [1390, 975], [1510, 985], [1630, 960]].forEach(q => this.star(...q)); this.star(1760, 900).ent('nadel', 1560, 0, { v: 0, s: .9 * k }).row(1860, 92, 4, 66);
     this.ent('nadel', 2370, 0, { v: 1, s: 1.05 * k }).arc(2170, 330, 420, 110, 5); auf(2790, .35, 960);
     // Eidechse ganz oben: im Aufwind weiter Springen halten
-    [[2920, 940], [3020, 1010]].forEach(q => this.star(...q)); this.item(3150, 1030); [[3290, 980], [3400, 880], [3500, 760]].forEach(q => this.star(...q)); this.ent('ring', 3620, 610).ent('wolkband', 3150, 830, { gross: 1, bw: 1000, s: .8 });
+    // Drei Windringe: hoch über den Wolken, dann im Sturzflug zwischen den Nadeln hindurch
+    this.star(2920, 940).ent('ring', 3020, 1000, { wert: 1 }).item(3150, 1030).star(3220, 1010).ent('ring', 3310, 940, { wert: 1 }).star(3420, 850).star(3520, 740).ent('ring', 3720, 640, { wert: 1 }).ent('wolkband', 3150, 830, { gross: 1, bw: 1000, s: .8 });
     this.ent('nadel', 3480, 0, { v: 0, s: 1 * k }); if (s > 0) this.ent('nadel', 3990, 0, { v: 1, s: 1.25 * k }); this.row(3700, 110, 3, 62); if (s > 0) auf(3790, .7, 700);
     [[4120, 640], [4260, 700], [4400, 700], [4540, 640]].forEach(q => this.star(...q)); this.row(4300, 96, 4, 64); if (s > 1) this.ent('nadel', 4640, 0, { v: 0, s: .8 });
     [[4790, 500], [4900, 420], [5010, 340], [5120, 270], [5230, 205], [5340, 155], [5450, 118], [5550, 100]].forEach(q => this.star(...q));

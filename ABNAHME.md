@@ -84,6 +84,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio33:** Louis ist etwas kräftiger. Seine Fahrt ist länger und abwechslungsreicher: Wäscheleine (springen; Louis bekommt eine Unterhose auf den Kopf), tiefer Pinienast (ducken), dann eine Rampe, über die das ganze Gespann über zwei Zelte fliegt und mitten in Grummels Wolken landet. Kleine Wolken: Die hellblaue Stachelwolke am Atlantik ist jetzt sandfarben, dazu zwei neue Sorten (Brandungswolke, Abendrotwolke mit Strohhut). Sie wechseln sich am Atlantik, auf Korsika und in Thailand ab, auf Lanzarote Feuer- und Sandwolke. Verhalten unverändert. `tests/atlantik.py` fährt die Strecke auf allen vier Stufen ohne Treffer und prüft die Wolkenmischung.
 
+**studio34:** Windringe mit Sinn. Jeder Ring gibt Schub und lädt Sprint oder Croc sofort auf, der dritte einer Gruppe bringt fünf Sekunden Windrausch (unverwundbar, Sterne fliegen herbei, Wolken zerplatzen). Jedes Reiselevel hat auf allen Stufen dieselben zwölf Ringe in vier Dreiergruppen. Gesammelt wird über mehrere Läufe; noch nie geholte Ringe tragen Sterne. Zähler im Level, im Siegerbild und auf der Karte. Alle 72 zusammen schenken den Sternenmagneten für immer. Alle Gruppen hat ein Testspieler mit Tasten auf den Stufen 0 bis 3 geholt. `tests/ringe.py` ist neu. Martin ist kräftiger.
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`
