@@ -494,6 +494,10 @@ function freihalten(L,x) {
       (e.type === 'kiesel' || e.type === 'spalte') && Math.abs(e.x - x) < 730);
 }
 // Aufeinander folgende kleine Wolken sehen verschieden aus
+// Windringe: zwölf je Level, auf jeder Stufe dieselben, von links nach rechts nummeriert. Je drei gehören zusammen und bringen den Windrausch
+const RINGE = 12, RINGLEVEL = ['ost', 'dus', 'atl', 'kor', 'lan', 'tha'], RINGVOLL = (1 << RINGE) - 1;
+function ringeOrdnen(L) { L.ringe = L.ents.filter(e => e.type === 'ring').sort((a, b) => a.x - b.x || b.y - a.y); L.ringe.forEach((e, i) => { e.rnr = i; e.trio = Math.floor(i / 3); }); }
+const ringZahl = n => { let k = 0; for (n = n || 0; n; n &= n - 1) k++; return k; }, ringMaske = L => (L.ringe || []).reduce((m, e) => e.done ? m | 1 << e.rnr : m, 0), ringAlle = () => RINGLEVEL.reduce((n, id) => n + ringZahl(Save.d.ringe[id]), 0);
 function wolkenSorten(L) { const S = WART[L.id] || WART._t; L.ents.filter(e => ['wisp', 'hover', 'flitz', 'wache'].includes(e.type)).sort((a, b) => a.x - b.x).forEach((e, i) => { e.wa = S[i % S.length]; }); }
 function gegnerAnpassen(L, anteil, fahnen) {
   const alle = L.ents.filter(e => GEGNER.includes(e.type)); if (anteil === 1) return;
@@ -616,5 +620,5 @@ function buildLevel(id, D = LEVELS[id]) { // mit D aus BONUS: ein Bonuslevel, oh
     const x = Math.min(...L.ents.filter(e => e.type === txt).map(e => e.x)) - 710;
     if (Number.isFinite(x)) L.ents.push({ type: 'tipp', txt, x, x0: x, y: snap(x), y0: snap(x) });
   }
-  wolkenSorten(L); sterneOrdnen(L); return L;
+  wolkenSorten(L); sterneOrdnen(L); if (!D.bonus && id !== 'boss') ringeOrdnen(L); return L;
 }

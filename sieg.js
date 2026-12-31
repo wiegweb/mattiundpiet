@@ -10,7 +10,7 @@
   const knall = (e, farben, n = 34) => { const [x, y, w] = mitte(e); for (let i = 0; i < n; i++) { const a = rand(0, TAU), v = rand(200, 780); neu({ k: i % 3 ? 'konf' : 'stern', x: x + Math.cos(a) * w * .2, y: y + Math.sin(a) * w * .2, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 160, g: 900, l: rand(.8, 1.5), r: rand(7, 13), c: pick(farben) }); } };
   const spruehen = e => { const [x, y] = mitte(e); for (let i = 0; i < 2; i++) neu({ k: 'stern', x, y, vx: rand(-330, 330), vy: rand(-760, -380), g: 1300, l: rand(.9, 1.3), r: rand(9, 17) }); };
   const zacke = (c, r) => { c.beginPath(); for (let i = 0; i < 8; i++) { const q = i % 2 ? r * .2 : r, a = i * TAU / 8; c.lineTo(Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); };
-  const herzWeg = () => { $('e-h').hidden = true; for (const a of $('e-h').getAnimations()) a.cancel(); for (const e of document.querySelectorAll('.herzflug')) e.remove(); };      // fliegendes Herz wegräumen
+  const herzWeg = () => { $('e-mag').hidden = true; $('e-h').hidden = true; for (const a of $('e-h').getAnimations()) a.cancel(); for (const e of document.querySelectorAll('.herzflug')) e.remove(); };      // fliegendes Herz wegräumen
   function malen(jetzt) {
     if (UI.cur !== 'erg') { $('hud').classList.remove('sieg'); herzWeg(); F.width = F.height = 1; T = []; F.an = 0; return; } requestAnimationFrame(malen);
     const d = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight, dt = Math.min(.05, (jetzt - (F.zeit || jetzt)) / 1000), c = F.getContext('2d'); F.zeit = jetzt; if (F.width !== Math.round(W * d) || F.height !== Math.round(H * d)) { F.width = Math.round(W * d); F.height = Math.round(H * d); }
@@ -47,8 +47,12 @@
     da($('e-s')); await warte(200); const spr = setInterval(() => { if (weg() || !G.stars) return; spruehen($('e-si')); }, 45); await zaehlen(n, G.stars, Math.min(1200, 300 + G.stars * 14), w => { $('e-sz').textContent = zahl(w); }); clearInterval(spr); if (weg()) return; if (G.stars) Sound.play('trick');
     for (const e of [...$('e-d').children]) { await warte(190); if (weg()) return; da(e); if (e.classList.contains('hat')) { Sound.play('star'); funkeln(e, 5); } else Sound.play('pop'); } await warte(260); if (weg()) return;
     da($('e-u')); await warte(160); await zaehlen(n, Math.floor(G.time), 650, w => { $('e-uz').textContent = zeit(w); }); if (weg()) return; await warte(180); if (weg()) return;
-    da($('e-m')); Sound.play('check'); await warte(200); if (weg()) return; knall($('e-m'), ['#ffe14a', '#fff', MEDAL[G.med][1]], 18); if (G.platz === 1) { await warte(280); if (weg()) return; da($('e-p')); Sound.play('trick'); funkeln($('e-p'), 6); } await warte(380); if (weg()) return;
+    da($('e-m')); Sound.play('check'); await warte(200); if (weg()) return; knall($('e-m'), ['#ffe14a', '#fff', MEDAL[G.med][1]], 18); if (!$('e-r').hidden) { await warte(240); if (weg()) return; da($('e-r')); Sound.play('trick'); funkeln($('e-r'), 6); } if (G.platz === 1) { await warte(280); if (weg()) return; da($('e-p')); Sound.play('trick'); funkeln($('e-p'), 6); } await warte(380); if (weg()) return;
     if (G.neuHerz) { setTimeout(() => weg() || knall($('e-h'), ['#ff4560', '#ff9aac', '#fff'], 40), 230); await herzFlug(weg); if (weg()) return; }
+    if (G.ringNeu) { // alle Ringe der Reise: der Magnet gehört jetzt für immer dazu
+      const m = $('e-mag'), cv = m.firstChild, c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 640, 640); glow(c, 320, 320, 320, '#8ff0ff', 1); rays(c, 320, 320, 310, 10, 1); put(c, 'sp_magnet', 320, 320, 0, 5.4); m.hidden = false; Sound.play('jubel'); cv.animate([{ transform: 'scale(0) rotate(-30deg)' }, { transform: 'scale(1.15) rotate(6deg)', offset: .7 }, { transform: 'none' }], { duration: 700, easing: 'ease-out' });
+      for (let i = 0; i < 6; i++) { knall(cv, ['#4fe3e0', '#ffe14a', '#fff'], 24); await warte(450); if (weg()) return; } m.hidden = true;
+    }
     ende(); Sound.play('pop');
   }
   Object.assign(UI, {
@@ -74,7 +78,8 @@
       } else $('e-gb').src = bild(`kristall_${D.gem}`);
       $('e-h').src = bild('halbherz'); $('hud').classList.remove('sieg'); $('e-si').replaceChildren(this.sternBild(160)); $('e-ui').replaceChildren(this.sym('yuhr', 0, 90)); $('e-m').replaceChildren(this.sym('ymed', G.med, 150)); $('e-pi').replaceChildren(this.sym('ypokal', 0, 80)); $('e-pz').textContent = zahl(G.punkte); $('e-zu').textContent = G.zuschlag ? `+${G.zuschlag} ${GR().n}` : '';
       $('e-d').replaceChildren(...[0, 1, 2].map(i => { const s = this.sym(D.item, 0, 90); s.className = 'pop' + (G.items[i] ? ' hat' : ''); return s; })); $('e-wer').replaceChildren(...(G.tausch ? [this.gesicht(G.P[0].who)] : []));
-      $('e-h').hidden = true; $('e-p').hidden = G.platz !== 1; $('e-t').textContent = `${G.tausch ? NAMES[G.P[0].who] + ': ' : ''}${G.id === 'boss' ? 'Grummel besiegt!' : 'Kristall gerettet!'} ${G.stars} Sterne, ${it} von 3 ${D.itemName}, Zeit ${zeit(G.time)}, ${md[0]}medaille, ${zahl(G.punkte)} Punkte${G.neuHerz ? ', ein halbes Herz mehr für immer' : ''}`;
+      $('e-r').hidden = G.id === 'boss'; if (G.id !== 'boss') { $('e-ri').replaceChildren(this.ringSym(90)); $('e-rz').textContent = `${ringZahl(ringMaske(G.L))}/${G.L.ringe.length}`; }
+      $('e-h').hidden = true; $('e-p').hidden = G.platz !== 1; $('e-t').textContent = `${G.tausch ? NAMES[G.P[0].who] + ': ' : ''}${G.id === 'boss' ? 'Grummel besiegt!' : 'Kristall gerettet!'} ${G.stars} Sterne, ${it} von 3 ${D.itemName}, Zeit ${zeit(G.time)}, ${md[0]}medaille, ${zahl(G.punkte)} Punkte${G.id === 'boss' ? '' : `, ${ringZahl(ringMaske(G.L))} von ${G.L.ringe.length} Windringen`}${G.ringNeu ? ', der Sternenmagnet gehört euch für immer' : ''}${G.neuHerz ? ', ein halbes Herz mehr für immer' : ''}`;
       E.classList.remove('tafelda', 'knoepfe'); for (const e of E.querySelectorAll('.pop')) e.classList.remove('da'); T = []; this.ergZeigen(1); ruhig() ? ende() : feier();
     },
     ergZeigen(neuesBild) { $('e-ki').replaceChildren(this.sternBild(110)); kaufZahl(); this.show('erg'); if (!F.an) { F.an = 1; F.zeit = 0; requestAnimationFrame(malen); } if (!neuesBild) ende(); },

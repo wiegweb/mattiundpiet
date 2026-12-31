@@ -69,7 +69,7 @@ class Player {
   constructor(who, i) { Object.assign(this, { who, i, x: 160 - i * 70, y: 560, vx: 0, vy: 0, f: 1, w: 17, h: 96, gr: false, on: null, coy: 0, flug: 0, dj: true, ph: 0, rot: 0, rv: 0, hp: HPM({ who }), inv: 0, hurt: 0, ko: 0, dash: 0, dcd: 0, croc: null, land: 0, sq: 0, slide: 0, duck: 0, br: 0, nach: 0, wir: 0, bub: null, safe: { x: 160, y: 560 }, tilt: 0, k: 0, mode: 'foot', trail: [], idle: 0, trick: 0, thr: 0, air: 0, grind: 0, kx: 0, ky: 0, tj: false, st: 0, dl: 1, schirm: 0, stark: 0, blase: 1, lade: 0 }); }
   get pad() { return Input.pads[this.i]; }
 }
-const hat = (p, id) => Save.d.spez[p.who] === id || Save.d.spez2[p.who] === id || p.sz === id;      // zur eigenen Kraft (Sprint oder Croc) ein mitgenommenes gekauftes Extra (zwei mit dem Zusatzplatz aus dem Shop) und ein gefundenes (p.sz, bis zum Ende des Levels)
+const hat = (p, id) => id === 'magnet' && (Save.d.magnetfrei || p.stark > 0 && p.rausch) || Save.d.spez[p.who] === id || Save.d.spez2[p.who] === id || p.sz === id;      // zur eigenen Kraft (Sprint oder Croc) ein mitgenommenes gekauftes Extra (zwei mit dem Zusatzplatz aus dem Shop) und ein gefundenes (p.sz, bis zum Ende des Levels)
 // So weit darf der Fuß über den Rand hinausragen: Wolken, Schiffe und Äste sind sichtbar breiter als ihre Grundmaße
 const RAND = { rail: 30, wolke: 25, puff: 25, schiff: 22, ast: 18, unsichtbar: 7, bambus: 7, fels: 5, holz: 8, basalt: 7 }, rd = q => RAND[q.kind] ?? 15, FUSS = 16, FANG = 44;      // FANG: so tief unter der Stange darf man auf dem Brett sein und wird doch noch hochgezogen
 const oben = (q, x) => q.sl ? q.y + clamp(x - q.x, 0, q.w) * q.sl : q.y;              // schräge Bunkerdächer
@@ -153,6 +153,15 @@ function fliegen(p, dt) {
   if (p.y <= p.ziel || p.flug > 1.1) { p.flug = p.dash = p.nach = 0; p.vx = p.f * 345; p.vy = -230; p.inv = Math.max(p.inv, .25); p.rv = TAU / .5 * p.f; p.rot = 0; }
 }
 const KRAFTZEIT = 3;                                                // so lange laden Turbo-Sprint und Croc-Wurf wieder auf; Kreis um Gesicht und Taste zeigen es (UI.laden)
+// Windring: Rückenwind und eine frisch geladene Kraft. Wer alle drei einer Strecke holt, macht das ganze Team kurz unbesiegbar
+const RAUSCH = 5;
+function rueckenwind(e, p) {
+  const n = G.L.ringe.filter(r => r.trio === e.trio && r.done).length; p.boost = .8 + n * .35; p.wind = 1 + n * .4; p.dcd = p.fcd = 0; if (!zuFuss(p) || p.pad.r !== p.pad.l) p.vx = p.f * Math.max(Math.abs(p.vx), 460 + n * 50);
+  for (let i = 0; i < 6 + n * 4; i++) part({ x: p.x + rand(-60, 30), y: p.y - rand(5, 115), vx: -p.f * rand(250, 620), vy: rand(-30, 30), l: rand(.3, .6), r: rand(3, 7), c: pick(WINDFARBE), k: 'glow' });
+  for (let i = 0; i < n; i++) Sound.tone({ f: [523, 659, 784][i], t: .22, v: .06, type: 'triangle', at: i * .07 }); pop(e.x, e.y - 90, n < 3 ? `${n}/3` : 'Windrausch!', n < 3 ? '#8ff0ff' : '#ffe14a', n < 3 ? 40 : 54);
+  if (n === 3) { for (const q of G.P) if (!q.bub && !q.ko) { q.rausch = q.stark > 0 && !q.rausch ? 0 : 1; q.stark = Math.max(q.stark || 0, RAUSCH); q.starkM = Math.max(q.stark, RAUSCH); part({ x: q.x, y: q.y - 55, k: 'ring', r: 30, w: 16, l: .5, c: '#8ff0ff' }); } Sound.play('jubel'); shake(5); burst(p.x, p.y - 60, 26, WINDFARBE, { k: 'star', v: 420 }); }
+  UI.karteZeigen('ringe', .7); UI.hud();
+}
 function special(p, dt) {
   if (p.dcd > 0 && p.dcd - dt <= 0) { Sound.tone({ f: 880, f2: 1320, t: .12, v: .05, type: 'triangle' }); part({ x: p.x, y: p.y - 55, k: 'ring', r: 24, w: 7, l: .35, c: '#8fd4ff' }); }
   const pad = p.pad; p.dcd -= dt; p.thr -= dt; if (p.fcd > 0 && (p.fcd -= dt) <= 0 && kraft(p.who, 'start')) part({ x: p.x, y: p.y - 55, k: 'ring', r: 24, w: 7, l: .35, c: '#ffe14a' }); if (pad.sp < .3 && p.dcd <= 0 && !p.hurt && !p.croc && !p.flug) {      // zu früh gedrückt? wird kurz gemerkt
@@ -211,7 +220,7 @@ function kurzVorLandung(p) {
 function stepFoot(p, dt) {
   if (G.L.kor && (Korsika.durchflug(p, dt) || Korsika.rutschen(p, dt))) return;
   const fl = flott(p), hh = hoch(p), L = G.L, pad = p.pad, t = G.t, mv = p.hurt > 0 ? 0 : pad.r - pad.l; const eng = p.gr && !p.on && unterWand(p.x, p.y); p.duck = (pad.d || eng) && p.gr && (p.hurt <= 0 || eng); if (eng && !pad.d && !p.slide) p.slide = .01; if (p.duck && p.slide <= 0 && (mv || Math.abs(p.vx) > 220)) p.slide = .01; if (!p.duck) p.slide = 0; else if (p.slide > 0) p.slide += dt;
-  saebel(p, dt); special(p, dt); if (p.dash <= 0) p.flug = 0;
+  saebel(p, dt); special(p, dt); p.wind = Math.max(0, (p.wind || 0) - dt); if (p.dash <= 0) p.flug = 0;
   // Ein bewusster Absprung hat Vorrang vor der automatischen Kantenbremse.
   // Nur am Boden den Turbo lösen. Salto, Schwung und Aufladezeit bleiben.
   if (p.dash > 0 && !p.flug && p.mode === 'foot' && p.gr && !p.wir && !eng && !p.hurt && pad.jp === 0) {
@@ -223,7 +232,7 @@ function stepFoot(p, dt) {
   if (br) p.vy = 0; else if (p.flug) fliegen(p, dt);
   else if (p.dash > 0) { p.dash -= dt; p.vy = 0; p.ph += dt * 6; if (!p.wir && Math.random() < .6) p.ghost = 1; if (p.wir) { if (Math.random() < .7) part({ x: p.x + rand(-60, 60), y: p.y - rand(10, 100), k: 'star', c: pick(['#fff', '#bfe9ff', '#ffe14a']), r: rand(3, 6), l: .35, vx: p.f * rand(-60, 200), vy: rand(-90, 40) }); if (p.dash <= 0) p.wir = 0; } }
   else {
-    const slope = p.gr && !p.on ? (L.ground(p.x + 9, t) - L.ground(p.x - 9, t)) / 18 : 0, s = isFinite(slope) ? clamp(slope, -1, 1) : 0, max = 345 * fl + s * p.f * 60; if (mv && !p.duck) { p.f = mv; const a = p.gr ? 2700 : 2000; if (p.vx * mv < max) p.vx = Math.min(max, p.vx * mv + a * (p.vx * mv < 0 ? 1.7 : 1) * dt) * mv; else p.vx = lerp(p.vx, mv * max, 1 - Math.exp(-(p.schwung && !p.gr ? 1.2 : 6) * dt)); } else { const fr = p.duck ? 420 - Math.abs(s) * 900 : p.gr ? 2600 : 700; if (p.duck && Math.abs(s) > .12) p.vx = clamp(p.vx + s * 1500 * dt, -760, 760); else p.vx = Math.abs(p.vx) < fr * dt ? 0 : p.vx - Math.sign(p.vx) * fr * dt; const rasch = p.duck && ((p.slide > 0 && p.slide < .7) || G.sper.some(q => (q.x - p.x) * p.f > -80 && (q.x - p.x) * p.f < 190)), zu = mv || (rasch ? p.f : 0); if (p.duck && zu && p.hurt <= 0) { const v = (rasch ? RUTSCH : 345) * fl; p.f = zu; if (p.vx * zu < v) p.vx = Math.min(v, Math.max(0, p.vx * zu) + 2700 * dt) * zu; } }      // rutschen: immer etwas schneller als laufen
+    const slope = p.gr && !p.on ? (L.ground(p.x + 9, t) - L.ground(p.x - 9, t)) / 18 : 0, s = isFinite(slope) ? clamp(slope, -1, 1) : 0, max = 345 * fl * (p.wind > 0 ? 1.18 : 1) + s * p.f * 60; if (mv && !p.duck) { p.f = mv; const a = p.gr ? 2700 : 2000; if (p.vx * mv < max) p.vx = Math.min(max, p.vx * mv + a * (p.vx * mv < 0 ? 1.7 : 1) * dt) * mv; else p.vx = lerp(p.vx, mv * max, 1 - Math.exp(-(p.schwung && !p.gr ? 1.2 : 6) * dt)); } else { const fr = p.duck ? 420 - Math.abs(s) * 900 : p.gr ? 2600 : 700; if (p.duck && Math.abs(s) > .12) p.vx = clamp(p.vx + s * 1500 * dt, -760, 760); else p.vx = Math.abs(p.vx) < fr * dt ? 0 : p.vx - Math.sign(p.vx) * fr * dt; const rasch = p.duck && ((p.slide > 0 && p.slide < .7) || G.sper.some(q => (q.x - p.x) * p.f > -80 && (q.x - p.x) * p.f < 190)), zu = mv || (rasch ? p.f : 0); if (p.duck && zu && p.hurt <= 0) { const v = (rasch ? RUTSCH : 345) * fl; p.f = zu; if (p.vx * zu < v) p.vx = Math.min(v, Math.max(0, p.vx * zu) + 2700 * dt) * zu; } }      // rutschen: immer etwas schneller als laufen
     p.coy = p.gr ? .12 : p.coy - dt;
     if (pad.jp < .14 && p.hurt <= 0 && !eng) {
       if (p.coy > 0) { if (pad.d && p.on && p.on.kind !== 'schiff' && !p.on.haut && !(p.on.nur && p.on.kind === 'unsichtbar') && !p.on.solid) { p.drop = .22; p.on = null; p.gr = false; p.y += 8; } else { p.vy = -875 * hh; jumpFx(p); if (p.on) { const v = (p.on.dx || 0) / Math.max(dt, .001); p.vx += v * (p.on.pend ? .9 : .5); if (p.on.pend && v * p.f > 90) schwungAb(p, v); } } p.coy = 0; p.gr = false; p.on = null; pad.jp = 9; p.dj = true; p.cut = true; }
@@ -502,7 +511,7 @@ function fundNehmen(e, p) {
   e.dead = 1; burst(e.x, e.y, 24, e.was === 'herz' ? ['#ff7d92', '#fff'] : ['#ffe14a', '#fff', '#8ff0ff', '#ff8ad0'], { k: 'star', v: 340 });
   if (e.was === 'herz') { Sound.play('heart'); if (p.hp < HPM(p)) { UI.zeig(p, 'herz', 0, Math.floor(p.hp)); p.hp = Math.min(HPM(p), p.hp + 1); } else addStars(p, 3); UI.hud(); return; }
   Sound.play('trick'); Sound.play('check'); shake(4);
-  if (e.was === 'stark') { p.stark = p.starkM = GR(p.who).stark[1]; UI.zeig(p, 'stark'); if (!UI.karteZeigen('stark', .3)) UI.hint('Superkraft!'); part({ x: p.x, y: p.y - 55, k: 'ring', r: 30, w: 14, l: .5, c: '#ffe14a' }); return; }
+  if (e.was === 'stark') { p.rausch = 0; p.stark = p.starkM = GR(p.who).stark[1]; UI.zeig(p, 'stark'); if (!UI.karteZeigen('stark', .3)) UI.hint('Superkraft!'); part({ x: p.x, y: p.y - 55, k: 'ring', r: 30, w: 14, l: .5, c: '#ffe14a' }); return; }
   if (e.was === 'spez') { const s = SPEZ.find(q => q.id === e.id), alt = SPEZ.find(q => q.id === p.sz); p.sz = e.id; if (!hat(p, 'drei')) p.tj = false; if (e.id === 'schild') { p.blase = 1; p.lade = 0; } UI.hudNeu(); UI.zeig(p, e.id); part({ x: p.x, y: p.y - 55, k: 'ring', r: 30, w: 14, l: .5, c: '#8ff0ff' }); if (!UI.karteZeigen(e.id, .3)) UI.hint(`${s.n}!`); return; }
   const o = OUTFITS.find(q => q.id === e.id); if (!Save.d.hats.includes(e.id)) Save.d.hats.push(e.id); Save.put(); UI.hint(`${o.n}!`);
   const d = Save.d, auftrag = UI.anziehen[p.who] = {};
@@ -585,12 +594,12 @@ const E = {
     if (e.heim) { const n = G.L.ents.filter(r => r.heim && r.done).length + 1; wert = n * 4; if (n === 3) { pop(p.x, p.y - 260, 'Juhuuu!', '#ffe14a', 60); Sound.play('jubel'); shake(6); } }
     // Inselflug: Ringe ohne Auslassen steigern sich bis +6
     if (e.reihe) { const L = G.L; L.rn = L.rl === e.reihe - 1 ? L.rn + 1 : 1; L.rl = e.reihe; wert = Math.min(6, 1 + L.rn); Sound.tone({ f: 392 * 2 ** (Math.min(L.rn, 12) / 12), t: .25, v: .07, type: 'triangle' }); if (L.rn > 1) UI.kette(L.rn, L.rn === 48 ? 'Ringe – alle! +5' : L.rn % 10 ? 'Ringe!' : 'Ringe! +5', L.rn % 10 === 0 || L.rn === 48); if (L.rn % 10 === 0 || L.rn === 48) { addStars(p, 5); Sound.play('win'); burst(p.x, p.y - 80, 30, ['#ffe14a', '#fff', '#8ff0ff'], { k: 'star', v: 420 }); } }
-    e.done = 1; e.got = .5; p.boost = .8; addStars(p, wert);
+    e.done = 1; e.got = .5; p.boost = .8; addStars(p, wert); if (e.rnr >= 0) rueckenwind(e, p);
     Sound.play('trick');
     if (e.sprungring) sprungTreffer(e,p,wert);
-    else if (!e.reihe) pop(e.x, e.y - 80, '+' + wert, '#8ff0ff');
+    else if (!e.reihe && !(e.rnr >= 0)) pop(e.x, e.y - 80, '+' + wert, '#8ff0ff');
     burst(e.x, e.y, 18, ['#8ff0ff', '#fff', '#ffe14a'], { k: 'star', v: 380 });
-  }, d(c, e, t, back) { const a = e.done ? e.got * 2 : 1; if (a <= 0) return; c.globalAlpha = a; glow(c, e.x, e.y, 110, '#4fe3e0', .5 * a); const s = 1 + (e.done ? (1 - a) * .8 : Math.sin(t * 4) * .04); put(c, 'wring', e.x, e.y, 0, .9 * s); if(e.sprungring) ringKrone(c,e); c.globalAlpha = 1; } },
+  }, d(c, e, t, back) { const a = e.done ? e.got * 2 : 1; if (a <= 0) return; c.globalAlpha = a; glow(c, e.x, e.y, 110, '#4fe3e0', .5 * a); const s = 1 + (e.done ? (1 - a) * .8 : Math.sin(t * 4) * .04); put(c, 'wring', e.x, e.y, 0, .9 * s); if (e.rnr >= 0 && !(Save.d.ringe[G.id] >> e.rnr & 1)) for (let i = 0; i < 3; i++) { const w = t * 2.2 + i * TAU / 3; put(c, 'star', e.x + Math.cos(w) * 44, e.y + Math.sin(w) * 78, Math.floor(t * 10 + i * 4) % 12, .55 * s); } if(e.sprungring) ringKrone(c,e); c.globalAlpha = 1; } },
   // Fund aus der Kiste: fliegt heraus, bleibt liegen und muss eingesammelt werden; bei der Fahrt schwebt er vor einem her
   fund: {
     u(e, dt) {
@@ -642,6 +651,11 @@ function startLevel(id, wer) { // wer: nur beim Abwechseln, wenn der andere zum 
   for (const e of G.L.ents) if (e.type === 'mill') for (let k = 0; k < 4; k++) G.L.plats.push({ kind: 'fluegel', w: 116, x: e.x, y: e.y, x0: e.x, y0: e.y, dx: 0, dy: 0, rot: { x: e.x, y: e.y + 62, r: 232 * e.s * .92 - 8, a: k * TAU / 4 } });
   for (const p of G.P) { p.y = G.L.ground(p.x, 0); } setBG(G.L.zones[0].bg); view(); camSnap(); G.solid = []; G.sper = []; G.near = []; G.nstars = []; Input.clear(); Music.hot = 0; Music.play(D.song);
 }
+// Alle Windringe der Reise: der Sternenmagnet bleibt für immer dabei und braucht keinen Platz mehr. War er schon gekauft, gibt es die Sterne zurück
+function magnetSchenken() {
+  const d = Save.d; d.magnetfrei = true; if (d.specials.includes('magnet')) { d.specials = d.specials.filter(s => s !== 'magnet'); d.bank += SPEZ.find(s => s.id === 'magnet').cost; }
+  for (const w of ['matti', 'piet']) { if (d.spez2[w] === 'magnet') d.spez2[w] = null; if (d.spez[w] === 'magnet') { d.spez[w] = d.spez2[w]; d.spez2[w] = null; } }
+}
 // ---------- Abwechselnd: jeder hat sein eigenes Level, bei leeren Herzen ist der andere dran ----------
 const tauschSterne = () => G.tausch ? Object.values(G.tausch).reduce((a, h) => a + (h.p === G.P[0] ? 0 : Math.floor(h.stars / 2)), 0) : 0;      // im Ziel: die Hälfte der Sterne des anderen, wie beim Game Over
 const wieWeit = (p, L) => Math.round(sat(p.x / (L.goalX < 1e8 ? L.goalX : L.bossX)) * 100);
@@ -658,7 +672,7 @@ function wechseln(p) {
 }
 function goalWin() {
   if (G.st !== 'play') return; G.st = 'win'; G.winT = 0; for (const p of G.P) p.croc = null; Sound.play('win'); Sound.loop(0, 500); shake(8); if (G.bonus) { bonusZiel(); return; } UI.siegLaden(); const q = G.goal || { x: G.L.goalX, y: G.L.goalY - 110 }; burst(q.x, q.y, 40, GEM[G.L.D.gem], { k: 'star', v: 560, l: 1.6 }); part({ x: q.x, y: q.y, k: 'ring', r: 20, w: 40, l: .8, c: '#fff' });
-  const d = Save.d, id = G.id; G.neuHerz = !d.done[id]; d.done[id] = 1; const it = d.items[id] || [0, 0, 0]; d.items[id] = it.map((v, i) => v || G.items[i]); G.zuschlag = Math.round(G.stars * [0, 0, .15, .3][stufe()]); d.bank += G.stars + G.zuschlag + tauschSterne(); const b = d.best[id] || {}, wer = d.two ? 'beide' : G.P[0].who; const it3 = G.items.filter(Boolean).length, q3 = G.stars / G.L.stars.length; G.med = it3 === 3 && q3 > .75 ? 3 : it3 > 0 && q3 > .5 ? 2 : 1; d.best[id] = { med: Math.max(b.med || 0, G.med), stars: Math.max(b.stars || 0, G.stars), time: Math.min(b.time || 1e9, G.time), sw: G.stars > (b.stars || 0) ? wer : b.sw, tw: G.time < (b.time || 1e9) ? wer : b.tw };
+  const d = Save.d, id = G.id; G.neuHerz = !d.done[id]; d.done[id] = 1; const it = d.items[id] || [0, 0, 0]; d.items[id] = it.map((v, i) => v || G.items[i]); d.ringe[id] = d.ringe[id] | ringMaske(G.L); G.ringNeu = !d.magnetfrei && ringAlle() === RINGE * RINGLEVEL.length; if (G.ringNeu) magnetSchenken(); G.zuschlag = Math.round(G.stars * [0, 0, .15, .3][stufe()]); d.bank += G.stars + G.zuschlag + tauschSterne(); const b = d.best[id] || {}, wer = d.two ? 'beide' : G.P[0].who; const it3 = G.items.filter(Boolean).length, q3 = G.stars / G.L.stars.length; G.med = it3 === 3 && q3 > .75 ? 3 : it3 > 0 && q3 > .5 ? 2 : 1; d.best[id] = { med: Math.max(b.med || 0, G.med), stars: Math.max(b.stars || 0, G.stars), time: Math.min(b.time || 1e9, G.time), sw: G.stars > (b.stars || 0) ? wer : b.sw, tw: G.time < (b.time || 1e9) ? wer : b.tw };
   const lauf = { p: punkte(G.stars, it3, G.time, stufe()), w: wer, z: G.time, g: stufe() }, liste = [...(d.hs[id] || []), lauf].sort((x, y) => y.p - x.p).slice(0, 3); d.hs[id] = liste; G.punkte = lauf.p; G.platz = liste.indexOf(lauf) + 1; Save.put();
 }
 function sim(dt) {
@@ -837,9 +851,10 @@ function render(dt) {
   if (G.bonus) bonusBild(c, t);
 }
 const BUNT = ['#ff4560', '#ff9a3c', '#ffe14a', '#4fd37a', '#3fb8ff', '#a67bff'];
-function starkSchein(c, p, t) { // Superkraft: bunter Schein, der Ring zeigt die restliche Zeit; am Ende blinkt er
-  if (p.stark < 1.6 && Math.floor(t * 10) % 2) return; const Y = p.y - (p.mode === 'camel' ? 120 - (p.wade || 0) : 56), r = p.mode === 'camel' ? 104 : 74, k = Math.floor(t * 9); glow(c, p.x, Y, r * 1.9, BUNT[k % 6], .75); rays(c, p.x, Y, r * 1.5, t * 40, .8);
-  c.lineCap = 'round'; for (const [w, col] of [[10, INK], [5.5, BUNT[(k + 2) % 6]]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.arc(p.x, Y, r, -Math.PI / 2, -Math.PI / 2 + TAU * sat(p.stark / p.starkM)); c.stroke(); }
+const WINDFARBE = ['#4fe3e0', '#8ff0ff', '#fff', '#5fd0ff', '#bfeaff', '#8ff0ff'];
+function starkSchein(c, p, t) { const F = p.rausch ? WINDFARBE : BUNT; // Superkraft: bunter Schein, der Ring zeigt die restliche Zeit; am Ende blinkt er
+  if (p.stark < 1.6 && Math.floor(t * 10) % 2) return; const Y = p.y - (p.mode === 'camel' ? 120 - (p.wade || 0) : 56), r = p.mode === 'camel' ? 104 : 74, k = Math.floor(t * 9); glow(c, p.x, Y, r * 1.9, F[k % 6], .75); rays(c, p.x, Y, r * 1.5, t * 40, .8);
+  c.lineCap = 'round'; for (const [w, col] of [[10, INK], [5.5, F[(k + 2) % 6]]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.arc(p.x, Y, r, -Math.PI / 2, -Math.PI / 2 + TAU * sat(p.stark / p.starkM)); c.stroke(); }
 }
 // Ohne Herzen am Boden: der Ring läuft ab, darin steht, was dann kommt: die Rettung an der Fahne oder das leere Herz
 function liegt(c, p, t) {

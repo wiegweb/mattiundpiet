@@ -74,7 +74,7 @@ Object.assign(UI, {
     const o = this.open(id), be = Save.d.best[id], k = $('ortk'), i = ORDER.indexOf(id); k.classList.add('an'); k.classList.toggle('zu', !o);
     $('o-n').textContent = LEVELS[id].name; $('o-los').hidden = !o; $('o-zu').hidden = o; $('o-zu').querySelector('span').innerHTML = `${SCHLOSS}Erst ${LEVELS[ORDER[i - 1]]?.name}`;
     const m = $('o-m'), w = $('o-w'); m.textContent = ''; m.hidden = !be; w.textContent = ''; if (be) { this.reiseDa.then(() => { if (this.ziel === id) m.replaceChildren(this.sym('ymed', be.med || 1, 64)); }); m.setAttribute('aria-label', `Rekorde ${LEVELS[id].name}`); }
-    if (be) w.append(this.sternBild(40), be.stars === undefined ? '' : String(be.stars), be.time ? ' · ' + zeit(be.time) : ''); else w.textContent = o ? 'Noch nicht entdeckt' : '';
+    if (be) w.append(this.sternBild(40), be.stars === undefined ? '' : String(be.stars), be.time ? ' · ' + zeit(be.time) : '', ...(id === 'boss' ? [] : [this.ringSym(20), `${ringZahl(Save.d.ringe[id])}/${RINGE}`])); else w.textContent = o ? 'Noch nicht entdeckt' : '';
     const cv = $('o-b'); Promise.all([this.reiseDa, loadPosts([id])]).then(() => { if (this.ziel === id && this.cur === 'karte') this.scene(cv, id); }).catch(() => { });
   },
   los(id) {

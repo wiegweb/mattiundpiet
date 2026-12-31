@@ -25,6 +25,7 @@ const KARTEN = {
   drei: { fund: 1, t: 'Dreifachsprung', s: 'Dreimal springen.', k: [[412, 236, 'j', 3]] },
   stampf: { fund: 1, t: 'Donnerstampfer', s: 'Im Sprung ▼ drücken.', k: [[338, 238, 'j'], [430, 238, 'd', 1, .5]] },
   magnet: { fund: 1, t: 'Sternenmagnet', s: 'Zieht Sterne an.' },
+  ringe: { fund: 1, bild: ringBild, t: 'Windringe', s: 'Drei holen: Windrausch! Alle holen: Magnet für immer!' },
   schild: { fund: 1, t: 'Schutzblase', s: 'Hält einen Treffer ab.' },
   stark: { fund: 1, t: 'Superkraft', s: 'Nichts haut dich um!' }
 };
@@ -93,7 +94,13 @@ function monsterBild(k) {
   }
   return cv;
 }
-const SOFORT = ['gleit', 'drei', 'stampf', 'magnet', 'schild', 'stark'];      // Eingesammeltes
+// Drei Ringe in einer Reihe, dahinter der Magnet, den es für alle gibt
+function ringBild() {
+  const cv = mk(1440, 870), c = cv.getContext('2d'); c.scale(3, 3); c.drawImage(IMG['post_' + G.id], -20, -35, 510, 340); c.fillStyle = '#fff6'; c.fillRect(0, 0, 480, 290);
+  for (const [i, x, y] of [[0, 222, 178], [1, 306, 132], [2, 390, 98]]) { glow(c, x, y, 92, '#4fe3e0', .8); put(c, 'wring', x, y, 0, .82 + i * .05); for (let k = 0; k < 3; k++) put(c, 'star', x + 40 * Math.cos(k * 2.1 + i), y + 66 * Math.sin(k * 2.1 + i), k * 3, .6); }
+  glow(c, 96, 178, 104, '#8ff0ff', 1); rays(c, 96, 178, 96, 12, .8); c.save(); c.translate(90, 262); c.scale(1.4, 1.4); drawActor(c, { who: G.P[0].who, x: 0, y: 0, f: 1, t: 1, ph: .3, cv: 1, m: 'foot', an: 'run' }); c.restore(); return cv;
+}
+const SOFORT = ['ringe', 'gleit', 'drei', 'stampf', 'magnet', 'schild', 'stark'];      // Eingesammeltes
 Object.assign(UI, {
   // Jede Karte kommt in jedem Level nur, bis sie einmal gelesen ist; Funde und Monster gelten für alle Level
   karteOrt: k => KARTEN[k].fund ? 'fund' : G.id,

@@ -8,6 +8,7 @@ Object.assign(UI, {
     if (wer) kopf(c); else { const u = mk(400, 400), q = u.getContext('2d'); q.scale(2, 2); q.translate(100, 100); kopf(q); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#b3bfd8'; q.fillRect(-100, -100, 200, 200); c.drawImage(u, -100, -100, 200, 200); }
     c.restore(); put(c, wer ? 'yrahmen' : 'yring', 0, 0); return cv;
   },
+  ringSym(px) { const cv = mk(px * 2, px * 2); loadImg('sy_ring', 'fig/sy_ring.webp').then(() => cv.getContext('2d').drawImage(IMG.sy_ring, 0, 0, px * 2, px * 2)).catch(() => { }); return cv; },      // liegt einzeln, damit Menüs nicht den ganzen Bogen laden
   gesicht(wer) { const cv = mk(96, 96), c = cv.getContext('2d'), L = wer === 'beide' ? ['piet', 'matti'] : [wer]; for (const w of L) { const f = ATLAS[w + '_none'].face0, s = (L.length > 1 ? 66 : 88) / (f[3] * f[6]); c.save(); c.translate(L.length > 1 ? (w === 'matti' ? 32 : 64) : 48, 92 + (f[5] - f[3]) * f[6] * s - (f[5] - f[3]) * f[6] * s); c.scale(s, s); spr(c, w + '_none', 'face0', 0, 0); c.restore(); } return cv; },
   tafel(id) {
     const D = LEVELS[id], be = Save.d.best[id], h = Save.d.hs[id] || [], wer = be && h[0]?.w, it = Save.d.items[id] || [0, 0, 0], bo = Save.d.bonus[id], NW = { ...NAMES, beide: 'Matti und Piet' };
@@ -19,6 +20,7 @@ Object.assign(UI, {
     const r = bau('div', 'rek' + (be ? '' : ' leer'), kopf, bau('div', 'rk-u', bau('div', 'rk-w', bild, h[0] ? zeile('rk-p', `${zahl(h[0].p)} Punkte`, this.sym('ypokal', 0, 40), bau('b', '', zahl(h[0].p))) : '', h[1] ? bau('div', 'rk-n', ...h.slice(1, 3).map((q, i) => zeile('rk-pl', `Platz ${i + 2}: ${zahl(q.p)} Punkte, ${NW[q.w] || ''}`, bau('small', '', `${i + 2}.`), q.w ? bau('i', 'rk-g', this.gesicht(q.w)) : '', bau('b', '', zahl(q.p))))) : ''), bau('div', 'rk-z',
       zeile('', be ? `${be.stars} Sterne` : 'noch keine Sterne', this.sym('star', 0, 64), bau('b', '', be ? zahl(be.stars) : '–'), klein(be?.sw)),
       zeile('rk-d', `${it.filter(Boolean).length} von 3 ${D.itemName}`, ...[0, 1, 2].map(i => { const s = this.sym(D.item, 0, 64); s.className = it[i] ? 'da' : ''; return s; })),
+      LEVELS[id].bonus || id === 'boss' ? '' : zeile('rk-ri', `${ringZahl(Save.d.ringe[id])} von ${RINGE} Windringen`, this.ringSym(64), bau('b', '', `${ringZahl(Save.d.ringe[id])}/${RINGE}`)),
       zeile('', zt ? `Bestzeit ${zeit(zt)}` : 'noch keine Zeit', this.sym('yuhr', 0, 64), bau('b', '', zt ? zeit(zt) : '–'), klein(zt && zw)),
       bo?.s && id === 'kor' ? zeile('rk-o', 'Tauchen', this.sym('star', 0, 64), bau('b', '', zahl(bo.s))) : bo?.s ? zeile('rk-o', `Bonuslevel: ${bo.s} Sterne, ${bo.v} km/h`, this.sym('ytacho', 0, 64), bau('b', '', bo.v), this.sym('star', 0, 64), bau('b', '', zahl(bo.s))) : ''))); return r;
   },
