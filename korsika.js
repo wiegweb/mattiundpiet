@@ -140,9 +140,9 @@ const Korsika = (() => {
     sw.h=h+=hoch1;
     if(s>0) b.ents.push({type:'steinschlag',x:sw.x+600,y:sw.y,x0:sw.x+600,y0:sw.y,a:sw.x+330,e:sw.x+1090,oben:sw.y-h,pause:[9,3.6,2.8,2.1][s],bw:1400});
     b.step(h); b.H[b.H.length-1]=b.y;
-    // Oben am Kanonenloch endet der Weg: Das Felstor steht ebenerdig vor einem, der Wind weht hinein.
-    // Wer davorsteht, wird gepackt und auf der anderen Seite wie aus einer Kanone hinausgeschossen.
-    k.loch = { x:b.x+870, y:b.y-205, faktor:1.36 };
+    // Oben am Kanonenloch endet der Weg an einer Felskante. Dahinter klafft ein Spalt bis ins Loch.
+    // Laufen hält an der Kante an. Erst ein Sprung führt hindurch, auf der anderen Seite geht es wie aus einer Kanone hinaus.
+    k.loch = { x:b.x+870, y:b.y-205, faktor:1.36, kante:b.x+786 };
     k.fahnen.push(b.x+150);
     b.row(280,70,8,56).item(690,150);
     weg(1660,0,'tor').kahl=1;
@@ -190,14 +190,13 @@ const Korsika = (() => {
       k.wasser.push({x:b.x,y:b.y-55,w:760,pool:true,fall:330});
       weg(590,0,'becken'); weg(170,75,'becken'); }
     k.meer = k.granit = b.x;
-    // Am Strand angekommen: Taucherflagge und Pfeil zeigen, wo es ins Wasser geht. Aufgetaucht wird ein Stück weiter am selben Strand.
+    // Der Tauchgang ist versteckt: zwischen dem zweiten und dritten Einhorn im Flachwasser. Seltene Blasen und ein einzelner Stern unten im Wasser verraten ihn.
     ort('Santa Giulia','kor1',true);
     rast('sand');
-    b.hug(40,64,3,90); weg(300,-60,'watt');
-    b.ent('spalte',150,0,{spiegel:NN,raus:[b.x+1010,600]}); weg(320,0,'watt'); weg(280,60,'watt');
+    b.hug(40,64,3,90); weg(300,-60,'watt'); weg(320,0,'watt'); weg(280,60,'watt');
     b.crate(230,0,2).arc(330,90,300,90,6); weg(700,0,'sand');
     // Drei Einhorn-Schwimmtiere vor dem Strand, dann die runden Granitfelsen im Meer
-    weg(220,-60,'watt'); einhorn(20,3,265,370); for(let i=0;i<3;i++) b.arc(60+i*265,150,150,70,3); weg(620,0,'watt');
+    weg(220,-60,'watt'); einhorn(20,3,265,370); for(let i=0;i<3;i++) b.arc(60+i*265,150,150,70,3); b.ent('spalte',418,0,{spiegel:NN,raus:[b.x+418+72,b.y]}); b.star(418,34); weg(620,0,'watt');
     const luecke=[[110,150,130,180],[140,190,165,220],[170,240,205,280],[200,290,240,330]][s];
     const schmal=[.78,.66,.55,.47][s];
     let rauf=0, runter=0;
@@ -368,14 +367,14 @@ const Korsika = (() => {
     if(dt) stuerzen(p,dt);
   }
   // ---------- Durchs Kanonenloch und am Wasserfall in die Tiefe ----------
-  function durchflug(p,dt) { // ins Loch gesaugt: drehen, schrumpfen, dann öffnet sich die andere Seite
+  function durchflug(p,dt) { // mit Schwung ins Loch, dann öffnet sich die andere Seite
     const k=G.L.kor, h=k.loch, u=p.durch;
     if(p.gross) { p.gross=Math.max(0,p.gross-dt*2.2); p.kl=1-.75*p.gross; if(!p.gross) p.kl=0; }
     // Nach Stoß und Feder trägt der Schwung zum Ziel, auch wenn die Taste noch gedrückt ist.
     if(p.lenk>0) { p.lenk=p.gr?0:Math.max(0,p.lenk-dt); p.vx=clamp(((p.wohin.x??p.wohin)-p.x)*3.4,-520,520); if(p.fest && p.pad.l && !p.pad.r || p.bub || p.ko) p.lenk=0; if(!p.lenk) p.fest=0; }
     if(!u) return false;
-    u.t+=dt/.8; const e=ease(sat(u.t));
-    p.x=lerp(u.x,h.x,e); p.y=lerp(u.y,h.y+40,e)-90*Math.sin(Math.PI*e); p.kl=1-.72*e; p.rot+=dt*15*p.f; p.rv=1; p.vx=p.vy=0; p.gr=false; p.on=null; p.dash=p.flug=p.wir=0; p.inv=Math.max(p.inv,.5);
+    u.t+=dt/.95; const e=sat(u.t), v=ease(e);      // Absprung im Bogen, ein Salto, dabei in die Tiefe hinein kleiner werden
+    p.x=lerp(u.x,h.x+52,v); p.y=lerp(u.y,h.y+70,v)-95*Math.sin(Math.PI*e); p.kl=1-.74*ease(sat((e-.3)/.7)); p.rot=TAU*v*p.f; p.rv=1; p.vx=p.vy=0; p.gr=false; p.on=null; p.dash=p.flug=p.wir=0; p.inv=Math.max(p.inv,.5);
     if(Math.random()<dt*50) part({x:p.x+rand(-30,30),y:p.y-40+rand(-30,30),vx:(h.x-p.x)*2,vy:-60,k:'star',c:pick(['#ffe14a','#fff','#8ff0ff']),r:7,l:.5});
     if(u.t>=1 && !G.blende && G.st==='play') { blende(h.x,h.y,drueben); G.blende.wind=1; }
     return true;
@@ -384,7 +383,7 @@ const Korsika = (() => {
     const k=G.L.kor, st=k.sturz;
     G.P.forEach((p,i)=>{
       const x=st.loch.x+i*54; hinstellen(p,x,st.loch.y);
-      Object.assign(p,{durch:null,ko:p.hp>0?0:p.ko,vy:-900,vx:330,gr:false,on:null,sturz:1,gross:1,kl:.25,rot:0,rv:TAU/.5,dj:true,inv:2,f:1});
+      Object.assign(p,{durch:null,ko:p.hp>0?0:p.ko,vy:-900,vx:330,gr:false,on:null,sturz:1,unten:0,gross:1,kl:.25,rot:0,rv:TAU/.5,dj:true,inv:2,f:1});
     });
     if(G.buddy) G.buddy.i=0; G.pops=[];
     burst(st.loch.x,st.loch.y,40,['#ffe14a','#fff','#8ff0ff'],{k:'star',v:560});
@@ -394,16 +393,17 @@ const Korsika = (() => {
   }
   function stuerzen(p,dt) {
     const k=G.L.kor, st=k.sturz, h=k.loch, drin=p.x>st.x-10 && p.x<st.x+st.w+30 && p.y>st.oben+30 && p.y<st.see;
-    const vor=h.x-p.x, wach=!p.durch && !p.bub && !p.ko && !G.blende && G.st==='play' && Math.abs(p.y-h.y-60)<330;
-    // Der Wind weht zum Loch hin. Direkt davor packt er alle gemeinsam und trägt sie hinein.
-    if(wach && vor>=190 && vor<620) { p.x+=dt*110*(1-vor/700); if(!h.hin) { h.hin=1; UI.hint('Der Wind zieht euch ins Kanonenloch!'); Sound.hiss({f:300,f2:1500,t:1.6,v:.14}); } }
-    if(wach && vor<190 && vor>-420) {
+    const wach=!p.durch && !p.bub && !p.ko && !G.blende && G.st==='play' && p.x>h.kante-620 && p.x<st.x-20 && p.y<h.y+260 && p.y>h.y-1100;
+    if(wach && !h.hin) { h.hin=1; UI.hint('Spring durchs Kanonenloch!'); Sound.hiss({f:300,f2:1500,t:1.6,v:.14}); }
+    // Am Boden ist an der Kante Schluss, erst in der Luft geht es hinaus und dann für alle gemeinsam.
+    if(wach && p.gr && p.x>h.kante) { p.x=h.kante; p.vx=Math.min(p.vx,0); p.dash=0; if(!(h.brock>G.t-.5)) { h.brock=G.t; for(let i=0;i<4;i++) part({x:h.kante+rand(4,22),y:h.y+215,vx:rand(10,70),vy:rand(-40,60),g:900,k:'dust',c:'#c9a184',r:rand(4,8),l:.7}); } }
+    if(wach && !p.gr && p.x>h.kante+14) {
       h.durch=G.t; p.gipfel=true; Sound.play('geyser'); Sound.hiss({f:600,f2:3000,t:.9,v:.2}); shake(5);
       for(const q of G.P) if(q===p || !q.ko && !q.bub) { q.durch={x:q.x,y:q.y,t:q===p?0:-.2}; q.rot=0; q.gr=false; q.on=null; }
       pop(h.x,h.y-250,'Huiii!','#fff',54);
       return;
     }
-    if(!p.gr && (drin || p.sturz && p.y<=st.oben+30)) {
+    if(!p.gr && !p.unten && (drin || p.sturz && p.y<=st.oben+30)) {
       p.sturz=1; p.st=0;
       let v=p.pad.d?760:p.schirm>.3?p.vy:400; for(const q of G.P) if(q!==p && q.sturz) { if(q.y-p.y>150) v=820; else if(p.y-q.y>150) v=250; const d=q.x-p.x, m=VW-190; if(Math.abs(d)>m) { p.x+=(Math.abs(d)-m)*Math.sign(d)*.5; p.vx*=.6; } }      // wer oben hängt, holt auf
       if(p.vy>v) p.vy=lerp(p.vy,v,1-Math.exp(-9*dt));
@@ -414,7 +414,7 @@ const Korsika = (() => {
       if(Math.random()<dt*26) part({x:p.x+rand(-26,26),y:p.y-90,vy:-160,vx:rand(-20,20),k:'star',c:pick(['#ffe14a','#fff','#8ff0ff']),r:rand(3,7),l:.5});
       if(Math.random()<dt*30) part({x:p.x+rand(-420,420),y:p.y+rand(100,480),vy:-900,vx:0,k:'spray',c:'#fff',r:rand(2,4),l:.45});
     } else if(p.sturz && (p.gr || p.y>=st.see)) {
-      p.sturz=0;
+      p.sturz=0; p.unten=1;      // gelandet: Hüpfer im Becken sind kein neuer Sturz
       if(!st.platsch || G.t-st.platsch.t>.8) st.platsch={x:p.x,t:G.t};
       const drinRing=Math.abs(p.x-st.ziel)<95;
       burst(p.x,st.see,70,['#fff','#c9fffe','#6fe0ea'],{up:980,v:360,g:1150,k:'spray'}); shake(13); Sound.play('splash'); Sound.play('boom');
@@ -569,6 +569,24 @@ const Korsika = (() => {
     for(let i=0;i<11;i++) { const u=(t*(.42+.25*hash(i))+hash(i+1))%1, p=new Path2D(); for(let j=0;j<=8;j++) p.lineTo(...bahn(i,Math.max(0,u-.13*(1-j/8)))); c.globalAlpha=.85*Math.sin(Math.PI*u); c.strokeStyle='#fff'; c.lineWidth=5.5-3.5*u; c.stroke(p); }
     for(let i=0;i<14;i++) { const u=(t*(.3+.22*hash(i+30))+hash(i+21))%1, [x,y]=bahn(i+40,u), g=1.15-.8*u; c.globalAlpha=Math.min(1,6*(1-u),8*u); c.save(); c.translate(x,y); c.rotate(t*6+i); c.scale(g,g); toon(c,[[el(0,0,10,4.5),['#7ed957','#e29b3d','#ff9ec4'][i%3]]],2.4); c.restore(); }
     c.restore();
+  }
+
+  // Der Spalt vor dem Kanonenloch: Kante, Felswangen und darunter nichts als Himmel
+  function spalt(c,h,t) {
+    const y=h.y+205, a=h.kante+22, z=h.x+214, T=700, n=10, li=[], re=[];
+    for(let i=0;i<=n;i++) { const u=i/n; li.push([a-(i?16+30*hash(i+61)-14*(i&1):0)+u*u*90,y+u*T]); re.push([z+(i?10+34*hash(i+83)-16*(i&1):0)-u*u*70,y+u*T]); }
+    const P=new Path2D(); P.moveTo(a,y-4); for(const q of li) P.lineTo(...q); for(const q of [...re].reverse()) P.lineTo(...q); P.lineTo(z,y-4); P.closePath();
+    { const g=lg(c,0,y-46,0,y-4,'#8dbfe200','#8dbfe2'); c.fillStyle=g; c.beginPath(); c.moveTo(a+6,y-46); c.lineTo(h.x+140,y-46); c.lineTo(z-44,y-2); c.lineTo(a+2,y-2); c.closePath(); c.fill(); }      // Dunst steigt aus dem Spalt
+    c.save(); c.lineJoin='round'; c.clip(P);
+    c.fillStyle=lg(c,0,y-10,0,y+T*.6,'#8dbfe2','#5f9fd0','#3b74ae','#2c5489'); c.fillRect(a-80,y-10,z-a+160,T+20);
+    for(let i=0;i<5;i++) put(c,'kwolke',a+40+((i*97+t*(9+i*3))%(z-a+120))-40,y+96+i*88,i%3,.42+.1*(i%3),i%2?1:-1);
+    // Laibung: die beschattete Dicke des Felsens links und rechts
+    for(const [L,s] of [[li,1],[re,-1]]) { const w=new Path2D(); L.forEach(([X,Y],i)=>i?w.lineTo(X,Y):w.moveTo(X,Y)); [...L].reverse().forEach(([X,Y],i)=>w.lineTo(X+s*(30+22*hash(i+(s>0?7:19))),Y+16)); w.closePath(); c.fillStyle=pattern(c,'kwand'); c.fill(w); c.fillStyle=s>0?'#2b1c4a88':'#2b1c4a44'; c.fill(w); c.strokeStyle=INK; c.lineWidth=4; c.stroke(w); }
+    c.restore(); c.save(); c.lineJoin=c.lineCap='round'; c.strokeStyle=INK; c.lineWidth=6; for(const L of [li,re]) { const w=new Path2D(); L.forEach(q=>w.lineTo(...q)); c.stroke(w); }
+    // Die Nase der Kante ragt vor: hier springt man ab
+    const N=new Path2D('M-150 0 L10 0 Q34 3 30 15 L14 34 L-8 38 L-30 58 L-58 52 L-84 66 L-112 40 L-150 26Z'); c.translate(h.kante+14,y); c.save(); c.clip(N); c.fillStyle=pattern(c,'kwand'); c.fillRect(-160,-4,210,80); c.fillStyle=lg(c,0,0,0,66,'#fff0c890','#ffe0b010','#2b1c4a80'); c.fillRect(-160,-4,210,80); c.fillStyle='#f8dfae'; c.fillRect(-160,0,220,9); c.restore(); c.lineWidth=5; c.stroke(N);
+    c.restore();
+    if(!G.P.some(p=>p.durch) && G.P.some(p=>p.x>h.kante-420 && p.x<h.kante+200)) gpfeil(c,'oben',h.kante+4,y-210,t);
   }
 
   // ---------- Bepflanzung: gemalte Bäume, Felsen und Kleinteile, abhängig von der Landschaft ----------
@@ -990,6 +1008,7 @@ const Korsika = (() => {
     for(const q of k.raender) if(q.block && !amSturz(q) && q.x>x0-230 && q.x<x1+230) saum(c,L,q,t);
     { const w=k.steilwand, o=w.y-w.h; verkleiden(c,w.x+w.w,k.sturz.x,drueb?k.sturz.oben-900:o,k.sturz.see+700); bewuchs(c,k); }
     for(const q of k.teile) if(da(q,20)) tritt(c,L,q);
+    if(!drueb && h.x>x0-600 && h.x<x1+600) spalt(c,h,t);
     for(const q of k.teile) if(da(q,170) && q.art==='rutsche') wasserfilm(c,L,q,t);
     for(const q of k.ufer) if(q.x>x0-300 && q.x<x1+300) setz(c,q);
     if(G.fr%5===0) { const q=k.flaechen.find(q=>q.x>x1+80 && q.x<x1+760 && q.art!=='wand' && !bilder.has(q)); if(q) bilder.set(q,malen(L,q)); }      // nächstes Stück vorab malen, damit nichts ruckelt
@@ -1105,27 +1124,23 @@ LEVELS.kor={name:'Korsika',sub:'Vom Meer ins Gebirge und zurück',gem:4,song:'at
 E.spalte={
   u(e) {
     if(e.zu || G.blende || G.st!=='play') return;
-    for(const p of G.P) if(!p.bub && !p.ko && Math.abs(e.x-p.x)<144 && p.gr && p.y>e.spiegel+24 && p.pad.d) {
+    for(const p of G.P) if(!p.bub && !p.ko && Math.abs(e.x-p.x)<92 && p.gr && p.y>e.spiegel+24 && p.pad.d) {
       e.zu=true; blende(e.x,e.y-70,()=>bonusRein(e)); break;
     }
   },
   d(c,e,t) {
     if(e.zu) return;
-    // Ein Sprudeln im Flachwasser markiert den Einstieg ohne ein zweites Wasserbild.
+    // Nur alle paar Sekunden steigen ein paar Blasen auf. Wer nah dran ist, sieht mehr davon.
+    const nah=G.P.some(p=>!p.bub && Math.abs(p.x-e.x)<150 && p.gr); e.nah=clamp((e.nah||0)+(nah?.04:-.03),0,1);
     c.save();
-    for(let i=0;i<13;i++){
-      const u=(t*.68+i/13)%1, x=e.x+Math.sin(4*i)*52+Math.sin(t*3+i)*8, y=e.y-5-u*(e.y-e.spiegel+16);
-      c.globalAlpha=1-u*u;
+    for(let i=0;i<9;i++){
+      const T=t*.55+i*.045, takt=Math.floor(T)%3===0, u=nah||e.nah>.02?(t*.6+i/9)%1:T%1, a=Math.max(e.nah,takt && i<4?.75:0); if(a<=.02) continue;
+      const x=e.x+Math.sin(4*i)*(14+22*e.nah)+Math.sin(t*3+i)*5, y=e.y-5-u*(e.y-e.spiegel-4);
+      c.globalAlpha=a*(1-u*u);
       c.strokeStyle='#edffff'; c.lineWidth=2.2;
-      c.stroke(el(x,y,2+4*u+i%3));
+      c.stroke(el(x,y,2+3*u+i%3));
       c.fillStyle='#fff'; dot(c,x-1,y-2,1.3);
     }
-    c.globalAlpha=1;
-    // Boje mit Taucherflagge, darunter der Pfeil ins Wasser
-    { const w=Math.sin(t*2)*.05, X=e.x+104, Y=e.spiegel+6+3*Math.sin(t*2.4); c.save(); c.translate(X,Y); c.rotate(w); ln(c,INK,11,0,0,0,-150); ln(c,'#f4e3bd',5,0,0,0,-150);
-      const f=pa('M2 -150 Q34 -162 62 -150 T118 -150 V-80 Q92 -70 62 -80 T2 -80Z'); toon(c,[[f,'#e8392f']],4.5); c.save(); c.clip(f); ln(c,'#fff',17,-4,-160,124,-70); c.restore(); c.strokeStyle=INK; c.lineWidth=4.5; c.stroke(f);
-      toon(c,[[el(0,4,34,20),'#ffb21e'],[rr(-33,-2,66,9,4),'#fff']],4.5); c.restore(); }
-    gpfeil(c,'unten',e.x-20,e.spiegel-112,t); schrift(c,'Tauchen!',e.x-20,e.spiegel-176+4*Math.sin(t*3),40,'#fff');
     c.restore();
   }
 };

@@ -242,7 +242,7 @@ const LISTE = {
 "himmel.js": "4d11454db2dd0e8f",
 "icon-192.png": "ff9d56ea9d61de47",
 "icon-512.png": "698f0a26726252cd",
-"index.html": "df40763f4fad255a",
+"index.html": "317b9a4bdb788eb1",
 "karten/atl_dose.webp": "dfc782de715e491f",
 "karten/atl_ducken.webp": "d52e5a5195f038b2",
 "karten/atl_spuck.webp": "58f7fe5cf531d1e3",
@@ -275,7 +275,7 @@ const LISTE = {
 "karten/tha_reiten.webp": "46b7c308eff607d8",
 "karten/tha_spuck.webp": "d6c2a0d7e1b907ff",
 "karten.js": "ba74b7cce046da5c",
-"korsika.js": "dc93a7e25826a6cd",
+"korsika.js": "70e8966d16ad6a0c",
 "kostueme.js": "4555881cd90fe172",
 "lanzarote.js": "007f14bb2cd7589c",
 "levels.js": "093b50abbd962a46",
@@ -300,7 +300,7 @@ const LISTE = {
 "wesen.js": "5d39f3d11549eb68",
 "world.js": "70b726e0826a04b8"
 };
-const FASSUNG = '?v=studio40'; // ?v=… aus index.html, trägt offline.py ein
+const FASSUNG = '?v=studio41'; // ?v=… aus index.html, trägt offline.py ein
 const LAGER = 'mattiundpiet', DATEIEN = Object.keys(LISTE), basis = new URL('./', self.location).href, schluessel = d => `${basis}${d}?h=${LISTE[d]}`;
 
 async function pruefsumme(buf) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16); }

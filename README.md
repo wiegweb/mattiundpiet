@@ -119,12 +119,12 @@ Jede der sieben Welten hat einen verborgenen Abzweig. Kleine Sternspuren, Graffi
 | Ostfriesland | Inselflug: mit dem Drachen von Borkum bis Wangerooge | oben im Leuchtturm, nachdem ihr auf die fünf nummerierten Laternen der Reihe nach gesprungen seid |
 | Düsseldorf | Skatepark am Rhein: Halfpipes, Loopings, Downhill | hinter dem Rücksprung von der fahrenden Wolke über den Balkonen |
 | Atlantikküste | Dune du Pilat: Sandboarden | draußen die Dose einsammeln, im Bunker mit ↓ ins Untergeschoss und unter „Psssst!“ wieder ↓ drücken |
-| Korsika | Tauchen | am Strand von Santa Giulia zu den Blasen im flachen Wasser laufen und ↓ drücken |
+| Korsika | Tauchen | am Strand von Santa Giulia zwischen dem zweiten und dritten Einhorn ins flache Wasser steigen, wo ab und zu Blasen aufsteigen, und ↓ drücken |
 | Lanzarote | Lavasurfen den Vulkan hinunter | am linken Sims der Magmakammer |
 | Thailand | Dschungelrutsche: vom Wasserfall bis ans Meer | in der Höhle hinter dem Wasserfall, sobald ihr beide Glühwürmchen berührt habt |
 | Gewitterburg | Regenbogenbahn | in der Riesenwolke |
 
-Wer den Tauchgang auslassen möchte, springt vom flachen Wasser auf die Felsstufe rechts. Mit ↑ oder der Sprungtaste holst du oben Luft, mit ↓ tauchst du ab. Links und rechts lassen sich mit beiden Richtungen kombinieren. Die Luft hält zwölf Sekunden und ist nach 2,5 Sekunden an der Oberfläche wieder voll. Bei leerer Anzeige kostet jede weitere Sekunde ein halbes Herz. Im großen Tunnel gibt es eine helle Luftkammer. Beim Tauchen gelten eigene Herzen. Die Sterne gibt es bei Erfolg. Nach dem Tauchgang geht es mit den bisherigen Herzen am rechten Ufer weiter. Ein Treffer kostet bis zu drei Tauchsterne. Beim Loslassen gleitet die Figur aus, durch Gegensteuern bremst sie schneller.
+Mit ↑ oder der Sprungtaste holst du oben Luft, mit ↓ tauchst du ab. Links und rechts lassen sich mit beiden Richtungen kombinieren. Die Luft hält zwölf Sekunden und ist nach 2,5 Sekunden an der Oberfläche wieder voll. Bei leerer Anzeige kostet jede weitere Sekunde ein halbes Herz. Im großen Tunnel gibt es eine helle Luftkammer. Beim Tauchen gelten eigene Herzen. Die Sterne gibt es bei Erfolg. Nach dem Tauchgang geht es mit den bisherigen Herzen an derselben Stelle weiter. Ein Treffer kostet bis zu drei Tauchsterne. Beim Loslassen gleitet die Figur aus, durch Gegensteuern bremst sie schneller.
 
 Die Strecken stehen in `bonus.js` unter `BONUS`, die Verstecke in `versteck.js`, die Wolken in Düsseldorf in `levels.js` (`himmel`).
 

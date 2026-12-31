@@ -94,6 +94,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio39:** Der Fadenschwung klappte seit studio37 nur einmal, weil ein Kommentar das Zurücksetzen verschluckt hatte. Behoben; `tests/nacht.py` schwingt jetzt zweimal.
 
+**studio41:** Kanonenloch mit Felskante und Schlucht: Erst ein bewusster Sprung führt hindurch, der Sog ist weg. Hüpfer im Becken danach lösen keinen großen Platscher und keine Sterne mehr aus. Taucheinstieg auf Korsika ohne Schild, Pfeil und Flagge, versteckt zwischen den Einhörnern.
+
 **studio40:** Zwei neue Kostüme: Feuerwehrmann (400 Sterne) mit Wasserstrahl und Wasserdüse, Dino (800 Sterne) mit Brüller, Schwanzschlag und Dickhaut. `tests/kostueme.py` prüft alle fünf Kräfte mit beiden Kindern, die erkaltete Lava und den Kauf. Dino neu gezeichnet (gepanzerter Raubsaurier statt Kuschelkostüm), Brüller als scharfe Druckwellen, Wasserstrahl gemalt (`a_wasser`).
 
 **Laden:** Der Offline-Vorrat bremste beim ersten Besuch die Level und lud rund 23 MB doppelt. Er pausiert jetzt, solange ein Level lädt, und übernimmt schon geladene Dateien. An einer 30-Mbit-Leitung im Testbrowser: Korsika 3,9 statt 6,6 s, Atlantik 1,7 statt 3,1 s, 61 statt 83 MB. `tests/vorrat.py` prüft Start ohne Netz, Wechsel der Fassung und veraltete Serverdateien.
@@ -166,7 +168,7 @@ Im Düsseldorfer Versteck reicht es selten, sofort von Wolkenmitte zu Wolkenmitt
 | Atlantik, Strand | Vom dunkelgrünen Pickup nach links auf die Wache springen. Beide Figuren stehen auf der Dachkante. Weiter rechts trägt der Schwung über zwölf federnde Dächer bis zum Jetski. |
 | Korsika, Gebirge | Die begehbare Brücke liegt im Aufstieg. Durch das Felsenfenster sieht man die Landschaft. Die helle Oberkante zeigt, welche Vorsprünge tragen. Kiesels Würfe haben einen eigenen Bereich. |
 | Korsika, Abstieg | Elf kleine Flusssteine mit unregelmäßigen Abständen, danach eine lange Rutsche mit zwei Buckeln und Treibholz, am Ende der freie Sprung in die Gumpe am Strand. |
-| Korsika, Santa Giulia | Den Strand hinunter ins flache Wasser laufen. Bei den Luftblasen startet ↓ den Tauchgang. Ein Sprung auf den Felsen rechts führt auf der Hauptstrecke weiter. |
+| Korsika, Santa Giulia | Zwischen dem zweiten und dritten Einhorn steigen selten Blasen auf. Dort startet ↓ den Tauchgang. Über die Einhörner geht es auf der Hauptstrecke weiter. |
 | Tauchgang | Loslassen lässt die Figur ausgleiten. Gegensteuern bremst. Bei einem ungeschützten Treffer gehen ein halbes Herz und bis zu drei Sterne aus diesem Tauchgang verloren. |
 | Zu zweit | Bei Fahrten bringt die Rettungsblase den Nachzügler zum fahrenden Partner. Ein Ring zählt einmal. Der Kampf gegen Grummel hält beide Kinder im Bild. |
 

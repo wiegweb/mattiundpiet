@@ -21,7 +21,7 @@ Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123
 - `python3 -B tests/tricks.py` zeichnet jeden Trick und Grind in jedem Kostüm und fährt den Skatepark mit beiden Kindern.
 - `python3 -B tests/physik.py` prüft stehende und bewegte Plattformen, späte Sprünge und das Durchfallen bei fünf Schrittweiten.
 - `python3 -B tests/grummel.py` prüft beide Kämpfe, den Phasenwechsel, Spielwechsel, Koop und die vier Schwierigkeitsstufen.
-- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `studio40`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
+- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `studio41`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
 
 ## Gemeinsame Spielwelt
 
@@ -54,7 +54,7 @@ Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123
 - `E.rotte` und `E.echse` flüchten bei Annäherung. `E.kiesel` fixiert beim Ausholen sein Ziel, wirft einen Stein (`E.wurfstein`) und geht hinter dem Granit in Deckung.
 - `Korsika.rutschen` hält die eine große Rutsche hinter den Flusssteinen. Sie endet als freier Sprung in die Gumpe am Strand.
 - Die runden Fluss- und Küstensteine in `rundstein` folgen der begehbaren Kontur. Bei den übrigen gemalten Felsen und der Brücke legt `felsbild` die Oberkante auf die Lauflinie. Nach dem Neupacken der Bildbögen die gemessenen Konturen in `PROFIL` prüfen.
-- Der Zugang zum Tauchgang liegt am flach abfallenden Strand von Santa Giulia. Am Felsen mit ↓ in die Blasen tauchen oder für die Hauptroute auf die trockene Stufe springen. `tauchen.js` steuert den Flossenschlag, das Gleiten und die Trefferbereiche. Acht Sekunden Luft, 2,5 Sekunden zum Füllen. Muränen schnellen bei Annäherung aus Felslöchern. Ein ungeschützter Treffer kostet ein halbes Herz und bis zu drei Sterne aus dem laufenden Tauchgang.
+- Der Zugang zum Tauchgang (`E.spalte`) ist versteckt: im Flachwasser zwischen dem zweiten und dritten Einhorn, ohne Schild. Nur seltene Blasen und ein einzelner Stern verraten ihn, ↓ führt hinein. `tauchen.js` steuert den Flossenschlag, das Gleiten und die Trefferbereiche. Acht Sekunden Luft, 2,5 Sekunden zum Füllen. Muränen schnellen bei Annäherung aus Felslöchern. Ein ungeschützter Treffer kostet ein halbes Herz und bis zu drei Sterne aus dem laufenden Tauchgang.
 
 ## Grafik
 
@@ -74,7 +74,8 @@ Gemalte Comicbilder mit dunkelblauer Kontur (#191e3f), weicher Zellschattierung 
 ### Steilwand und Kanonenloch (studio6)
 
 - `k.steilwand`: Kletterwand vor dem Trou de la Bombe. Vorsprünge sind Plattformen der Art `vorsprung`, das Mufflon (`E.mufflon`) stößt ein Stockwerk hinauf, `E.federast` ist die federnde Pinie, `E.steinschlag` warnt eine Sekunde vor jedem Brocken (nicht auf Leicht). Fallen kostet nur Höhe.
-- `Korsika.durchflug` zieht alle Kinder durchs Loch, `drueben` setzt sie nach der Blende auf der anderen Seite ab, `stuerzen` steuert den Fall (`k.sturz`). Adler und Pinien federn, der Ring im Becken bringt 10 Sterne.
+- `k.loch.kante` ist die Absprungkante. Am Boden endet dort der Weg, nur ein Sprung führt hinaus. `spalt` malt die Schlucht nur, der Boden darunter bleibt. `p.unten` verhindert, dass Hüpfer im Becken als neuer Sturz zählen.
+- `Korsika.durchflug` trägt alle Kinder im Bogen durchs Loch, `drueben` setzt sie nach der Blende auf der anderen Seite ab, `stuerzen` steuert den Fall (`k.sturz`). Adler und Pinien federn, der Ring im Becken bringt 10 Sterne.
 - Die Tafeln mit den Namen der Regionen sind weg.
 
 ## Grummels Angriffe

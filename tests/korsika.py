@@ -161,7 +161,7 @@ const wand=L.kor.steilwand, tritte=[...L.plats.filter(q=>q.kind==='vorsprung'&&q
 let zielTritt=null, hoch=false;
 const klettern=()=>{
   const P=p.pad; P.l=0;
-  if(p.x>wand.x+wand.w) { P.r=1; P.j=0; return; }
+  if(p.x>wand.x+wand.w) { P.r=1; if(p.gr) { P.j=+(p.x>=L.kor.loch.kante-190); if(P.j) P.jp=0; } /* zur Kastanie und mit demselben Sprung hinaus */ return; }
   if(!p.gr) {
     if(p.vy<-1150 && !hoch) { hoch=true; zielTritt=tritte.find(z=>z.y<p.y-330); }
     if(zielTritt) { const d=zielTritt.x-p.x; P.r=+(d>18); P.l=+(d< -18); if(p.vy>-60&&p.dj&&p.y>zielTritt.y-20) {P.j=1;P.jp=0} else P.j=+(p.vy<0); } return;
@@ -204,6 +204,22 @@ if(!L.ents.find(e=>e.type==='delfin').ritt) throw Error('Kein Delfinritt '+JSON.
 return [w,p.x,p.y,p.hp,p.gr,G.time,G.st,G.items,log,L.gaps.filter(g=>Math.abs(g.x0-p.x)<330)]
 })"""))
 print('Hauptstrecke',lauf)
+# Kanonenloch: Laufen und Sprinten enden an der Kante, der Sprung führt hinaus. Im Becken platscht es nur bei der Landung groß.
+assert ev('''()=>[1,2].every(n=>{
+  Save.d.two=n===2; startLevel('kor'); G.st='play'; G.skip=true; UI.hudInit(); UI.hud(); Input.clear();
+  const L=G.L,h=L.kor.loch,st=L.kor.sturz,p=G.P[0],lauf=(z,f)=>{for(let i=0;i<z;i++){for(const q of G.P)q.pad.jp+=1/120;f&&f(i);G.fr++;if(G.blende)blendeSchritt(1/120);else sim(1/120);}};
+  G.P.forEach((q,i)=>Object.assign(q,{x:h.kante-300-i*50,y:L.raw(h.kante-300),gr:true,vx:0,inv:0})); G.zone=zoneAt(p.x); camSnap();
+  lauf(480,i=>{p.pad.r=1;if(i%90===0)p.pad.f=1;else p.pad.f=0;});
+  if(p.x!==h.kante||p.durch||!p.gr||G.blende) throw Error('Kante hält nicht '+[p.x-h.kante,!!p.durch,p.gr]);
+  lauf(1,()=>{p.pad.j=1;p.pad.jp=0;}); lauf(60,()=>{p.pad.j=1;});
+  if(!G.P.every(q=>q.durch)) throw Error('Sprung zählt nicht für alle');
+  p.pad.r=p.pad.j=0; for(let i=0;i<40&&!G.P.every(q=>q.unten&&q.gr);i++) lauf(60);
+  if(!G.P.every(q=>q.unten)) throw Error('nicht gelandet '+G.P.map(q=>[q.x-st.x,q.y-st.see,q.sturz]));
+  lauf(120); const t=st.platsch.t,s=G.stars;
+  for(let k=0;k<3;k++) lauf(150,i=>{p.pad.j=+(i<30);if(!i)p.pad.jp=0;});
+  Save.d.two=false; if(st.platsch.t!==t||G.stars-s>3) throw Error('Hüpfer platscht '+[G.stars-s]); return true;
+})''')
+print('Kante, Sprung und Becken OK')
 assert all(row[6]=='win' and row[7][1] and not row[8] for row in lauf)
 assert ev("""()=>{
   for(const who of ['matti','piet']){
