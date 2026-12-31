@@ -1,16 +1,18 @@
 // ============ Grummels Bande und Captain Grummel ============
 // Sprites von den Figurenbögen: GRA[name] = [x, y, w, h, ankerX, ankerY, mitteX, mitteY, Bildpunkte je Zeichenpunkt, Bogen]
-const WART = { ost: 'w', dus: 'w', atl: 'eis', kor: 'w', lan: 'feuer', tha: 'w', boss: 'blitz', _t: 'w' };          // Wolkenwisp-Variante je Level
-const WCOL = { w: ['#ffe14a', '#c9d2ea'], eis: ['#8fe6ff', '#ffffff'], feuer: ['#ff8a2a', '#ffd25e'], blitz: ['#d58bff', '#ffffff'] };
+// Welche Sorten kleiner Wolken in einem Level vorkommen. Sie wechseln sich entlang des Weges ab (wolkenSorten in levels.js) und unterscheiden sich nur im Aussehen.
+const WART = { ost: ['w'], dus: ['w'], atl: ['abend', 'brise', 'stachel'], kor: ['brise', 'w', 'abend'], lan: ['feuer', 'stachel'], tha: ['abend', 'w', 'brise'], boss: ['blitz'], _t: ['w'] };
+const wart = e => e.wa ??= (q => q[Math.floor(hash(e.x0 || 0) * q.length)])(WART[G.id] || WART._t);
+const WCOL = { w: ['#ffe14a', '#c9d2ea'], stachel: ['#ffd98a', '#e8b266'], brise: ['#8ff0e0', '#ffffff'], abend: ['#ffc07a', '#c9a2ff'], feuer: ['#ff8a2a', '#ffd25e'], blitz: ['#d58bff', '#ffffff'] };
 const gspr = (c, n, x, y, k) => { const f = GRA[n], s = k / f[8]; c.drawImage(IMG[f[9]], f[0], f[1], f[2], f[3], x - f[4] * s, y - f[5] * s, f[2] * s, f[3] * s); };   // Anker: Boden unter der Figur
 const gmid = (c, n, x, y, k) => { const f = GRA[n], s = k / f[8]; c.drawImage(IMG[f[9]], f[0], f[1], f[2], f[3], x - f[6] * s, y - f[7] * s, f[2] * s, f[3] * s); };   // Anker: Körpermitte
 
 function wisp(c, art, x, y, f, t, o = {}) { // Körpermitte bei x/y, schaut nach rechts (f=1)
   const s = (o.s || 1), q = Math.sin(t * 6 + (o.seed || 0)) * .035, i = Math.floor(t * (o.schnell ? 9 : 4) + (o.seed || 0)) & 1; c.save(); c.translate(x, y); if (o.rot) c.rotate(o.rot * f); c.scale(f * s * (1 + q), s * (1 - q)); if (o.a !== undefined) c.globalAlpha *= o.a;
-  if (art !== 'w') glow(c, 0, 0, 78, WCOL[art][0], .34 + .1 * Math.sin(t * 9)); gmid(c, o.zap ? art + 'z' : art + (o.schnell ? 2 + i : i), 0, 0, 1.08); c.restore();
+  if (art === 'feuer' || art === 'blitz') glow(c, 0, 0, 78, WCOL[art][0], .34 + .1 * Math.sin(t * 9)); gmid(c, o.zap ? art + 'z' : art + (o.schnell ? 2 + i : i), 0, 0, 1.08); c.restore();
 }
 function funken(e, art, dt, y) { // Glut, Schnee oder kleine Blitze um den Wisp
-  if (art === 'w' || Math.random() > dt * 14) return; const col = WCOL[art]; if (art === 'feuer') part({ x: e.x + rand(-34, 34), y: y - rand(0, 26), vy: rand(-90, -30), l: .7, r: rand(2, 4), c: pick(col), k: 'glow' }); else if (art === 'eis') part({ x: e.x + rand(-38, 38), y: y + rand(-10, 24), vx: rand(-20, 20), vy: rand(20, 60), l: .9, r: rand(2, 4), c: pick(col), k: 'star', w: 3 }); else part({ x: e.x + rand(-40, 40), y: y + rand(-30, 30), l: .25, r: rand(3, 5), c: pick(col), k: 'glow' });
+  if (art === 'w' || art === 'abend' || Math.random() > dt * 14) return; const col = WCOL[art]; if (art === 'feuer') part({ x: e.x + rand(-34, 34), y: y - rand(0, 26), vy: rand(-90, -30), l: .7, r: rand(2, 4), c: pick(col), k: 'glow' }); else if (art === 'stachel' || art === 'brise') { if (Math.random() < .5) part({ x: e.x + rand(-38, 38), y: y + rand(0, 24), vx: rand(-20, 20), vy: rand(20, 60), g: 160, l: .8, r: rand(2, 4), c: pick(col), k: art === 'brise' ? 'spray' : 'dot' }); } else part({ x: e.x + rand(-40, 40), y: y + rand(-30, 30), l: .25, r: rand(3, 5), c: pick(col), k: 'glow' });
 }
 // Kontakt: draufspringen, durchsprinten, Croc-Treffer oder autsch
 function foe(e, rx, ry, o = {}) {
@@ -41,12 +43,12 @@ const patrol = (e, v, weit, dt) => { // läuft hin und her, fällt nirgends heru
 Object.assign(E, {
   // Wolkenwisp: schwebt knapp über dem Boden; ab und zu blitzt er kurz auf (erst Funken, dann Entladung)
   wisp: {
-    u(e, dt) { e.frei = Math.max(0, (e.frei || 0) - dt); const art = WART[G.id], d = Math.abs(G.P[0].x - e.x); e.zt = (e.zt ?? 1.5 + hash(e.x0) * 2) - dt; if (e.zap > 0) e.zap -= dt; else { patrol(e, 66, 170, dt); if (e.zt < 0 && d < 420) { e.zap = .55; e.zt = 3.4 + hash(e.x0 + G.t) * 2; } } funken(e, art, dt, e.y - 40); foe(e, 32, 74); },
-    d(c, e, t) { shadow(c, e.x, e.y - 4, 34); const b = Math.sin(t * 4 + e.x0) * 5; wisp(c, WART[G.id], e.x, e.y - 46 + b, e.f || -1, t, { seed: e.x0, zap: e.zap > 0, rot: e.zap > 0 ? Math.sin(t * 50) * .04 : .04 }); if (e.zap > 0) { glow(c, e.x, e.y - 44, 90, WCOL[WART[G.id]][0], .8); for (let i = 0; i < 2; i++) { const a = hash(Math.floor(t * 24) + i * 7) * TAU; ln(c, '#fff', 2.4, e.x + Math.cos(a) * 34, e.y - 46 + Math.sin(a) * 26, e.x + Math.cos(a + .3) * 48, e.y - 46 + Math.sin(a + .3) * 38, e.x + Math.cos(a) * 60, e.y - 46 + Math.sin(a) * 48); } } }
+    u(e, dt) { e.frei = Math.max(0, (e.frei || 0) - dt); const art = wart(e), d = Math.abs(G.P[0].x - e.x); e.zt = (e.zt ?? 1.5 + hash(e.x0) * 2) - dt; if (e.zap > 0) e.zap -= dt; else { patrol(e, 66, 170, dt); if (e.zt < 0 && d < 420) { e.zap = .55; e.zt = 3.4 + hash(e.x0 + G.t) * 2; } } funken(e, art, dt, e.y - 40); foe(e, 32, 74); },
+    d(c, e, t) { shadow(c, e.x, e.y - 4, 34); const b = Math.sin(t * 4 + e.x0) * 5; wisp(c, wart(e), e.x, e.y - 46 + b, e.f || -1, t, { seed: e.x0, zap: e.zap > 0, rot: e.zap > 0 ? Math.sin(t * 50) * .04 : .04 }); if (e.zap > 0) { glow(c, e.x, e.y - 44, 90, WCOL[wart(e)][0], .8); for (let i = 0; i < 2; i++) { const a = hash(Math.floor(t * 24) + i * 7) * TAU; ln(c, '#fff', 2.4, e.x + Math.cos(a) * 34, e.y - 46 + Math.sin(a) * 26, e.x + Math.cos(a + .3) * 48, e.y - 46 + Math.sin(a + .3) * 38, e.x + Math.cos(a) * 60, e.y - 46 + Math.sin(a) * 48); } } }
   },
-  hover: { u(e, dt) { e.frei = Math.max(0, (e.frei || 0) - dt); e.y = e.y0 + Math.sin(G.ft * 1.7 + e.x0) * (e.amp || 44); funken(e, WART[G.id], dt, e.y); foe(e, 34, 62, { oy: 30 }); }, d(c, e, t) { wisp(c, WART[G.id], e.x, e.y, G.P[0].x > e.x ? 1 : -1, t, { seed: e.x0, s: 1.08, zap: (t * .8 + e.x0) % 3 < .5 }); if (e.pfeil && G.P.some(p => e.x - p.x < 760 && e.x - p.x > -60)) gpfeil(c, 'runter', e.x - 150, e.y - 40, t); } },
+  hover: { u(e, dt) { e.frei = Math.max(0, (e.frei || 0) - dt); e.y = e.y0 + Math.sin(G.ft * 1.7 + e.x0) * (e.amp || 44); funken(e, wart(e), dt, e.y); foe(e, 34, 62, { oy: 30 }); }, d(c, e, t) { wisp(c, wart(e), e.x, e.y, G.P[0].x > e.x ? 1 : -1, t, { seed: e.x0, s: 1.08, zap: (t * .8 + e.x0) % 3 < .5 }); if (e.pfeil && G.P.some(p => e.x - p.x < 760 && e.x - p.x > -60)) gpfeil(c, 'runter', e.x - 150, e.y - 40, t); } },
   // Flitzer: rast von rechts heran, Windstreifen kündigen ihn an
-  flitz: { u(e, dt) { if (!e.on) { if (e.x - G.cam.x < VW + 60) e.on = 1; else return; } e.f = -1; e.x -= 150 * dt; e.y = e.y0 + Math.sin(G.ft * 2.6 + e.x0) * 30; if (Math.random() < dt * 24) part({ x: e.x + rand(30, 60), y: e.y + rand(-22, 22), vx: 90, l: .4, r: rand(4, 9), c: '#e6ecfa', k: 'puff' }); foe(e, 32, 54, { oy: 26 }); }, d(c, e, t) { for (let i = 0; i < 4; i++) { const y = e.y - 22 + i * 14, u = (t * 2.4 + i * .37) % 1; c.globalAlpha = .7 * (1 - u); ln(c, '#fff', 3, e.x + 44 + u * 40, y, e.x + 90 + u * 70, y); } c.globalAlpha = 1; wisp(c, WART[G.id], e.x, e.y, -1, t, { seed: e.x0, rot: .1, schnell: 1 }); } },
+  flitz: { u(e, dt) { if (!e.on) { if (e.x - G.cam.x < VW + 60) e.on = 1; else return; } e.f = -1; e.x -= 150 * dt; e.y = e.y0 + Math.sin(G.ft * 2.6 + e.x0) * 30; if (Math.random() < dt * 24) part({ x: e.x + rand(30, 60), y: e.y + rand(-22, 22), vx: 90, l: .4, r: rand(4, 9), c: '#e6ecfa', k: 'puff' }); foe(e, 32, 54, { oy: 26 }); }, d(c, e, t) { for (let i = 0; i < 4; i++) { const y = e.y - 22 + i * 14, u = (t * 2.4 + i * .37) % 1; c.globalAlpha = .7 * (1 - u); ln(c, '#fff', 3, e.x + 44 + u * 40, y, e.x + 90 + u * 70, y); } c.globalAlpha = 1; wisp(c, wart(e), e.x, e.y, -1, t, { seed: e.x0, rot: .1, schnell: 1 }); } },
   // Donnerknuff: braucht zwei Treffer, stampft nach deutlichem Ausholen auf den Boden
   knuff: {
     u(e, dt) {

@@ -244,11 +244,16 @@ const LEVELS = {
           .plat(1740,292,190).row(1760,355,2).fundkiste(1880,292)
           .schwing(2150,265,230).arc(2035,350,230,-36,5)
           .mov(2450,160,190,'holz',90,0,4).row(2480,228,3).flat(2820);
-        // Auf dem Wohnwagendach hinter Louis' Trecker durch den Kiefernwald: über die Gewitterwolken springen, Sterne fangen
-        b.halteFrei(0, 3700); if (stufe() < 2) b.fahne(230); b.ent('trecker', 620, 0, { von: b.x + 620, weit: 2350, gross: 1, bw: 6500 }).plat(280, 63, 104, 'unsichtbar');
-        // Springen, ducken, springen. Ab Schwer folgt die Wolke zum Ducken dichter
-        const st = stufe(); for (const [x, h] of [[1660, 265], ...st ? [[st > 1 ? 2060 : 2220, 320]] : [], ...st > 1 ? [[2430, 265]] : [], [2820, 265]]) { b.ent('hover', x, h, { amp: h > 300 ? 1 : 6, pfeil: h > 300 }); if (h > 300) b.row(x - 90, 256, 4, 60); else b.arc(x - 170, 295, 340, 100, 5); }
-        b.ent('ring', 1940, 410).ent('ring', 3060, 410, { wert: 5 }).flat(3750);
+        // Auf dem Wohnwagendach hinter Louis' Trecker durch den Kiefernwald: über die Wäscheleine springen, unter dem Ast ducken, dann fliegt das ganze Gespann über die Zelte
+        const st = stufe(), R = { a: b.x + 4150, b: b.x + 4480, h: 160, L: 900 };
+        b.halteFrei(0, 6800); if (st < 2) b.fahne(230); b.ent('trecker', 620, 0, { von: b.x + 620, weit: 5280, sprung: R, gross: 1, bw: 12500 }).plat(280, 63, 104, 'unsichtbar');
+        b.ent('quer', 1700, 0, { bw: 700 }).arc(1530, 330, 340, 90, 5).ent('ring', 2030, 410);
+        b.ent('quer', 2600, 0, { tief: 1, bw: 1200 }).row(2510, 256, 4, 60);
+        // Auf Leicht eine zweite Wäscheleine, sonst eine Wolke; ab Schwer folgt eine zum Ducken
+        if (st) { b.ent('hover', 3210, 265, { amp: 6 }).arc(3040, 295, 340, 100, 5); if (st > 1) b.ent('hover', 3620, 320, { amp: 1, pfeil: 1 }).row(3530, 256, 4, 60); } else b.ent('quer', 3210, 0, { bw: 700 }).arc(3040, 330, 340, 90, 5);
+        b.d('zelt', 4740, 2).d('zelt', 5080, 0);
+        for (let i = 0; i < 9; i++) b.star(4510 + i * 95, 265 + rampenBahn(R, R.b + 30 + i * 95)); b.ent('ring', 4880, 440 + rampenBahn(R, R.b + 400), { wert: 5 });
+        for (const x of [5650, 5740, 5830]) b.ent('wisp', x, undefined); b.flat(6850);
         b.pinienwald();
       });
       // Anne und Martin winken vor ihrem Wagen, daneben die erste Fahne
@@ -488,6 +493,8 @@ function freihalten(L,x) {
     || L.ents.some(e => e.type === 'rotte' ? x > e.x - 520 && x < e.busch + 380 :
       (e.type === 'kiesel' || e.type === 'spalte') && Math.abs(e.x - x) < 730);
 }
+// Aufeinander folgende kleine Wolken sehen verschieden aus
+function wolkenSorten(L) { const S = WART[L.id] || WART._t; L.ents.filter(e => ['wisp', 'hover', 'flitz', 'wache'].includes(e.type)).sort((a, b) => a.x - b.x).forEach((e, i) => { e.wa = S[i % S.length]; }); }
 function gegnerAnpassen(L, anteil, fahnen) {
   const alle = L.ents.filter(e => GEGNER.includes(e.type)); if (anteil === 1) return;
   if (anteil < 1) { const n = {}; L.ents = L.ents.filter(e => !GEGNER.includes(e.type) || (n[e.type] = (n[e.type] || 0) + 1, Math.floor(n[e.type] * anteil + .5) > Math.floor((n[e.type] - 1) * anteil + .5))); return; }
@@ -609,5 +616,5 @@ function buildLevel(id, D = LEVELS[id]) { // mit D aus BONUS: ein Bonuslevel, oh
     const x = Math.min(...L.ents.filter(e => e.type === txt).map(e => e.x)) - 710;
     if (Number.isFinite(x)) L.ents.push({ type: 'tipp', txt, x, x0: x, y: snap(x), y0: snap(x) });
   }
-  sterneOrdnen(L); return L;
+  wolkenSorten(L); sterneOrdnen(L); return L;
 }

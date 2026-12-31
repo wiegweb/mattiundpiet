@@ -246,19 +246,23 @@ assert rettung[:4] == [True, 3, '1,2', True] and 12 <= rettung[4] <= 26, rettung
 fahrt = ev("""()=>[0,1,2,3].map(grad=>{
   Save.d.grad=grad; Save.d.grade={matti:grad,piet:grad};
   const p=atlStart('matti','none',L=>L.ents.find(e=>e.type==='trecker').x0-420), e=G.L.ents.find(e=>e.type==='trecker');
-  const W=G.L.ents.filter(w=>w.type==='hover'&&w.x0>e.x0&&w.x0<e.x0+2600), posen=new Set(), hp=p.hp; let oben=0, sprung=0, i=0;
-  for(;i<3600&&e.st!=='ziel';i++) {
-    const q=e.q, w=W.find(w=>w.x>p.x-110&&!w.dead), d=w?w.x-p.x:1e9; posen.add(e.pose);
+  const W=G.L.ents.filter(w=>(w.type==='hover'||w.type==='quer')&&w.x0>e.x0&&w.x0<e.x0+3400), posen=new Set(), hp=p.hp; let oben=0, i=0, hoch=0, unter=0, wo='';
+  const wolken=G.L.ents.filter(w=>w.type==='wisp'&&w.x>e.sprung.b&&w.x<e.sprung.b+1500);
+  for(;i<4200&&e.st!=='ziel';i++) {
+    const q=e.q, tief=w=>w.pfeil||w.tief, w=W.find(w=>w.x>p.x-(tief(w)?165:100)&&!w.dead), d=w?w.x-p.x:1e9; posen.add(e.pose); hoch=Math.max(hoch,e.th||0); if(oben&&p.y>e.y0-60) unter++;
     if(p.on===q) oben=1; p.pad.d=0;
-    if(!oben) { p.pad.r=+(p.x<e.x0); p.pad.l=+(p.x>e.x0+20); if(p.gr&&p.x>e.x0-430) { atlJump(p); sprung=i; } if(!p.gr&&!p.on&&p.dj&&p.vy>-250&&p.y>e.y0-190) atlJump(p); }
-    else { p.pad.r=1; p.pad.l=0; if(w?.pfeil&&d<190) { p.pad.d=1; p.pad.r=0; } else if(w&&!w.pfeil&&p.on===q&&d<165) atlJump(p); }
-    if(p.vy>0) p.pad.j=0; atlTick(p);
+    if(!oben) { p.pad.r=+(p.x<e.x0); p.pad.l=+(p.x>e.x0+20); if(p.gr&&p.x>e.x0-430) atlJump(p); if(!p.gr&&!p.on&&p.dj&&p.vy>-250&&p.y>e.y0-190) atlJump(p); }
+    else { p.pad.r=1; p.pad.l=0; if(w&&tief(w)&&d<240) { p.pad.d=1; p.pad.r=0; } else if(w&&!tief(w)&&p.on===q&&d<185) atlJump(p); }
+    if(p.vy>0) p.pad.j=0; atlTick(p); if(p.hp<hp&&!wo) wo=[Math.round(p.x-e.x0),w?.type,Math.round(d),Math.round(e.y0-p.y)].join();
   }
-  render(0); return [e.st,[...posen].sort().join(''),p.on===e.q||p.ritt===e,p.hp-hp,W.length,Math.round(i/120)];
+  render(0); return [e.st,[...posen].sort().join(''),p.on===e.q||p.ritt===e,p.hp-hp,W.length,Math.round(hoch),unter,wolken.length>0&&wolken.every(w=>w.dead),Math.round(i/120),wo];
 })""")
 print('Trecker', fahrt)
-for f in fahrt: assert f[0] == 'ziel' and f[2] and f[3] == 0, fahrt
-assert [f[1] for f in fahrt] == ['01', '012', '012', '012'] and [f[4] for f in fahrt] == [1, 3, 4, 4], fahrt
+for f in fahrt: assert f[0] == 'ziel' and f[2] and f[3] == 0 and f[5] > 200 and f[6] == 0 and f[7], fahrt
+assert [f[1] for f in fahrt] == ['01245'] * 4 and [f[4] for f in fahrt] == [3, 3, 4, 4], fahrt
+# Kleine Wolken: am Atlantik drei Sorten, nie zwei gleiche hintereinander
+sorten = ev("""()=>{ const S=G.L.ents.filter(e=>e.wa&&['wisp','hover','flitz','wache'].includes(e.type)).sort((a,b)=>a.x0-b.x0).map(e=>e.wa); return [new Set(S).size,S.every((s,i)=>!i||s!==S[i-1]),S.every(s=>[0,1,2,3,'z'].every(n=>GRA[s+n]))]; }""")
+assert sorten == [3, True, True], sorten
 
 assert not errors, errors
 print('Atlantik, Zapfi und Extras OK')

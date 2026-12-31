@@ -448,6 +448,8 @@ function buddyStep(dt) {
   let will = 0; if (fuss && zuFuss({ mode: o.m }) && !b.halt && Math.abs(o.x - p.x) < ABSTAND && Math.abs(o.y - p.y) < 190 && (p.gr || G.st === 'win' || b.ab)) { const y = o.rest ? o.y : p.y, s = Math.sign((b.ab || 0) + (o.x - p.x) * .5) || -p.f, k = [s, -s].find(s => frei(p.x + s * ABSTAND, y)); if (k) will = p.x + k * ABSTAND - o.x; }
   const alt = b.ab || 0, v = Math.max(300, Math.abs(will - alt) * 3) * dt; b.ab = Math.abs(will - alt) <= v ? will : alt + Math.sign(will - alt) * v; const q = { ...o }; q.x += b.ab;
   if (b.ab) { const h = standhoehe(q.x, o.y); if (h !== null) { q.y = h; q.gr = Math.abs(h - G.L.ground(q.x, G.t)) < 2; } else if (o.rest && !will) b.ab *= .7; if (Math.abs(b.ab - alt) > .4 && !b.mv) { b.mv = true; b.sp = (b.sp || 0) + Math.abs(b.ab - alt) / 128; q.an = 'run'; q.ph = b.sp; q.f = Math.sign(b.ab - alt); q.gr = q.gr && true; } }
+  // Auf Louis' Wohnwagen bleibt der Bruder neben dem Spieler auf dem Dach, auch auf der Rampe und im Flug
+  const dach = p.ritt?.q; if (dach) { q.x = clamp(q.x, dach.x + 24, dach.x + dach.w - 24); if (Math.abs(q.x - p.x) < 72) q.x = p.x - 72 > dach.x + 20 ? p.x - 72 : p.x + 72; const y = oben(dach, q.x); if (o.auf || q.y > y) { q.y = y; q.gr = false; if (!o.auf) q.an = 'idle'; } }
   b.idle = b.mv ? 0 : (b.idle || 0) + dt; b.o = q; for (const s of G.nstars) if (!s.got && Math.hypot(s.x - q.x, s.yy - q.y + 56) < 46) takeStar(s, p);
 }
 // Der Bruder macht nur mit, was sein eigenes Kostüm kann. Segelt Batman oder fliegt der Superheld, hält er sich mit beiden Händen an dessen Füßen fest.

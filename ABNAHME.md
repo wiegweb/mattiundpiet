@@ -82,6 +82,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio32:** Louis fährt ohne Brille (alle vier Bilder).
 
+**studio33:** Louis ist etwas kräftiger. Seine Fahrt ist länger und abwechslungsreicher: Wäscheleine (springen; Louis bekommt eine Unterhose auf den Kopf), tiefer Pinienast (ducken), dann eine Rampe, über die das ganze Gespann über zwei Zelte fliegt und mitten in Grummels Wolken landet. Kleine Wolken: Die hellblaue Stachelwolke am Atlantik ist jetzt sandfarben, dazu zwei neue Sorten (Brandungswolke, Abendrotwolke mit Strohhut). Sie wechseln sich am Atlantik, auf Korsika und in Thailand ab, auf Lanzarote Feuer- und Sandwolke. Verhalten unverändert. `tests/atlantik.py` fährt die Strecke auf allen vier Stufen ohne Treffer und prüft die Wolkenmischung.
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`

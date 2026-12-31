@@ -2,6 +2,8 @@
 // Maße des Turms und der Pinien im Spiel; die Trittflächen liegen auf den gemalten Kanten (geprüft in tests/atlantik.py)
 const LEUCHT = { galerie: 716, sims: [[-86, 120], [66, 238], [-62, 356], [56, 474], [-50, 594]], wipfel: [[-86, 640, 210], [28, 486, 170], [140, 338, 136]] };
 const JEEP = .7;                    // Größe des Pickups
+// Höhe der Räder über dem Boden: Rampe hinauf (a bis b, h hoch), dann ein Bogen bis L hinter der Kante
+const rampenBahn = (R, x) => { if (!R || x < R.a) return 0; const s = R.h / (R.b - R.a), u = x - R.b; return u < 0 ? s * (x - R.a) : u < R.L ? R.h + s * u - (R.h + s * R.L) * (u / R.L) ** 2 : 0; };
 Object.assign(Bau.prototype, {
   // Außen über Dach und Simse zur roten Galerie, drüben über drei Pinienkronen wieder hinunter. Unten geht der Weg einfach weiter.
   kletterturm(dx) {
@@ -162,43 +164,72 @@ Object.assign(E, {
     }
   },
   // Louis zieht mit seinem Trecker einen Wohnwagen über den Campingplatz: aufs Dach springen, dann fährt er los.
-  // Vor jeder Gewitterwolke zeigt er, was kommt: Arm hoch heißt springen, Kopf einziehen heißt ducken.
+  // Vor jedem Hindernis zeigt er, was kommt: Arm hoch heißt springen, Kopf einziehen heißt ducken, weit zurücklehnen heißt: jetzt fliegen wir!
   trecker: {
-    start(e) { const q = { kind: 'unsichtbar', w: 417, x: e.x0 - 203, y: e.y0 - 203, x0: e.x0 - 203, y0: e.y0 - 203, dx: 0, dy: 0, rot: { x: e.x0 + 5.5, y: e.y0 - 203, r: 0, a: 0 } }; G.L.plats.push(q); e.q = q; e.px = e.x0; e.v = 0; e.st = 'da'; e.z = 0; e.pose = 0; },
+    start(e) { e.q = { kind: 'unsichtbar', w: 417, x: 0, y: 0, x0: 0, y0: 0, dx: 0, dy: 0, sl: 0 }; G.L.plats.push(e.q); E.trecker.neu(e); },
+    neu(e) { Object.assign(e, { px: e.x0, v: 0, st: 'da', z: 0, pose: 0, hose: 0, flug: 0, weich: 1 }); for (const w of G.L.ents) if (w.type === 'quer') w.weg = 0; E.trecker.lage(e); },
     hupe() { for (const d of [0, .19]) for (const f of [392, 494]) Sound.tone({ f, t: .14, v: .06, type: 'square', lp: 1500, d }); },
+    // Beide Wagen folgen derselben Bahn über Boden, Rampe und Luft. Der Wohnwagen hängt am Haken des Treckers.
+    lage(e) {
+      const h = x => rampenBahn(e.sprung, x), T = e.px + 296, hr = h(T + 78), hf = h(T + 251); e.th = (hr + hf) / 2; e.ta = Math.atan((hf - hr) / 173) * e.weich;
+      const HX = e.px + 461 - 160 * Math.cos(e.ta) - 57 * Math.sin(e.ta), HY = e.th - 160 * Math.sin(e.ta) + 57 * Math.cos(e.ta), r = Math.atan2(57, 349), l = Math.hypot(57, 349);      // Haken in der Welt, Deichsel ab der Achse
+      e.wh = h(e.px - 48); const b = Math.asin(clamp((HY - e.wh) / l, -.9, .9)), A = e.ax = HX - l * Math.cos(b); e.wa = b - r;
+      const s = Math.sin(e.wa), k = Math.cos(e.wa), P = (u, v) => [A + u * k - v * s, e.y0 - e.wh - u * s - v * k], [x0, y0] = P(-155, 203), [x1, y1] = P(262, 203); Object.assign(e.q, { x: x0, y: y0, w: x1 - x0, sl: (y1 - y0) / (x1 - x0) });
+    },
     u(e, dt) {
-      if (!e.q) E.trecker.start(e); const q = e.q, W = wachP(), drauf = W.filter(p => p.on === q); e.z += dt;
-      // Beim Springen fahren die Kinder mit und landen auch mit gehaltener Taste wieder auf dem Dach, nicht vor den Rädern
-      for (const p of G.P) { if (p.on === q) p.ritt = e; else if (p.gr || p.bub || p.ko || p.on) p.ritt = 0; else if (p.ritt === e) { p.x += e.v * dt; if (e.st === 'los') p.x = Math.min(p.x, q.x + q.w - 20); } }
-      const an = W.filter(p => p.on === q || p.ritt === e), vorn = e.von + e.weit;
+      if (!e.q) E.trecker.start(e); const q = e.q, R = e.sprung, W = wachP(), drauf = W.filter(p => p.on === q); e.z += dt; e.hose = Math.max(0, e.hose - dt);
+      for (const p of G.P) { if (p.on === q) p.ritt = e; else if (p.gr || p.bub || p.ko || p.on) p.ritt = 0; }
+      const an = W.filter(p => p.on === q || p.ritt === e), vorn = e.von + e.weit, vorher = e.px;
       if (e.st === 'da') {
         if (!drauf.length) e.z = 0; if (!e.gruss && W.some(p => Math.abs(p.x - e.x0) < 520)) { e.gruss = 1; E.trecker.hupe(); pop(e.x0 + 420, e.y0 - 290, 'Hüpft aufs Dach!', '#ffe14a', 38); }
         if (drauf.length && (drauf.length === W.length && e.z > .4 || e.z > 3)) { e.st = 'los'; E.trecker.hupe(); }
         e.pose = e.gruss && G.t % 2.6 < 1.5 ? 1 : 0;
       } else if (e.st === 'los') {
-        const allein = W.some(p => !an.includes(p) && p.x < e.px - 480); e.v = Math.max(0, e.v + clamp((an.length && !allein ? Math.min(430, (vorn - e.px) * 3 + 20) : 0) - e.v, -1100 * dt, 420 * dt)); e.px = Math.min(vorn, e.px + e.v * dt);
-        for (const p of drauf) p.x = Math.min(p.x, q.x + q.w - 20);
-        const hinten = Math.min(e.px, ...an.map(p => p.x)) - 50, w = G.L.ents.filter(w => w.type === 'hover' && !w.dead && !w.gone && w.x > hinten && w.x < e.px + 900).sort((a, b) => a.x - b.x)[0], pose = w ? w.pfeil ? 2 : 1 : 0; if (pose !== e.pose) { e.pose = pose; if (pose) E.trecker.hupe(); }
-        if (e.v > 60 && Math.random() < dt * 12) part({ x: e.px + pick([-60, 350]), y: e.y0 - 8, vx: rand(-160, -60), vy: rand(-90, -30), l: .6, r: rand(7, 13), c: '#e6c79a', k: 'puff' });
-        if (e.v > 60) { e.takt = (e.takt || 0) + e.v * dt; if (e.takt > 62) { e.takt = 0; Sound.tone({ f: 74, f2: 58, t: .07, v: .05, type: 'square', lp: 320 }); } }
+        const allein = W.some(p => !an.includes(p) && p.x < e.px - 480), mitte = e.px + 461, luft = mitte > R.b && e.px - 48 < R.b + R.L, anlauf = mitte > R.a - 620 && e.px - 48 < R.b + R.L, voll = anlauf ? 640 : 430;
+        const soll = luft ? 640 : an.length && !allein ? Math.min(voll, (vorn - e.px) * 3 + 20) : 0; e.v = Math.max(0, e.v + clamp(soll - e.v, -1100 * dt, 460 * dt)); e.px = Math.min(vorn, e.px + e.v * dt);
+        // Flug: ein Jauchzer beim Abheben, ein Rums bei jeder Landung
+        e.weich = lerp(e.weich, mitte > R.b && mitte < R.b + R.L ? .5 : 1, 1 - Math.exp(-7 * dt));
+        if (!e.flug && mitte > R.b) { e.flug = 1; Sound.play('boing'); Sound.play('trick'); pop(e.px + 300, e.y0 - 520, 'Juhuuu!', '#ffe14a', 54); }
+        for (const [n, x] of [[1, mitte], [2, e.px - 48]]) if (e.flug === n && x > R.b + R.L) { e.flug++; Sound.play('boom'); shake(n === 1 ? 12 : 9); for (let i = 0; i < 16; i++) part({ x: x + rand(-130, 130), y: e.y0 - 6, vx: rand(-320, 320), vy: rand(-240, -40), g: 420, l: .8, r: rand(9, 19), c: pick(['#e6c79a', '#f2dfc0', '#c79a68']), k: 'puff' }); }
+        // Nach der Landung räumt der Trecker die Wolken aus dem Weg
+        if (mitte > R.b + R.L && e.v > 150) for (const w of G.act) if (['wisp', 'knuff', 'hopsi'].includes(w.type) && !w.dead && !(w.frei > 0) && Math.abs(w.x - e.px - 610) < 80 && w.y > e.y0 - 120) { w.hp = 1; treffer(w, an[0] || G.P[0], 9); }
+        // Die Wäsche erwischt zuerst Louis
+        for (const w of G.L.ents) if (w.type === 'quer' && !w.tief && !w.weg && w.x < e.px + 430) { w.weg = 1; e.hose = 1.1; Sound.play('pop'); }
+        const hinten = Math.min(e.px, ...an.map(p => p.x)) - 50, w = G.L.ents.filter(w => (w.type === 'hover' || w.type === 'quer') && !w.dead && !w.gone && w.x > hinten && w.x < e.px + 900).sort((a, b) => a.x - b.x)[0];
+        const pose = anlauf && !w ? 4 : e.hose ? 5 : w ? w.pfeil || w.tief ? 2 : 1 : 0; if (pose !== e.pose) { e.pose = pose; if (pose && pose < 5) E.trecker.hupe(); if (pose === 4 && !e.flug) pop(e.px + 420, e.y0 - 300, 'Festhalten!', '#ffe14a', 44); }
+        if (e.v > 60 && !luft && Math.random() < dt * 12) part({ x: e.px + pick([-60, 350]), y: e.y0 - 8, vx: rand(-160, -60), vy: rand(-90, -30), l: .6, r: rand(7, 13), c: '#e6c79a', k: 'puff' });
+        if (e.v > 60) { e.takt = (e.takt || 0) + e.v * dt; if (e.takt > 62) { e.takt = 0; Sound.tone({ f: luft ? 98 : 74, f2: 58, t: .07, v: .05, type: 'square', lp: 320 }); } }
         // Das ganze Gespann im Bild: Louis' Zeichen müssen zu sehen sein, auch über den Tasten
-        if (e.v > 60 && an.includes(G.P[0])) { const c = G.cam, u = sat(e.v / 300); G.zoom = lerp(G.zoom, 1.2, 1 - Math.exp(-3 * dt)); c.x += 5 * dt * 150 * u; if (c.gy < e.y0) c.gy += Math.min(e.y0 - c.gy, 4.5 * dt * 200 * u); }
+        if (e.v > 60 && an.includes(G.P[0])) { const c = G.cam, u = sat(e.v / 300); G.zoom = lerp(G.zoom, luft ? 1.38 : 1.2, 1 - Math.exp(-3 * dt)); c.x += 5 * dt * (luft ? 190 : 150) * u; if (c.gy < e.y0) c.gy += Math.min(e.y0 - c.gy, 4.5 * dt * 200 * u); }
         if (vorn - e.px < 2) { e.st = 'ziel'; e.v = 0; e.pose = 3; E.trecker.hupe(); for (const p of an) addStars(p, 3); if (an.length) pop(e.px + 220, e.y0 - 330, 'Danke, Louis! +3', '#ffe14a', 42); }
       }
-      if (e.st !== 'da' && W.length && !an.length && W.every(p => p.x < e.x0 - 900 || p.x < e.x0 && p.x < e.px - 700)) { e.px = e.x0; e.v = 0; e.st = 'da'; e.z = 0; }      // zurück an der Fahne: Louis wartet wieder
-      q.rot.x = e.px + 5.5;
+      if (e.st !== 'da' && W.length && !an.length && W.every(p => p.x < e.x0 - 900 || p.x < e.x0 && p.x < e.px - 700)) E.trecker.neu(e);      // zurück an der Fahne: Louis wartet wieder
+      E.trecker.lage(e);
+      // Die Kinder fahren mit, auch im Sprung, und landen mit gehaltener Taste wieder auf dem Dach, nicht vor den Rädern
+      const d = e.px - vorher; if (d >= 0) for (const p of an) { p.x += d; if (e.st === 'los') p.x = Math.min(p.x, q.x + q.w - 20); if (p.on === q) p.y = oben(q, p.x); }
     },
     d(c, e, t) {
-      if (!e.q) return; const y = e.y0 + 3, a = Math.max(e.von - 200, G.cam.x - 60), z = Math.min(e.von + e.weit + 700, G.cam.x + VW + 60);
+      if (!e.q) return; const y = e.y0 + 3, R = e.sprung, a = Math.max(e.von - 200, G.cam.x - 60), z = Math.min(e.von + e.weit + 700, G.cam.x + VW + 60);
       // Reifenspur im Waldboden
-      c.save(); c.globalAlpha = .32; c.strokeStyle = '#5b3a22'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); for (let x = Math.ceil(a / 24) * 24; x < z; x += 24) { c.moveTo(x, y + 8); c.lineTo(x + 9, y + 14); } c.stroke(); c.restore();
-      put(c, 'tritt', e.von - 288, y, 0);
-      const k = sat(e.v / 200), w = Math.sin(t * 24) * 1.1 * k + (e.st === 'ziel' ? 0 : Math.sin(t * 38) * .5), T = e.px + 296;
-      const rad = (n, X, u, h, r) => { c.save(); c.translate(X + u, y - h); c.beginPath(); c.arc(0, 0, r, 0, TAU); c.clip(); c.rotate((e.px - e.x0) / r); c.translate(-X - u, h - y); put(c, n, X, y, 0); c.restore(); };
-      shadow(c, e.px, y, 215); shadow(c, T + 165, y, 160);
-      put(c, 'trecker', T, y + w, e.pose); rad('trecker', T, 78.3, 59.4, 57); rad('trecker', T, 250.9, 40.6, 39.5);
-      put(c, 'wohnanh', e.px, y - w); rad('wohnanh', e.px, -48, 32.3, 31.5);
+      c.save(); c.globalAlpha = .32; c.strokeStyle = '#5b3a22'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); for (let x = Math.ceil(a / 24) * 24; x < z; x += 24) if (x < R.a || x > R.b + R.L - 60) { c.moveTo(x, y + 8); c.lineTo(x + 9, y + 14); } c.stroke(); c.restore();
+      put(c, 'tritt', e.von - 288, y, 0); c.save(); c.translate(R.a, y + 3); c.scale(1, 1.26); put(c, 'rampe', 0, 0, 0); c.restore();
+      const k = sat(e.v / 200), w = Math.sin(t * 24) * 1.1 * k + (e.st === 'ziel' ? 0 : Math.sin(t * 38) * .5), C = e.px + 461, A = e.ax;
+      const rad = (n, X, u, h, r) => { c.save(); c.translate(X + u, -h); c.beginPath(); c.arc(0, 0, r, 0, TAU); c.clip(); c.rotate((e.px - e.x0) / r); c.translate(-X - u, h); put(c, n, X, 0, 0); c.restore(); };
+      shadow(c, e.px, y, 215 - e.wh * .3); shadow(c, C, y, 160 - e.th * .25);
+      c.save(); c.translate(C, y - e.th); c.rotate(-e.ta); put(c, 'trecker', -165, w, e.pose); rad('trecker', -165, 78.3, 59.4, 57); rad('trecker', -165, 250.9, 40.6, 39.5); c.restore();
+      c.save(); c.translate(A, y - e.wh); c.rotate(-e.wa); put(c, 'wohnanh', 48, -w); rad('wohnanh', 48, -48, 32.3, 31.5); c.restore();
       if (e.st === 'da' && !G.P.some(p => p.on === e.q)) gpfeil(c, 'unten', e.px, y - 262, t);
+    }
+  },
+  // Hängt quer über dem Fahrweg in Höhe des Wohnwagendachs. tief: Pinienast mit Zapfen, darunter ducken. Sonst die Wäscheleine zum Überspringen. Zu Fuß läuft man darunter durch.
+  quer: {
+    u(e) {
+      const [hw, lo, hi] = e.tief ? [128, 276, 372] : [84, 196, 274];
+      for (const p of G.P) { const h = e.y - p.y; if (!p.bub && !p.ko && !(p.dash > 0) && !(p.stark > 0) && Math.abs(p.x - e.x) < hw && h < hi && h + (p.duck ? 60 : 100) > lo) hurt(p, -1); }
+    },
+    d(c, e, t) {
+      if (e.tief) { put(c, 'pinast', e.x, e.y + 10); if (G.P.some(p => p.ritt && e.x - p.x < 760 && e.x - p.x > -60)) gpfeil(c, 'runter', e.x - 210, e.y - 330, t); }
+      else { c.save(); c.translate(e.x, e.y + 4); c.transform(1, 0, Math.sin(t * 2 + e.x) * .012, 1, 0, 0); put(c, 'waesche', 0, 0, e.weg ? 1 : 0); c.restore(); }
     }
   },
   // Genau vom Wellenkamm abspringen gibt eine Kette: +2, +4, +6
@@ -231,6 +262,6 @@ Object.assign(E, {
     }
   }
 });
-HINTEN.leuchtturm2 = HINTEN.wipfel = HINTEN.strandfahne = HINTEN.retter = HINTEN.ankunft = 1;
+HINTEN.leuchtturm2 = HINTEN.wipfel = HINTEN.strandfahne = HINTEN.retter = HINTEN.ankunft = HINTEN.quer = 1;
 // Gerettete sitzen hinten auf dem Jetski (jetBild in weg.js)
 function mitfahrer(c, o) { const s = G.L.gerettet?.sitz[o.who]; if (s) for (let i = s.length - 1; i >= 0; i--) put(c, 'badsitz', -52 - i * 38, -2 + Math.sin(o.t * 8 + i) * 1.2, s[i]); }

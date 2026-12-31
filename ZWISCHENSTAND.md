@@ -19,7 +19,7 @@ Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123
 - `python3 -B tests/tricks.py` zeichnet jeden Trick und Grind in jedem Kostüm und fährt den Skatepark mit beiden Kindern.
 - `python3 -B tests/physik.py` prüft stehende und bewegte Plattformen, späte Sprünge und das Durchfallen bei fünf Schrittweiten.
 - `python3 -B tests/grummel.py` prüft beide Kämpfe, den Phasenwechsel, Spielwechsel, Koop und die vier Schwierigkeitsstufen.
-- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `studio32`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
+- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `studio33`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
 
 ## Gemeinsame Spielwelt
 
@@ -78,7 +78,8 @@ Gemalte Comicbilder mit dunkelblauer Kontur (#191e3f), weicher Zellschattierung 
 `feinde.js` steuert den Kampf, `grummel.js` enthält die Angriffe zum Ausweichen: Donnerkugeln (springen oder ducken), Puster (dagegenlaufen oder ducken), Gewitterfeld (ins Licht), Hüpfer (unten durch), drei Wirbel (den Echten treffen, er schwitzt und wirft einen Schatten). Der Wirbelsturm dreht sich mit acht gemalten Ansichten (`gwirb`). Pfeile zeigen auf Leicht und Mittel immer die richtige Antwort, sonst nur beim ersten Mal. `tests/grummel.py` weicht allen Angriffen mit echten Eingaben aus.
 
 ## Höhepunkte je Ort
-- `atlantik.js`: Louis' Trecker mit Wohnwagen (`trecker`, Bilder in `p_atl_trecker.webp`; Bild 1 = springen, 2 = ducken), Rettungsstation mit gelber Fahne, Pickup-Fahrt die Düne hinunter, Rettungseinsatz mit dem Jetski, Leuchtturm, Dünenrutsche.
+- Kleine Wolken: `WART` in `feinde.js` nennt die Sorten je Level, `wolkenSorten` in `levels.js` wechselt sie ab. Neue Sorte = fünf Bilder (0, 1, 2, 3, z) in `bande.webp` und `GRA`.
+- `atlantik.js`: Louis' Trecker mit Wohnwagen (`trecker`, Bilder in `p_atl_trecker.webp`; Bild 1 = springen, 2 = ducken, 3 = Ziel, 4 = Flug, 5 = Unterhose; Hindernisse `quer`, Flugbahn `rampenBahn`), Rettungsstation mit gelber Fahne, Pickup-Fahrt die Düne hinunter, Rettungseinsatz mit dem Jetski, Leuchtturm, Dünenrutsche.
 - `himmel.js`: Thailand endet nachts. Die große Laterne am Ufer trägt hinauf, dann geht es von Laterne zu Laterne über die Bucht (`bg/tha4_0.webp`, `fig/p_tha_nacht.webp`).
 - `gewitter.js`: Erinnerungssturm auf der Verfolgung in der Gewitterburg. `STURMBILDER` nennt die zusätzlich geladenen Bildbögen anderer Orte. Grummel greift ab dem zweiten Treffer in gemischter Folge an, ab Schwer kommt beim Magnet ein Blitz dazu.
 
