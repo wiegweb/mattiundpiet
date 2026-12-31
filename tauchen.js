@@ -36,7 +36,7 @@ const Tauchen = (() => {
     for(const x of [2250,3290,3890,5150,6500,7140,7830,8360,9850,11940]) L.tiere.push({x,y:grund(x)-18,art:'igel'});
     for(const x of [2720,3720,5620,6680,8060,10170,11346]) L.tiere.push({x,y:grund(x)-32,art:'rot'});
     // An der Decke sitzende Igel zwingen zum aktiven Abtauchen.
-    for(const x of [4400,5590,7040,8220,9890,10255,11430,11950])
+    for(const x of [4400,5590,7040,8220,9790,10255,11430,11950])
       L.tiere.push({x,y:dach(x)+17,art:'igel'});
     for(const [x,y,a] of [[2730,365,119],[3590,366,68],[4860,424,133],[6320,430,45],[7280,561,26],[8660,352,118],[10040,571,33],[11700,575,35]]) L.tiere.push({x,y,a,art:'fisch'});
     // Muränen lauern hinter Felsen, schauen heraus und schnappen im festen Takt zu
@@ -44,6 +44,9 @@ const Tauchen = (() => {
       const y=Math.min(grund(x),664)-31;
       L.tiere.push({art:'mur',wx:x,wy:y,x,y,v:0,aus:0});
     }
+    // Weitere wohnen höher in Löchern der Felswände und Überhänge: x, y, Seite (1 schnappt nach links, −1 nach rechts), Neigung nach unten, Bild
+    for(const [x,y,f,w,v] of [[3221,500,1,0,0],[5690,285,1,.25,1],[6488,470,1,0,2],[7295,275,-1,.25,0],[7813,500,1,0,3],[9968,285,1,.2,1],[11780,285,-1,.25,0]])
+      L.tiere.push({art:'mur',loch:1,wx:x,wy:y,f,w,bild:v,x,y,v:0,aus:0});
     for(let i=0;i<36;i++) for(let j=0;j<5;j++) {
       const x=460+i*343+52*j;
       L.schwarm.push({x,y:lerp(Math.max(208,dach(x)+30),grund(x)-59,.23+.5*hash(i))+(j%3-1)*21,f:i%2?1:-1,v:18});
@@ -138,13 +141,16 @@ const Tauchen = (() => {
   }
   function muraene(o,dt) {
     if(o.ruhe>0) o.ruhe-=dt;
-    if(!o.angriff && !(o.ruhe>0) && G.P.some(p=>p.x>o.wx-240 && p.x<o.wx+15)) o.angriff=dt;
+    const f=o.f||1, w=o.w||0;
+    if(!o.angriff && !(o.ruhe>0) && G.P.some(p=>f>0 ? p.x>o.wx-240 && p.x<o.wx+15 : p.x>o.wx-70 && p.x<o.wx+200) && (!o.loch || G.P.some(p=>Math.abs(p.y-o.wy)<240))) o.angriff=dt;
     const t=o.angriff||0;
     // Vorwarnung, kurzer Vorstoß und Rückzug in dieselbe Spalte.
     o.aus=t<.52 ? .27*ease(t/.52) : t<.69 ? .27+.73*ease((t-.52)/.17) : 1-ease(sat((t-1.08)/.51));
     o.v=t<.52?0:t<.69?3:t<1.09?2:1;
-    o.x=o.wx-12-114*o.aus;
-    o.y=o.wy-o.aus*16;
+    if(o.loch && !t) { o.aus=.115*Math.max(0,Math.sin(G.time*1.1+o.wx)); o.v=0; }      // schaut zwischendurch neugierig heraus
+    const vor=12+114*o.aus, hoch=16*o.aus;
+    o.x=o.wx-f*(vor*Math.cos(w)+hoch*Math.sin(w));
+    o.y=o.wy+vor*Math.sin(w)-hoch*Math.cos(w);
     if(t) o.angriff+=dt;
     if(t>1.6) {o.angriff=0;o.ruhe=1.35;}
   }
@@ -276,16 +282,16 @@ const Tauchen = (() => {
   // ---------- Riff: gemalte Felsen, verschoben auf die Linie, an der die Taucher anstoßen ----------
   // Oberkante (bei Überhängen Unterkante) der Bilder, 33 Stützstellen, Anteil der Bildhöhe
   const RIFF={"triffk0":[0.884,0.79,0.669,0.556,0.484,0.441,0.407,0.383,0.367,0.343,0.293,0.229,0.174,0.13,0.097,0.074,0.054,0.038,0.026,0.02,0.017,0.025,0.046,0.081,0.129,0.196,0.281,0.364,0.433,0.508,0.616,0.754,0.874],"triffk1":[0.894,0.821,0.734,0.643,0.562,0.492,0.425,0.362,0.31,0.276,0.256,0.247,0.234,0.196,0.139,0.088,0.054,0.034,0.024,0.02,0.035,0.101,0.212,0.311,0.376,0.427,0.477,0.527,0.574,0.621,0.684,0.778,0.877],"triffk2":[0.771,0.638,0.521,0.429,0.329,0.226,0.149,0.097,0.059,0.033,0.018,0.012,0.016,0.03,0.056,0.09,0.133,0.187,0.241,0.274,0.29,0.313,0.362,0.425,0.475,0.508,0.544,0.598,0.665,0.726,0.774,0.826,0.887],"triffk3":[0.863,0.767,0.66,0.567,0.502,0.457,0.407,0.335,0.249,0.175,0.121,0.082,0.055,0.035,0.019,0.01,0.008,0.016,0.03,0.051,0.083,0.127,0.184,0.253,0.318,0.36,0.394,0.444,0.514,0.59,0.668,0.754,0.843],"triffm0":[0.94,0.881,0.796,0.704,0.621,0.547,0.473,0.396,0.323,0.264,0.222,0.186,0.142,0.094,0.05,0.022,0.009,0.009,0.022,0.051,0.092,0.141,0.193,0.248,0.322,0.416,0.511,0.606,0.7,0.782,0.853,0.911,0.953],"triffm1":[0.962,0.928,0.879,0.819,0.748,0.662,0.569,0.482,0.405,0.339,0.282,0.229,0.173,0.113,0.062,0.029,0.015,0.019,0.042,0.079,0.12,0.166,0.226,0.312,0.418,0.515,0.594,0.667,0.739,0.81,0.877,0.931,0.964],"triffg0":[0.94,0.887,0.822,0.746,0.66,0.573,0.495,0.424,0.349,0.28,0.225,0.178,0.131,0.088,0.052,0.026,0.013,0.015,0.032,0.059,0.098,0.142,0.19,0.253,0.331,0.418,0.517,0.623,0.717,0.793,0.861,0.919,0.957],"tdecka0":[0.414,0.444,0.49,0.55,0.618,0.679,0.728,0.769,0.81,0.855,0.894,0.921,0.941,0.96,0.978,0.99,0.995,0.992,0.985,0.973,0.956,0.936,0.914,0.888,0.858,0.829,0.802,0.776,0.752,0.722,0.679,0.632,0.594],"tdecka1":[0.413,0.556,0.676,0.744,0.79,0.831,0.865,0.892,0.915,0.935,0.951,0.964,0.977,0.988,0.994,0.992,0.983,0.968,0.948,0.927,0.905,0.882,0.859,0.833,0.795,0.746,0.703,0.675,0.641,0.578,0.487,0.395,0.317],"tdeckb0":[0.3,0.451,0.531,0.568,0.597,0.631,0.677,0.726,0.761,0.783,0.804,0.837,0.885,0.934,0.964,0.975,0.967,0.94,0.902,0.867,0.839,0.816,0.788,0.749,0.709,0.677,0.654,0.626,0.598,0.579,0.55,0.459,0.29]};
-  const HOEHLE={"thoehle0": [38.2, 38.6], "thoehle1": [34.3, 39.0]};      // halbe Breite und Höhe der Öffnung
+  const HOEHLE={"thoehle0": [38.2, 38.6], "thoehle1": [34.3, 39.0], "tloch0":[33,33], "tloch1":[33,33], "tloch2":[33,33], "tloch3":[33,33]};      // halbe Breite und Höhe der Öffnung
   // Vor den Muränenhöhlen ist der Sand angeweht: Der Fuß der Felsen steckt auch am Hang im Boden.
   let wehen=null, wehenL=null;
-  const verwehung=()=>{ if(wehenL!==G.L) { wehenL=G.L; wehen=(G.L.tiere||[]).filter(o=>o.art==='mur').map(o=>[o.wx-14,o.wy-2+61-19]); } return wehen; };
+  const verwehung=()=>{ if(wehenL!==G.L) { wehenL=G.L; wehen=(G.L.tiere||[]).filter(o=>o.art==='mur' && !o.loch).map(o=>[o.wx-14,o.wy-2+61-19]); } return wehen; };
   const sandlinie=x=>{
     let y=Math.max(grund(x),652+9*Math.sin(x/90)+5*Math.sin(x/37));
     for(const [X,Y] of verwehung()) if(x>X-330 && x<X+440) { const k=ease(sat((x-X+330)/230))*ease(sat((X+440-x)/210)); y=lerp(y,Math.min(y,Y+3*Math.sin(x/23)),k); }
     return y;
   };
-  const FS=1.6, gemalt=new Map();
+  const FS=1.6, gemalt=new Map(), WASSERTON=['rgba(50,176,196,.22)','rgba(24,120,166,.34)','rgba(10,70,126,.52)'];
   const felsen=[...huegel.map(([a,h,r],i)=>({n:r<180?'triffk'+i%4:r<330?'triffm'+i%2:'triffg0',x:a,w:r*2.08,f:i%3===1?-1:1})),
     ...tunnel.map(([a,b,y],i)=>({n:b-a<600?'tdecka'+i%2:'tdeckb0',x:(a+b)/2,w:(b-a)*(b-a<600?1.16:1.07),f:i%4===2?-1:1,tief:y,a,b})),
     {n:'tdeckb0',x:13130,w:900,f:-1,tief:640,frei:1}];      // die Steilküste hinter dem Ziel
@@ -303,7 +309,7 @@ const Tauchen = (() => {
     }
     // Wasser schluckt das Licht: nach unten kühler und dunkler, über dem Spiegel bleibt der Granit warm
     c.globalCompositeOperation='source-atop'; c.setTransform(FS,0,0,FS,0,-y0*FS);
-    c.fillStyle=lg(c,0,spiegel,0,720,'rgba(50,176,196,.22)','rgba(24,120,166,.34)','rgba(10,70,126,.52)'); c.fillRect(0,spiegel,q.w,900);
+    c.fillStyle=lg(c,0,spiegel,0,720,...WASSERTON); c.fillRect(0,spiegel,q.w,900);
     if(q.tief) { c.fillStyle=lg(c,0,spiegel,0,q.tief,'rgba(8,40,96,0)','rgba(8,40,96,.34)'); c.fillRect(0,spiegel,q.w,q.tief); }
     c.setTransform(1,0,0,1,0,0); cv.y0=y0; cv.hoch=hoch; gemalt.set(q,cv); if(gemalt.size>8) gemalt.delete(gemalt.keys().next().value); return cv;
   }
@@ -345,18 +351,26 @@ const Tauchen = (() => {
       else if(Math.abs(m)<1.05 && w<.62) { const v=[5,6,11,8,7][Math.floor(w/.62*5)%5]; c.save(); c.translate(x,y+7); c.rotate(Math.atan(m)*.55); if(v===5||v===11||v===7) c.transform(1,0,-.05*Math.sin(t*1.4+x),1,0,0); put(c,'tdeko',0,0,v,s*.72,f); c.restore(); }
     }
   }
-  // Muränenhöhle: erst der Fels mit dem dunklen Loch, dann das Tier, dann wieder Dunkelheit über seinem hinteren Ende
+  // Muränenhöhle: erst der Fels mit dem dunklen Loch, dann das Tier, dann wieder Dunkelheit über seinem hinteren Ende.
+  // Der Fels bekommt denselben Wasserton wie das Riff, die Öffnung bleibt schwarz.
+  function hoehlenfels(o,n,v,rx,ry) {
+    if(o.fels) return o.fels; const {im,p}=prop(n,v); if(!im) return null;
+    const cv=mk(p.w*FS,p.h*FS), c=cv.getContext('2d'), Y=o.wy-2; c.scale(FS,FS); c.translate(p.ox,p.oy); put(c,n,0,0,v);
+    c.globalCompositeOperation='source-atop'; c.fillStyle=lg(c,0,spiegel-Y,0,720-Y,...WASSERTON); c.fillRect(-p.ox,-p.oy,p.w,p.h);
+    c.globalCompositeOperation='source-over'; c.clip(el(0,0,rx,ry)); put(c,n,0,0,v);
+    return o.fels={cv,p};
+  }
   function schlupf(c,o,t) {
-    const v=o.wx%8>3?1:0, [rx,ry]=HOEHLE['thoehle'+v], X=o.wx-14, Y=o.wy-2;
-    c.save(); put(c,'thoehle',X,Y,v);
+    const n=o.loch?'tloch':'thoehle', v=o.loch?o.bild:o.wx%8>3?1:0, [rx,ry]=HOEHLE[n+v], X=o.wx-14*(o.loch?0:1), Y=o.wy-2, b=hoehlenfels(o,n,v,rx,ry); if(!b) return;
+    c.save(); c.translate(X,Y); c.scale(o.f||1,1); c.drawImage(b.cv,-b.p.ox,-b.p.oy,b.p.w,b.p.h); c.rotate(-(o.w||0));
     if(o.aus>.04) {
-      const s=.56, laenge=prop('kmur',o.v).p.w*s, loch=new Path2D(); loch.rect(X-300,Y-170,300-rx*.2,300); loch.ellipse(X,Y,rx,ry,0,0,TAU);
-      c.save(); c.clip(loch); put(c,'kmur',o.x+laenge-13,o.y+3,o.v,s,-1); c.restore();
-      c.save(); c.beginPath(); c.ellipse(X,Y,rx+1,ry+1,0,0,TAU); c.clip(); c.fillStyle=lg(c,X-rx*.55,0,X+rx*.12,0,'rgba(7,7,22,0)','#07071a'); c.fillRect(X-rx*.55,Y-ry-2,rx*1.6,ry*2+4); c.restore();
+      const s=.56, laenge=prop('kmur',o.v).p.w*s, loch=new Path2D(), dx=o.loch?0:14; loch.rect(-300,-170,300-rx*.2,300); loch.ellipse(0,0,rx,ry,0,0,TAU);
+      c.save(); c.clip(loch); const kopf=dx-25-114*o.aus; c.translate(kopf,5-16*o.aus); c.scale(Math.max(1,(12-kopf)/laenge),1); put(c,'kmur',laenge,0,o.v,s,-1); c.restore();      // der Körper reicht immer bis ins Loch zurück
+      c.save(); c.beginPath(); c.ellipse(0,0,rx+1,ry+1,0,0,TAU); c.clip(); c.fillStyle=lg(c,-rx*.55,0,rx*.12,0,'rgba(7,7,22,0)','#07071a'); c.fillRect(-rx*.55,-ry-2,rx*1.6,ry*2+4); c.restore();
     } else { // zwei Augen glimmen im Dunkeln
-      const z=(t*.6+o.wx)%4<.14?.15:1; c.fillStyle='#ffe77e'; for(const d of [-16,-4]) dot(c,X+d,Y-3,3.4,3.4*z);
+      const z=(t*.6+o.wx)%4<.14?.15:1; c.fillStyle='#ffe77e'; for(const d of [-16,-4]) dot(c,d,-3,3.4,3.4*z);
     }
-    if(o.angriff && o.angriff<.58) { c.strokeStyle='#fffc'; c.lineWidth=2.2; for(let j=0;j<3;j++) c.stroke(el(X-26+4*j,Y-8-((t*68+12*j)%39),2+j)); }
+    if(o.angriff && o.angriff<.58) { c.strokeStyle='#fffc'; c.lineWidth=2.2; for(let j=0;j<3;j++) c.stroke(el(-26+4*j,-8-((t*68+12*j)%39),2+j)); }
     c.restore();
   }
 
@@ -381,8 +395,10 @@ put(c,'kkris',10560,spiegel+20,5,.62); put(c,'kkris',11132,spiegel+18,5,.8,-1);
     c.restore();
     { const q=felsen.at(-1), cv=end>q.x-q.w/2 && felsbild(q); if(cv) c.drawImage(cv,q.x-q.w/2,cv.y0,q.w,cv.hoch); }
     felsenBild(c,cx,false);
-    for(const o of G.L.tiere) if(o.art==='mur' && o.wx>cx-330 && o.wx<end+260) schlupf(c,o,t);
-    sandboden(c,cx); for(const o of G.L.tiere) if(o.art==='mur' && o.wx>cx-330 && o.wx<end+260) hoehlenfuss(c,o,t); bewuchs(c,cx,t); felsenBild(c,cx,true); brandung(c,cx,t);
+    for(const o of G.L.tiere) if(o.art==='mur' && !o.loch && o.wx>cx-330 && o.wx<end+260) schlupf(c,o,t);
+    sandboden(c,cx); for(const o of G.L.tiere) if(o.art==='mur' && !o.loch && o.wx>cx-330 && o.wx<end+260) hoehlenfuss(c,o,t); bewuchs(c,cx,t); felsenBild(c,cx,true);
+    for(const o of G.L.tiere) if(o.loch && o.wx>cx-330 && o.wx<end+330) schlupf(c,o,t);
+    brandung(c,cx,t);
     for(let i=Math.floor(cx/23);i<end/23;i++) {
       const x=i*23+9*Math.sin(i+t), y=660-(hash(i)*500+t*56)%510;
       if(y<grund(x) && y>Math.max(spiegel+8,dach(x)) && hash(i+6)<.6) { c.strokeStyle='#dcffff94';c.lineWidth=2;c.stroke(el(x,y,3+hash(i+2)*5)); }

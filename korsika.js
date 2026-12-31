@@ -443,7 +443,7 @@ const Korsika = (() => {
     if(re) for(const Y of [...Ys].reverse()) P.lineTo(e+zack(Y,2)*.8,Y); else { P.lineTo(e,Ys.at(-1)); P.lineTo(e,y0); } P.closePath();
     c.save(); c.translate(li?-16:16,12); c.fillStyle='#1b143a55'; c.fill(P); c.restore();
     c.save(); c.clip(P); c.fillStyle=pattern(c,'kwand'); c.fillRect(a-80,o,z-a+160,u-o); c.fillStyle=lg(c,0,y,0,y+240,'#ffe9bfb0','#fff2d030','#ffffff00'); c.fillRect(a-80,o,z-a+160,u-o); if(li) { c.fillStyle=lg(c,x-70,0,x+120,0,'#2b1c4a66','#2b1c4a00'); c.fillRect(x-80,o,220,u-o); } c.restore();
-    c.strokeStyle=INK; c.lineWidth=5; c.lineJoin='round'; if(li) c.stroke(kl); if(re) c.stroke(kr);
+    c.strokeStyle='#33285499'; c.lineWidth=4; c.lineJoin='round'; if(li) c.stroke(kl); if(re) c.stroke(kr);      // hier geht Fels in Fels über: nur eine Fuge, kein Umriss
     c.strokeStyle=INK; c.lineWidth=5; for(const X of [li?-1e9:x,re?-1e9:e]) if(X>a-9 && X<z+9) ln(c,INK,5,X,o,X,u); if(y>G.cam.y-9) { ln(c,INK,5,a,y,z,y); ln(c,'#fff1c8',5,a,y+6,z,y+6); }
   }
   function vorsprung(c,q,sx) {
@@ -666,17 +666,6 @@ const Korsika = (() => {
     if(zwei) { const y=mx+H*.7, a=x-w*.1, b=w*1.2; stapel(c,n,v+1,a,b,X=>y+w*.5*((X-a)/b-.5)**2,y,h-H*.7); }
   }
   const PROPZAHL={kkup:4,krund:3,kfet:3,kflach:3,kgran:3,kbach:5};
-  // Die Blöcke von Santa Giulia sind heller und sandiger als der orangefarbene Granit der ersten Bucht.
-  function bleichen(c) {
-    const cv=c.canvas, form=mk(cv.width,cv.height);
-    form.getContext('2d').drawImage(cv,0,0);
-    c.save(); c.setTransform(1,0,0,1,0,0);
-    for(const [art,farbe] of [['saturation','#8c837866'],['soft-light','#fff1d673'],['destination-in']]) {
-      c.globalCompositeOperation=art;
-      if(farbe) { c.fillStyle=farbe; c.fillRect(0,0,cv.width,cv.height); } else c.drawImage(form,0,0);
-    }
-    c.restore();
-  }
   let bilder = new Map(), bilderL = null;
   function gemalt(L,q,pts,mn,mx) {
     const {x,w,art:a}=q, k=L.kor, lauf=X=>{const u=clamp((X-x)/10,0,pts.length/2-1), i=Math.min(pts.length/2-2,Math.floor(u)); return pts[2*i+1]+(pts[2*i+3]-pts[2*i+1])*(u-i)-3;};
@@ -687,7 +676,6 @@ const Korsika = (() => {
     if(a==='bogen') felsbild(c,'kbruecke',0,x,w,lauf,h);
     else if(!meer&&!tal) felsbild(c,'kfet',v%3,x,w,lauf,h);
     else stapel(c,form(k,q),v,x,w,lauf,mx,h);
-    if(x>=k.granit) bleichen(c);
     // Freie Steine stehen ganz im Wasser. Nur an Land gehen die Füße in den Boden über.
     if(!art) {
       c.globalCompositeOperation='destination-in';
@@ -769,7 +757,6 @@ const Korsika = (() => {
       }
       for(const q of st.reverse()) legen(...q);      // von unten nach oben: jeder Block ruht auf dem nächsten
       legen('kkup',Math.floor(hash(x)*4),d*5,1,120+50*hash(x),d);
-      if(x>=L.kor.granit) bleichen(ctx);
       ctx.globalCompositeOperation='source-atop';
       ctx.fillStyle=lg(ctx,0,40,0,560,'#25193500','#281f4466','#231636c0'); ctx.fillRect(-240,0,480,900);
       ctx.globalCompositeOperation='destination-in';
@@ -794,7 +781,6 @@ const Korsika = (() => {
       const meer=q.x>=L.kor.meer, lauf=x=>oben(q,x)-3, unten=(meer?816:L.raw(q.x+q.w/2)+70)-q.y, r=q.w*.6+40, top=q.y-Math.abs(q.sl)*q.w-40, h=unten+q.w+120;
       const cv=mk((q.w+2*r)*RS,h*RS), z=cv.getContext('2d'); z.scale(RS,RS); z.translate(r-q.x,-top);
       stapel(z,meer?'kgran':'kbach',Math.floor(hash(q.x)*12),q.x,q.w,lauf,q.y,Math.max(120,unten));
-      if(meer) bleichen(z);
       // Etwas dunkler als die vorderen Steine, damit die beiden Wege getrennt bleiben.
       z.globalCompositeOperation='source-atop'; z.fillStyle=lg(z,0,q.y+30,0,q.y+260,'#2b245000','#2b245040'); z.fillRect(q.x-r,top,q.w+2*r,h);
       b={cv,x:q.x-r,top,w:q.w+2*r,h};

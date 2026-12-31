@@ -70,6 +70,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio26:** Ducken auf dem Skateboard: tiefe Hocke mit Griff ans Brett. Wer sich erst im letzten Augenblick duckt, bekommt „Haarscharf! +8" und Schwung. Wer sich nicht duckt, knallt gegen den Container, fliegt mit einem Rückwärtssalto vom Brett (ein halbes Herz, nie das letzte) und nimmt weiter hinten neuen Anlauf; das Brett rollt allein durch und kommt zurück. Beim dritten Mal am selben Haus duckt sich das Kind von allein. Bei 30, 60 und 120 Hz getestet.
 
+**studio27:** Korsika hat jetzt überall denselben rosigen Granit: Felsen am Strand, Kletterwand, Gipfeltor, Brücke, Bach, Santa Giulia und der Fels an den Wurzelästen sind auf den Ton der Kletterwand umgefärbt, Pflanzen und Flechten blieben. Die Fuge zwischen zwei Wandstücken ist keine harte Umrisslinie mehr. Beim Tauchen haben Riff und Muränenhöhlen denselben Stein und denselben Wasserton. Sieben zusätzliche Muränen wohnen in neu gemalten Löchern oben in Felswänden und Überhängen und schnappen nach links oder rechts; der Sternenweg bleibt ohne Treffer schaffbar.
+
 Offen: Kein Test auf einem echten iPad und keiner mit Kindern. Ton und Bildrate hat niemand geprüft.
 
 ## Früherer Spieltest · `fahrt4`

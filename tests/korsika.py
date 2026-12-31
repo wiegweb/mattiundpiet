@@ -227,6 +227,20 @@ assert ev("""()=>{
   }
   return true;
 }""")
+# Muränen in den hohen Löchern: wohnen deutlich über dem Grund, schnappen auf beiden Seiten zu und treffen dort, wo man ihren Kopf sieht
+loch=ev('''()=>{
+  Save.d.hero='matti'; startLevel('kor');G.st='play';G.skip=true;UI.hudInit();UI.hud();bonusRein(null);
+  const p=G.P[0],L=G.L,alle=L.tiere.filter(o=>o.loch),aus=[];
+  for(const o of alle){
+    L.stars=[];L.tiere=[o];Object.assign(p,{inv:9,hurt:0,vx:0,vy:0,hp:4,x:o.wx-o.f*150,y:o.wy+60});G.cam.x=p.x-300;o.angriff=0;o.ruhe=0;
+    let max=0,kopf=0; for(let i=0;i<150;i++){G.cam.x=p.x-300-150/120;sim(1/120);if(o.aus>max){max=o.aus;kopf=o.x;}}
+    o.angriff=.85;p.inv=0;p.hurt=0;p.x=o.wx-o.f*124;p.y=o.wy+18;G.cam.x=p.x-300;const hp=p.hp;sim(1/120);render(0);
+    aus.push([max>.95,Math.sign(o.wx-kopf)===o.f,p.hp===hp-.5,o.wy<520]);
+  }
+  Tauchen.aufraeumen(); return aus;
+}''')
+print('Hohe Muränen',loch)
+assert len(loch)==7 and all(all(z) for z in loch), loch
 print('Gleiten, Fisch, Seeigel, Muräne, Sterne und Trefferpause OK')
 tauch=(ev("""()=>['matti','piet'].map(w=>{
 Save.d.hero=w;startLevel('kor');G.st='play';G.skip=true; UI.hudInit();UI.hud();
