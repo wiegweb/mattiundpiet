@@ -94,6 +94,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio39:** Der Fadenschwung klappte seit studio37 nur einmal, weil ein Kommentar das Zurücksetzen verschluckt hatte. Behoben; `tests/nacht.py` schwingt jetzt zweimal.
 
+**studio50:** Frankreich: Anne und Martin samt Van ein Drittel größer (ein gemeinsames Bild, `paar` in `weg.js`), Heck weiterhin vor dem Fahnenmast.
+
 **studio49:** Lanzarote, Kamelritt: Die Lavawelle ist jetzt durchgehend im Bild. Neue Welle mit hohem Kamm (4 Bilder, `lavaw0–3`), darunter die glühende Masse aus `lavasee`, gemalter Rauch. Die Welle hält im Galopp den Abstand `nah` (vorher rund 90 weiter weg), die Kamera zeigt in der Jagd mehr Platz hinter den Reitern. Gemessen mit einem Testreiter auf allen vier Graden über die ganze Strecke: kein Lavatreffer, kleinster Abstand 280–307 (vorher 303–312), Treffer erst unter 120. Nicht auf einem echten iPad geprüft.
 
 **studio48:** Wasser im Felsloch oben hell wie das flache Becken, nach unten dunkler. Neuer Kopfsprung mit je acht Bildern für Matti und Piet: Absprung, Flug, Eintauchen, Beinschlag senkrecht nach unten. Der begleitende Bruder springt genauso nach.

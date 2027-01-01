@@ -156,14 +156,14 @@ Object.assign(E, {
   // Anne und Martin vor ihrem Wagen: beim Vorbeilaufen fliegen Herzen
   paar: {
     u(e) {
-      if (e.gr || !G.P.some(p => p.x > e.x - 120)) return;
+      if (e.gr || !G.P.some(p => p.x > e.x - 185)) return;
       e.gr = 1; Sound.play('heart');
-      burst(e.x + 6, e.y - 232, 12, ['#ff7d92', '#ffe14a', '#fff'], { k: 'star', v: 190 });
+      burst(e.x - 55, e.y - 308, 12, ['#ff7d92', '#ffe14a', '#fff'], { k: 'star', v: 190 });
     },
     d(c, e) {
       // Der Wagen und die beiden sind ein gemeinsames Bild. Das Heck bleibt vor dem Mast.
-      shadow(c, e.x - 38, e.y - 2, 206);
-      put(c, 'paar', e.x - 38, e.y + 6, 0, .741);
+      shadow(c, e.x - 114, e.y - 2, 274);
+      put(c, 'paar', e.x - 114, e.y + 6, 0, .986);
     }
   }
 });
