@@ -78,9 +78,9 @@ button:focus-visible,.tastatur button:focus{outline:4px solid var(--himmel);outl
 #einst h3{margin:0;font:italic 900 28px/1 "Barlow Condensed",sans-serif}#einst .umschalt{background:#e6ecf9;box-shadow:none}
 #o-gradt{margin:0;font-size:19px;line-height:1.25;color:#44527a;max-width:24em;min-height:1.25em}
 /* ---------- Figurenwahl ---------- */
-#wahl{background:linear-gradient(rgba(255,255,255,.12) 55%,rgba(20,60,30,.28)),#8fd0ff url(bg/ost1_0.webp) 82% 100%/auto 118%;color:var(--navy2);justify-content:space-between;gap:8px}
-#wahl h2,#karte h2,#hut h2{margin:0;font-size:clamp(26px,5vh,42px);color:#fff}
-#helden{flex:1;width:min(100%,980px);display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,3vw,40px);min-height:0}
+#wahl{background:linear-gradient(rgba(255,255,255,.12) 55%,rgba(20,60,30,.28)),#8fd0ff url(bg/ost1_0.webp) 78% 100%/auto 118%;color:var(--navy2);justify-content:space-between;gap:8px}
+#wahl h2,#hut h2{margin:0;font-size:clamp(26px,5vh,42px);color:#fff}
+#helden{flex:1;width:min(100%,640px);display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,3vw,40px);min-height:0}
 .held{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transform:scale(.9);transform-origin:50% 90%;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
 .held:not(.an){filter:grayscale(1)}.held.an{filter:none;transform:none}
 .held canvas{flex:1 1 0;min-height:0;width:100%;margin-bottom:4px}
@@ -99,8 +99,8 @@ button:focus-visible,.tastatur button:focus{outline:4px solid var(--himmel);outl
 #land{position:absolute;left:0;top:0;width:1536px;height:1024px;transform-origin:0 0;will-change:transform}
 #land .erde,#land svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #land path{fill:none;stroke-linecap:round}
-#land .spur{stroke:rgba(255,253,244,.85);stroke-width:5;stroke-dasharray:1 12}
-#land .weg{stroke:var(--gelb);stroke-width:6;stroke-dasharray:100;filter:drop-shadow(0 0 1.5px #191e3f) drop-shadow(0 0 1px #191e3f) drop-shadow(0 2px 0 #191e3f)}
+#land .spur{stroke:#fff;stroke-width:9;stroke-dasharray:.1 19}#land .spur.rand{stroke:#191e3f;stroke-width:15}
+#land .weg{stroke:#ff4a2b;stroke-width:8;stroke-dasharray:100}#land .weg.rand{stroke:#191e3f;stroke-width:20}#land .weg.hell{stroke:#fff;stroke-width:14}
 #land .weg.neu{animation:reiseweg 1.3s 1s ease-in-out backwards}
 @keyframes reiseweg{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
 .ort{position:absolute;transform:translate(-50%,-100%);transition:filter .3s;outline-offset:-6px}
@@ -122,7 +122,6 @@ button:focus-visible,.tastatur button:focus{outline:4px solid var(--himmel);outl
 #ortk>div{flex:1}#o-b{width:clamp(130px,23vh,210px);aspect-ratio:3/2;border-radius:7px;background:#9cd4f2;flex:none}
 #o-n{margin:0;font:italic 900 clamp(24px,4.6vh,38px)/1 "Barlow Condensed",sans-serif;white-space:nowrap}
 #o-w{display:flex;align-items:center;gap:6px;margin:4px 0 9px;font-size:clamp(17px,2.7vh,22px);line-height:1;min-height:26px}#o-w canvas{width:24px;height:24px}
-#karte h2{position:absolute!important;left:calc(156px + env(safe-area-inset-left,0px));top:calc(14px + env(safe-area-inset-top,0px));font-size:clamp(18px,2.7vh,22px)}
 #karte>#b-frei{opacity:1;color:#fff;background:rgba(17,27,56,.62);font-size:16px}
 #o-los{font-size:clamp(28px,5vh,42px);min-height:0;padding:.16em 1.1em .22em}
 #o-zu{color:#fff;font-size:clamp(19px,3.4vh,26px);padding:.35em .8em .4em}#o-zu svg{width:1.1em;height:1.1em;vertical-align:-.16em;margin-right:.3em;fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round}#o-zu rect{fill:currentColor}
@@ -407,7 +406,6 @@ body.tauchen #leben{grid-auto-flow:column;top:6px;gap:4px}
 @media(max-width:760px) and (orientation:landscape){
   #karte:has(#b-frei:not([hidden])) .fuss{padding-right:135px}
   #b-frei{right:6px;font-size:14px;padding-inline:5px}
-  #karte h2{font-size:22px}
   #code .tafel{width:min(94vw,560px);gap:14px;padding-inline:14px}
   #code h2{font-size:26px}
   #c-z{width:min(40vw,240px)}

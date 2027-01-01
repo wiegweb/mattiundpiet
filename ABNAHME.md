@@ -94,6 +94,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio39:** Der Fadenschwung klappte seit studio37 nur einmal, weil ein Kommentar das Zurücksetzen verschluckt hatte. Behoben; `tests/nacht.py` schwingt jetzt zweimal.
 
+**studio54:** Figurenwahl: beide Kinder weiter innen, Hintergrund etwas verschoben, der Leuchtturm steht frei neben Piet. Weltkarte: geschaffte Strecken rot mit weißem und dunklem Rand, gesperrte als weiße Punkte mit dunklem Rand; Schriftzug „Wohin geht die Reise?“ entfernt.
+
 **studio53:** Frankreich: Anne und Martin samt Van 8 % größer (Maßstab .769, ursprünglich .741).
 
 **studio52:** Frankreich: Anne und Martin samt Van nochmals 15 % kleiner (Maßstab .712, ursprünglich .741).

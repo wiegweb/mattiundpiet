@@ -19,7 +19,7 @@ Object.assign(UI, {
     // Der zuletzt gezeigte Weg bleibt stehen, das neue Stück läuft beim Öffnen vor.
     const n = ORDER.filter((id, i) => i && this.open(id)).length, alt = Math.min(n, this.wegAlt ?? n), zuletzt = this.wegAlt !== undefined && ORDER.includes(G.id) ? G.id : ORDER[this.nk]; this.wegAlt = n;
     land.innerHTML = `<img class="erde" src="bg/reise.webp${VERSION}" alt="">` +
-      `<svg viewBox="0 0 1536 1024" aria-hidden="true">${WEGE.map((d, i) => `<path class="spur" d="${d}"/>` + (this.open(ORDER[i + 1]) ? `<path class="weg${i >= alt ? ' neu' : ''}" pathLength="100" d="${d}"/>` : '')).join('')}</svg>` +
+      `<svg viewBox="0 0 1536 1024" aria-hidden="true">${WEGE.map((d, i) => `<path class="spur rand" d="${d}"/><path class="spur" d="${d}"/>` + (this.open(ORDER[i + 1]) ? ['rand', 'hell', ''].map(k => `<path class="weg ${k}${i >= alt ? ' neu' : ''}" pathLength="100" d="${d}"/>`).join('') : '')).join('')}</svg>` +
       ORDER.map((id, i) => {
         const [x, y, w] = REISE[id], o = this.open(id), be = Save.d.best[id];
         return `<button class="ort${o ? '' : ' zu'}${i === this.nk && !Save.d.done[id] ? ' jetzt' : ''}" data-id="${id}" style="left:${x}px;top:${y}px;width:${w}px" aria-label="${LEVELS[id].name}${o ? '' : ', noch gesperrt'}">` +
