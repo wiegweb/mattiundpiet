@@ -451,7 +451,7 @@ function buddyStep(dt) {
   if (b.ruht) { b.ruht = 0; T.length = 0; b.neu = 1; } b.a = clamp((b.a ?? 1) + dt * 4, 0, 1);
   if (!T.length) { const o = poseOf(p); b.i = 0; for (let k = 18; k > 0; k--) { const x = o.x - k * 5, g = G.L.ground(x, G.t); T.push({ ...o, x, y: g < 1e8 && Math.abs(g - o.y) < 120 ? g : o.y, gr: g < 1e8 && Math.abs(g - o.y) < 120, d: (18 - k) * 5, rest: true }); } if (b.neu && b.o) { b.neu = 0; const d = b.o.x - T[0].x; if (Math.abs(d) < 420 && b.a > .9 && Math.abs(b.o.y - T[0].y) < 60) b.ab = d; else { b.ab = 0; b.a = 0; } } }   // Bruder startet ein Stück dahinter
   const l = T[T.length - 1], [lx, ly] = ort(l), rest = p.gr || p.mode === 'kite'; if (Math.hypot(lx - p.x, ly - p.y) > 3 || (rest && !l.rest)) { const o = poseOf(p), q = p.on; if (q) { o.auf = q; o.ax = p.x - q.x; o.ay = p.y - q.y; } T.push({ ...o, d: l.d + Math.hypot(o.x - lx, o.y - ly), rest }); if (T.length > 500) { T.splice(0, 100); b.i = Math.max(0, b.i - 100); } }
-  const end = T[T.length - 1].d, fuss = zuFuss(p), gap = p.mode === 'camel' ? 190 : p.mode === 'kite' ? 225 : p.fs ? 130 : fuss ? 92 : 130, cur = T[Math.min(Math.floor(b.i), T.length - 1)], lag = end - cur.d; b.mv = false;
+  const end = T[T.length - 1].d, fuss = zuFuss(p), gap = p.mode === 'camel' ? (G.lava ? 158 : 190) : p.mode === 'kite' ? 225 : p.fs ? 130 : fuss ? 92 : 130, cur = T[Math.min(Math.floor(b.i), T.length - 1)], lag = end - cur.d; b.mv = false;
   const go = (v, halt) => { let n = v * dt, i = Math.floor(b.i); while (i < T.length - 1 && n > 0) { n -= T[i + 1].d - T[i].d; i++; b.mv = true; if (halt && T[i].rest) break; } b.i = i; };
   const hinten = G.st === 'win' ? Math.abs(ort(cur)[0] - p.x) > 110 : lag > gap; if (hinten) go(Math.max(380, (lag - gap) * 9)); else if (lag > 0 && !cur.rest && !p.fs && !(p.dus > 0)) go(520, 1); else if (lag > 0 && (fuss && !zuFuss({ mode: cur.m }) || p.on && (p.on.dx || p.on.dy) && cur.auf !== p.on)) go(520);
   if (lag > 1200) b.i = Math.max(0, T.length - 40); b.halt = clamp((b.halt || 0) + (bruderHaelt(p, b) ? dt * 7 : -dt * 6), 0, 1);
@@ -710,7 +710,8 @@ function sim(dt) {
   if (G.st === 'play' && G.bonus) G.spitze = Math.max(G.spitze, bonusTempo());
   if (G.st === 'play' && L.goalX < 1e8 && G.P.some(p => p.x > L.goalX - 40 && !p.bub && !p.ko && p.hp > 0)) goalWin();
   // Lavawelle
-  if (G.lava) { const l = G.lava, nah = G.P.reduce((a, p) => p.x < a.x ? p : a), px = nah.x, wart = nah.ko > 0 || nah.bub; if (l.stop && l.x > l.stop - 900) { l.x = lerp(l.x, l.stop - 900, .02); l.fade = (l.fade || 0) + dt; } else { const gap = px - l.x; if (l.rueck > 0) { const d = Math.min(l.rueck, 900 * dt); l.rueck -= d; l.x -= d; } else if (!wart || gap > 320) l.x += clamp((gap - (L.nah || 360)) * 1.6 + 480, 300, 1100) * dt; if (!wart && gap < 120 && !(l.rueck > 0)) { let tr = false; for (const p of G.P) if (p.x - l.x < 160) tr = hurt(p, 1) || tr; if (tr) l.rueck = 260; else l.x = Math.min(l.x, px - 118); } } if (Math.random() < .7) part({ x: l.x + rand(-60, 60), y: L.ground(Math.max(0, l.x), G.t) - rand(100, 380), vx: rand(60, 340), vy: rand(-340, 0), g: 700, l: .9, r: rand(4, 9), c: pick(['#ff7a28', '#ffd25e']), k: 'glow' }); shake(1.6); }
+  if (G.lava) { const l = G.lava, nah = G.P.reduce((a, p) => p.x < a.x ? p : a), px = nah.x, wart = nah.ko > 0 || nah.bub; if (l.stop && l.x > l.stop - 900) { l.x = lerp(l.x, l.stop - 900, .02); l.fade = (l.fade || 0) + dt; } else { const gap = px - l.x; if (l.rueck > 0) { const d = Math.min(l.rueck, 900 * dt); l.rueck -= d; l.x -= d; } else if (!wart || gap > 320) l.x += clamp((gap - (L.nah || 350)) * 2.2 + 610, 220, 1100) * dt;      // 610 ist das Reittempo: im Galopp bleibt die Welle genau im Abstand L.nah sichtbar dran
+    if (!wart && gap < 120 && !(l.rueck > 0)) { let tr = false; for (const p of G.P) if (p.x - l.x < 160) tr = hurt(p, 1) || tr; if (tr) l.rueck = 260; else l.x = Math.min(l.x, px - 118); } } if (Math.random() < .7) part({ x: l.x + rand(-60, 60), y: L.ground(Math.max(0, l.x), G.t) - rand(100, 380), vx: rand(60, 340), vy: rand(-340, 0), g: 700, l: .9, r: rand(4, 9), c: pick(['#ff7a28', '#ffd25e']), k: 'glow' }); shake(1.6); }
   // zu zweit: wer zurückbleibt, kommt in der Blase nach
   if (G.P[1] && G.st === 'play') {
     const [a,b] = G.P, ok = !a.bub && !b.bub && !a.ko && !b.ko && !G.wallL && !a.sturz && !b.sturz;
@@ -741,7 +742,7 @@ function ruhe(c, ref, p, dt) {
 }
 function camera(dt) {
   if (!G.zone) G.zone = zoneAt(G.P[0].x);
-  const A = G.P.filter(p => !p.ko), P = A.length ? A : G.P, ride = !['foot', 'boss'].includes(G.zone.mode), z = G.zone.mode === 'boss' ? (innerHeight < 500 ? 1.27 : 1.2) : ride ? 1.16 * (G.bonus ? 1.14 : 1) : G.L.kor ? Korsika.zoom() : 1, k = 1 - Math.exp(-1.6 * dt), oz = VW, oz0 = G.zoom; G.zoom = lerp(G.zoom, z, k);
+  const A = G.P.filter(p => !p.ko), P = A.length ? A : G.P, ride = !['foot', 'boss'].includes(G.zone.mode), z = G.zone.mode === 'boss' ? (innerHeight < 500 ? 1.27 : 1.2) : G.lava && G.zone.chase ? 1.3 : ride ? 1.16 * (G.bonus ? 1.14 : 1) : G.L.kor ? Korsika.zoom() : 1, k = 1 - Math.exp(-1.6 * dt), oz = VW, oz0 = G.zoom; G.zoom = lerp(G.zoom, z, k);
   // Ein gemeinsamer Bildausschnitt für die gesamte Breite der Arena.
   const gemeinsam = G.zone.mode === 'boss' && (G.P.length > 1 || G.boss?.finale);
   if (gemeinsam) {
@@ -750,7 +751,7 @@ function camera(dt) {
   }
   else if (G.zone.mode === 'boss' && G.boss?.weit) G.zoom = lerp(oz0, 1360 / Math.max(900,(innerHeight < 500 ? 610 : 720) * W / HH), 1 - Math.exp(-2.6 * dt));      // auch allein sieht man Grummel und seine Kugeln
   view(); const c = G.cam, kx = c.x, ky = c.y; c.x -= (VW - oz) * .3;
-  const px = P.reduce((s, p) => s + (p.loop ? lerp(p.loop.x, p.x, .3) : p.x), 0) / P.length, p = P[0]; c.f = lerp(c.f ?? 1, p.f, 1 - Math.exp(-1.5 * dt)); let tx = ride ? px - VW * .27 + clamp((p.vx - 480) * .12, -20, 60) : px - VW * (.5 - .12 * c.f) + clamp(p.vx * .12, -60, 60); if (G.zone.mode === 'boss') tx = G.zone.x + 650 - VW / 2 + clamp((px - G.zone.x - 650) * .7, -Math.max(0, 680 - VW / 2), Math.max(0, 680 - VW / 2));
+  const px = P.reduce((s, p) => s + (p.loop ? lerp(p.loop.x, p.x, .3) : p.x), 0) / P.length, p = P[0]; c.f = lerp(c.f ?? 1, p.f, 1 - Math.exp(-1.5 * dt)); c.jagd = lerp(c.jagd || 0, G.lava && G.zone.chase ? .135 : 0, 1 - Math.exp(-1.6 * dt)); let tx = ride ? px - VW * (.27 + c.jagd) + clamp((p.vx - 480) * .12, -20, 60) : px - VW * (.5 - .12 * c.f) + clamp(p.vx * .12, -60, 60); if (G.zone.mode === 'boss') tx = G.zone.x + 650 - VW / 2 + clamp((px - G.zone.x - 650) * .7, -Math.max(0, 680 - VW / 2), Math.max(0, 680 - VW / 2));
   if (G.st === 'win') tx = (G.goal || { x: G.L.goalX }).x - VW * .5; c.x = lerp(c.x, tx, 1 - Math.exp(-(ride ? 7 : 5) * dt)); if (ride && p.dash <= 0) c.x = lerp(c.x, tx, 1 - Math.exp(-6 * dt)); if (gemeinsam && G.wallL) c.x = clamp(c.x, G.wallR + 70 - VW, G.wallL - 70);
   else if (P.length === 2 && G.st === 'play') {
     // Auch beim Auseinanderlaufen am schmalen Bildschirm beide Kinder im Blick behalten.
@@ -887,16 +888,15 @@ function drawGoal(c, t) {
 }
 function drawLava(c, t) { // Lawine aus glühender Lava, die sich hinter den Dromedaren herwälzt
   const l = G.lava, a = 1 - sat((l.fade || 0) / 2.5); if (a <= 0 || l.x < G.cam.x - 460) return; const L = G.L, x = l.x, g = L.raw(clamp(x, 0, L.len - 20)), y = g === Infinity ? G.cam.gy : g, X0 = G.cam.x - 60; c.save(); c.globalAlpha = a; glow(c, x + 60, y - 180, 640, '#ff5a1a', a);
-  // Rauch
-  for (let i = 0; i < 7; i++) { const u = (t * .16 + i / 7) % 1, r = (34 + u * 62) * Math.sqrt(Math.sin(u * Math.PI)), X = x - 60 - hash(i) * 260 - u * 60, Y = y - 330 - u * 330, P = new Path2D(); for (const [a, b, q] of [[-.9, .2, .72], [0, -.35, 1], [.95, .15, .78], [.1, .4, .8]]) { P.moveTo(X + a * r + q * r, Y + b * r); P.arc(X + a * r, Y + b * r, q * r, 0, 7); } if (r < 4) continue; c.strokeStyle = INK; c.lineWidth = 6; c.stroke(P); c.fillStyle = i % 2 ? '#5d5260' : '#6d606c'; c.fill(P); } c.globalAlpha = a;
-  // gemalte Welle: folgt der geglätteten Bodenhöhe und -neigung; nach links gespiegelt fortgesetzt, darunter glühende Masse
-  const sp = SPR['lavaw' + Math.floor(t * 7) % 4]; if (sp) { const [n, sx, sy, sw, sh, w, h] = sp, im = IMG[n], vorn = x + 100; const boden = X => { let a = 0, m = 0; for (let k = -5; k <= 5; k++) { const q = L.raw(clamp(X + k * 36, 0, L.len - 20)); if (q !== Infinity) { a += q; m++; } } return m ? a / m : null; };
-    const b1 = boden(x) ?? l.g1 ?? y, b0 = boden(x - 420) ?? l.g0 ?? b1, near_ = l.gx !== undefined && Math.abs(l.gx - x) < 200; l.g1 = near_ ? lerp(l.g1, b1, .14) : b1; l.g0 = near_ ? lerp(l.g0, b0, .14) : b0; l.gx = x; const k = clamp((l.g1 - l.g0) / 420, -.45, .45), Y = X => l.g1 + (X - x) * k + 14 + Math.sin(t * 4) * 2, U = G.cam.y + VH + 80, A = Math.min(X0, vorn - w - 20);
-    const M = new Path2D(); M.moveTo(A, Y(A) - 6); M.lineTo(vorn - 230, Y(vorn - 230) - 6); M.lineTo(vorn - 60, Y(vorn - 60) - 6); M.bezierCurveTo(vorn - 120, Y(vorn) + 60, vorn - 130, Y(vorn) + 150, vorn - 210, U); M.lineTo(A, U); M.closePath(); c.fillStyle = lg(c, 0, y - 20, 0, y + 260, '#ef4a10', '#8e1410'); c.fill(M);
-    c.save(); c.clip(M); for (const [d, f, b, q] of [[40, '#ff7a14', 15, .021], [84, '#ffc21c', 8, .016], [132, '#ff7a14', 13, .019], [186, '#ffb01c', 7, .023]]) { const W = new Path2D(); for (let X = A; X <= vorn; X += 24) W.lineTo(X, Y(X) + d + Math.sin(X * q + t * (d % 3 ? 2 : -1.6)) * 12); c.strokeStyle = f; c.lineWidth = b; c.stroke(W); } c.restore();
-    const R = new Path2D(); R.moveTo(vorn - 60, Y(vorn - 60) - 6); R.bezierCurveTo(vorn - 120, Y(vorn) + 60, vorn - 130, Y(vorn) + 150, vorn - 210, U); c.strokeStyle = INK; c.lineWidth = 4; c.stroke(R);
-    c.save(); c.transform(1, k, 0, 1, vorn - w, Y(vorn - w)); c.drawImage(im, sx, sy, sw, sh, 0, -h, w, h); if (vorn - w > X0) { c.scale(-1, 1); c.transform(1, -2 * k, 0, 1, 0, 0); c.drawImage(im, sx, sy, sw, sh, -1, -h, w, h); } c.restore();
-    c.save(); c.transform(1, k, 0, 1, x, l.g1 + 14); c.fillStyle = lg(c, 0, -64, 0, -4, 'rgba(239,74,16,0)', '#ef4a10'); c.fillRect(A - x, -64, vorn - 74 - A, 62); c.restore(); }      // unten geht der Kamm in die glühende Masse über
+  for (let i = 0; i < 5; i++) { const u = (t * .2 + i / 5) % 1; c.globalAlpha = a * Math.min(1, u * 5, (1 - u) * 2.2); put(c, 'rauch', x - 120 - hash(i) * 190 - u * 90, y - 250 - u * 250, i % 3, .7 + u * .9); } c.globalAlpha = a;      // Rauch über dem Kamm
+  // gemalte Welle mit hohem Kamm: folgt der geglätteten Bodenhöhe und -neigung, nach links gespiegelt fortgesetzt; davor schwappt die glühende Masse
+  const sp = SPR['lavaw' + Math.floor(t * 8) % 4]; if (sp) { const [n, sx, sy, sw, sh, w, h] = sp, im = IMG[n], vorn = x + 140; const boden = X => { let a = 0, m = 0; for (let k = -5; k <= 5; k++) { const q = L.raw(clamp(X + k * 36, 0, L.len - 20)); if (q !== Infinity) { a += q; m++; } } return m ? a / m : null; };
+    const b1 = boden(x) ?? l.g1 ?? y, b0 = boden(x - 420) ?? l.g0 ?? b1, near_ = l.gx !== undefined && Math.abs(l.gx - x) < 200; l.g1 = near_ ? lerp(l.g1, b1, .14) : b1; l.g0 = near_ ? lerp(l.g0, b0, .14) : b0; l.gx = x; const k = clamp((l.g1 - l.g0) / 420, -.45, .45), Y = X => l.g1 + (X - x) * k + 8 + Math.sin(t * 4) * 2, U = G.cam.y + VH + 80, A = Math.min(X0, vorn - w - 20), auf = 1 + .05 * Math.sin(t * 2.6);
+    c.save(); c.transform(1, k, 0, auf, vorn - w, Y(vorn - w)); c.drawImage(im, sx, sy, sw, sh, 0, -h, w, h); if (vorn - w > X0) { c.scale(-1, 1); c.transform(1, -2 * k, 0, 1, 0, 0); c.drawImage(im, sx, sy, sw, sh, -1, -h, w, h); } c.restore();
+    const e = vorn - 70, M = new Path2D(); M.moveTo(A, Y(A) - 40); M.lineTo(e - 60, Y(e - 60) - 40); M.lineTo(e, Y(e) - 3); M.bezierCurveTo(e - 50, Y(e) + 60, e - 60, Y(e) + 150, e - 140, U); M.lineTo(A, U); M.closePath();
+    c.save(); c.clip(M); const see = IMG.lavasee, B = 480, H = see ? B * see.height / see.width : 0, o = (t * 90 - x) % B; c.transform(1, k, 0, 1, 0, l.g1 - x * k + 8); c.fillStyle = '#b00812'; c.fillRect(A, H - 40, e - A, U - G.cam.y + 600);
+    if (see) for (let X = Math.floor((A - o) / B) * B + o; X < e; X += B) c.drawImage(see, X, -32, B + 1, H); c.restore();
+    const R = new Path2D(); R.moveTo(e, Y(e) - 3); R.bezierCurveTo(e - 50, Y(e) + 60, e - 60, Y(e) + 150, e - 140, U); c.strokeStyle = INK; c.lineWidth = 4; c.stroke(R); }
   for (let i = 0; i < 10; i++) { const u = (t * .9 + hash(i)) % 1; glow(c, x + 60 + hash(i + 2) * 90 + u * 130, y - 300 - Math.sin(u * Math.PI) * 130 + u * 240, 30 * (1 - u) + 6, '#ff9a3a', a * (1 - u)); } c.restore();
 }
 

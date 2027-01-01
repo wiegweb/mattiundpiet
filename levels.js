@@ -396,7 +396,7 @@ const LEVELS = {
       b.d('wallv', 60, 1).ent('wirbel', 720, 170).ent('geyser', 330, undefined, { up: 950, ph: .5 }).plat(430, 380, 200, 'basalt').row(450, 445, 2).fundkiste(577, 380).arc(230, 107, 130, 225, 5).flat(900).d('sign', -120).d('kandel', -270, 0, { s: .9 });
       if (s < 3) b.fahne(-60);
       // Ausbruch: auf dem Dromedar vor der Lavawelle fliehen. Erstens: über die Aschefelder
-      b.nah = [390, 360, 340, 318][s]; b.mat = 'lava'; b.zone({ mode: 'camel', bg: 'lan2', hot: 1, chase: 1, karte: 'reiten' });
+      b.nah = [385, 360, 345, 328][s]; b.mat = 'lava'; b.zone({ mode: 'camel', bg: 'lan2', hot: 1, chase: 1, karte: 'reiten' });
       b.hug(100, 60, 12).flat(400).slope(500, -90).ent('lavastein', 260).arc(150, 70, 230, 90, 6).flat(520);
       b.ent('ballon', 410, 90); mehr('cactus', 200); mehr('cactus', 720); b.arc(100, 70, 240, 90, 6).arc(620, 70, 240, 90, 6).flat(920);
       b.kick(170, 60).gap(300, 'lava').arc(-300, 130, 300, 80, 7).flat(360).hug(0, 60, 20, 54).bumps(1100, -110, 2);
