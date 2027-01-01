@@ -94,6 +94,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio39:** Der Fadenschwung klappte seit studio37 nur einmal, weil ein Kommentar das Zurücksetzen verschluckt hatte. Behoben; `tests/nacht.py` schwingt jetzt zweimal.
 
+**studio52:** Frankreich: Anne und Martin samt Van nochmals 15 % kleiner (Maßstab .712, ursprünglich .741).
+
 **studio51:** Frankreich: Anne und Martin samt Van wieder 15 % kleiner (Maßstab .838).
 
 **studio50:** Frankreich: Anne und Martin samt Van ein Drittel größer (ein gemeinsames Bild, `paar` in `weg.js`), Heck weiterhin vor dem Fahnenmast.
