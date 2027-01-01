@@ -94,6 +94,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio39:** Der Fadenschwung klappte seit studio37 nur einmal, weil ein Kommentar das Zurücksetzen verschluckt hatte. Behoben; `tests/nacht.py` schwingt jetzt zweimal.
 
+**studio61:** Thailand, schiefe Palme: Auch die Oberkante des Stamms ist kräftiger (`STAMM` in `thai.js`, am Bild abgenommen). Die Lauffläche folgt ihr genau; vorher lag sie bis zu 20 Einheiten tiefer im Stamm.
+
 **studio60:** Thailand, schiefe Palme: Die breite dunkle Kante ist weg. Der gemalte Rand der beiden Laufblätter ist nur etwas kräftiger (`BLATT` in `thai.js`, am Bild abgenommen), die Lauffläche folgt ihm genau.
 
 **studio59:** Thailand, schiefe Palme: Bambussteg nur noch auf Leicht. Ab Mittel läuft man auf dem Blattrücken (`PALMWEG` in `thai.js`: dieselbe Linie trägt und ist dunkel umrandet), die Gondel ist 330 statt 220 breit. Testläufer auf allen vier Graden mit beiden Kindern ohne Sturz. Pause und Zeichen an den Tasten zeigen nur noch die Kräfte des getragenen Kostüms, auch die ohne Taste; ohne Kostümkraft entfällt die Liste.

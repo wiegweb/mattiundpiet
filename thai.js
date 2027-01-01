@@ -15,11 +15,12 @@ const takt = T => T * [1.12, 1, .9, .82][stufe()];      // Schaukeln und Gondeln
 function seil(c, d) { // Tragseil von Mast zu Mast, am Rad der Gondel leicht nach unten gezogen
   const y = d.fy - 264, q = d.q, x = q.x + q.w / 2, Y = q.y - 126; ln(c, INK, 7, d.a, y, x, Y, d.z, y); ln(c, '#e8c98a', 3.4, d.a, y, x, Y, d.z, y);
 }
-// Blattrücken der schiefen Palme, am Bild abgenommen: [weiter als die Wurzel, Höhe]. Beide Blätter tragen, in der Mitte geht es eben hinüber
+// Laufkanten der schiefen Palme, am Bild abgenommen: [weiter als die Wurzel, Höhe]. Der Stamm trägt immer, die Blätter ab Mittel. Beide Blätter tragen, in der Mitte geht es eben hinüber
+const STAMM = [[-12, 56], [12, 78], [36, 96], [60, 110], [96, 125], [144, 138], [180, 150], [204, 161], [228, 178], [252, 201], [270, 222], [284, 243]];
 const BLATT = [[[122, 397], [135, 415], [155, 431], [180, 441], [205, 443], [230, 440], [255, 431], [280, 411], [300, 387], [314, 362]], [[342, 357], [360, 380], [385, 402], [410, 415], [440, 420], [465, 418], [490, 408], [510, 392], [527, 368]]];
 const PALMWEG = [...BLATT[0].slice(0, -1), ...BLATT[1].slice(1)];
-function palmweg(c, d) { // der gemalte Blattrand, nur etwas kräftiger; an den Enden läuft er dünn aus
-  c.fillStyle = '#16341f'; for (const B of BLATT) { const n = B.length - 1, kante = (Q, dick) => { for (let i = 1; i < n; i++) { const a = Q[i], b = Q[i + 1]; c.quadraticCurveTo(d.x + a[0], d.y - a[1] + dick, d.x + (a[0] + b[0]) / 2, d.y - (a[1] + b[1]) / 2 + (i < n - 1 ? dick : dick / 2)); } c.lineTo(d.x + Q[n][0], d.y - Q[n][1]); };
+function palmweg(c, d) { // der gemalte Rand der Laufflächen, nur etwas kräftiger; an den Enden läuft er dünn aus
+  for (const B of d.weg) { c.fillStyle = B === STAMM ? '#3a1d12' : '#16341f'; const n = B.length - 1, kante = (Q, dick) => { for (let i = 1; i < n; i++) { const a = Q[i], b = Q[i + 1]; c.quadraticCurveTo(d.x + a[0], d.y - a[1] + dick, d.x + (a[0] + b[0]) / 2, d.y - (a[1] + b[1]) / 2 + (i < n - 1 ? dick : dick / 2)); } c.lineTo(d.x + Q[n][0], d.y - Q[n][1]); };
     c.beginPath(); c.moveTo(d.x + B[0][0], d.y - B[0][1]); kante(B, -1); kante([...B].reverse(), 5); c.closePath(); c.fill(); }
 }
 // Breite Gondel: Rad unverzerrt, Seile neu gespannt, nur die Stange wird länger
@@ -34,8 +35,8 @@ Object.assign(Bau.prototype, {
   elefant(dx, o = {}) { this.d('treppe', dx - 18); return this.plat(dx - TREPPE.w, TREPPE.h1, TREPPE.w1, 'unsichtbar').plat(dx - TREPPE.w + TREPPE.w1, TREPPE.h2, TREPPE.w - TREPPE.w1 - 18, 'unsichtbar').ent('elefant', dx, undefined, { up: 1050, ...o }); },
   affe(dx, z, h = 300) { return this.ent('affe', dx, undefined, { z, h }); },      // z: so weit rechts steht die Palme
   schiefpalme(dx) { // Laufflächen: Stamm in drei Stücken, oben auf Leicht ein Bambussteg, sonst der umrandete Blattrücken
-    const leicht = stufe() === 0; this.d('schiefp', dx, 0, { weg: !leicht }); const X = this.x + dx, Y = this.y; for (const [x, w, h, sl] of [[0, 60, 55, -.66], [60, 155, 95, -.42], [215, 65, 160, -1.08]]) this.plats.push({ x: X + x, w, y: Y - h, sl, kind: 'unsichtbar' });
-    if (!leicht) { for (let i = 1; i < PALMWEG.length; i++) { const [x, h] = PALMWEG[i - 1], [z, g] = PALMWEG[i]; this.plats.push({ x: X + x, w: z - x, y: Y - h, sl: (h - g) / (z - x), kind: 'unsichtbar', sicht: 130 }); } return this; }
+    const leicht = stufe() === 0; this.d('schiefp', dx, 0, { weg: leicht ? [STAMM] : [STAMM, ...BLATT] }); const X = this.x + dx, Y = this.y; const lauf = (L, o) => { for (let i = 1; i < L.length; i++) { const [x, h] = L[i - 1], [z, g] = L[i]; this.plats.push({ x: X + x, w: z - x, y: Y - h, sl: (h - g) / (z - x), kind: 'unsichtbar', ...o }); } }; lauf(STAMM);
+    if (!leicht) { lauf(PALMWEG, { sicht: 130 }); return this; }
     this.plats.push({ x: X + 250, w: 310, y: Y - 370, kind: 'bambus', fest: 1, sicht: 130 }); return this; },
   huette(dx) { this.d('huette', dx); return this.plat(dx - 90, 304, 180, 'unsichtbar').plat(dx - 176, 186, 60, 'unsichtbar').plat(dx + 116, 186, 60, 'unsichtbar'); },
   // Schaukel: Aufhängung bei [dx, h], Seillänge r, Ausschlag a
