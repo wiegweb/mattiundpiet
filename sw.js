@@ -1,9 +1,9 @@
 // Offline-Speicher: legt das ganze Spiel auf dem Gerät ab. Die Liste (Datei → Prüfsumme) schreibt offline.py.
 // Eine neue Fassung wird erst benutzt, wenn alle Dateien vollständig da sind; geladen wird nur, was sich geändert hat.
 const LISTE = {
-"art.js": "7b976027a6a16b40",
+"art.js": "8f7cca52efa43501",
 "atlantik.js": "cfa3a085ea3de7e4",
-"atlas.js": "752026c02bef6134",
+"atlas.js": "e1329eebd4d443f3",
 "bg/atl1_0.webp": "ed7215f9185aa9a5",
 "bg/atl1_1.webp": "7844a3354316ac82",
 "bg/atl2_0.webp": "c068a6c549209523",
@@ -244,7 +244,7 @@ const LISTE = {
 "himmel.js": "4d11454db2dd0e8f",
 "icon-192.png": "ff9d56ea9d61de47",
 "icon-512.png": "698f0a26726252cd",
-"index.html": "b02c202ebc5733f8",
+"index.html": "e8f199b6bed91645",
 "karten/atl_dose.webp": "dfc782de715e491f",
 "karten/atl_ducken.webp": "d52e5a5195f038b2",
 "karten/atl_spuck.webp": "58f7fe5cf531d1e3",
@@ -302,7 +302,7 @@ const LISTE = {
 "wesen.js": "5d39f3d11549eb68",
 "world.js": "aeab0bc0b7dfa926"
 };
-const FASSUNG = '?v=studio61'; // ?v=… aus index.html, trägt offline.py ein
+const FASSUNG = '?v=studio62'; // ?v=… aus index.html, trägt offline.py ein
 const LAGER = 'mattiundpiet', DATEIEN = Object.keys(LISTE), basis = new URL('./', self.location).href, schluessel = d => `${basis}${d}?h=${LISTE[d]}`;
 
 async function pruefsumme(buf) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16); }

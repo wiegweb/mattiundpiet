@@ -94,6 +94,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio39:** Der Fadenschwung klappte seit studio37 nur einmal, weil ein Kommentar das Zurücksetzen verschluckt hatte. Behoben; `tests/nacht.py` schwingt jetzt zweimal.
 
+**studio62:** Füße auf dem Boden: Beim Laufen, Gehen und Sprinten schwebten fast alle Kostüme 2 bis 14 Einheiten über der Linie, der Dino auch im Stand. 376 Ankerpunkte in `atlas.js` und der Sprint (`SPRINT` in `art.js`) sind neu gesetzt; die Sohlen liegen in jeder Bodenhaltung 0 bis 3 Einheiten unter der Linie. Neuer Test `tests/fuesse.py` prüft das für alle 18 Figuren.
+
 **studio61:** Thailand, schiefe Palme: Auch die Oberkante des Stamms ist kräftiger (`STAMM` in `thai.js`, am Bild abgenommen). Die Lauffläche folgt ihr genau; vorher lag sie bis zu 20 Einheiten tiefer im Stamm.
 
 **studio60:** Thailand, schiefe Palme: Die breite dunkle Kante ist weg. Der gemalte Rand der beiden Laufblätter ist nur etwas kräftiger (`BLATT` in `thai.js`, am Bild abgenommen), die Lauffläche folgt ihm genau.

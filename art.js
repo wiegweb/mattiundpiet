@@ -79,6 +79,8 @@ const GRIFF = [16, -146];      // mit beiden gestreckten Armen an der Stange (Bi
 const kiteHand = () => [GRIFF];
 // Kostüme: jede Haltung ist ein fertig gezeichnetes Bild
 const PROBE = { brems: 'brems0', wirbel: 'wirbel0', flug: 'flug0', segel: 'segel', haengt: 'haengt', gleit: 'haengt', schwung: 'schw0', schuss: 'schuss', alarm: 'alarm', los: 'los', helden: 'hl1', bruell: 'br1', schwanz: 'sw0', strahl: 'sp0', duese: 'du0' }, ERSATZ = { bruell: 'idle', schwanz: 'duck', strahl: 'dash', duese: 'up', helden: 'land', schwung: 'up', schuss: 'dash', alarm: 'idle', los: 'top', brems: 'land', wirbel: 'run', flug: 'up', segel: 'down', haengt: 'up', gleit: 'down' };      // Spezialbilder hat nicht jedes Kostüm: der Bruder läuft die Haltung sonst einfach mit
+// Turbo-Sprint: so viel tiefer sitzt das vorgebeugte Laufbild, damit die Fußspitze die Bodenlinie berührt
+const SPRINT = { matti_none: 7, matti_pirate: 6, matti_feuer: 7, matti_knight: 4, matti_hero: 5, matti_dino: 9, matti_ninja: 8, matti_nacht: 4, piet_none: 3, piet_pirate: 1, piet_feuer: 6, piet_knight: 1, piet_hero: 2, piet_dino: 8, piet_ninja: 2, piet_nacht: 5 };
 const GEHEN = ['walk1', 'run5', 'walk2', 'run1'];
 function kostuem(c, who, p, h, t) {
   const T = ATLAS[figKey(who)], S = (n, y = 0) => spr(c, who, n, 0, y), dreh = (x, y, a) => { c.translate(x, y); c.rotate(a); c.translate(-x, -y); }, u = h - Math.floor(h);
@@ -86,7 +88,7 @@ function kostuem(c, who, p, h, t) {
   switch (p.an) {
     case 'run': S('run' + Math.floor(u * 8)); break;
     case 'walk': S(T.walk4 ? 'walk' + (1 + Math.floor(u * 4)) : GEHEN[Math.floor(u * 4)]); break;
-    case 'dash': if (T.turbo) { dreh(0, -90, .08); S(u < .5 ? 'turbo' : 'run3', -4); break; } dreh(0, -90, .16); S('run3', -6); break;
+    case 'dash': if (T.turbo) { dreh(0, -90, .08); S(u < .5 ? 'turbo' : 'run3', u < .5 ? -1 : 2); break; } dreh(0, -90, .16); S('run3', SPRINT[figKey(who)] ?? 4); break;
     case 'brems': S('brems' + (p.br < .16 ? 0 : p.br < .34 ? 1 : Math.floor(t * 6) & 1)); break;      // Vollbremsung auf den Hacken
     case 'wirbel': S('wirbel' + (Math.floor(t * 26) % 6)); break;
     case 'flug': if (p.fl < .13) { S('start'); break; } dreh(0, -95, -Math.PI / 4 + Math.sin(t * 9) * .03); S('flug' + [0, 1, 0, 2][Math.floor(t * 14) & 3]); break;      // Heldenflug: liegend gemalt, im Spiel schräg nach oben gedreht
