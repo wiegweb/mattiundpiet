@@ -94,6 +94,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio39:** Der Fadenschwung klappte seit studio37 nur einmal, weil ein Kommentar das Zurücksetzen verschluckt hatte. Behoben; `tests/nacht.py` schwingt jetzt zweimal.
 
+**studio59:** Thailand, schiefe Palme: Bambussteg nur noch auf Leicht. Ab Mittel läuft man auf dem Blattrücken (`PALMWEG` in `thai.js`: dieselbe Linie trägt und ist dunkel umrandet), die Gondel ist 330 statt 220 breit. Testläufer auf allen vier Graden mit beiden Kindern ohne Sturz. Pause und Zeichen an den Tasten zeigen nur noch die Kräfte des getragenen Kostüms, auch die ohne Taste; ohne Kostümkraft entfällt die Liste.
+
 **studio58:** So gehen die Kräfte: Die Pause zeigt zu jeder Kraft des getragenen Kostüms und der Extras Bild, Taste und Bedienung (Touch: Tastenbild, sonst Tastenname; zu zweit je Kind eine Spalte). An den Touch-Tasten sitzen kleine Kraftbilder, höchstens zwei je Taste; auf Brett und Tier und im Bonus sind sie aus. Quelle ist `AUSLOESER` in `ui.js`.
 
 **studio57:** Voreinstellung für neue Spielstände: Matti Schwer, Piet Leicht (gespeicherte Stände bleiben). Thailand, schiefe Palme: auf der Krone liegt ein Bambussteg mit sichtbarem Ende (`sicht` schiebt die Kamera nach unten, nie morsch oder gekürzt), die Gondel hängt höher, fährt langsamer, hält direkt am Steg und näher am anderen Ufer. Testläufer auf allen vier Graden mit beiden Kindern ohne Sturz.

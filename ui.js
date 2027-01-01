@@ -10,10 +10,10 @@ const KRAFT = {   // Kostümkräfte: Text im Kaufdialog und Abzeichen
   strahl: ['Zweimal schnell Sprint oder Croc: Wasserstrahl, macht Lava zu Stein', ['kr_strahl']], duese: ['Springen halten: auf Wasser schweben', ['kr_duese']],
   bruell: ['Zweimal schnell Sprint oder Croc: Brüller', ['kr_bruell']], schwanz: ['▼ am Boden: Schwanzschlag', ['kr_schwanz']], haut: ['Dickhaut: Der erste Treffer prallt ab', ['kr_haut']]
 };
-const AUSLOESER = {   // so löst man die Kräfte aus: Taste, wie, Name; für die Zeichen an den Tasten und die Liste in der Pause
+const AUSLOESER = {   // Kostümkräfte: Taste, wie, Name; ohne Taste wirken sie von selbst. Für die Zeichen an den Tasten und die Liste in der Pause
   wirbel: ['s', '2×', 'Säbeltornado'], schuss: ['s', '2×', 'Fadenschuss'], strahl: ['s', '2×', 'Wasserstrahl'], bruell: ['s', '2×', 'Brüller'],
   faden: ['j', 'halten', 'Fadenschwung'], duese: ['j', 'halten', 'Wasserdüse'], segel: ['j', 'halten', 'Segeln'], start: ['j', '3×', 'Heldenflug'], schwanz: ['d', '1×', 'Schwanzschlag'],
-  gleit: ['j', 'halten', 'Gleitschirm'], drei: ['j', '3×', 'Dreifachsprung'], stampf: ['d', 'im Sprung', 'Donnerstampfer']
+  herz: ['', '', 'Ein Herz mehr'], flink: ['', '', 'Schneller und höher'], sprung: ['', '', 'Springt viel höher'], zeit: ['', '', 'Gegner langsamer'], hops: ['', '', 'Springt höher'], sinn: ['', '', 'Spürsinn'], haut: ['', '', 'Dickhaut']
 };
 const tsd = n => n.toLocaleString('de-DE'), fehlen = n => n === 1 ? 'Noch 1 Stern!' : `Noch ${tsd(n)} Sterne!`;
 const herzZahl = n => Math.floor(n) + (n % 1 ? '½' : '');
@@ -147,16 +147,20 @@ const UI = {
   kraftBild(l) { // Abzeichen am Kostüm: ein Herz mehr, schneller und höher, Säbeltornado, Umhang zum Segeln
     const e = document.createElement('div'); e.className = 'kraft'; e.setAttribute('role', 'img'); e.setAttribute('aria-label', l.map(k => KRAFT[k][0]).join(', ')); for (const k of l) { if (k === 'herz') { const d = document.createElement('div'); d.innerHTML = '<b>+1</b>' + HERZ(1); e.append(d); } for (const n of KRAFT[k][1]) { const cv = mk(120, 120); put(cv.getContext('2d'), n, 60, 60, 0, 1.9); e.append(cv); } } return e;
   },
-  griffe(p) { // alles, was das Kind gerade auslösen kann: zuerst das Kostüm, dann die Extras
-    return Object.keys(AUSLOESER).filter(k => SPEZ.some(s => s.id === k) ? hat(p, k) : kraft(p.who, k)).map(k => ({ k, bild: KRAFT[k] ? KRAFT[k][1][0] : 'sp_' + k, taste: AUSLOESER[k][0], wie: AUSLOESER[k][1], n: AUSLOESER[k][2] }));
+  griffe(p) { // die Kräfte des Kostüms, das gerade getragen wird
+    return (OUTFITS.find(o => o.id === Save.d.hat[p.who])?.kraft || []).map(k => ({ k, bild: KRAFT[k][1].at(-1), taste: AUSLOESER[k][0], wie: AUSLOESER[k][1], n: AUSLOESER[k][2] }));
   },
-  pauseKraft() { // Pause: Bild der Kraft, Taste (Touch: Tastenbild, sonst Tastenname) und wie oft
-    const L = $('p-kraft'), zwei = Save.d.two, touch = document.body.classList.contains('touch'); L.classList.toggle('zwei', zwei); L.parentNode.classList.toggle('breit', zwei); const NAME = zwei ? [{ j: 'W', s: 'E', d: 'S' }, { j: '↑', s: 'Enter', d: '↓' }] : [{ j: 'Leertaste', s: 'X', d: '↓' }]; L.textContent = '';
-    (zwei ? G.P.slice(0, 2) : G.P.slice(0, 1)).forEach((p, i) => {
-      const u = document.createElement('ul'), zeile = (bild, taste, wie, n) => { const z = document.createElement('li'), t = document.createElement('i'), w = document.createElement('em'), b = document.createElement('b'); if (bild) { const cv = mk(120, 120); put(cv.getContext('2d'), bild, 60, 60, 0, 1.9); z.append(cv); } else { const s = document.createElement('span'); s.className = 'eigen'; s.innerHTML = SVGS[p.who]; z.append(s); } b.textContent = n; t.className = 't' + taste; if (touch) t.innerHTML = SVGS[taste === 's' ? p.who : taste]; else t.textContent = NAME[i][taste]; w.textContent = wie; z.append(b, t, w); u.append(z); };
-      if (zwei) { const k = document.createElement('li'); k.className = 'wer'; k.textContent = p.who === 'piet' ? 'Piet' : 'Matti'; u.append(k); }
-      zeile(null, 's', '1×', p.who === 'piet' ? 'Croc-Wurf' : 'Turbo-Sprint'); for (const g of this.griffe(p)) zeile(g.bild, g.taste, g.wie, g.n); L.append(u);
-    });
+  pauseKraft() { // Pause: nur die Kräfte des getragenen Kostüms mit Bild, Taste (Touch: Tastenbild, sonst Tastenname) und wie oft
+    const L = $('p-kraft'), zwei = Save.d.two, touch = document.body.classList.contains('touch'), NAME = zwei ? [{ j: 'W', s: 'E', d: 'S' }, { j: '↑', s: 'Enter', d: '↓' }] : [{ j: 'Leertaste', s: 'X', d: '↓' }], el = (t, k = '', s = '') => { const e = document.createElement(t); e.className = k; e.textContent = s; return e; };
+    L.textContent = ''; const da = G.P.slice(0, zwei ? 2 : 1).map((p, i) => [p, i, this.griffe(p)]).filter(q => q[2].length), paar = da.length > 1; L.hidden = !da.length; L.classList.toggle('zwei', paar); L.parentNode.classList.toggle('breit', paar); L.parentNode.classList.toggle('ohne', !da.length);
+    for (const [p, i, K] of da) {
+      const u = el('ul'); u.append(el('li', 'wer', (zwei ? (p.who === 'piet' ? 'Piet: ' : 'Matti: ') : '') + OUTFITS.find(o => o.id === Save.d.hat[p.who]).n));
+      for (const g of K) {
+        const z = el('li', g.taste ? '' : 'immer'); if (g.bild) { const cv = mk(120, 120); put(cv.getContext('2d'), g.bild, 60, 60, 0, 1.9); z.append(cv); } else { const s = el('span', 'eigen'); s.innerHTML = HERZ(1); z.append(s); }
+        z.append(el('b', '', g.n)); if (g.taste) { const t = el('i', 't' + g.taste, touch ? '' : NAME[i][g.taste]); if (touch) t.innerHTML = SVGS[g.taste === 's' ? p.who : g.taste]; z.append(t, el('em', '', g.wie)); } u.append(z);
+      }
+      L.append(u);
+    }
   },
   griffZeichen() { // kleine Bilder der Kräfte am Rand der Touch-Tasten, höchstens zwei je Taste
     for (const b of this.btns) { const p = G.P?.[b.p]; if (!p) continue; this.griffe(p).filter(g => g.taste === b.k).slice(0, 2).forEach((g, i) => { const e = document.createElement('i'), cv = mk(72, 72); e.className = 'gz g' + i; put(cv.getContext('2d'), g.bild, 36, 36, 0, 1.14); e.append(cv); if (/[23]×/.test(g.wie)) { const w = document.createElement('em'); w.textContent = g.wie; e.append(w); } b.e.append(e); }); }

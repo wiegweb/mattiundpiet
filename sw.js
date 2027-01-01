@@ -238,13 +238,13 @@ const LISTE = {
 "fonts/barlow-condensed-latin-700-normal.woff2": "3787a5a419171630",
 "fonts/barlow-condensed-latin-800-italic.woff2": "59b48100622b2dea",
 "fonts/barlow-condensed-latin-900-italic.woff2": "b58672f4b4057243",
-"game.js": "8c24b7dc5c09ef1e",
+"game.js": "219be9e94a401c76",
 "gewitter.js": "4e01116dff35e715",
 "grummel.js": "a46106b079994a06",
 "himmel.js": "4d11454db2dd0e8f",
 "icon-192.png": "ff9d56ea9d61de47",
 "icon-512.png": "698f0a26726252cd",
-"index.html": "02a9a6ce3bea3dc7",
+"index.html": "49b817566945d1d8",
 "karten/atl_dose.webp": "dfc782de715e491f",
 "karten/atl_ducken.webp": "d52e5a5195f038b2",
 "karten/atl_spuck.webp": "58f7fe5cf531d1e3",
@@ -280,7 +280,7 @@ const LISTE = {
 "korsika.js": "3ca28ddaad3a6bff",
 "kostueme.js": "4555881cd90fe172",
 "lanzarote.js": "007f14bb2cd7589c",
-"levels.js": "e63f21c3fc10b6b7",
+"levels.js": "e443ec20d19225b2",
 "manifest.webmanifest": "174c8a0fef99f0a9",
 "mehr.js": "b807fe7831f42262",
 "nacht.js": "fbd838cd03773c51",
@@ -292,17 +292,17 @@ const LISTE = {
 "rekord.js": "5bee92de89c1b3c1",
 "sieg.js": "637f7a12cac65785",
 "strand.js": "2222fade69e9c2f3",
-"style.css": "ea4f2736156826b7",
+"style.css": "a8d53266e3e6504a",
 "tauchen.js": "e17ea817af89d4bd",
-"thai.js": "2199e5a9d6683118",
+"thai.js": "699b805b623e4f8d",
 "ufer.js": "134890f2f1f4fc15",
-"ui.js": "2e586b07a1808313",
+"ui.js": "edfbef1e4e7a2029",
 "versteck.js": "249e322b0402106d",
 "weg.js": "0af82434263ad6c5",
 "wesen.js": "5d39f3d11549eb68",
-"world.js": "e9baa7ad0bddf183"
+"world.js": "aeab0bc0b7dfa926"
 };
-const FASSUNG = '?v=studio58'; // ?v=… aus index.html, trägt offline.py ein
+const FASSUNG = '?v=studio59'; // ?v=… aus index.html, trägt offline.py ein
 const LAGER = 'mattiundpiet', DATEIEN = Object.keys(LISTE), basis = new URL('./', self.location).href, schluessel = d => `${basis}${d}?h=${LISTE[d]}`;
 
 async function pruefsumme(buf) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16); }

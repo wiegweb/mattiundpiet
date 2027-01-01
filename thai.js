@@ -13,15 +13,28 @@ function fallend(c, x, y, sy, f, t) {
 // ---------- Bauteile fürs Level ----------
 const takt = T => T * [1.12, 1, .9, .82][stufe()];      // Schaukeln und Gondeln werden mit der Schwierigkeit schneller
 function seil(c, d) { // Tragseil von Mast zu Mast, am Rad der Gondel leicht nach unten gezogen
-  const y = d.fy - 264, q = d.q, x = q.x + 110, Y = q.y - 126; ln(c, INK, 7, d.a, y, x, Y, d.z, y); ln(c, '#e8c98a', 3.4, d.a, y, x, Y, d.z, y);
+  const y = d.fy - 264, q = d.q, x = q.x + q.w / 2, Y = q.y - 126; ln(c, INK, 7, d.a, y, x, Y, d.z, y); ln(c, '#e8c98a', 3.4, d.a, y, x, Y, d.z, y);
+}
+// Begehbarer Blattrücken der schiefen Palme: [weiter als die Wurzel, Höhe]. Genau diese Linie trägt und ist dunkel umrandet
+const PALMWEG = [[134, 405], [165, 432], [205, 443], [250, 428], [292, 392], [350, 385], [400, 411], [440, 418], [482, 408], [522, 372]];
+function palmweg(c, d) { // oben glatt, unten laufen die Enden spitz aus
+  const P = PALMWEG.map(([x, y]) => [d.x + x, d.y - y]), n = P.length - 1, bogen = (Q, dy) => { for (let i = 1; i < n; i++) c.quadraticCurveTo(Q[i][0], Q[i][1] + dy, (Q[i][0] + Q[i + 1][0]) / 2, (Q[i][1] + Q[i + 1][1]) / 2 + (i < n - 1 ? dy : dy / 2)); c.lineTo(Q[n][0], Q[n][1]); };
+  c.fillStyle = c.strokeStyle = INK; c.lineWidth = 3; c.lineJoin = 'round'; c.beginPath(); c.moveTo(...P[0]); bogen(P, -1); bogen([...P].reverse(), 9); c.closePath(); c.fill(); c.stroke();
+}
+// Breite Gondel: Rad unverzerrt, Seile neu gespannt, nur die Stange wird länger
+function breiteGondel(c, p) {
+  const m = p.x + p.w / 2, n = platName('gondel', 220); for (const s of [-1, 1]) for (const [w, col] of [[10, INK], [5, '#e8b56a']]) ln(c, col, w, m + s * 14, p.y - 112, m + s * (p.w / 2 - 12), p.y + 4);
+  c.save(); c.beginPath(); c.rect(m - 34, p.y - 175, 68, 82); c.clip(); put(c, n, m, p.y); c.restore();
+  c.save(); c.beginPath(); c.rect(p.x - 20, p.y - 7, p.w + 40, 50); c.clip(); put(c, n, m, p.y, 0, 1, p.w / 220); c.restore();
 }
 const ELE = 1.12, TREPPE = { w: 468, w1: 152, h1: 111, h2: 190 };      // Größe der spritzenden Elefanten; Treppe: ganze Breite bis zum Strahl, Stufe, Höhen
 Object.assign(Bau.prototype, {
   // Spritzelefant mit Bambustreppe davor: über die Stufe aufs Podest, am Rand in den Strahl. dx: Strahl
   elefant(dx, o = {}) { this.d('treppe', dx - 18); return this.plat(dx - TREPPE.w, TREPPE.h1, TREPPE.w1, 'unsichtbar').plat(dx - TREPPE.w + TREPPE.w1, TREPPE.h2, TREPPE.w - TREPPE.w1 - 18, 'unsichtbar').ent('elefant', dx, undefined, { up: 1050, ...o }); },
   affe(dx, z, h = 300) { return this.ent('affe', dx, undefined, { z, h }); },      // z: so weit rechts steht die Palme
-  schiefpalme(dx) { // Laufflächen: Stamm in drei Stücken, auf der Krone ein Bambussteg mit sichtbarem Ende
-    this.d('schiefp', dx); const X = this.x + dx, Y = this.y; for (const [x, w, h, sl] of [[0, 60, 55, -.66], [60, 155, 95, -.42], [215, 65, 160, -1.08]]) this.plats.push({ x: X + x, w, y: Y - h, sl, kind: 'unsichtbar' });
+  schiefpalme(dx) { // Laufflächen: Stamm in drei Stücken, oben auf Leicht ein Bambussteg, sonst der umrandete Blattrücken
+    const leicht = stufe() === 0; this.d('schiefp', dx, 0, { weg: !leicht }); const X = this.x + dx, Y = this.y; for (const [x, w, h, sl] of [[0, 60, 55, -.66], [60, 155, 95, -.42], [215, 65, 160, -1.08]]) this.plats.push({ x: X + x, w, y: Y - h, sl, kind: 'unsichtbar' });
+    if (!leicht) { for (let i = 1; i < PALMWEG.length; i++) { const [x, h] = PALMWEG[i - 1], [z, g] = PALMWEG[i]; this.plats.push({ x: X + x, w: z - x, y: Y - h, sl: (h - g) / (z - x), kind: 'unsichtbar', sicht: 130 }); } return this; }
     this.plats.push({ x: X + 250, w: 310, y: Y - 370, kind: 'bambus', fest: 1, sicht: 130 }); return this; },
   huette(dx) { this.d('huette', dx); return this.plat(dx - 90, 304, 180, 'unsichtbar').plat(dx - 176, 186, 60, 'unsichtbar').plat(dx + 116, 186, 60, 'unsichtbar'); },
   // Schaukel: Aufhängung bei [dx, h], Seillänge r, Ausschlag a
@@ -36,9 +49,9 @@ Object.assign(Bau.prototype, {
     const s = w / 2 + 78, n = Math.max(1, Math.round(2 * s / 264)), q = 2 * s / (n * 264), X = this.x + w / 2, fy = this.y + 3;
     for (let i = 0; i < n; i++) this.d('sbalken', w / 2 - s + i * 264 * q, 0, { s: q, fy: fy - 389 }); this.d('sbl', w / 2 - s, 0, { fy }).d('sbr', w / 2 + s, 0, { fy });
     this.schaukel(w / 2, 386, 312, { a: .8, T: takt(3.5), w: 150, ...o }); return o.land ? this.flat(w) : this.gap(w); },
-  // Seilbahn: Masten bei a und z, die Gondel (220 breit) fährt mit ihrer Mitte zwischen von und bis hin und her
+  // Seilbahn: Masten bei a und z, die Gondel (220 breit, ab Mittel mit o.breit mehr) fährt mit ihrer Mitte zwischen von und bis hin und her
   seilbahn(a, z, von, bis, o = {}) {
-    const fy = this.y + 3, q = { x: this.x + (von + bis) / 2 - 110, y: this.y - (o.h || 90), w: 220, kind: 'gondel', ax: (bis - von) / 2, ay: 0, T: takt(5.4), ph: 0, ...o }; this.plats.push(q);
+    const fy = this.y + 3, w = o.breit && stufe() > 0 ? o.breit : 220, q = { x: this.x + (von + bis) / 2 - w / 2, y: this.y - (o.h || 90), w, kind: 'gondel', ax: (bis - von) / 2, ay: 0, T: takt(5.4), ph: 0, ...o }; this.plats.push(q);
     this.d('seil', (a + z) / 2, 0, { fy, a: this.x + a, z: this.x + z, q, lang: (z - a) / 2 + 60 }); return this.d('seilmast', a, 0, { fy }).d('seilmast', z, 0, { fy, f: -1 }); },
   // Schwingseil an einer langen, schiefen Palme; zur: so weit steht der Stamm von der Kante zurück
   astschaukel(dx, o) { return this.d('spalme', dx - 10).schwing(dx + 340, 114, 270, { ...o, frei: 1 }); }
