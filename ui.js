@@ -10,6 +10,11 @@ const KRAFT = {   // Kostümkräfte: Text im Kaufdialog und Abzeichen
   strahl: ['Zweimal schnell Sprint oder Croc: Wasserstrahl, macht Lava zu Stein', ['kr_strahl']], duese: ['Springen halten: auf Wasser schweben', ['kr_duese']],
   bruell: ['Zweimal schnell Sprint oder Croc: Brüller', ['kr_bruell']], schwanz: ['▼ am Boden: Schwanzschlag', ['kr_schwanz']], haut: ['Dickhaut: Der erste Treffer prallt ab', ['kr_haut']]
 };
+const AUSLOESER = {   // so löst man die Kräfte aus: Taste, wie, Name; für die Zeichen an den Tasten und die Liste in der Pause
+  wirbel: ['s', '2×', 'Säbeltornado'], schuss: ['s', '2×', 'Fadenschuss'], strahl: ['s', '2×', 'Wasserstrahl'], bruell: ['s', '2×', 'Brüller'],
+  faden: ['j', 'halten', 'Fadenschwung'], duese: ['j', 'halten', 'Wasserdüse'], segel: ['j', 'halten', 'Segeln'], start: ['j', '3×', 'Heldenflug'], schwanz: ['d', '1×', 'Schwanzschlag'],
+  gleit: ['j', 'halten', 'Gleitschirm'], drei: ['j', '3×', 'Dreifachsprung'], stampf: ['d', 'im Sprung', 'Donnerstampfer']
+};
 const tsd = n => n.toLocaleString('de-DE'), fehlen = n => n === 1 ? 'Noch 1 Stern!' : `Noch ${tsd(n)} Sterne!`;
 const herzZahl = n => Math.floor(n) + (n % 1 ? '½' : '');
 // ---------- Bilder laden und wieder freigeben ----------
@@ -142,6 +147,20 @@ const UI = {
   kraftBild(l) { // Abzeichen am Kostüm: ein Herz mehr, schneller und höher, Säbeltornado, Umhang zum Segeln
     const e = document.createElement('div'); e.className = 'kraft'; e.setAttribute('role', 'img'); e.setAttribute('aria-label', l.map(k => KRAFT[k][0]).join(', ')); for (const k of l) { if (k === 'herz') { const d = document.createElement('div'); d.innerHTML = '<b>+1</b>' + HERZ(1); e.append(d); } for (const n of KRAFT[k][1]) { const cv = mk(120, 120); put(cv.getContext('2d'), n, 60, 60, 0, 1.9); e.append(cv); } } return e;
   },
+  griffe(p) { // alles, was das Kind gerade auslösen kann: zuerst das Kostüm, dann die Extras
+    return Object.keys(AUSLOESER).filter(k => SPEZ.some(s => s.id === k) ? hat(p, k) : kraft(p.who, k)).map(k => ({ k, bild: KRAFT[k] ? KRAFT[k][1][0] : 'sp_' + k, taste: AUSLOESER[k][0], wie: AUSLOESER[k][1], n: AUSLOESER[k][2] }));
+  },
+  pauseKraft() { // Pause: Bild der Kraft, Taste (Touch: Tastenbild, sonst Tastenname) und wie oft
+    const L = $('p-kraft'), zwei = Save.d.two, touch = document.body.classList.contains('touch'); L.classList.toggle('zwei', zwei); L.parentNode.classList.toggle('breit', zwei); const NAME = zwei ? [{ j: 'W', s: 'E', d: 'S' }, { j: '↑', s: 'Enter', d: '↓' }] : [{ j: 'Leertaste', s: 'X', d: '↓' }]; L.textContent = '';
+    (zwei ? G.P.slice(0, 2) : G.P.slice(0, 1)).forEach((p, i) => {
+      const u = document.createElement('ul'), zeile = (bild, taste, wie, n) => { const z = document.createElement('li'), t = document.createElement('i'), w = document.createElement('em'), b = document.createElement('b'); if (bild) { const cv = mk(120, 120); put(cv.getContext('2d'), bild, 60, 60, 0, 1.9); z.append(cv); } else { const s = document.createElement('span'); s.className = 'eigen'; s.innerHTML = SVGS[p.who]; z.append(s); } b.textContent = n; t.className = 't' + taste; if (touch) t.innerHTML = SVGS[taste === 's' ? p.who : taste]; else t.textContent = NAME[i][taste]; w.textContent = wie; z.append(b, t, w); u.append(z); };
+      if (zwei) { const k = document.createElement('li'); k.className = 'wer'; k.textContent = p.who === 'piet' ? 'Piet' : 'Matti'; u.append(k); }
+      zeile(null, 's', '1×', p.who === 'piet' ? 'Croc-Wurf' : 'Turbo-Sprint'); for (const g of this.griffe(p)) zeile(g.bild, g.taste, g.wie, g.n); L.append(u);
+    });
+  },
+  griffZeichen() { // kleine Bilder der Kräfte am Rand der Touch-Tasten, höchstens zwei je Taste
+    for (const b of this.btns) { const p = G.P?.[b.p]; if (!p) continue; this.griffe(p).filter(g => g.taste === b.k).slice(0, 2).forEach((g, i) => { const e = document.createElement('i'), cv = mk(72, 72); e.className = 'gz g' + i; put(cv.getContext('2d'), g.bild, 36, 36, 0, 1.14); e.append(cv); if (/[23]×/.test(g.wie)) { const w = document.createElement('em'); w.textContent = g.wie; e.append(w); } b.e.append(e); }); }
+  },
   marke(t) { const m = document.createElement('i'); m.className = 'marke'; m.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>'; m.append(t); return m; },
   // Rückfrage vor jedem Kauf
   kaufen(w, bild, text, fertig) {
@@ -244,12 +263,13 @@ const UI = {
   },
   liegt() { const an = G.P.length > 0 && G.P.every(p => p.ko > 0); if (an !== this.la) { this.la = an; document.body.classList.toggle('liegt', an); } },
   laden() { // Kreis um Gesicht und Krafttaste füllt sich, bis die Kraft wieder bereit ist
-    G.P.forEach((p, i) => { const v = Math.round(100 * (1 - clamp(p.dcd / KRAFTZEIT, 0, 1))); if (p.la === v) return; p.la = v; for (const e of [p.el?.parentNode, ...(this.btns || []).filter(b => b.k === 's' && b.p === i).map(b => b.e)]) if (e) { e.style.setProperty('--la', v); e.classList.toggle('laedt', v < 100); } });
+    G.P.forEach((p, i) => { const zu = !!G.bonus || !zuFuss(p); if (p.gzu !== zu) { p.gzu = zu; $('tasten').classList.toggle('ohne' + i, zu); }      // auf Brett und Tier und im Bonus gelten die Kräfte nicht
+      const v = Math.round(100 * (1 - clamp(p.dcd / KRAFTZEIT, 0, 1))); if (p.la === v) return; p.la = v; for (const e of [p.el?.parentNode, ...(this.btns || []).filter(b => b.k === 's' && b.p === i).map(b => b.e)]) if (e) { e.style.setProperty('--la', v); e.classList.toggle('laedt', v < 100); } });
   },
   prog() { const g = G.L.goalX < 1e8 ? G.L.goalX : G.L.bossX, p = Math.round(sat(G.P[0].x / g) * 200) / 2; if (p !== this.lp) { this.lp = p; $('weg').firstChild.style.width = `calc(${p}% - 4px)`; } },
   boss(hp, weg = false) { const b = $('bossleiste'); document.body.classList.toggle('kampf', hp > 0 && !weg); $('weg').hidden = !weg; b.hidden = hp <= 0; b.innerHTML = '<span>Captain Grummel</span>' + Array.from({ length: G.boss?.max || 5 }, (_, i) => `<i class="${i < hp ? 'v' : ''}"></i>`).join(''); },
   hint(s, then) { clearTimeout(this.ht); $('tippt').textContent = s; $('tipp').classList.add('an'); this.ht = setTimeout(() => { $('tipp').classList.remove('an'); if (then) this.ht = setTimeout(then, 420); }, 1500 + s.length * 42); },
-  togglePause() { if (G.st !== 'play') return; if (this.cur === 'dran') return this.dranLos(); if (this.cur === 'tk') return this.karteZu(); if (G.paused) { G.paused = false; Input.clear(); this.show(null); this.liegen(); } else { G.paused = true; Input.clear(); this.sw(); this.neuFrage(0); this.show('pause'); } },
+  togglePause() { if (G.st !== 'play') return; if (this.cur === 'dran') return this.dranLos(); if (this.cur === 'tk') return this.karteZu(); if (G.paused) { G.paused = false; Input.clear(); this.show(null); this.liegen(); } else { G.paused = true; Input.clear(); this.sw(); this.neuFrage(0); this.pauseKraft(); this.show('pause'); } },
   neuFrage(n) { this.nf = n; this.nz = performance.now(); const b = $('p-neu'); b.classList.toggle('rot', !!n); b.querySelector('b').textContent = n ? 'Wirklich?' : 'Neu starten'; clearTimeout(this.nt); if (n) this.nt = setTimeout(() => this.neuFrage(0), 3000); },
   sw() { for (const [i, k] of [['s-mus', 'music'], ['s-sfx', 'sfx'], ['o-mus', 'music'], ['o-sfx', 'sfx']]) { $(i).classList.toggle('an', Save.d[k]); $(i).setAttribute('aria-pressed', Save.d[k]); $(i).innerHTML = (k === 'music' ? BILD.note : BILD.laut) + (k === 'music' ? 'Musik ' : 'Geräusche ') + (Save.d[k] ? 'an' : 'aus'); } $('b-mus').classList.toggle('aus', !Save.d.music); $('b-sfx').classList.toggle('aus', !Save.d.sfx); $('b-ton').classList.toggle('stumm', !Save.d.music && !Save.d.sfx); $('b-ton').setAttribute('aria-pressed', Save.d.music || Save.d.sfx); $('b-mus').setAttribute('aria-pressed', Save.d.music); $('b-sfx').setAttribute('aria-pressed', Save.d.sfx); },
   // ---------- Touch-Tasten ----------
@@ -270,10 +290,11 @@ const UI = {
         add(i, 's', rechts - 2.95 * b, unten - 2.19 * b, .94 * b, hero(i));
         add(i, 'j', rechts, unten - 2.30 * b, 1.12 * b);
       }
-      return;
+      this.griffZeichen(); return;
     }
     if (!Save.d.two) { const b = clamp(h * .105, 40, 56), y = h - b - 18; add(0, 'l', b + 14, y, b); add(0, 'r', b * 3 + 26, y, b); const J = b * 1.28, d = b * .74, dy = h - d - 10, jy = dy - d - J - 10; add(0, 'd', w - J - 14, dy, d); add(0, 'j', w - J - 14, jy, J); add(0, 's', w - J * 2 - b - 26, jy + J * .55, b * .92, hero(0)); }
     else for (let i = 0; i < 2; i++) { const b = Math.min(w * .052, 50), x0 = i * w / 2, ww = w / 2, d = b * .66, yd = h - d - 10, yj = yd - d - b - 8, y = yj + b * .7; add(i, 'l', x0 + b + 10, y, b); add(i, 'r', x0 + b * 3 + 18, y, b); add(i, 'd', x0 + ww - b - 12, yd, d); add(i, 's', x0 + ww - b * 3 - 24, y, b * .9, hero(i)); add(i, 'j', x0 + ww - b - 12, yj, b); }
+    this.griffZeichen();
   },
   knopf(q) { let best = null, bd = 1e9; for (const b of this.btns) { if (G.bonus?.dive && b.k === 's') continue; const d = Math.hypot(q.x - b.x, q.y - b.y) - b.r; if (d < (b.k === 'd' ? 62 : 26) && d < bd) { bd = d; best = b; } } return best; },
   liegen() { this.touchCalc(); for (const q of Input.touch) q.j = q.s = 0; for (const q of Input.ttipp) q.j = q.s = 0; },      // Finger, die beim Weiterspielen schon auf ◀ ▶ ▼ liegen, zählen sofort

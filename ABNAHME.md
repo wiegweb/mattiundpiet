@@ -94,6 +94,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio39:** Der Fadenschwung klappte seit studio37 nur einmal, weil ein Kommentar das Zurücksetzen verschluckt hatte. Behoben; `tests/nacht.py` schwingt jetzt zweimal.
 
+**studio58:** So gehen die Kräfte: Die Pause zeigt zu jeder Kraft des getragenen Kostüms und der Extras Bild, Taste und Bedienung (Touch: Tastenbild, sonst Tastenname; zu zweit je Kind eine Spalte). An den Touch-Tasten sitzen kleine Kraftbilder, höchstens zwei je Taste; auf Brett und Tier und im Bonus sind sie aus. Quelle ist `AUSLOESER` in `ui.js`.
+
 **studio57:** Voreinstellung für neue Spielstände: Matti Schwer, Piet Leicht (gespeicherte Stände bleiben). Thailand, schiefe Palme: auf der Krone liegt ein Bambussteg mit sichtbarem Ende (`sicht` schiebt die Kamera nach unten, nie morsch oder gekürzt), die Gondel hängt höher, fährt langsamer, hält direkt am Steg und näher am anderen Ufer. Testläufer auf allen vier Graden mit beiden Kindern ohne Sturz.
 
 **studio56:** Neue Knopfbilder: `sy_figur` (Matti und Piet mit Tauschpfeilen) für „Figur wechseln“, `sy_level` (gefaltete Karte mit roter Strecke) für die Levelauswahl in Pause, Game Over, Figurenwahl und Kleiderschrank.
