@@ -67,7 +67,11 @@ Object.assign(UI, {
   },
   waehle(id, still) {
     this.ziel = id; for (const b of $('land').querySelectorAll('.ort')) b.classList.toggle('wahl', b.dataset.id === id);
+    const i = ORDER.indexOf(id); $('o-vor').classList.toggle('aus', !i); $('o-nach').classList.toggle('aus', i === ORDER.length - 1);
     if (IMG.bande) this.wir(); if (!still) { this.fliege(this.nah(id), 760); this.ortKarte(id); }
+  },
+  blaettern(n) { // Pfeile links und rechts: ein Ort zurück oder weiter in der Reihenfolge der Reise
+    const id = ORDER[ORDER.indexOf(this.ziel) + n]; if (!id || $('karte').classList.contains('ab')) return; this.angefasst = 1; clearTimeout(this.fahrt); Sound.unlock(); Sound.play('ui'); this.waehle(id);
   },
   // Postkarte des gewählten Ortes mit Bestwerten und „Los!“
   ortKarte(id) {
@@ -94,6 +98,7 @@ Object.assign(UI, {
     let best = UI.ziel, d = 1e9; for (const id of ORDER) { const [x, y, w] = REISE[id], q = Math.hypot(x - X, y - w * .36 - Y) + (dt < 350 && id === UI.ziel ? 200 : 0); if (q < d) { d = q; best = id; } } Sound.play('ui'); UI.waehle(best);
   };
   addEventListener('pointerup', auf); addEventListener('pointercancel', auf);
+  $('o-vor').onclick = () => UI.blaettern(-1); $('o-nach').onclick = () => UI.blaettern(1);
   $('o-los').onclick = $('o-zu').onclick = () => { Sound.unlock(); UI.los(UI.ziel); }; $('o-m').onclick = () => { Sound.unlock(); Sound.play('ui'); UI.reiseDa.then(() => UI.cur === 'karte' && UI.rekAuf(UI.ziel)); };
   addEventListener('resize', () => { if (UI.cur === 'karte' && UI.ziel) { UI.flug = null; UI.kamera(UI.nah(UI.ziel)); } });
 }

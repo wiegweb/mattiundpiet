@@ -243,7 +243,7 @@ const LISTE = {
 "himmel.js": "4d11454db2dd0e8f",
 "icon-192.png": "ff9d56ea9d61de47",
 "icon-512.png": "698f0a26726252cd",
-"index.html": "14dce5c8dd106e24",
+"index.html": "3937ce6c610623b8",
 "karten/atl_dose.webp": "dfc782de715e491f",
 "karten/atl_ducken.webp": "d52e5a5195f038b2",
 "karten/atl_spuck.webp": "58f7fe5cf531d1e3",
@@ -287,11 +287,11 @@ const LISTE = {
 "ostfriesland.js": "11ae53168b81e392",
 "pinien.js": "78aef5a8e9203143",
 "props.js": "673aa227b405fbb2",
-"reise.js": "337c73f50bdcdeda",
+"reise.js": "9ac6ca5077687fbf",
 "rekord.js": "5bee92de89c1b3c1",
 "sieg.js": "637f7a12cac65785",
 "strand.js": "2222fade69e9c2f3",
-"style.css": "06047a97a5a940a6",
+"style.css": "36b8a631256f90b7",
 "tauchen.js": "e17ea817af89d4bd",
 "thai.js": "2ed74742b379db63",
 "ufer.js": "134890f2f1f4fc15",
@@ -301,7 +301,7 @@ const LISTE = {
 "wesen.js": "5d39f3d11549eb68",
 "world.js": "e9baa7ad0bddf183"
 };
-const FASSUNG = '?v=studio54'; // ?v=… aus index.html, trägt offline.py ein
+const FASSUNG = '?v=studio55'; // ?v=… aus index.html, trägt offline.py ein
 const LAGER = 'mattiundpiet', DATEIEN = Object.keys(LISTE), basis = new URL('./', self.location).href, schluessel = d => `${basis}${d}?h=${LISTE[d]}`;
 
 async function pruefsumme(buf) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16); }

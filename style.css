@@ -117,7 +117,9 @@ button:focus-visible,.tastatur button:focus{outline:4px solid var(--himmel);outl
 .ort.wahl .tafl{background:var(--gelb);color:var(--navy2)}
 #land .wir{position:absolute;width:104px;height:89px;transform:translate(-50%,-100%);pointer-events:none}
 #karte.ab #welt{opacity:0}#karte.ab{background:#fff}#karte.ab>:not(#welt){visibility:hidden}
-#ortk{display:flex;align-items:center;gap:16px;margin-top:auto;background:#fffdf4;color:var(--navy2);padding:10px 18px 10px 10px;border-radius:14px;box-shadow:0 0 0 4px var(--navy),0 12px 28px rgba(6,20,60,.4);min-width:min(560px,86vw);opacity:0;translate:0 20px;transition:.25s}
+#blatt{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:auto;box-sizing:border-box;padding:0 calc(14px + env(safe-area-inset-right,0px)) 0 calc(14px + env(safe-area-inset-left,0px));pointer-events:none}#blatt>*{pointer-events:auto}
+#blatt .pfeil{flex:none;width:clamp(52px,11vh,88px);height:clamp(56px,11vh,88px);padding:0;font-size:clamp(28px,5.6vh,46px);display:grid;place-items:center}#blatt .pfeil.aus{visibility:hidden}#blatt .pfeil::after{inset:-6px -2px}#karte{overflow:hidden;overflow:clip}
+#ortk{display:flex;align-items:center;gap:16px;background:#fffdf4;color:var(--navy2);padding:10px 18px 10px 10px;border-radius:14px;box-shadow:0 0 0 4px var(--navy),0 12px 28px rgba(6,20,60,.4);box-sizing:border-box;flex:0 1 auto;width:min(588px,86vw);min-width:0;opacity:0;translate:0 20px;transition:.25s}
 #ortk.an{opacity:1;translate:0 0}#ortk.zu #o-b{filter:saturate(.35) brightness(.85)}
 #ortk>div{flex:1}#o-b{width:clamp(130px,23vh,210px);aspect-ratio:3/2;border-radius:7px;background:#9cd4f2;flex:none}
 #o-n{margin:0;font:italic 900 clamp(24px,4.6vh,38px)/1 "Barlow Condensed",sans-serif;white-space:nowrap}
