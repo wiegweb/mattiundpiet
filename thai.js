@@ -15,11 +15,12 @@ const takt = T => T * [1.12, 1, .9, .82][stufe()];      // Schaukeln und Gondeln
 function seil(c, d) { // Tragseil von Mast zu Mast, am Rad der Gondel leicht nach unten gezogen
   const y = d.fy - 264, q = d.q, x = q.x + q.w / 2, Y = q.y - 126; ln(c, INK, 7, d.a, y, x, Y, d.z, y); ln(c, '#e8c98a', 3.4, d.a, y, x, Y, d.z, y);
 }
-// Begehbarer Blattrücken der schiefen Palme: [weiter als die Wurzel, Höhe]. Genau diese Linie trägt und ist dunkel umrandet
-const PALMWEG = [[134, 405], [165, 432], [205, 443], [250, 428], [292, 392], [350, 385], [400, 411], [440, 418], [482, 408], [522, 372]];
-function palmweg(c, d) { // oben glatt, unten laufen die Enden spitz aus
-  const P = PALMWEG.map(([x, y]) => [d.x + x, d.y - y]), n = P.length - 1, bogen = (Q, dy) => { for (let i = 1; i < n; i++) c.quadraticCurveTo(Q[i][0], Q[i][1] + dy, (Q[i][0] + Q[i + 1][0]) / 2, (Q[i][1] + Q[i + 1][1]) / 2 + (i < n - 1 ? dy : dy / 2)); c.lineTo(Q[n][0], Q[n][1]); };
-  c.fillStyle = c.strokeStyle = INK; c.lineWidth = 3; c.lineJoin = 'round'; c.beginPath(); c.moveTo(...P[0]); bogen(P, -1); bogen([...P].reverse(), 9); c.closePath(); c.fill(); c.stroke();
+// Blattrücken der schiefen Palme, am Bild abgenommen: [weiter als die Wurzel, Höhe]. Beide Blätter tragen, in der Mitte geht es eben hinüber
+const BLATT = [[[122, 397], [135, 415], [155, 431], [180, 441], [205, 443], [230, 440], [255, 431], [280, 411], [300, 387], [314, 362]], [[342, 357], [360, 380], [385, 402], [410, 415], [440, 420], [465, 418], [490, 408], [510, 392], [527, 368]]];
+const PALMWEG = [...BLATT[0].slice(0, -1), ...BLATT[1].slice(1)];
+function palmweg(c, d) { // der gemalte Blattrand, nur etwas kräftiger; an den Enden läuft er dünn aus
+  c.fillStyle = '#16341f'; for (const B of BLATT) { const n = B.length - 1, kante = (Q, dick) => { for (let i = 1; i < n; i++) { const a = Q[i], b = Q[i + 1]; c.quadraticCurveTo(d.x + a[0], d.y - a[1] + dick, d.x + (a[0] + b[0]) / 2, d.y - (a[1] + b[1]) / 2 + (i < n - 1 ? dick : dick / 2)); } c.lineTo(d.x + Q[n][0], d.y - Q[n][1]); };
+    c.beginPath(); c.moveTo(d.x + B[0][0], d.y - B[0][1]); kante(B, -1); kante([...B].reverse(), 5); c.closePath(); c.fill(); }
 }
 // Breite Gondel: Rad unverzerrt, Seile neu gespannt, nur die Stange wird länger
 function breiteGondel(c, p) {
