@@ -63,7 +63,7 @@ const LISTE = {
 "bg/titel.webp": "199e90c19d5ee4c2",
 "bg/titel_glut.webp": "b9a2936430386f18",
 "bonus.js": "4798a09b12b74958",
-"core.js": "1174d8ddb453d871",
+"core.js": "5786af998247b740",
 "duesseldorf.js": "b07d18d965e99b88",
 "feinde.js": "3afe7ef373aa72ca",
 "fig/bande.webp": "ac59c8f899df982f",
@@ -238,13 +238,13 @@ const LISTE = {
 "fonts/barlow-condensed-latin-700-normal.woff2": "3787a5a419171630",
 "fonts/barlow-condensed-latin-800-italic.woff2": "59b48100622b2dea",
 "fonts/barlow-condensed-latin-900-italic.woff2": "b58672f4b4057243",
-"game.js": "bb3ec49af8f9092c",
+"game.js": "8c24b7dc5c09ef1e",
 "gewitter.js": "4e01116dff35e715",
 "grummel.js": "a46106b079994a06",
 "himmel.js": "4d11454db2dd0e8f",
 "icon-192.png": "ff9d56ea9d61de47",
 "icon-512.png": "698f0a26726252cd",
-"index.html": "47842b54755c9f14",
+"index.html": "5d597ad95408456b",
 "karten/atl_dose.webp": "dfc782de715e491f",
 "karten/atl_ducken.webp": "d52e5a5195f038b2",
 "karten/atl_spuck.webp": "58f7fe5cf531d1e3",
@@ -280,7 +280,7 @@ const LISTE = {
 "korsika.js": "3ca28ddaad3a6bff",
 "kostueme.js": "4555881cd90fe172",
 "lanzarote.js": "007f14bb2cd7589c",
-"levels.js": "1bc43afa570e2bf6",
+"levels.js": "e63f21c3fc10b6b7",
 "manifest.webmanifest": "174c8a0fef99f0a9",
 "mehr.js": "b807fe7831f42262",
 "nacht.js": "fbd838cd03773c51",
@@ -294,7 +294,7 @@ const LISTE = {
 "strand.js": "2222fade69e9c2f3",
 "style.css": "36b8a631256f90b7",
 "tauchen.js": "e17ea817af89d4bd",
-"thai.js": "2ed74742b379db63",
+"thai.js": "2199e5a9d6683118",
 "ufer.js": "134890f2f1f4fc15",
 "ui.js": "2d6d8f0feb47dfb9",
 "versteck.js": "249e322b0402106d",
@@ -302,7 +302,7 @@ const LISTE = {
 "wesen.js": "5d39f3d11549eb68",
 "world.js": "e9baa7ad0bddf183"
 };
-const FASSUNG = '?v=studio56'; // ?v=… aus index.html, trägt offline.py ein
+const FASSUNG = '?v=studio57'; // ?v=… aus index.html, trägt offline.py ein
 const LAGER = 'mattiundpiet', DATEIEN = Object.keys(LISTE), basis = new URL('./', self.location).href, schluessel = d => `${basis}${d}?h=${LISTE[d]}`;
 
 async function pruefsumme(buf) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16); }

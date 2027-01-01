@@ -94,6 +94,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio39:** Der Fadenschwung klappte seit studio37 nur einmal, weil ein Kommentar das Zurücksetzen verschluckt hatte. Behoben; `tests/nacht.py` schwingt jetzt zweimal.
 
+**studio57:** Voreinstellung für neue Spielstände: Matti Schwer, Piet Leicht (gespeicherte Stände bleiben). Thailand, schiefe Palme: auf der Krone liegt ein Bambussteg mit sichtbarem Ende (`sicht` schiebt die Kamera nach unten, nie morsch oder gekürzt), die Gondel hängt höher, fährt langsamer, hält direkt am Steg und näher am anderen Ufer. Testläufer auf allen vier Graden mit beiden Kindern ohne Sturz.
+
 **studio56:** Neue Knopfbilder: `sy_figur` (Matti und Piet mit Tauschpfeilen) für „Figur wechseln“, `sy_level` (gefaltete Karte mit roter Strecke) für die Levelauswahl in Pause, Game Over, Figurenwahl und Kleiderschrank.
 
 **studio55:** Weltkarte: Pfeile links und rechts unten blättern zum vorigen und nächsten Level (`UI.blaettern` in `reise.js`), auch zu gesperrten; am Anfang und Ende der Reise fehlt der jeweilige Pfeil.

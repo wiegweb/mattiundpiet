@@ -20,8 +20,9 @@ Object.assign(Bau.prototype, {
   // Spritzelefant mit Bambustreppe davor: über die Stufe aufs Podest, am Rand in den Strahl. dx: Strahl
   elefant(dx, o = {}) { this.d('treppe', dx - 18); return this.plat(dx - TREPPE.w, TREPPE.h1, TREPPE.w1, 'unsichtbar').plat(dx - TREPPE.w + TREPPE.w1, TREPPE.h2, TREPPE.w - TREPPE.w1 - 18, 'unsichtbar').ent('elefant', dx, undefined, { up: 1050, ...o }); },
   affe(dx, z, h = 300) { return this.ent('affe', dx, undefined, { z, h }); },      // z: so weit rechts steht die Palme
-  schiefpalme(dx) { // Laufflächen: Stamm in drei Stücken, dann die Krone
-    this.d('schiefp', dx); const X = this.x + dx, Y = this.y; for (const [x, w, h, sl] of [[0, 60, 55, -.66], [60, 155, 95, -.42], [215, 65, 160, -1.08], [235, 165, 385, 0]]) this.plats.push({ x: X + x, w, y: Y - h, sl, kind: 'unsichtbar' }); return this; },
+  schiefpalme(dx) { // Laufflächen: Stamm in drei Stücken, auf der Krone ein Bambussteg mit sichtbarem Ende
+    this.d('schiefp', dx); const X = this.x + dx, Y = this.y; for (const [x, w, h, sl] of [[0, 60, 55, -.66], [60, 155, 95, -.42], [215, 65, 160, -1.08]]) this.plats.push({ x: X + x, w, y: Y - h, sl, kind: 'unsichtbar' });
+    this.plats.push({ x: X + 250, w: 310, y: Y - 370, kind: 'bambus', fest: 1, sicht: 130 }); return this; },
   huette(dx) { this.d('huette', dx); return this.plat(dx - 90, 304, 180, 'unsichtbar').plat(dx - 176, 186, 60, 'unsichtbar').plat(dx + 116, 186, 60, 'unsichtbar'); },
   // Schaukel: Aufhängung bei [dx, h], Seillänge r, Ausschlag a
   schaukel(dx, h, r, o = {}) {

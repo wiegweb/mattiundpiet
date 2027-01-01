@@ -428,7 +428,7 @@ const LEVELS = {
       b.flat(80).wasserfall().flat(160);                                                           // hinter dem Wasser liegt die Höhle mit dem Bonuslevel
       b.tipp(20, 'ducken').d('farn', 130, 0).sperre(470).ent('seeigel', 760).tipp(700, 'spuck').spuck(1240).huette(1000).row(956, 356, 3).sperre(1520).ent('knuff', 1760).flat(1900);
       // schiefe Palme über dem Graben, dann weiter mit der Gondel
-      b.flat(420).seilbahn(-170, 1530, 585, 1150).schiefpalme(-60).row(20, 160, 4, 48).row(200, 440, 3).arc(600, 150, 560, 40, 8).gap(1400).flat(860).ent('wisp', -200);
+      b.flat(420).seilbahn(-170, 1530, 600, 1230, { h: 165, T: takt(6.4) }).schiefpalme(-60).row(20, 160, 4, 48).row(200, 440, 3).arc(600, 230, 560, 40, 8).gap(1400).flat(860).ent('wisp', -200);
       // langer Holzsteg über dem Wasser, Boote treiben darin
       b.mat = 'steg'; b.slope(260, 50).hug(-200, 50, 10).flat(520).gap(300).mov(-215, -12, 130, 'longtail', 0, 4, 3.4).arc(-290, 130, 290, 60, 6).flat(420).gap(780).mov(-690, -12, 130, 'longtail', 0, 4, 3.4).mov(-455, -12, 130, 'longtail', 34, 4, 5.2, .33).mov(-225, -12, 130, 'longtail', 0, 4, 3.4, .66).arc(-740, 130, 700, 80, 13).ent('hover', -350, 330).flat(700).crate(-560).ent('knuff', -190);
       b.mat = 'sand'; b.slope(260, -50).d('liege', 80, 0).ent('sack', 260).arc(220, 210, 80, 110, 4).d('kopalme', 420, 2).ent('kokos', 453, undefined, { h: 226 }).ent('seeigel', 580).ent('wisp', 760).flat(900);
@@ -558,7 +558,7 @@ function trittAnpassen(L) {
   for (const q of [...L.plats].sort((a, b) => a.x - b.x)) {
     if (!TRITT.includes(q.kind) || q.fest || q.nur || q.rot || q.pend || q.halt || q.sl || q.bunker || L.verst.some(v => q.x > v.x0 - 40 && q.x < v.x1) || voll(q) || stoesst(q)) continue;
     const w = Math.max(Math.min(105, q.w), Math.round(q.w * k)); q.x += (q.w - w) / 2; q.w = w;
-    if (!q.T && MORSCH.includes(q.kind) && ++n % jede === 0) q.morsch = [.8, .6][s - 2];
+    if (!q.T && !q.sicht && MORSCH.includes(q.kind) && ++n % jede === 0) q.morsch = [.8, .6][s - 2];
   }
 }
 
