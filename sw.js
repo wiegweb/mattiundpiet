@@ -243,7 +243,7 @@ const LISTE = {
 "himmel.js": "4d11454db2dd0e8f",
 "icon-192.png": "ff9d56ea9d61de47",
 "icon-512.png": "698f0a26726252cd",
-"index.html": "e83697bc84c19756",
+"index.html": "ae87df7e0cd6e453",
 "karten/atl_dose.webp": "dfc782de715e491f",
 "karten/atl_ducken.webp": "d52e5a5195f038b2",
 "karten/atl_spuck.webp": "58f7fe5cf531d1e3",
@@ -297,11 +297,11 @@ const LISTE = {
 "ufer.js": "134890f2f1f4fc15",
 "ui.js": "74bfe037dbfa73bf",
 "versteck.js": "249e322b0402106d",
-"weg.js": "15bc886f363c1c06",
+"weg.js": "a8cacf0f70d11343",
 "wesen.js": "5d39f3d11549eb68",
 "world.js": "e9baa7ad0bddf183"
 };
-const FASSUNG = '?v=studio50'; // ?v=… aus index.html, trägt offline.py ein
+const FASSUNG = '?v=studio51'; // ?v=… aus index.html, trägt offline.py ein
 const LAGER = 'mattiundpiet', DATEIEN = Object.keys(LISTE), basis = new URL('./', self.location).href, schluessel = d => `${basis}${d}?h=${LISTE[d]}`;
 
 async function pruefsumme(buf) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16); }
