@@ -210,7 +210,8 @@ const LISTE = {
 "fig/piet_ninja.webp": "8c43b008a831d889",
 "fig/piet_none.webp": "4a8c53025e6a359b",
 "fig/piet_pirate.webp": "8e4b8f1da9c8bf06",
-"fig/sy_level.webp": "15823dcb744a747b",
+"fig/sy_figur.webp": "58f8d1749bee1e0e",
+"fig/sy_level.webp": "fccde799324d6e5b",
 "fig/sy_ring.webp": "318f979c1b2f0b49",
 "fig/sy_shop.webp": "d35c3770b913f35b",
 "fig/tauch_mitte.webp": "faf36866d7f73adb",
@@ -243,7 +244,7 @@ const LISTE = {
 "himmel.js": "4d11454db2dd0e8f",
 "icon-192.png": "ff9d56ea9d61de47",
 "icon-512.png": "698f0a26726252cd",
-"index.html": "3937ce6c610623b8",
+"index.html": "47842b54755c9f14",
 "karten/atl_dose.webp": "dfc782de715e491f",
 "karten/atl_ducken.webp": "d52e5a5195f038b2",
 "karten/atl_spuck.webp": "58f7fe5cf531d1e3",
@@ -295,13 +296,13 @@ const LISTE = {
 "tauchen.js": "e17ea817af89d4bd",
 "thai.js": "2ed74742b379db63",
 "ufer.js": "134890f2f1f4fc15",
-"ui.js": "74bfe037dbfa73bf",
+"ui.js": "2d6d8f0feb47dfb9",
 "versteck.js": "249e322b0402106d",
 "weg.js": "0af82434263ad6c5",
 "wesen.js": "5d39f3d11549eb68",
 "world.js": "e9baa7ad0bddf183"
 };
-const FASSUNG = '?v=studio55'; // ?v=… aus index.html, trägt offline.py ein
+const FASSUNG = '?v=studio56'; // ?v=… aus index.html, trägt offline.py ein
 const LAGER = 'mattiundpiet', DATEIEN = Object.keys(LISTE), basis = new URL('./', self.location).href, schluessel = d => `${basis}${d}?h=${LISTE[d]}`;
 
 async function pruefsumme(buf) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16); }

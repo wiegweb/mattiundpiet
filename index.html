@@ -14,8 +14,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" as="image" href="bg/titel.webp?v=studio55" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=studio55">
+<link rel="preload" as="image" href="bg/titel.webp?v=studio56" fetchpriority="high">
+<link rel="stylesheet" href="style.css?v=studio56">
 </head>
 <body>
 <section id="dreh" role="img" aria-label="Matti und Piet zeigen, wie du das iPad quer drehst."></section>
@@ -63,7 +63,7 @@
     <div class="stufe" data-wer="piet" role="group" aria-label="Schwierigkeit Piet"><button data-d="-1" aria-label="leichter">◀&#xFE0E;</button><span></span><button data-d="1" aria-label="schwerer">▶&#xFE0E;</button></div>
   </div>
   <div class="reihe">
-    <button class="knopf zwei" id="b-schrank"><span><img class="sy" src="fig/sy_shop.webp" alt="">Shop &amp; Kleiderschrank</span></button>
+    <button class="knopf zwei" id="b-schrank"><span><img class="sy" data-src="fig/sy_shop.webp" alt="">Shop &amp; Kleiderschrank</span></button>
     <div class="umschalt" id="u-two"><button data-v="0">Allein</button><button data-v="1">Gleichzeitig</button><button data-v="2">Abwechselnd</button></div>
     <button class="knopf haupt" id="b-los"><span>Los!</span></button>
   </div>
@@ -73,7 +73,7 @@
   <button class="knopf zwei zurueck" id="b-kartz" aria-label="Zurück zum Titelbild"><span>◀&#xFE0E; Zurück</span></button>
   <div id="welt"><div id="land"></div></div>
   <div id="blatt"><button class="knopf zwei pfeil" id="o-vor" aria-label="Voriges Level"><span>◀&#xFE0E;</span></button><div id="ortk"><canvas id="o-b" width="480" height="320"></canvas><div><h3 id="o-n"></h3><p id="o-w"></p><button class="knopf haupt" id="o-los"><span>Los!</span></button><button class="schild" id="o-zu" hidden><span></span></button></div><button id="o-m" hidden></button></div><button class="knopf zwei pfeil" id="o-nach" aria-label="Nächstes Level"><span>▶&#xFE0E;</span></button></div>
-  <div class="reihe fuss"><button class="knopf zwei" id="b-wer"><span>Figur wechseln</span></button><button class="knopf zwei" id="b-hut"><span><img class="sy" src="fig/sy_shop.webp" alt="">Shop &amp; Kleiderschrank</span></button></div>
+  <div class="reihe fuss"><button class="knopf zwei" id="b-wer"><span><img class="sy" data-src="fig/sy_figur.webp" alt="">Figur wechseln</span></button><button class="knopf zwei" id="b-hut"><span><img class="sy" data-src="fig/sy_shop.webp" alt="">Shop &amp; Kleiderschrank</span></button></div>
   <button id="b-frei"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 11V7.500a4.500 4.500 0 0 1 9 0V11"/><rect x="5" y="11" width="14" height="10" rx="2.500"/></svg>Alle Level öffnen</button>
   <div id="rkf" role="dialog" aria-label="Rekorde" hidden><div class="fen"><div></div><button id="b-rkx" aria-label="Schließen"></button></div></div>
 </section>
@@ -113,7 +113,7 @@
 
 <section class="bild decke" id="pause"><div class="tafel"><h2>Pause</h2><button class="knopf haupt" id="p-go"><span><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg><b>Weiter</b></span></button>
   <div class="schalter"><button id="s-mus">Musik</button><button id="s-sfx">Geräusche</button></div>
-  <div class="reihe"><button class="knopf zwei" id="p-neu"><span><svg class="strich" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.500-5.400M17.500 2.500v4.500H13"/></svg><b>Neu starten</b></span></button><button class="knopf zwei" id="p-map"><span><img class="sy" src="fig/sy_level.webp" alt=""><b>Levelauswahl</b></span></button></div></div></section>
+  <div class="reihe"><button class="knopf zwei" id="p-neu"><span><svg class="strich" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.500-5.400M17.500 2.500v4.500H13"/></svg><b>Neu starten</b></span></button><button class="knopf zwei" id="p-map"><span><img class="sy" data-src="fig/sy_level.webp" alt=""><b>Levelauswahl</b></span></button></div></div></section>
 <img id="e-h" alt="" hidden>
 <div id="e-mag" hidden><canvas width="640" height="640"></canvas><b>Für immer!</b></div>
 <section class="bild decke" id="erg" aria-labelledby="e-t"><canvas id="e-fx"></canvas><div class="tafel"><h2 id="e-t" class="nurton"></h2>
@@ -121,40 +121,40 @@
   <div id="e-z"><div id="e-s" class="pop"><span id="e-si"></span><b id="e-sz"></b><small id="e-zu"></small></div><div id="e-d"></div><div id="e-u" class="pop"><span id="e-ui"></span><b id="e-uz"></b></div></div>
   <div id="e-l"><div id="e-m" class="pop"></div><div id="e-r" class="pop"><span id="e-ri"></span><b id="e-rz"></b></div><div id="e-p" class="pop" hidden><span id="e-pi"></span><b id="e-pz"></b></div></div>
   <div class="reihe"><button class="knopf gross" id="e-kauf"><span><span id="e-ki"></span><span id="e-kz"></span><em>Einkaufen!</em></span></button><button class="knopf haupt" id="e-w"><span>Weiter</span></button></div></div></section>
-<section class="bild decke" id="aus"><div class="tafel"><canvas width="960" height="640"></canvas><div class="text"><h2>Game Over</h2><p id="a-z"></p><div class="reihe"><button class="knopf gross" id="a-n"><span>Nochmal</span></button><button class="knopf zwei" id="a-w"><span><img class="sy" src="fig/sy_level.webp" alt="">Levelauswahl</span></button></div></div></div></section>
+<section class="bild decke" id="aus"><div class="tafel"><canvas width="960" height="640"></canvas><div class="text"><h2>Game Over</h2><p id="a-z"></p><div class="reihe"><button class="knopf gross" id="a-n"><span>Nochmal</span></button><button class="knopf zwei" id="a-w"><span><img class="sy" data-src="fig/sy_level.webp" alt="">Levelauswahl</span></button></div></div></div></section>
 <section class="bild" id="story"><button class="knopf zwei zurueck" id="st-z" aria-label="Zurück"><span>◀&#xFE0E; Zurück</span></button><button class="knopf zwei" id="st-x"><span>Überspringen</span></button><canvas width="960" height="640"></canvas><p id="st-t"></p><button class="knopf haupt" id="st-w"><span>Weiter</span></button></section>
 <section class="bild" id="lade"><img id="l-i" src="fig/captain.webp" alt="Captain Grummel" loading="lazy" hidden><h2 id="l-t"></h2><div class="bar"><i id="l-b"></i></div><p id="l-p"></p></section>
 
-<script src="atlas.js?v=studio55"></script>
-<script src="props.js?v=studio55"></script>
-<script src="core.js?v=studio55"></script>
-<script src="art.js?v=studio55"></script>
-<script src="levels.js?v=studio55"></script>
-<script src="world.js?v=studio55"></script>
-<script src="ufer.js?v=studio55"></script>
-<script src="game.js?v=studio55"></script>
-<script src="feinde.js?v=studio55"></script><script src="nacht.js?v=studio55"></script><script src="kostueme.js?v=studio55"></script>
-<script src="grummel.js?v=studio55"></script>
-<script src="wesen.js?v=studio55"></script>
-<script src="strand.js?v=studio55"></script><script src="versteck.js?v=studio55"></script>
-<script src="mehr.js?v=studio55"></script>
-<script src="thai.js?v=studio55"></script>
-<script src="weg.js?v=studio55"></script>
-<script src="pinien.js?v=studio55"></script>
-<script src="atlantik.js?v=studio55"></script>
-<script src="ostfriesland.js?v=studio55"></script>
-<script src="duesseldorf.js?v=studio55"></script>
-<script src="bonus.js?v=studio55"></script>
-<script src="korsika.js?v=studio55"></script>
-<script src="lanzarote.js?v=studio55"></script>
-<script src="gewitter.js?v=studio55"></script>
-<script src="himmel.js?v=studio55"></script>
-<script src="tauchen.js?v=studio55"></script>
-<script src="ui.js?v=studio55"></script>
-<script src="karten.js?v=studio55"></script>
-<script src="sieg.js?v=studio55"></script>
-<script src="rekord.js?v=studio55"></script>
-<script src="reise.js?v=studio55"></script>
-<script src="offline.js?v=studio55"></script>
+<script src="atlas.js?v=studio56"></script>
+<script src="props.js?v=studio56"></script>
+<script src="core.js?v=studio56"></script>
+<script src="art.js?v=studio56"></script>
+<script src="levels.js?v=studio56"></script>
+<script src="world.js?v=studio56"></script>
+<script src="ufer.js?v=studio56"></script>
+<script src="game.js?v=studio56"></script>
+<script src="feinde.js?v=studio56"></script><script src="nacht.js?v=studio56"></script><script src="kostueme.js?v=studio56"></script>
+<script src="grummel.js?v=studio56"></script>
+<script src="wesen.js?v=studio56"></script>
+<script src="strand.js?v=studio56"></script><script src="versteck.js?v=studio56"></script>
+<script src="mehr.js?v=studio56"></script>
+<script src="thai.js?v=studio56"></script>
+<script src="weg.js?v=studio56"></script>
+<script src="pinien.js?v=studio56"></script>
+<script src="atlantik.js?v=studio56"></script>
+<script src="ostfriesland.js?v=studio56"></script>
+<script src="duesseldorf.js?v=studio56"></script>
+<script src="bonus.js?v=studio56"></script>
+<script src="korsika.js?v=studio56"></script>
+<script src="lanzarote.js?v=studio56"></script>
+<script src="gewitter.js?v=studio56"></script>
+<script src="himmel.js?v=studio56"></script>
+<script src="tauchen.js?v=studio56"></script>
+<script src="ui.js?v=studio56"></script>
+<script src="karten.js?v=studio56"></script>
+<script src="sieg.js?v=studio56"></script>
+<script src="rekord.js?v=studio56"></script>
+<script src="reise.js?v=studio56"></script>
+<script src="offline.js?v=studio56"></script>
 </body>
 </html>

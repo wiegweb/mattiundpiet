@@ -94,6 +94,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio39:** Der Fadenschwung klappte seit studio37 nur einmal, weil ein Kommentar das Zurücksetzen verschluckt hatte. Behoben; `tests/nacht.py` schwingt jetzt zweimal.
 
+**studio56:** Neue Knopfbilder: `sy_figur` (Matti und Piet mit Tauschpfeilen) für „Figur wechseln“, `sy_level` (gefaltete Karte mit roter Strecke) für die Levelauswahl in Pause, Game Over, Figurenwahl und Kleiderschrank.
+
 **studio55:** Weltkarte: Pfeile links und rechts unten blättern zum vorigen und nächsten Level (`UI.blaettern` in `reise.js`), auch zu gesperrten; am Anfang und Ende der Reise fehlt der jeweilige Pfeil.
 
 **studio54:** Figurenwahl: beide Kinder weiter innen, Hintergrund etwas verschoben, der Leuchtturm steht frei neben Piet. Weltkarte: geschaffte Strecken rot mit weißem und dunklem Rand, gesperrte als weiße Punkte mit dunklem Rand; Schriftzug „Wohin geht die Reise?“ entfernt.
