@@ -40,7 +40,7 @@ bahnen=ev("""()=>{
   for(const g of [0,3]) for(const two of [false,true]) for(const gegen of [0,1]){
     neu(g,two); G.L.ents=G.L.ents.filter(e=>['tbahn','tturm'].includes(e.type));
     for(const b of G.L.tur.bahnen){
-      hin(b.X[0]-(b.art==='lift'?0:60),b.Y[0]-4); let drin=0,n=0;
+      hin(b.X[0]-(b.art==='lift'?0:60),b.Y[0]-4); if(b.art==='wal') G.P.forEach(p=>Tuerkei.start(p,b)); let drin=0,n=0;
       for(;n<1200;n++){const q=gegen&&G.P.every(p=>p.bahn||p.schwebt>0); lauf(1,b.art==='lift'||q||drin&&gegen?0:1,q&&b.art!=='lift'?1:0); drin||=!!G.P[0].bahn;
         if(G.P.some(p=>p.bub||!Number.isFinite(p.x+p.y))) throw Error('Sturz '+[b.name||b.art,g,two,gegen,G.P.map(p=>Math.round(p.x-b.X[0]))]);
         if(drin&&G.P.every(p=>!p.bahn&&!(p.schwebt>0)&&p.gr))break;}

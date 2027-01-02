@@ -38,7 +38,7 @@ class Bau {
   ent(type, dx, h, o = {}) { this.ents.push({ type, x: this.x + dx, y: h === undefined ? undefined : this.y - h, ...o }); return this; }
   crate(dx, h = 0, n = 1) { for (let i = 0; i < n; i++) this.ent('crate', dx, h + i * 56 + .01, { solid: 1 }); return this; }
   // Der Umweg lohnt sich immer. Auch ohne gekauftes Extra mit einem Sprung von unten zu öffnen.
-  fundkiste(dx, h) { return this.ent('crate', dx, h + .01, { solid: 1, gut: 1 }); }
+  fundkiste(dx, h) { return this.ent('crate', dx, h + .01, { solid: 1, gut: 1, korb: this.tur ? 1 : 0 }); }
   d(n, dx, v = 0, o = {}) { this.deco.push({ n, x: this.x + dx, v, s: 1, f: 1, ...o }); return this; }
   // bemalter Bunker: Dach begehbar (auch schräg), mit Raum darin, grau = erst per Spraydose bunt
   bunker(dx, n, o = {}) {

@@ -72,17 +72,18 @@ Object.assign(E, {
       const u = e.u = ((G.t / 5.2 + (e.ph || 0)) % 1 + 1) % 1, nah = Math.abs(e.x - G.P[0].x) < 800, w = e.w ||= { y: 0, v: 0 };      // w = Neigung
       const voll = u > .4 && u < .57, kipp = u >= .57 && u < .87; if (kipp) { w.v += 46 * dt; w.y += w.v * dt; if (w.y > EIMER.kipp) { w.y = EIMER.kipp; w.v *= -.16; } } else { FEDER(w, 42, 8, dt); if (voll) w.y = Math.sin(G.t * 34) * .035 * (u - .4) / .17; }
       if (voll && nah && G.t > (e.tk || 0)) { e.tk = G.t + .13; Sound.tone({ f: 300 + (u - .4) * 2600, t: .07, v: .04, type: 'square' }); }
+      if (voll && u > .47 && nah && Math.random() < dt * 26) part({ x: e.x + rand(40, 92) * (Math.random() < .5 ? -1 : 1), y: e.y - EIMER.hoch - 50, vx: rand(-20, 20), vy: 60, g: 1100, l: .75, r: rand(4, 7), c: pick(['#8fe6f5', '#27d3f5']), k: 'spray' });
       if (kipp && w.y > 1.15 && !e.gu) { e.gu = 1; e.da = 0; e.nr = (e.nr || 0) + 1; e.tg = G.t; if (nah) Sound.play('geyser'); } if (!kipp) e.gu = 0;
       const z = e.tg === undefined ? 9 : G.t - e.tg, T = EIMER.fall, nass = z > T && z < T + EIMER.dauer; if (!nass) return; const x = e.x + EIMER.land;
       if (!e.da) { e.da = 1; if (nah) { Sound.play('splash'); shake(5); } }
       if (Math.random() < .6) part({ x: x + rand(-56, 56), y: e.y - 34, vx: rand(-280, 280), vy: rand(-400, -120), g: 950, l: .6, r: rand(5, 10), c: pick(['#fff', '#8fe6f5', '#27d3f5']), k: 'spray' });
-      for (const p of G.P) if (!p.bub && Math.abs(p.x - x) < 88 && p.y > e.y - 240) { p.nass = G.t; if ((e.war ||= {})[p.i] === e.nr) continue; e.war[p.i] = e.nr; p.sq = .34; const n = (e.d = (e.d || 0) + 1); if (n < 4) { addStars(p, 3); pop(p.x, p.y - 150, n === 1 ? 'Dusche! +3' : 'Nochmal! +3', '#8ff0ff', 40); } burst(p.x, p.y - 90, 22, ['#fff', '#8fe6f5'], { k: 'spray', v: 330, up: 160, g: 900 }); }
+      for (const p of G.P) if (!p.bub && Math.abs(p.x - x) < 88 && p.y > e.y - 240) { if ((e.war ||= {})[p.i] === e.nr) continue; e.war[p.i] = e.nr; p.dusch = G.t; p.sq = .34; const n = (e.d = (e.d || 0) + 1); if (n < 4) { addStars(p, 3); pop(p.x, p.y - 150, n === 1 ? 'Dusche! +3' : 'Nochmal! +3', '#8ff0ff', 40); } burst(p.x, p.y - 90, 22, ['#fff', '#8fe6f5'], { k: 'spray', v: 330, up: 160, g: 900 }); }
     },
     d(c, e, t) {
-      const u = e.u || 0, a = e.w?.y || 0, X = e.x, Y = e.y - EIMER.hoch, z = e.tg === undefined ? 9 : t - e.tg, n = u < .2 ? 0 : u < .4 ? 1 : a < .7 && u < .87 ? 2 : 3, voll = n === 2 ? 1 + .035 * Math.sin(t * 20) : 1;
+      const u = e.u || 0, a = e.w?.y || 0, X = e.x, Y = e.y - EIMER.hoch, z = e.tg === undefined ? 9 : t - e.tg, n = u < .2 ? 0 : u < .4 ? 1 : a < 1.12 && u < .87 ? 2 : 3, voll = n === 2 ? 1 + .035 * Math.sin(t * 20) : 1;
       if (u < .57) { ln(c, INK, 19, X, Y - 126, X, Y - 40); ln(c, '#35cff2', 12, X, Y - 126, X, Y - 40); c.save(); c.setLineDash([14, 18]); c.lineDashOffset = -t * 420; ln(c, '#fff', 4, X - 1, Y - 124, X - 1, Y - 42); c.restore(); }
-      EIMER.gestell(c, X, e.y + 2); ln(c, INK, 17, X - 128, Y, X + 128, Y); ln(c, '#dfe8f5', 10, X - 128, Y, X + 128, Y);
-      c.save(); c.translate(X, Y); c.rotate(a); c.scale(voll, 2 - voll); put(c, 'teimer', 0, 0, n); c.restore();
+      EIMER.gestell(c, X, e.y + 2); ln(c, INK, 19, X - 128, Y, X + 128, Y); ln(c, '#9fb2cf', 12, X - 128, Y, X + 128, Y); ln(c, '#f4f8ff', 4, X - 126, Y - 3, X + 126, Y - 3);
+      c.save(); c.translate(X, Y); c.rotate(a); c.scale(voll, 2 - voll); put(c, 'teimer', 0, 0, n); c.restore(); for (const k of [-1, 1]) toon(c, [[rr(X + k * 118 - 11, Y - 17, 22, 34, 7), '#ffc93c']], 4);
       if (e.gu || z < 2) EIMER.strahl(c, X, Y, e.y - 4, a, z, t);
       if (z > EIMER.fall && z < EIMER.fall + EIMER.dauer + .15) { const r = Math.min(1, (z - EIMER.fall) / .1) * sat((EIMER.fall + EIMER.dauer + .15 - z) / .2), f = Math.floor(t * 9) & 1 ? -1 : 1; c.save(); c.translate(X + EIMER.land, e.y - 2); c.scale(f * (1.02 + .05 * Math.sin(t * 31)) * Math.max(.3, r), r * (1 + .1 * Math.sin(t * 24))); put(c, 'tkrone', 0, 0); c.restore(); }
     }
@@ -101,8 +102,9 @@ const EIMER = {
     const g = 2250, vL = [14, 50], vR = [158, -60], ort = (o, v, q) => [o[0] + v[0] * q, o[1] + v[1] * q + g * q * q / 2], ende = o => { const d = boden - o[1], v = o === l ? vL[1] : vR[1]; return (-v + Math.sqrt(v * v + 2 * g * d)) / g; }, TL = ende(l), TR = ende(m), k0 = sat((z - this.dauer) / this.fall), k1 = sat(z / this.fall); if (k0 >= 1 || k1 <= 0) return;
     const N = 12, A = [], B = []; for (let i = 0; i <= N; i++) { const u = k0 + (k1 - k0) * i / N, wob = Math.sin(u * 15 - t * 24) * 5 * u, eng = k0 > 0 ? (1 - i / N) ** 2 * .46 : 0, p = ort(l, vL, TL * u), q = ort(m, vR, TR * u); A.push([lerp(p[0], q[0], eng) + wob, lerp(p[1], q[1], eng)]); B.push([lerp(q[0], p[0], eng) + Math.sin(u * 13 - t * 21 + 2) * 6 * u, lerp(q[1], p[1], eng)]); }
     const zug = (P, erst) => P.forEach((p, i) => i || !erst ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])), frei = k1 < 1, eA = A[N], eB = B[N];
-    c.save(); c.lineJoin = c.lineCap = 'round'; c.beginPath(); zug(A, 1); if (frei) c.bezierCurveTo(eA[0] + 6, Math.max(eA[1], eB[1]) + 52, eB[0] + 10, Math.max(eA[1], eB[1]) + 56, eB[0], eB[1]); else c.lineTo(eB[0], eB[1]); zug([...B].reverse()); if (k0 > 0) c.closePath(); c.strokeStyle = INK; c.lineWidth = 7; c.stroke();
+    c.save(); c.lineJoin = c.lineCap = 'round'; c.beginPath(); zug(A, 1); if (frei) for (let i = 0; i < 3; i++) { const q = (i + 1) / 3, x = lerp(eA[0], eB[0], q), y = lerp(eA[1], eB[1], q) + (i < 2 ? 12 * Math.sin(t * 30 + i * 2) : 0), h = 26 + 34 * [.5, 1, .6][i] * (1 + .3 * Math.sin(t * 27 + i * 2.1)), w = (eB[0] - eA[0]) / 6; c.quadraticCurveTo(x - w, y + h * 1.6, x, y); } else c.lineTo(eB[0], eB[1]); zug([...B].reverse()); if (k0 > 0) c.closePath(); c.strokeStyle = INK; c.lineWidth = 7; c.stroke();
     const f = c.createLinearGradient(l[0], 0, l[0] + 150, 0); f.addColorStop(0, '#1593dd'); f.addColorStop(.3, '#4fd0f6'); f.addColorStop(.62, '#a4ecfd'); f.addColorStop(1, '#23a9ea'); c.fillStyle = f; c.fill();
+    if (frei) for (let i = 0; i < 7; i++) { const q = hash(i * 7 + 1), x = lerp(eA[0] - 14, eB[0] + 18, q), y = lerp(eA[1], eB[1], q) + 50 + 90 * hash(i * 3) * k1 + 10 * Math.sin(t * 22 + i), h = 5 + 6 * hash(i + 5); if (y > boden - 8) continue; toon(c, [[el(x, y, h * .8, h * 1.3), '#7fe0fa']], 4); }
     c.setLineDash([46, 30, 20, 34]); for (const [w, d, farbe, o] of [[.2, 5, '#e9fcff', 0], [.47, 9, '#fff', 40], [.74, 4, '#e9fcff', 85], [.9, 5, '#0f7fc9', 20]]) { c.strokeStyle = farbe; c.lineWidth = d; c.globalAlpha = .85; c.lineDashOffset = -t * 760 - o; c.beginPath(); A.forEach((p, i) => { const q = B[i], x = lerp(p[0], q[0], w), y = lerp(p[1], q[1], w); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke(); }
     c.restore();
   }
@@ -111,14 +113,14 @@ const EIMER = {
 // Stempelpass: nach jeder neuen Rutsche fährt er herein, der Stempel knallt auf das nächste Feld. Die Reihenfolge der Felder ist die der Rutschen im Level.
 const PASSX = -204, PASSD = 67.85, PASSY = 79.6;      // Felder auf der Karte
 const Pass = {
-  stempeln(b, alle) { G.L.tur.pass = { t: G.t, i: alle.indexOf(b), fertig: alle.map(q => q !== b && !!q.fertig), ganz: alle.every(q => q.fertig) }; },
+  stempeln(b, alle) { G.L.tur.pass = { t: G.t, i: alle.indexOf(b), gold: alle.map(q => !!q.gold), fertig: alle.map(q => q !== b && !!q.fertig), ganz: alle.every(q => q.fertig) }; },
   bild(c, t) {
     const P = G.L.tur.pass; if (!P) return; const z = t - P.t, aus = P.ganz ? 4.6 : 2.7; if (z > aus || z < 0) { G.L.tur.pass = null; return; }
     if (z > .62 && !P.knall) { P.knall = 1; Sound.play('land'); Sound.tone({ f: 130, f2: 60, t: .18, v: .16, type: 'square' }); Sound.play('item'); } if (P.ganz && z > 1.3 && !P.sieg) { P.sieg = 1; Sound.play('win'); }
     const rein = ease(sat(z / .32)), raus = sat((z - aus + .3) / .3), q = prop('tpass'), k = Math.min(1, VW * .6 / q.p.w), stoss = P.knall ? Math.exp(-(z - .62) * 11) * Math.cos((z - .62) * 46) : 0;
     c.save(); c.translate(VW / 2, 66 - (1 - rein) * 330 - raus * raus * 330 + stoss * 9); c.scale(k * (1 - .03 * stoss), k); c.rotate(-.012 + stoss * .012);
     if (P.ganz && z > 1.1) { rays(c, 0, q.p.h / 2, 330, t * 30, .8); } put(c, 'tpass', 0, 0);
-    for (let i = 0; i < 7; i++) { const neu = i === P.i, an = P.fertig[i] || neu && z > .62; if (!an) continue; const s = neu ? 1 + .7 * Math.exp(-(z - .62) * 9) * Math.cos((z - .62) * 20) : P.ganz && z > 1.3 ? 1 + .12 * Math.max(0, Math.sin((z - 1.3) * 9 - i * .8)) : 1; if (neu) glow(c, PASSX + i * PASSD, PASSY, 66, '#8dff7a', .9 * Math.exp(-(z - .62) * 1.5)); put(c, 'tmarke', PASSX + i * PASSD, PASSY, i, s); }
+    for (let i = 0; i < 7; i++) { const neu = i === P.i, an = P.fertig[i] || neu && z > .62; if (!an) continue; const s = neu ? 1 + .7 * Math.exp(-(z - .62) * 9) * Math.cos((z - .62) * 20) : P.ganz && z > 1.3 ? 1 + .12 * Math.max(0, Math.sin((z - 1.3) * 9 - i * .8)) : 1; if (neu) glow(c, PASSX + i * PASSD, PASSY, 66, '#8dff7a', .9 * Math.exp(-(z - .62) * 1.5)); put(c, 'tmarke', PASSX + i * PASSD, PASSY, i, s); if (P.gold[i]) put(c, 'tgold', PASSX + i * PASSD + 19, PASSY + 19, 0, .62 * s); }
     if (z > .2 && z < 1.15) { const u = z < .62 ? ease(sat((z - .3) / .32)) ** 2 : 1 - sat((z - .74) / .35); put(c, 'tstempel', PASSX + P.i * PASSD + (1 - u) * 46, PASSY + 12 - (1 - u) * 130, 0, 1, 1, (1 - u) * .5); }
     if (P.ganz && z > 1.15) { const u = z - 1.15, s = 1 - Math.exp(-u * 7) * Math.cos(u * 16); glow(c, 0, q.p.h + 40, 170, '#ffe14a', .9); put(c, 'tpokal', 0, q.p.h + 118, 0, Math.max(0, s) * 1.2, 1, Math.sin(t * 3) * .05); }
     c.restore();

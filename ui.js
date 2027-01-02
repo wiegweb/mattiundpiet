@@ -90,7 +90,7 @@ const UI = {
   // ---------- Figurenwahl ----------
   wahl() { this.show('wahl'); G.st = 'menu'; this.wahlSet(); },
   heldenMalen() { // Pinselfleck gelb: spielt mit, weiß: kann noch gewählt werden
-    const A = {}; for (const w of ['matti', 'piet']) { const cv = $('h-' + w).querySelector('canvas'), r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2.5); cv.width = r.width * d; cv.height = r.height * d; A[w] = cv; } const gr = (w, i) => { const f = fr(w + '_none', 'hero'); return f[i] * f[6]; }, hoch = w => Math.max(gr(w, 5), ATLAS[w + '_none'].hero[5]), S = Math.min(...['matti', 'piet'].map(w => A[w].height * .96 / hoch(w) / (w === 'matti' ? 1 : .88)), ...['matti', 'piet'].map(w => A[w].width * .94 / gr(w, 2)));
+    const A = {}; for (const w of ['matti', 'piet']) { const cv = $('h-' + w).querySelector('canvas'), d = Math.min(devicePixelRatio || 1, 2.5); cv.width = cv.offsetWidth * d; cv.height = cv.offsetHeight * d; A[w] = cv; } const gr = (w, i) => { const f = fr(w + '_none', 'hero'); return f[i] * f[6]; }, hoch = w => Math.max(gr(w, 5), ATLAS[w + '_none'].hero[5]), S = Math.min(...['matti', 'piet'].map(w => A[w].height * .96 / hoch(w) / (w === 'matti' ? 1 : .88)), ...['matti', 'piet'].map(w => A[w].width * .94 / gr(w, 2)));
     for (const w of ['matti', 'piet']) { const cv = A[w], c = cv.getContext('2d'), f0 = ATLAS[w + '_none'].hero, s = S * (w === 'matti' ? 1 : .88), X = cv.width / 2, Y = cv.height * .99, hh = f0[3] * s; c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = $('h-' + w).classList.contains('an') ? '#ffc928' : 'rgba(255,255,255,.72)'; c.lineWidth = hh * .06; c.beginPath(); for (let i = 0; i < 12; i++) { const y = Y - hh * .98 + i * hh * .076, q = Math.min(hh * (.24 + .05 * hash(i + w.length)), cv.width / 2 - hh * .035 - 2 - hh * .02 * hash(i)); c.lineTo(X - q, y + hh * .13); c.lineTo(X + q, y - hh * .02); } c.stroke(); c.fillStyle = 'rgba(29,43,79,.25)'; c.fill(el(X, Y - hh * .01, hh * .24, hh * .02)); c.save(); c.translate(X, Y); c.scale(s, s); this.held(c, w + '_none'); c.restore(); }          // hier immer die normalen Figuren, nie das Kostüm
   },
   held(c, w) { spr(c, w, 'hero', 0, 0); },   // Figur in Großaufnahme, Füße bei 0/0
@@ -131,37 +131,42 @@ const UI = {
   sternBild(n) { const cv = mk(n, n), c = cv.getContext('2d'); put(c, 'star', n / 2, n / 2, 0, n / 46); return cv; },
   reiterBild() { // Bilder auf den beiden großen Knöpfen: Kostüme und Extras
     const [a, b] = [...$('hutwahl').children].map(q => q.querySelector('canvas')), c = a.getContext('2d'), e = b.getContext('2d'), w = this.hw; c.clearRect(0, 0, 300, 190); e.clearRect(0, 0, 300, 190);
-    for (const [n, x, s] of [['hero', 62, .7], ['pirate', 238, .7], ['batman', 150, .76]]) { const v = VOR[w + '_' + n]; c.drawImage(IMG.vor, v[0], v[1], v[2], v[3], x - v[2] * s / 2, 190 - v[3] * s + (n === 'batman' ? 0 : 8), v[2] * s, v[3] * s); }
+    for (const [n, x, y] of [['hero', 62, 22], ['pirate', 238, 22], ['batman', 150, 6]]) { const v = VOR[w + '_' + n], s = (n === 'batman' ? 236 : 220) / v[3]; c.drawImage(IMG.vor, v[0], v[1], v[2], v[3], x - v[2] * s / 2, y, v[2] * s, v[3] * s); }
     for (const [n, x, y, s] of [['gleit', 66, 104, 1.75], ['stampf', 234, 104, 1.75], ['magnet', 150, 94, 2.35]]) put(e, 'sp_' + n, x, y, 0, s);
   },
   hutBau() {
     const F = $('hutfig'); F.textContent = ''; for (const n of ['matti', 'piet']) { const b = document.createElement('button'); b.className = n === this.hw ? 'an' : ''; b.setAttribute('aria-label', NAMES[n]); const cv = mk(300, 340), c = cv.getContext('2d'), f = fr(n, 'hero'), s = Math.min(n === 'matti' ? .82 : .78, 284 / (f[2] * f[6])) * (figKey(n) === 'piet_batman' ? .9 : 1), li = f[4] * f[6] * s, br = f[2] * f[6] * s; c.translate(clamp(150, li + 8, Math.max(li + 8, 292 - br + li)), 14 + f[5] * f[6] * s); c.scale(s, s); this.held(c, n); b.append(cv); b.onclick = () => { Sound.play('ui'); this.hut(n); }; F.append(b); }
-    this.schatz(); this.reiterBild(); const L = $('hutliste'), top = L.scrollTop; L.textContent = ''; for (const b of $('hutwahl').children) b.classList.toggle('an', (b.dataset.v === 'spez') === !!this.hs); if (this.hs) { this.plaetze(L); this.spezListe(L); L.scrollTop = top; return; } for (const h of OUTFITS) { const own = Save.d.hats.includes(h.id), b = document.createElement('button'); b.className = (this.frisch === h.id && Save.d.hat[this.hw] === h.id ? 'frisch ' : '') + (Save.d.hat[this.hw] === h.id ? 'an' : own ? 'mein' : '') + (own || Save.d.bank >= h.cost ? '' : ' arm'); const cv = mk(280, 300), c = cv.getContext('2d'), v = VOR[this.hw + '_' + h.id]; const z = Math.min(1.36, 272 / Math.max(...OUTFITS.map(o => VOR[this.hw + '_' + o.id][2]))), x = clamp(140 - v[4] * z, 4, Math.max(4, 276 - v[2] * z)); c.drawImage(IMG.vor, v[0], v[1], v[2], v[3], x, 10, v[2] * z, v[3] * z); const nam = document.createElement('span'); nam.textContent = h.n; if (h.n.length > 10) nam.style.cssText = `font-size:min(1.45em,${h.n.length > 12 ? 20 : 25}px)`; b.append(cv, nam); if (h.kraft) b.append(this.kraftBild(h.kraft)); if (!own) { const s = document.createElement('div'); s.className = 'st'; s.setAttribute('aria-label', `${h.cost} Sterne`); s.append(this.sternBild(48), tsd(h.cost)); b.append(s); } else if (Save.d.hat[this.hw] === h.id) b.append(this.marke('Angezogen')); else { const t = document.createElement('em'); t.className = 'tun'; t.textContent = 'Anziehen'; b.append(t); }
+    this.schatz(); this.reiterBild(); const L = $('hutliste'), top = L.scrollTop; L.textContent = ''; for (const b of $('hutwahl').children) b.classList.toggle('an', (b.dataset.v === 'spez') === !!this.hs); if (this.hs) { this.plaetze(L); this.spezListe(L); L.scrollTop = top; return; } for (const h of OUTFITS) { const own = Save.d.hats.includes(h.id), b = document.createElement('button'); b.className = (this.frisch === h.id && Save.d.hat[this.hw] === h.id ? 'frisch ' : '') + (Save.d.hat[this.hw] === h.id ? 'an' : own ? 'mein' : '') + (own || Save.d.bank >= h.cost ? '' : ' arm'); const cv = mk(280, 300), c = cv.getContext('2d'), v = VOR[this.hw + '_' + h.id]; const z = 284 / v[3], x = clamp(140 - v[4] * z, 2, Math.max(2, 278 - v[2] * z)); c.fillStyle = 'rgba(29,43,79,.16)'; c.fill(el(140, 288, 62, 8)); c.drawImage(IMG.vor, v[0], v[1], v[2], v[3], x, 6, v[2] * z, v[3] * z); const nam = document.createElement('span'); nam.textContent = h.n; if (h.n.length > 10) nam.style.cssText = `font-size:min(1.45em,${h.n.length > 12 ? 20 : 25}px)`; b.append(cv, nam); if (h.kraft) b.append(this.kraftBild(h.kraft)); if (!own) { const s = document.createElement('div'); s.className = 'st'; s.setAttribute('aria-label', `${h.cost} Sterne`); s.append(this.sternBild(48), tsd(h.cost)); b.append(s); } else if (Save.d.hat[this.hw] === h.id) b.append(this.marke('Angezogen')); else { const t = document.createElement('em'); t.className = 'tun'; t.textContent = 'Anziehen'; b.append(t); }
       const wer = this.hw, an = () => {
         const d = Save.d, auftrag = this.anziehen[wer] = {};
         loadFig(wer, h.id).then(() => {
           if (d !== Save.d || auftrag !== this.anziehen[wer] || !d.hats.includes(h.id)) return;
           d.hat[wer] = h.id; Save.put(); if (this.cur === 'hut') this.hut();
         }).catch(() => { if (this.cur === 'hut' && auftrag === this.anziehen[wer]) this.hut(); });
-      }; b.onclick = () => { if (own) { Sound.play('ui'); an(); } else this.kaufen(h, cv, (h.kraft || []).map(k => KRAFT[k][0]).join('\n'), () => { Save.d.hats.push(h.id); Save.put(); this.hut(); an(); }); }; L.append(b); } L.scrollTop = top;
+      }; b.onclick = () => { if (own) { Sound.play('ui'); an(); } else this.kaufen(h, cv, h.kraft, () => { Save.d.hats.push(h.id); Save.put(); this.hut(); an(); }); }; L.append(b); } L.scrollTop = top;
   },
   kraftBild(l) { // Abzeichen am Kostüm: ein Herz mehr, schneller und höher, Säbeltornado, Umhang zum Segeln
     const e = document.createElement('div'); e.className = 'kraft'; e.setAttribute('role', 'img'); e.setAttribute('aria-label', l.map(k => KRAFT[k][0]).join(', ')); for (const k of l) { if (k === 'herz') { const d = document.createElement('div'); d.innerHTML = '<b>+1</b>' + HERZ(1); e.append(d); } for (const n of KRAFT[k][1]) { const cv = mk(120, 120); put(cv.getContext('2d'), n, 60, 60, 0, 1.9); e.append(cv); } } return e;
   },
   griffe(p) { // die Kräfte des Kostüms, das gerade getragen wird
-    return (OUTFITS.find(o => o.id === Save.d.hat[p.who])?.kraft || []).map(k => ({ k, bild: KRAFT[k][1].at(-1), taste: AUSLOESER[k][0], wie: AUSLOESER[k][1], n: AUSLOESER[k][2] }));
+    return this.kraefte(OUTFITS.find(o => o.id === Save.d.hat[p.who])?.kraft);
   },
+  kraefte(l) { return (l || []).map(k => ({ k, bild: KRAFT[k][1].at(-1), taste: AUSLOESER[k][0], wie: AUSLOESER[k][1], n: AUSLOESER[k][2] })); },
   pauseKraft() { // Pause: nur die Kräfte des getragenen Kostüms mit Bild, Taste (Touch: Tastenbild, sonst Tastenname) und wie oft
-    const L = $('p-kraft'), zwei = Save.d.two, touch = document.body.classList.contains('touch'), NAME = zwei ? [{ j: 'W', s: 'E', d: 'S' }, { j: '↑', s: 'Enter', d: '↓' }] : [{ j: 'Leertaste', s: 'X', d: '↓' }], el = (t, k = '', s = '') => { const e = document.createElement(t); e.className = k; e.textContent = s; return e; };
+    const L = $('p-kraft'), zwei = Save.d.two, el = (t, k = '', s = '') => { const e = document.createElement(t); e.className = k; e.textContent = s; return e; };
     L.textContent = ''; const da = G.P.slice(0, zwei ? 2 : 1).map((p, i) => [p, i, this.griffe(p)]).filter(q => q[2].length), paar = da.length > 1; L.hidden = !da.length; L.classList.toggle('zwei', paar); L.parentNode.classList.toggle('breit', paar); L.parentNode.classList.toggle('ohne', !da.length);
     for (const [p, i, K] of da) {
       const u = el('ul'); u.append(el('li', 'wer', (zwei ? (p.who === 'piet' ? 'Piet: ' : 'Matti: ') : '') + OUTFITS.find(o => o.id === Save.d.hat[p.who]).n));
-      for (const g of K) {
-        const z = el('li', g.taste ? '' : 'immer'); if (g.bild) { const cv = mk(120, 120); put(cv.getContext('2d'), g.bild, 60, 60, 0, 1.9); z.append(cv); } else { const s = el('span', 'eigen'); s.innerHTML = HERZ(1); z.append(s); }
-        z.append(el('b', '', g.n)); if (g.taste) { const t = el('i', 't' + g.taste, touch ? '' : NAME[i][g.taste]); if (touch) t.innerHTML = SVGS[g.taste === 's' ? p.who : g.taste]; z.append(t, el('em', '', g.wie)); } u.append(z);
-      }
+      this.kraftZeilen(u, K, i, p.who);
       L.append(u);
     }
+  },
+  kraftZeilen(u, K, i, wer) { // je Kraft: Abzeichen, Name, Taste, wie oft
+    const zwei = Save.d.two, touch = document.body.classList.contains('touch'), NAME = zwei ? [{ j: 'W', s: 'E', d: 'S' }, { j: '↑', s: 'Enter', d: '↓' }] : [{ j: 'Leertaste', s: 'X', d: '↓' }], el = (t, k = '', s = '') => { const e = document.createElement(t); e.className = k; e.textContent = s; return e; };
+    for (const g of K) {
+        const z = el('li', g.taste ? '' : 'immer'); if (g.bild) { const cv = mk(120, 120); put(cv.getContext('2d'), g.bild, 60, 60, 0, 1.9); z.append(cv); } else { const s = el('span', 'eigen'); s.innerHTML = HERZ(1); z.append(s); }
+        z.append(el('b', '', g.n)); if (g.taste) { const t = el('i', 't' + g.taste, touch ? '' : NAME[i][g.taste]); if (touch) t.innerHTML = SVGS[g.taste === 's' ? wer : g.taste]; z.append(t, el('em', '', g.wie)); } u.append(z);
+      }
   },
   griffZeichen() { // kleine Bilder der Kräfte am Rand der Touch-Tasten, höchstens zwei je Taste
     for (const b of this.btns) { const p = G.P?.[b.p]; if (!p) continue; this.griffe(p).filter(g => g.taste === b.k).slice(0, 2).forEach((g, i) => { const e = document.createElement('i'), cv = mk(72, 72); e.className = 'gz g' + i; put(cv.getContext('2d'), g.bild, 36, 36, 0, 1.14); e.append(cv); if (/[23]×/.test(g.wie)) { const w = document.createElement('em'); w.textContent = g.wie; e.append(w); } b.e.append(e); }); }
@@ -170,7 +175,7 @@ const UI = {
   // Rückfrage vor jedem Kauf
   kaufen(w, bild, text, fertig) {
     const zuwenig = w.cost - Save.d.bank; if (zuwenig > 0) this.fehlt(zuwenig); else Sound.play('ui'); $('kauf').classList.toggle('arm', zuwenig > 0); $('k-ja').disabled = zuwenig > 0; const cv = $('k-b'), c = cv.getContext('2d'), s = Math.min(cv.width / bild.width, cv.height / bild.height); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.drawImage(bild, (cv.width - bild.width * s) / 2, (cv.height - bild.height * s) / 2, bild.width * s, bild.height * s);
-    $('k-n').textContent = w.n; $('k-t').textContent = text; $('k-t').hidden = !text; $('k-p').textContent = zuwenig > 0 ? fehlen(zuwenig) : tsd(w.cost); $('k-p').prepend(this.sternBild(90)); $('k-p').setAttribute('aria-label', `${w.cost} Sterne`); const alt = [...$('hutliste').children].indexOf(document.activeElement);
+    $('k-n').textContent = w.n; $('k-t').textContent = Array.isArray(text) ? '' : text || ''; $('k-t').hidden = !text; $('kauf').classList.toggle('mitkraft', Array.isArray(text)); if (Array.isArray(text)) { const l = document.createElement('ul'); this.kraftZeilen(l, this.kraefte(text), Save.d.two && this.hw !== Save.d.hero ? 1 : 0, this.hw); $('k-t').append(l); } $('k-p').textContent = zuwenig > 0 ? fehlen(zuwenig) : tsd(w.cost); $('k-p').prepend(this.sternBild(90)); $('k-p').setAttribute('aria-label', `${w.cost} Sterne`); const alt = [...$('hutliste').children].indexOf(document.activeElement);
     const d = Save.d;
     $('k-ja').onclick = () => {
       if ($('kauf').hidden || this.cur !== 'hut' || d !== Save.d) return;
@@ -182,7 +187,7 @@ const UI = {
   kaufZu() { for (const e of $('hut').children) e.inert = false; $('kauf').hidden = true; },
   plaetze(L) { // was ins Level mitkommt: eigene Kraft, ein gekauftes Extra, dazu ein Fund aus den Kisten
     const wer = this.hw, d = document.createElement('div'); d.id = 'plaetze'; d.classList.toggle('vier', Save.d.slot2); const platz = (art, titel, name, bild) => { const e = document.createElement('div'), t = document.createElement('small'), b = document.createElement('b'); e.className = art; t.textContent = titel; b.textContent = name; e.append(bild, t, b); d.append(e); }, ic = h => { const e = document.createElement('span'); e.innerHTML = h; return e; };
-        let eigen = ic(SVGS[wer]); if (weit(wer)) { eigen = mk(100, 100); put(eigen.getContext('2d'), 'sp_' + WEIT[wer].id, 50, 50, 0, 1.55); } platz('fest', 'Immer dabei', weit(wer) ? WEIT[wer].n : wer === 'matti' ? 'Turbo-Sprint' : 'Croc-Wurf', eigen); for (const k of Save.d.slot2 ? ['spez', 'spez2'] : ['spez']) { const s = SPEZ.find(q => q.id === Save.d[k][wer]); let bild = ic('+'); if (s) { bild = mk(100, 100); put(bild.getContext('2d'), 'sp_' + s.id, 50, 50, 0, 1.55); } platz(s ? 'voll' : 'leer', 'Mitnehmen', s ? s.n : 'Noch frei', bild); } platz('fund3', 'Im Level', 'Kisten', ic('?')); L.append(d);
+        let eigen = ic(SVGS[wer]); if (weit(wer)) { eigen = mk(100, 100); put(eigen.getContext('2d'), 'sp_' + WEIT[wer].id, 50, 50, 0, 1.55); } platz('fest', 'Immer dabei', weit(wer) ? WEIT[wer].n : wer === 'matti' ? 'Turbo-Sprint' : 'Croc-Wurf', eigen); for (const k of Save.d.slot2 ? ['spez', 'spez2'] : ['spez']) { const s = SPEZ.find(q => q.id === Save.d[k][wer]); let bild = ic('+'); if (s) { bild = mk(100, 100); put(bild.getContext('2d'), 'sp_' + s.id, 50, 50, 0, 1.55); } platz(s ? 'voll' : 'leer', 'Mitnehmen', s ? s.n : 'Noch frei', bild); } L.append(d);
   },
   einpacken(wer, id) { // antippen: mitnehmen oder ablegen; sind alle Plätze belegt, weicht das zuerst eingepackte
     const d = Save.d; if (d.spez[wer] === id) { d.spez[wer] = d.spez2[wer]; d.spez2[wer] = null; } else if (d.spez2[wer] === id) d.spez2[wer] = null; else if (!d.spez[wer]) d.spez[wer] = id; else if (!d.slot2) d.spez[wer] = id; else { if (d.spez2[wer]) d.spez[wer] = d.spez2[wer]; d.spez2[wer] = id; } Save.put(); this.hut();
@@ -196,7 +201,7 @@ const UI = {
   // ---------- Abwechselnd ----------
   dran(start) { // das Spiel wartet, bis der Nächste bereit ist
     const p = G.P[0], T = G.tausch, w = p.who; G.paused = true; Input.clear(); $('tipp').classList.remove('an'); clearTimeout(this.ht); $('d-t').textContent = `${NAMES[w]} ${start ? 'fängt an!' : 'ist dran!'}`;
-    $('d-p').textContent = start ? 'Herzen leer? Wechsel!' : '';
+    $('dran').style.setProperty('--post', `url(bg/post_${POSTS[G.id][0]}.webp)`); $('d-p').hidden = !start; if (start) { const D = $('d-p'), k = mk(120, 120); D.innerHTML = HERZ(0).repeat(3) + SVGS.r; kopfRund(k.getContext('2d'), w === 'matti' ? 'piet' : 'matti'); D.append(k); D.setAttribute('aria-label', 'Sind die Herzen leer, ist der andere dran.'); }
     $('d-w').innerHTML = start ? '' : ['matti', 'piet'].map(n => { const v = T[n]?.weit || 0; return `<div class="${n === w ? 'an' : ''}"><b>${NAMES[n]}</b><i><u style="width:${v}%"></u></i><span>${v} %</span></div>`; }).join('');
     const cv = $('dran').querySelector('canvas'), c = cv.getContext('2d'), f = fr(w, 'hero'), s = Math.min(530 / (f[3] * f[6]), 500 / (f[2] * f[6])); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 520, 560); c.translate(260 + (f[4] - f[2] / 2) * f[6] * s, 550); c.scale(s, s); this.held(c, w); $('dran').dataset.wer = w; this.show('dran'); this.dranT = performance.now(); if (!start) Sound.play('item');
   },
@@ -297,7 +302,7 @@ const UI = {
       }
       this.griffZeichen(); return;
     }
-    if (!Save.d.two) { const b = clamp(h * .105, 40, 56), y = h - b - 18; add(0, 'l', b + 14, y, b); add(0, 'r', b * 3 + 26, y, b); const J = b * 1.28, d = b * .74, dy = h - d - 10, jy = dy - d - J - 10; add(0, 'd', w - J - 14, dy, d); add(0, 'j', w - J - 14, jy, J); add(0, 's', w - J * 2 - b - 26, jy + J * .55, b * .92, hero(0)); }
+    if (!Save.d.two) { const b = clamp(h * .105, 40, 56), y = h - b - 18; add(0, 'l', b + 14, y, b); add(0, 'r', b * 3 + 26, y, b); const J = b * 1.28, d = b * .78, S = b * .92, jy = h - J - 16, dx = w - J * 2 - 24 - d; add(0, 'd', dx, h - d - 12, d); add(0, 'j', w - J - 14, jy, J); add(0, 's', dx - S * .3, h - 2 * d - S - 20, S, hero(0)); }
     else for (let i = 0; i < 2; i++) { const b = Math.min(w * .052, 50), x0 = i * w / 2, ww = w / 2, d = b * .66, yd = h - d - 10, yj = yd - d - b - 8, y = yj + b * .7; add(i, 'l', x0 + b + 10, y, b); add(i, 'r', x0 + b * 3 + 18, y, b); add(i, 'd', x0 + ww - b - 12, yd, d); add(i, 's', x0 + ww - b * 3 - 24, y, b * .9, hero(i)); add(i, 'j', x0 + ww - b - 12, yj, b); }
     this.griffZeichen();
   },

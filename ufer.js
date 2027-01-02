@@ -131,7 +131,7 @@ const Ufer = (() => {
   // Der Steg endet nicht in Erde, sondern an seinem letzten Pfosten.
   function pfosten(c, x, y, d) {
     c.save(); c.translate(x,y); c.scale(d,1);
-    c.fillStyle='#2e2030'; c.fillRect(-26,14,20,480);
+    c.fillStyle=lg(c,0,14,0,494,'#123f5c','#0b3f62'); c.fillRect(-26,14,20,480);
     c.fillStyle=INK; c.fillRect(-9.4,12,22.8,486); c.fillStyle='#b07c49'; c.fillRect(-7,12,18,484);
     c.fillStyle=d>0 ? '#d3a068' : '#8a5a34'; c.fillRect(-7,12,6,484); c.fillStyle=d>0 ? '#8a5a34' : '#d3a068'; c.fillRect(6,12,5,484);
     toon(c,[[rr(-22,-1,40,19,4),'#c79a66']],3); c.fillStyle='rgba(255,240,205,.5)'; c.fillRect(-20,1,36,4);

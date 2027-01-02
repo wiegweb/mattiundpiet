@@ -134,7 +134,7 @@ const BONUS = {
     name: 'Fliegender Teppich', sub: 'Über Kuppeln und Lichter der Nacht', tempo: 1.72,
     build(b) {
       let reihe = 0; const Z = { mode: 'kite', bg: 'tur5', hot: 1, teppich: 1 }, see = w => b.sea(w, 12);
-      const ringe = (x, ...h) => { h.forEach((q, i) => b.ent('ring', x + i * 430, q, { wert: 4, reihe: ++reihe })); return b; }, lampe = (x, h, v = 0) => b.ent('tmosaik', x, h, { v, seil: 60, r: 110 });
+      const ringe = (x, ...h) => { h.forEach((q, i) => b.ent('ring', x + i * 430, q, { wert: 4, reihe: ++reihe })); return b; }, lampe = (x, h, v = 0) => b.ent('tmosaik', x, h, { v, seil: 60, r: 110, ballon: 1 });
       const insel = (w, h, fn) => { b.mat = 'sand'; b.slope(300, h * .6); b.mat = 'tplatz'; b.slope(220, h * .4); fn(w); b.flat(w); b.slope(220, -h * .4); b.mat = 'sand'; b.slope(300, -h * .6); };
       b.mat = 'tplatz'; b.zone(Z); b.d('tnpalme', 260, 0).ent('tpergola', 700, 0, { bw: 900 }).flat(1000); b.mat = 'sand'; b.slope(300, -90);
       ringe(200, 330, 430, 330); b.wave(200, 1500, 360, 90, 1, 12); lampe(1500, 300, 0); lampe(1660, 400, 1); lampe(1820, 500, 2); see(2100);

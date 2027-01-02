@@ -48,7 +48,7 @@ function chunk(L, k) {
     if (u) ctx.setTransform(c.getTransform());
     ground(ctx,r.m,P,T,a,bot,x0,CW,x=>Number.isFinite(gy(x))?gy(x):null,sm,L.id==='atl' && !L.D.bonus);
     if(u) {
-      Ufer.mischen(ctx,u.x,u.y,1,62);
+      if (u.m !== 'steg' && r.m !== 'steg') Ufer.mischen(ctx,u.x,u.y,1,62); else if (r.m === 'steg') { ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.fillRect(u.x - 2000, top - 50, 2000, bot - top + 200); ctx.restore(); }
       c.save(); c.resetTransform(); c.drawImage(ctx.canvas,0,0); c.restore();
       Ufer.streuen(c,u.x,gy,u.m,r.m);
     }
@@ -81,7 +81,7 @@ function ground(c, m, P, T, a, bot, x0, wid, gy, sm, ohneHafer = false) {
   } else if (m === 'bogen') { // Regenbogenbahn auf Wolken
     S('rgba(80,60,150,.3)', 236); const F = ['#ff4a5e', '#ff9a3c', '#ffe14a', '#4fd37a', '#3fb8ff', '#a67bff']; for (let i = 5; i >= 0; i--) S(F[i], 32 + i * 32); S('rgba(255,255,255,.55)', 12, 3); S('#fff', 5, 1); each(44, (x, y, h, h2) => { c.fillStyle = 'rgba(255,255,255,.8)'; c.fill(starPath(3 + h * 4, 1.4 + h * 1.6, 4, x, y + 16 + h2 * 70)); });
   } else if (m === 'steg') { // Holzsteg auf Pfosten, darunter Schatten
-    c.fillStyle = 'rgba(46,32,48,.95)'; c.fill(P); each(88, (x, y) => { c.fillStyle = INK; c.fillRect(x - 11.4, y + 10, 22.8, 340); c.fillStyle = '#b07c49'; c.fillRect(x - 9, y + 10, 18, 340); c.fillStyle = '#d3a068'; c.fillRect(x - 9, y + 10, 6, 340); c.fillStyle = '#8a5a34'; c.fillRect(x + 4, y + 10, 5, 340); }); S('#8a6238', 9, 27); S('rgba(30,16,6,.8)', 2.4, 32);
+    { const y = gy(x0 + wid / 2) ?? 600; c.fillStyle = lg(c, 0, y + 30, 0, y + 430, ...(G.id === 'tur' || G.id === 'tha' ? ['#1d6f93', '#1a86a8', '#0f5f86', '#0b3f62'] : ['#2b6d86', '#1b5876', '#0f4666', '#0b3450'])); c.fill(P); } S('rgba(14,24,48,.5)', 46, 24); S('rgba(8,46,74,.45)', 40, 92); S('rgba(8,40,70,.4)', 36, 150); S('rgba(230,252,255,.85)', 4, 62); S('rgba(200,244,250,.35)', 3, 112); each(88, (x, y) => { c.fillStyle = INK; c.fillRect(x - 11.4, y + 10, 22.8, 340); c.fillStyle = '#b07c49'; c.fillRect(x - 9, y + 10, 18, 340); c.fillStyle = '#d3a068'; c.fillRect(x - 9, y + 10, 6, 340); c.fillStyle = '#8a5a34'; c.fillRect(x + 4, y + 10, 5, 340); }); S('#8a6238', 9, 27); S('rgba(30,16,6,.8)', 2.4, 32);
     each(27, (x, y, h) => { const y2 = gy(x + 24) ?? y; c.fillStyle = ['#c79a66', '#b98a57', '#d3a975'][Math.floor(h * 3)]; c.fill(pl(x, y, x + 25, y2, x + 25, y2 + 15, x, y + 15)); c.fillStyle = 'rgba(255,240,205,.5)'; c.fill(pl(x, y, x + 25, y2, x + 25, y2 + 4, x, y + 4)); ln(c, '#6e4a28', 2, x, y, x, y + 15); }); S('rgba(60,30,10,.8)', 3, 17); S('rgba(40,22,14,.4)', 18, 27); S('rgba(40,22,14,.25)', 18, 44);
   }
   c.restore();
@@ -229,9 +229,10 @@ function welleVorn(c, x, y, b, t) { // Wasser vor dem Rumpf, damit Boote darin l
 const LAVASEE = ['#ffd25e', '#ff8a2c', '#d23a18', '#6a1218'];
 const SEE = ['#7fdcd2', '#2b9fae', '#0f6a86', '#0b3f5e'];
 const TIEF = ['#2f94b4', '#15678a', '#0b4568', '#082c47'];      // Lücken in Thailand: tiefes, dunkles Wasser, in dem man versinkt
+const NACHTSEE = ['#4f7fe0', '#2450b8', '#152f86', '#0d1c58'];
 const THASEE = ['#a4f3df', '#35cfc8', '#1290b4', '#0b4f7a'];
 function drawSea(c, L, cam, VW, VH, t) {
-  const lava = L.lavasee, farben = lava ? LAVASEE : ['tha', 'tur'].includes(G.id) ? THASEE : SEE;
+  const lava = L.lavasee, farben = lava ? LAVASEE : L.zones.some(z => z.teppich) ? NACHTSEE : ['tha', 'tur'].includes(G.id) ? THASEE : SEE;
   const atl = L.id === 'atl' && !L.D.bonus;
   const x0 = Math.max(0, Math.floor(cam.x / 14) * 14 - 14), x1 = cam.x + VW + (atl ? 112 : 28), pts = [];
   const flush = () => { if (pts.length < 4) { pts.length = 0; return; } const n = pts.length, B = cam.y + VH + 50; let mn = 1e9; for (let i = 1; i < n; i += 2) mn = Math.min(mn, pts[i]);

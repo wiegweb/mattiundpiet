@@ -27,7 +27,7 @@ const KARTEN = {
   drei: { fund: 1, t: 'Dreifachsprung', s: 'Dreimal springen.', k: [[412, 236, 'j', 3]] },
   stampf: { fund: 1, t: 'Donnerstampfer', s: 'Im Sprung ▼ drücken.', k: [[338, 238, 'j'], [430, 238, 'd', 1, .5]] },
   magnet: { fund: 1, t: 'Sternenmagnet', s: 'Zieht Sterne an.' },
-  ringe: { fund: 1, bild: ringBild, t: 'Windringe', s: 'Drei holen: Windrausch! Alle holen: Magnet für immer!' },
+  ringe: { fund: 1, bild: ringBild, t: 'Windringe', s: 'Hol drei Ringe: Windrausch!' },
   schild: { fund: 1, t: 'Schutzblase', s: 'Hält einen Treffer ab.' },
   stark: { fund: 1, t: 'Superkraft', s: 'Nichts haut dich um!' }
 };
@@ -71,7 +71,7 @@ function monsterBild(k) {
     kind(146, 196, 'down');
     schatten(292, 69);
     bahn('M184 65 Q247 18 287 79');
-    toon(c, [[pl(273, 87, 300, 75, 299, 105), '#ffe54e']], 3);
+    toon(c, [[pl(271, 76, 303, 76, 289, 102), '#ffe54e']], 3);
     c.save(); c.translate(293, 240); c.scale(-1, 1);
     gspr(c, 'wz_h3', 0, 0, 1.03); c.restore();
   } else {

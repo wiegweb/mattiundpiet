@@ -50,7 +50,7 @@ Object.assign(UI, {
   // ---------- Kamera ----------
   mass() { const e = $('welt'); return [e.clientWidth || innerWidth, e.clientHeight || innerHeight]; },
   ganz() { const [w, h] = this.mass(); return { x: 768, y: 512, z: Math.max(w / 1536, h / 1024) }; },
-  nah(id) { const [w, h] = this.mass(), [x, y, b] = REISE[id], frei = Math.max(120, ($('ortk').offsetTop || h * .7) - 14), z = Math.min(Math.max(w / 1536, h / 1024) * 1.95, frei / (b * .95 + 46)); return { x, y: y + 16 - b * .42 + (h / 2 - frei / 2 - 4) / z, z }; },      // der Ort steht in der freien Fläche über der Postkarte
+  nah(id) { const [w, h] = this.mass(), [x, y, b] = REISE[id], frei = Math.max(120, ($('blatt').offsetTop + $('ortk').offsetTop || h * .7) - 14), z = Math.min(Math.max(w / 1536, h / 1024) * 1.95, frei / (b * .95 + 46)); return { x, y: y + 16 - b * .42 + (h / 2 - frei / 2 - 4) / z, z }; },      // der Ort steht in der freien Fläche über der Postkarte
   kamera(b) {
     const [w, h] = this.mass(), z = Math.max(b.z, w / 1536, h / 1024), x = clamp(b.x, w / 2 / z, 1536 - w / 2 / z), y = clamp(b.y, h / 2 / z, 1024 - h / 2 / z);
     this.blick = { x, y, z }; $('land').style.transform = `translate3d(${w / 2 - x * z}px,${h / 2 - y * z}px,0) scale(${z})`;
@@ -75,7 +75,7 @@ Object.assign(UI, {
   },
   // Postkarte des gewählten Ortes mit Bestwerten und „Los!“
   ortKarte(id) {
-    const o = this.open(id), be = Save.d.best[id], k = $('ortk'), i = ORDER.indexOf(id); k.classList.add('an'); k.classList.toggle('zu', !o);
+    const o = this.open(id), be = Save.d.best[id], k = $('ortk'), i = ORDER.indexOf(id); k.classList.add('an'); k.classList.toggle('zu', !o); k.classList.toggle('rechts', id === 'lan');
     $('o-n').textContent = LEVELS[id].name; $('o-los').hidden = !o; $('o-zu').hidden = o; $('o-zu').querySelector('span').innerHTML = `${SCHLOSS}Erst ${LEVELS[ORDER[i - 1]]?.name}`;
     const m = $('o-m'), w = $('o-w'); m.textContent = ''; m.hidden = !be; w.textContent = ''; if (be) { this.reiseDa.then(() => { if (this.ziel === id) m.replaceChildren(this.sym('ymed', be.med || 1, 64)); }); m.setAttribute('aria-label', `Rekorde ${LEVELS[id].name}`); }
     if (be) w.append(this.sternBild(40), be.stars === undefined ? '' : String(be.stars), be.time ? ' · ' + zeit(be.time) : '', ...(id === 'boss' ? [] : [this.ringSym(20), `${ringZahl(Save.d.ringe[id])}/${RINGE}`])); else w.textContent = o ? 'Noch nicht entdeckt' : '';
