@@ -486,3 +486,8 @@ body.bonus:not(.tauchen) .leben .spz{display:none}
 .tb.k.ruf,.kpz.ruf{animation:kraftruf .7s ease-in-out infinite}@keyframes kraftruf{0%,100%{transform:none;box-shadow:0 0 0 0 rgba(226,180,255,.9)}50%{transform:scale(1.09);box-shadow:0 0 0 12px rgba(226,180,255,0)}}@media(prefers-reduced-motion:reduce){.tb.k.ruf,.kpz.ruf{animation:none;box-shadow:0 0 0 5px #e2b4ff}}
 .kpz{position:relative;width:40px;height:40px;flex:none;margin-left:4px;border-radius:50%;background:rgba(150,72,235,.8);display:grid;place-items:center}.leben .kpz canvas{width:36px;height:36px;margin:0}.kpz.aus,.kpz.laedt{background:rgba(52,58,84,.6)}.touch .kpz,body.bonus .kpz,#hud.sieg .kpz{display:none}
 #p-kraft i.tk,#k-t i.tk{background:#9648eb}.touch #p-kraft i.tk,.touch #k-t i.tk{background:#9648eb}
+/* Auf dem iPad ist Platz: Kräfte im Kaufdialog und in der Pause größer */
+@media(min-width:700px) and (min-height:501px){#kauf.mitkraft .tafel{max-width:540px}#k-t ul{width:min(100%,460px)}#k-t li,#p-kraft li:not(.wer){font-size:21px;grid-template-columns:42px 1fr auto 92px}#k-t li.immer,#p-kraft li.immer{grid-template-columns:42px 1fr}#k-t em,#p-kraft em{font-size:18px}}
+#p-go{margin-bottom:10px}
+/* Zu zweit auf dem Handy liegen Kraft- und Sprungtaste auf dem Weg: durchscheinender */
+@media(max-height:500px) and (orientation:landscape){body.zwei .tb:is(.k,.j):not(.z){opacity:.55}}

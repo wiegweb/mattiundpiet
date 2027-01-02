@@ -211,9 +211,9 @@ const Tauchen = (() => {
     if(aus || G.P.every(p=>p.x>=L.goalX)) {
       G.st='win'; G.winT=0; Sound.loop(0,500);
       L.erfolg=!aus;
-      if(!aus) {
-        const d=Save.d; d.bank+=G.stars; d.bonus.kor.s=Math.max(d.bonus.kor.s,G.stars); Save.put(); Sound.play('win');
-      }
+      const d=Save.d; d.bank+=G.stars;      // gesammelte Sterne bleiben auch, wenn die Herzen ausgehen
+      if(!aus) { d.bonus.kor.s=Math.max(d.bonus.kor.s,G.stars); Sound.play('win'); }
+      Save.put();
     } else if(G.fr%6===0) {
       Sound.loop(Save.d.sfx ? .057 : 0,230);
       if(Save.d.sfx && Math.random()<dt*4) Sound.tone({type:'sine',f:260,f2:520,t:.1,v:.04});
@@ -430,7 +430,7 @@ put(c,'kkris',10560,spiegel+20,5,.62); put(c,'kkris',11132,spiegel+18,5,.8,-1);
       b.style.borderColor=luft<=2 && Math.cos(G.t*(13-luft*3))>0?'white':'#152244';
       b.lastChild.textContent='O₂  '+luft.toFixed(1).replace('.',',')+' s';
     }
-    if(G.st==='win') schrift(c,L.erfolg?'Geschafft!  +'+G.stars+' ★':'Zurück ans Ufer',cx+VW/2,340,65,'#ffe14a');
+    if(G.st==='win') schrift(c,L.erfolg?'Geschafft!  +'+G.stars+' ★':'Zurück ans Ufer'+(G.stars?'  +'+G.stars+' ★':''),cx+VW/2,340,65,'#ffe14a');
     c.restore();
   }
   return {start,aufraeumen,schritt,bild};

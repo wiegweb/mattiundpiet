@@ -47,7 +47,7 @@ const BONUS = {
       ringe(260, 200, 360, 520, 680); b.d('kutter', 1000, 2, { dy: 26 }); see(1700);
       b.zone({ mode: 'kite', bg: 'ost1', hot: 1 }); insel('Norderney', 1500, 110, w => { b.mill(480); ringe(900, 330, 460); b.d('ghaus', 1000, 1).d('ghaus', 1240, 0).arc(300, 560, 600, 120, 8); });
       b.wave(100, 1700, 330, 130, 2, 16); ringe(520, 220, 420, 220); watt(1000); see(900);
-      insel('Baltrum', 900, 70, w => { ringe(250, 210, 210); b.d('sf', 300, 0).d('sf', 420, 1).d('ghaus', 640, 2).ent('ballon', 700, 330); });
+      insel('Baltrum', 900, 70, w => { ringe(250, 210, 210); b.d('ghaus', 470, 2).d('sf', 780, 0).d('sf', 880, 1).ent('ballon', 900, 330); });
       b.ent('thermik', 500).row(460, 400, 1).row(460, 520, 1).row(460, 640, 1); ringe(900, 720, 720, 560, 400, 240); b.d('seal', 700).d('seal', 1500); watt(1300); see(1500);
       b.zone({ mode: 'kite', bg: 'ost2', hot: 1 }); insel('Langeoog', 1700, 130, w => { ringe(100, 220, 360, 500, 360); b.d('oturm', 850, 0).d('ghaus', 400, 0).d('fence', 1200).d('sf', 1400, 0).arc(900, 260, 600, 120, 8); });
       b.wave(0, 1800, 380, 170, 1.5, 18); ringe(700, 500, 290, 500); b.d('kutter', 800, 1, { dy: 26 }); see(2000);
@@ -103,7 +103,7 @@ const BONUS = {
       for (let i = 0; i < 3; i++) b.spur(900, 5).mulde(900, 180).tief(90).turbo(60).flat(140);
       b.wurf(120, 1350, 1).ent('ring', 640, 420).ent('ring', 1060, 300).tief(0).flat(400).roll(1700, 420).kick(220, 100).tief(140).flug(8).roll(900, 260);
       // der Steilhang
-      b.zone({ mode: 'sand', bg: 'atl1', hot: 1 }); b.d('ganiv', 60, 0).turbo(200).flat(360).ent('fahrziel',2350,undefined,{art:'tempo',min:210}).spur(3400, 16).turbo(500).turbo(1700).slope(3400, -2300).turbo(100).flat(500).kick(280, 150).tief(300).flug(11).gap(1000, 'void').roll(1800, 520);
+      b.zone({ mode: 'sand', bg: 'atl3', hot: 1 }); b.d('ganiv', 60, 0).turbo(200).flat(360).ent('fahrziel',2350,undefined,{art:'tempo',min:220}).spur(3400, 16).turbo(500).turbo(1700).slope(3400, -2300).turbo(100).flat(500).kick(280, 150).tief(300).flug(11).gap(1000, 'void').roll(1800, 520);
       b.spur(3000, 9).roll(3000, 700, 150, 4).kick(240, 120).tief(200).flug(9).slope(1500, -520).wurf(150, 1300, 1).ent('ring', 640, 400).flat(900).roll(1700, 330, 60, 2);
       // ausgleiten über das Wasser
       b.zone({ mode: 'sand', bg: 'atl2', hot: 1 }); b.sprungspur(80,930,true).turbo(60).slope(700, -110).spur(2400, 9).ent('whale', 900, undefined, { sea: 1 }).sea(2400, 16); b.mat = 'sand'; b.kick(260, 110).flug(8).d('ganiv', 550, 0).ent('parasol', 860, undefined, { v: 0 }).flat(1100);
@@ -471,7 +471,7 @@ function bonusTempo() {
   for(const p of G.P) if(!p.bub && !p.ko) tempo=Math.max(tempo,p.vx);
   return tempo;
 }
-function bonusZiel() {
+function bonusZiel() { clearTimeout(UI.kt); $('kette').classList.remove('an');
   $('tipp').classList.remove('an');
   const x = G.L.goalX, y = G.L.goalY, d = Save.d, b = d.bonus[G.id], v = kmh(G.spitze), neu = G.stars > b.s && b.s > 0; G.goal = { x, y }; for (let i = 0; i < 3; i++) burst(x + (i - 1) * 90, y - 180, 26, FARBEN, { k: 'star', v: 520, l: 1.6 });
   const ringe = G.L.sprungringe;
@@ -487,7 +487,7 @@ function bonusZiel() {
 }
 function bonusRaus() {
   if (!G.haupt) { UI.karte(); return; }
-  blende(G.P[0].x, G.P[0].y - 60, () => { const h = G.haupt, o = {}; if (G.bonus?.dive) Tauchen.aufraeumen(); for (const k of MERKEN) o[k] = h[k]; umzug({ bonus: null, haupt: null, ende: null, ...o }); const [rx, ry] = h.tor.raus || [h.tor.x - 50, h.tor.y]; G.P.forEach((p, i) => { hinstellen(p, rx - i * 50, ry); Object.assign(p, h.P[i], { inv: 2 }); if (h.tor.raus) p.safe = { x: rx, y: ry }; }); camSnap(); Music.hot = G.zone?.hot ? 1 : 0; Music.play(G.L.D.song); UI.hudInit(); UI.hud(); UI.hint('Zurück!'); });
+  blende(G.P[0].x, G.P[0].y - 60, () => { const h = G.haupt, o = {}; if (G.bonus?.dive) Tauchen.aufraeumen(); for (const k of MERKEN) o[k] = h[k]; umzug({ bonus: null, haupt: null, ende: null, ...o }); const [rx, ry] = h.tor.raus || [h.tor.x + (G.id === 'dus' || G.id === 'tur' ? 40 : -50), h.tor.y]; G.P.forEach((p, i) => { hinstellen(p, rx - i * 50, ry); Object.assign(p, h.P[i], { inv: 2 }); if (h.tor.raus) p.safe = { x: rx, y: ry }; }); camSnap(); Music.hot = G.zone?.hot ? 1 : 0; Music.play(G.L.D.song); UI.hudInit(); UI.hud(); UI.hint('Zurück!'); });
 }
 
 // ---------- Überblendung: bunte Kreise, dann Weiß ----------
@@ -517,7 +517,7 @@ function bonusBild(c, t) { // Tempostreifen, Titel, Ergebnis
   }
   if (v > 0 && !p.loop && !p.bub && G.st === 'play') { c.lineCap = 'round'; for (let i = 0; i < 16; i++) { const u = (t * (2 + hash(i) * 1.6) + hash(i + 7)) % 1, y = VH * hash(i * 3 + Math.floor(t * 2 + hash(i))), l = (90 + 220 * hash(i + 5)) * Math.min(1.4, .5 + v), x = VW * 1.25 - u * VW * 1.6; c.strokeStyle = `rgba(255,255,255,${Math.min(.55, v * .6) * (.4 + .6 * hash(i + 2))})`; c.lineWidth = 2 + 3 * hash(i + 9); c.beginPath(); c.moveTo(x, y); c.lineTo(x + l, y); c.stroke(); } }
   const z = Math.min(VW * .13, 110); if (!G.blende || !G.blende.fn) { const u = G.time, dauer = G.L.sprungringe.length ? 1.5 : 2.6; if (u < dauer && G.st === 'play') { const k = u < .3 ? ease(u / .3) * 1.1 : 1; c.save(); c.globalAlpha = sat((dauer - u) * 3); c.translate(VW / 2, VH * .46); c.scale(k, k); schrift(c, 'BONUSLEVEL', 0, 0, z, FARBEN[Math.floor(t * 7) % 6]); schrift(c, G.bonus.name, 0, z * .72, z * .6, '#fff'); c.restore(); } }
-  if (G.st === 'win' && G.ende) { const k = ease(sat(G.winT * 2.5)); c.save(); c.translate(VW / 2, VH * .3); c.scale(k, k); schrift(c, G.ende[0], 0, 0, z * .72, '#ffe14a'); schrift(c, G.ende[1], 0, z * .62, z * .42, '#fff');
+  if (G.st === 'win' && G.ende) { const k = ease(sat(G.winT * 2.5)); c.save(); c.translate(VW / 2, VH * .175); c.scale(k, k); schrift(c, G.ende[0], 0, 0, z * .72, '#ffe14a'); schrift(c, G.ende[1], 0, z * .62, z * .42, '#fff');
     if (G.ende[2]) schrift(c, G.ende[2], 0, z * 1.16, z * .39, '#90fff2');
     if (G.ende[3]) schrift(c, G.ende[3], 0, z * 1.65, z * .36, '#fff0a0');
     c.restore(); }

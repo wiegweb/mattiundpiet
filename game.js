@@ -101,7 +101,7 @@ function fellIn(p, g) {
   const ride = !['foot', 'boss'].includes(zoneAt(p.x).mode), x = ride ? weiter(g) : p.safe.x;
   // Bei einem tiefen Sturz kann der untere Kamerarand noch oberhalb der Wasserlinie liegen.
   bubble(p, x, ride ? G.L.ground(x, G.t) - 60 : p.safe.y - 50, {
-    w: .9, d: 2.5, h: .5, ko: aus ? 3.4 : 0, ...(G.L.kor && wet ? {sy:p.y} : {})
+    w: G.bonus ? .35 : .9, d: G.bonus ? 1.2 : 2.5, h: G.bonus ? .1 : .5, ko: aus ? 3.4 : 0, ...(G.L.kor && wet ? {sy:p.y} : {})
   });
 }
 function respawn(p) { // Herzen leer: zu zweit holt der Bruder einen zurück, sonst rettet jede erreichte Fahne genau einmal
@@ -226,8 +226,8 @@ function stepFoot(p, dt) {
   Kraft.schritt(p, dt); Nacht.schritt(p, dt); Dino.schritt(p, dt); Feuer.schritt(p, dt); special(p, dt); p.wind = Math.max(0, (p.wind || 0) - dt); if (p.dash <= 0) p.flug = 0;
   // Ein bewusster Absprung hat Vorrang vor der automatischen Kantenbremse.
   // Nur am Boden den Turbo lösen. Salto, Schwung und Aufladezeit bleiben.
-  if (p.dash > 0 && !p.flug && p.mode === 'foot' && p.gr && !p.wir && !eng && !p.hurt && pad.jp === 0) {
-    p.vx = p.f * 880;
+  if (p.dash > 0 && !p.flug && p.mode === 'foot' && p.gr && !eng && !p.hurt && pad.jp === 0) {
+    p.vx = p.f * (p.wir ? 640 : 880);
     p.dash = p.nach = p.br = 0;
   }
   const br = !p.flug && bremsen(p, dt);
@@ -287,7 +287,7 @@ function stepRide(p, dt, m) { // Skateboard, Surfbrett, Dromedar, Sandboard; im 
   let want = base + (pad.r * 110 - pad.l * 130) * (m === 'skate' ? 1.3 : 1); if (p !== lead) want += clamp((lead.x - 110 - p.x) * 1.4, -220, 260);
   special(p, dt); if (p.dash > 0) { p.dash -= dt; want = Math.max(1000, p.vx); p.vx = lerp(p.vx, want, 1 - Math.exp(-14 * dt)); if (Math.random() < .6) p.ghost = 1; } p.boost = Math.max(0, (p.boost || 0) - dt); const zug = B?.zug || 1; if (p.boost > 0) want += B ? 330 * zug : 240;
   const unten = m === 'skate' && G.sper?.some(q => Math.abs(p.x - q.x) < q.hb + 34 && Math.abs(p.y - q.y) < 60);      // unter dem Haus bleibt man geduckt, auch wenn man loslässt
-  p.duck = p.gr && (pad.d || p.duck && unten); p.duckZ = p.duck ? (p.duckZ || 0) + dt : 0; if (p.duck && unten) p.ghost = 1; if (m === 'camel' && G.id === 'tha') ruesselStep(p, dt); if (p.gr) { const s = p.slope || 0; want += B ? clamp(s * 520 * zug, -70, 430 * zug) : clamp(s * 260, -90, 200); if (p.duck) want += B ? 120 : 60; p.dl = pad.d; p.schirm = 0; } p.vx = lerp(p.vx, want, 1 - Math.exp(-(p.gr ? 2.6 : 1.2) * dt)); p.f = 1; p.coy = p.gr ? .13 : p.coy - dt;
+  p.duck = p.gr && (pad.d || p.duck && unten); p.duckZ = p.duck ? (p.duckZ || 0) + dt : 0; if (p.duck && unten) p.ghost = 1; if (m === 'camel' && G.id === 'tha') ruesselStep(p, dt); if (p.gr) { const s = p.slope || 0; want += B ? clamp(s * 520 * zug, -70, 430 * zug) : clamp(s * 260, -90, 200); if (p.duck) want += B ? m === 'sand' ? 170 : 120 : 60; p.dl = pad.d; p.schirm = 0; } p.vx = lerp(p.vx, want, 1 - Math.exp(-(p.gr ? 2.6 : 1.2) * dt)); p.f = 1; p.coy = p.gr ? .13 : p.coy - dt;
   if (B && ((p.gr && !p.on && (p.gvy || 0) < -250) || (!p.gr && p.sch && p.air < .3))) pad.jp = 9;      // Bonuslevel: Von der Schanze fliegt man immer dieselbe schöne Bahn, die Sprungtaste zählt erst wieder in der Luft
   if (pad.jp < .15) { if (p.coy > 0) { const ab = p.on ? p.on.kind === 'rail' : p.gr && (p.gvy || 0) < -150; p.vy = Math.min(p.gvy || 0, 0) * .45 - (m === 'camel' ? 880 : 850) * hh; jumpFx(p); p.selbst = 1; p.gr = false; p.on = null; p.coy = 0; p.dj = true; pad.jp = 9; if (ab) absprung(p); } else if (p.dj && !p.gr && !p.st) { p.tr = null; p.vy = Math.min(p.vy, 0) * .3 - 720 * hh; p.dj = false; p.tj = false; p.fs = 0; p.rot = 0; p.rv = m === 'camel' ? 0 : TAU / .55; p.trick = p.selbst = 1; pad.jp = 9; Sound.play('salto'); burst(p.x, p.y - 10, 8, ['#fff', '#ffe14a'], { k: 'star', v: 170 }); } }
   const py = p.y, was = p.gr; p.x += p.vx * dt; p.drop = (p.drop || 0) - dt; const gy = L.ground(p.x, t);
