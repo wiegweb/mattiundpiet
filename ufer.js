@@ -177,12 +177,34 @@ const Ufer = (() => {
     }
     c.restore();
   }
+  // Becken sind gemauert: oben eine glatte Randplatte mit Nase, darunter Fliesen oder (stein) die Quader einer Kaimauer.
+  const mauern = {};
+  function mauer(stein) {
+    if (mauern[stein]) return mauern[stein];
+    const W=72, H=560, cv=mk((W+20)*WR,(H+10)*WR), c=cv.getContext('2d'), F=stein ? ['#f6e3b6','#dcbd88','#b98f5c','#8a6540'] : ['#c9f6fa','#6fd6e8','#33abd0','#1f80b4'];
+    c.scale(WR,WR); c.translate(W,6); c.save(); c.beginPath(); c.rect(-W+12,0,W-12,H+4); c.clip(); c.fillStyle=F[2]; c.fillRect(-W,14,W,H);
+    const a=stein ? 36 : 18, b=stein ? 30 : 18;
+    for(let r=0; r*b<H; r++) for(let i=-1; i*a<W+a; i++) {
+      const x=-W+i*a+(stein && r%2 ? a/2 : 0), y=18+r*b, h=hash(r*31+i*7+(stein?5:0)), dunkel=!stein && r<2;
+      c.fillStyle=dunkel ? ['#1f6fb8','#2f8fd4'][(r+i)&1] : F[1]; const q=rr(x+1.2,y+1.2,a-2.4,b-2.4,stein?5:3); c.fill(q); if(!dunkel) { c.fillStyle=`rgba(${hex(h>.5?F[0]:F[2])},${Math.abs(h-.5)*(stein ? 1 : 1.3)})`; c.fill(q); }
+      c.fillStyle='rgba(255,255,255,.28)'; c.fill(rr(x+4,y+3.4,a-11,2.6,1.3));
+    }
+    c.fillStyle=lg(c,0,90,0,H,'rgba(14,60,110,0)',stein ? 'rgba(20,70,110,.75)' : 'rgba(12,66,128,.8)'); c.fillRect(-W,14,W,H);      // nach unten nimmt das Wasser Licht weg
+    c.fillStyle=lg(c,-22,0,0,0,'rgba(20,40,80,0)','rgba(20,40,80,.26)'); c.fillRect(-22,14,22,H); c.fillStyle='rgba(20,30,60,.3)'; c.fillRect(-W,17,W,9);
+    c.restore(); ln(c,INK,4,0,14,0,H); ln(c,INK,3,-W+12,16,-W+12,H);
+    toon(c,[[rr(-W+14,-3,W-4,21,8),stein ? '#f0d9a8' : '#fbfdff']],3.6); c.fillStyle=stein ? 'rgba(138,94,50,.34)' : 'rgba(70,130,180,.3)'; c.fill(rr(-W+18,9,W-12,6.5,3)); c.fillStyle='rgba(255,255,255,.85)'; c.fill(rr(-W+22,.4,W-22,3.4,1.7));
+    return mauern[stein]=cv;
+  }
+  function beckenrand(c,x,y,d,stein,wasser,t) {
+    const cv=mauer(stein); c.save(); c.translate(x,y); c.scale(d,1); c.drawImage(cv,-72,-6,cv.width/WR,cv.height/WR); c.restore(); spritzer(c,x,y,d,2,wasser,t,Math.floor(x/10));
+  }
   function spalte(c,L,g,t) {
     const w=g.x1-g.x0;
     for (const [rand,d] of [[g.x0,1],[g.x1,-1]]) {
       const i=Math.round(rand/ST), x=i*ST, m=L.M[i-d], y=L.S[i];
       if (m==='cloud') continue; // eigener gewölbter Abschluss in wolken()
       if (m==='tmarmor') { c.save(); c.translate(x-d*26,y-3); c.scale(d,1); put(c,g.schoko?'tkschoko':'tkbad',0,0); c.restore(); continue; } // gemauerter Beckenrand
+      if (g.pool && m!=='steg') { beckenrand(c,x,y,d,g.pool-1,Math.max(3,g.yb+g.sp-y),t); continue; }
       kante(c,x,y,d,w,m,g.kind==='water'?Math.max(3,g.yb+g.sp-y):0,t);
       lippe(c,L,x,y,d,m);
     }
