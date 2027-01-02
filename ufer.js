@@ -8,6 +8,7 @@ const Ufer = (() => {
     bogen: ['#fff','#e4d8ff','#b5a4ea','#8f7dd0']
   };
   farben.famara = ['#ffd98a','#e0913a','#a85a38','#6b3a35']; farben.spiegel = ['#f3d9b4','#c79a78','#8a6a78','#5d4a6b'];
+  farben.tplatz = ['#fff0c8','#e0b87c','#a8713f','#6e452a']; farben.tmarmor = ['#fff6ef','#dcc3bd','#96767c','#5c4450'];
   farben.promenade = farben.pflaster;
 
   // Zwei Beläge greifen wie abgelagerte Schichten ineinander: gewellte, klare Kante statt einer weichen Überblendung.

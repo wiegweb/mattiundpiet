@@ -150,4 +150,4 @@ let hatT = 0;
 // ---------- Sammelsachen ----------
 const starPath = (r, r2 = r * .52, n = 5, x = 0, y = 0) => { const p = new Path2D(); for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i * Math.PI / n, q = i % 2 ? r2 : r; p[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * q, y + Math.sin(a) * q); } p.closePath(); return p; };
 // Sonnenkristalle: v = Farbindex
-const GEM = [['#7fe83a', '#d8ffa0', '#0a8a36'], ['#ff2f3c', '#ffb4b8', '#98000f'], ['#2cbcff', '#c0f6ff', '#0a5ad8'], ['#ffc928', '#fff0a8', '#d98200'], ['#9a5cff', '#e4d2ff', '#5a1ec8'], ['#ff6ac8', '#ffd6f0', '#b81a86']];
+const GEM = [['#7fe83a', '#d8ffa0', '#0a8a36'], ['#ff2f3c', '#ffb4b8', '#98000f'], ['#2cbcff', '#c0f6ff', '#0a5ad8'], ['#ffc928', '#fff0a8', '#d98200'], ['#9a5cff', '#e4d2ff', '#5a1ec8'], ['#ff6ac8', '#ffd6f0', '#b81a86'], ['#ff8a1e', '#ffd9a8', '#b84a00']];

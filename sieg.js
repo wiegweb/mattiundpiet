@@ -57,7 +57,7 @@
     ende(); Sound.play('pop');
   }
   Object.assign(UI, {
-    // Sechs Reisewelten, sechs Kristalle. In der Burg feiern wir alle zusammen.
+    // Sieben Reisewelten, sieben Kristalle. In der Burg feiern wir alle zusammen.
     sonnenkreis(c, x, y, s, t = 0) {
       put(c, 'ypokal', x, y, 0, 1.95 * s);
       for (let i = 0; i < GEM.length; i++) {

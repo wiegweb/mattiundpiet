@@ -42,12 +42,12 @@ r = ev("""()=>{ Save.d=Save.neu(); Save.d.two=true; startLevel('dus'); G.st='pla
   const m=!!hat(p,'magnet'), hp=p.hp; hurt(p); const heil=p.hp===hp; p.stark=0; return [aus,m,heil,!!hat(p,'magnet'),ringMaske(G.L)]; }""")
 print('Windrausch', r)
 assert r == [[[0,True,False,False],[0,True,False,False],[0,True,True,True]],True,True,False,7], r
-# Sammeln über mehrere Läufe; mit dem 72. Ring bleibt der Magnet, ein gekaufter wird erstattet
+# Sammeln über mehrere Läufe; mit dem 84. Ring bleibt der Magnet, ein gekaufter wird erstattet
 r = ev("""()=>{ Save.d=Save.neu(); const d=Save.d; for(const id of RINGLEVEL) d.ringe[id]=RINGVOLL; d.ringe.dus=RINGVOLL^3; d.specials=['magnet','drei']; d.spez.matti='magnet'; d.spez2.matti='drei'; const aus=[];
   for(const n of [0,1]) { startLevel('dus'); G.st='play'; G.L.ringe[n].done=1; const v=d.bank; goalWin(); aus.push([ringAlle(),d.magnetfrei,G.ringNeu,d.bank-v,d.spez.matti,d.specials.join()]); }
   startLevel('ost'); aus.push(hat(G.P[0],'magnet')); Save.heil(); aus.push(d.ringe.dus===RINGVOLL&&d.magnetfrei); d.ringe.dus='x'; Save.heil(); aus.push(d.ringe.dus); return aus; }""")
 print('Sammeln', r)
-assert r[0] == [71,False,False,0,'magnet','magnet,drei'] and r[1] == [72,True,True,300,'drei','drei'] and r[2:] == [True,True,0], r
+assert r[0] == [83,False,False,0,'magnet','magnet,drei'] and r[1] == [84,True,True,300,'drei','drei'] and r[2:] == [True,True,0], r
 assert not errors, errors
 print('Windringe OK')
 b.close(); a.stop(); server.shutdown()

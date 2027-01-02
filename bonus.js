@@ -130,6 +130,23 @@ const BONUS = {
       b.zone({ mode: 'foot', bg: 'lan3', hot: 1 }); b.goal(90).d('palme', 640, 0).d('palme', 820, 1).d('casa', 1080, 0).flat(1500);
     }
   },
+  tur: {
+    name: 'Fliegender Teppich', sub: 'Über Kuppeln und Lichter der Nacht', tempo: 1.72,
+    build(b) {
+      let reihe = 0; const Z = { mode: 'kite', bg: 'tur5', hot: 1, teppich: 1 }, see = w => b.sea(w, 12);
+      const ringe = (x, ...h) => { h.forEach((q, i) => b.ent('ring', x + i * 430, q, { wert: 4, reihe: ++reihe })); return b; }, lampe = (x, h, v = 0) => b.ent('tmosaik', x, h, { v, seil: 60, r: 110 });
+      const insel = (w, h, fn) => { b.mat = 'sand'; b.slope(300, h * .6); b.mat = 'tplatz'; b.slope(220, h * .4); fn(w); b.flat(w); b.slope(220, -h * .4); b.mat = 'sand'; b.slope(300, -h * .6); };
+      b.mat = 'tplatz'; b.zone(Z); b.d('tpalme', 260, 0).d('tpergola', 700, 0, { lang: 700 }).flat(1000); b.mat = 'sand'; b.slope(300, -90);
+      ringe(200, 330, 430, 330); b.wave(200, 1500, 360, 90, 1, 12); lampe(1500, 300, 0); lampe(1660, 400, 1); lampe(1820, 500, 2); see(2100);
+      insel(1700, 90, () => { b.d('tsee', 520, 0, { lang: 800 }).d('tpalme', 1180, 0).d('tpalme', 1500, 1); ringe(200, 460, 460, 300); lampe(1320, 220, 1); });
+      ringe(300, 260, 420, 580, 420); lampe(520, 480, 2); lampe(960, 260, 0); lampe(1390, 720, 1); b.ent('thermik', 2000).row(1960, 420, 1).row(1960, 560, 1).row(1960, 700, 1); see(2600);
+      insel(2100, 80, () => { b.d('trturm', 600, 0, { lang: 800 }).d('trturm', 1500, 0, { f: -1, lang: 800 }); ringe(700, 620, 480, 620); lampe(1050, 300, 2); lampe(1050, 800, 0); b.arc(200, 500, 700, 260, 8); });
+      b.wave(100, 2000, 420, 190, 2, 18); ringe(600, 560, 260, 560, 260); lampe(820, 410, 1); lampe(1250, 410, 2); lampe(1680, 410, 0); see(2700);
+      insel(1900, 100, () => { b.d('tsee', 420, 0, { lang: 800 }).d('tpinie', 980, 0).d('tpergola', 1450, 0, { lang: 700 }); ringe(250, 430, 560, 430); lampe(460, 560, 1); lampe(890, 690, 2); b.row(1150, 300, 8, 70); });
+      lampe(500, 300, 0); lampe(700, 380, 1); lampe(900, 460, 2); lampe(1100, 540, 0); lampe(1300, 620, 1); ringe(1500, 700, 560, 420); b.arc(1500, 620, 900, 60, 9); see(2800);
+      b.slope(300, 90); b.mat = 'tplatz'; b.zone({ mode: 'foot', bg: 'tur5', hot: 1 }); b.ent('landeplatz', 420, undefined, { art: 'decke' }).goal(900).d('tpalme', 1180, 0).d('tpergola', 1620, 0, { lang: 700 }).flat(2100);
+    }
+  },
   tha: {
     name: 'Dschungelrutsche', sub: 'Vom Wasserfall bis hinunter ans Meer', tempo: 1.75,
     build(b) {
@@ -163,7 +180,7 @@ const BONUS = {
   }
 };
 for (const k in BONUS) Object.assign(BONUS[k], { bonus: 1, id: k, gem: LEVELS[k].gem, song: 'bonus', item: LEVELS[k].item, itemName: LEVELS[k].itemName });
-const bonusStoffe = id => ({ ost: ['sand'], dus: ['promenade'], atl: [], kor: [], lan: ['asche'], tha: [], boss: ['bogen'] })[id];      // Bodentexturen, die das Hauptlevel nicht hat
+const bonusStoffe = id => ({ ost: ['sand'], dus: ['promenade'], atl: [], kor: [], lan: ['asche'], tha: [], tur: ['sand', 'tplatz'], boss: ['bogen'] })[id];      // Bodentexturen, die das Hauptlevel nicht hat
 
 // ---------- Tor, Schilder, Turbo, Looping, Katapult, Aufwind ----------
 Object.assign(E, {

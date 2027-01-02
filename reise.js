@@ -2,11 +2,11 @@
 // Land (bg/reise.webp, 1536 × 1024, Küsten nach echten Kartendaten von Natural Earth; Thailand hinter dem Wolkenband herangeholt) und Orte (fig/ort_*.webp) sind Bilder in einem Kasten, den die Kamera „blick“ verschiebt.
 // Erstes Tippen fährt hin, das zweite oder „Los!“ startet. Offen, geschafft und gesperrt bestimmt allein UI.open.
 const REISE = { // Standpunkt (Fuß, Mitte), Breite
-  ost: [646, 122, 152], dus: [752, 232, 146], atl: [448, 436, 158], kor: [690, 536, 138], lan: [160, 914, 160], tha: [1238, 872, 176], boss: [1262, 330, 250]
+  ost: [586, 140, 146], dus: [676, 246, 142], atl: [420, 408, 152], kor: [588, 520, 132], tur: [1006, 640, 170], lan: [160, 886, 156], tha: [1344, 790, 176], boss: [1330, 334, 250]
 };
 const WEGE = [ // vom Ort zum nächsten: Bahn, Wohnmobil, Fähre, Flugzeuge, Regenbogen
-  'M664 122C680 160 700 190 716 206', 'M700 232C620 270 520 320 480 380', 'M500 430C560 440 610 460 640 494',
-  'M636 536C480 560 260 700 190 836', 'M236 890C520 1010 900 990 1156 850', 'M1290 800C1420 640 1420 470 1330 345'
+  'M600 140C610 180 630 215 648 230', 'M640 250C560 290 480 320 440 372', 'M444 412C490 440 540 460 562 490',
+  'M616 520C720 640 860 680 964 622', 'M950 650C760 760 420 720 212 872', 'M208 900C560 1010 1050 1010 1300 800', 'M1372 740C1470 620 1440 450 1352 345'
 ];
 Object.assign(UI, {
   karte() {

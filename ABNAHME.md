@@ -94,6 +94,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio39:** Der Fadenschwung klappte seit studio37 nur einmal, weil ein Kommentar das Zurücksetzen verschluckt hatte. Behoben; `tests/nacht.py` schwingt jetzt zweimal.
 
+**studio63:** Achte Welt „Türkei". Gasse, Buffet mit begehbarem Essen, hoher Kletterturm mit Seilrutsche, Seehäuser vor der Hotelanlage, Hamam mit Marmorrutsche, fensterlose Holzsauna, Rutschenpark mit sieben Rutschen, Schirme, Strand und Abendpool; Bonus auf dem fliegenden Teppich. Weltkarte bis in die Türkei erweitert. Drei unabhängige Prüfer (Grafik 8/10, Level 8/10, Steuerung mit Einzelnoten 5 bis 9) vor den Korrekturen; die Noten wurden danach nicht neu vergeben. Behoben: Kind blieb nach dem Marmorstein sitzen; Sprünge trugen über den Rutscheneinstieg; Pflichtlift übersah Laufende; zu zweit wurde der Obere am Turm heruntergeholt; Katze blieb zurück; Nähte in Türen, schwebende Pfosten, taghelles Abendwasser. Auf Leicht bis Schwer lenkt ein Schirm sanft zum nächsten, auf Sehr schwer nicht. Ab Schwer bremst Schaum in den Rutschen. Testspieler erreicht das Ziel auf allen vier Stufen, wird dabei aber an einzelnen Lücken weitergesetzt. Auf einem echten iPad nicht getestet.
+
 **studio62:** Füße auf dem Boden: Beim Laufen, Gehen und Sprinten schwebten fast alle Kostüme 2 bis 14 Einheiten über der Linie, der Dino auch im Stand. 376 Ankerpunkte in `atlas.js` und der Sprint (`SPRINT` in `art.js`) sind neu gesetzt; die Sohlen liegen in jeder Bodenhaltung 0 bis 3 Einheiten unter der Linie. Neuer Test `tests/fuesse.py` prüft das für alle 18 Figuren.
 
 **studio61:** Thailand, schiefe Palme: Auch die Oberkante des Stamms ist kräftiger (`STAMM` in `thai.js`, am Bild abgenommen). Die Lauffläche folgt ihr genau; vorher lag sie bis zu 20 Einheiten tiefer im Stamm.
@@ -242,6 +244,7 @@ Im Projektverzeichnis mit Python, Playwright und Chromium ausführen. Die Skript
 | `python3 -B tests/physik.py` | Plattformränder, Mitfahrt, Turbo an der Kante, Dachwechsel, Sprungfenster und Durchfallen bei 20, 30, 60, 120 und 144 Hz |
 | `python3 -B tests/grummel.py` | Erste Arena, Verfolgung, Fahnen, Koop und Wechsel mit gezielt hergestellten Situationen. In beiden Arenen nach dem Eintritt nur noch Lauf- und Sprungeingaben auf allen vier Stufen. |
 | `python3 -B tests/abnahme.py` | Start, Schutz des Spielstands, 13 Kaufgrenzen, sieben Welten auf vier Stufen, 23 Schaukeln, sechs Aufzüge, Fundkisten, Zielwertung, Koop, Zapfis Sprung und Tauchroute |
+| `python3 -B tests/tuerkei.py` | Türkei: alle zwölf Fahrten allein und zu zweit, Turmaufstieg, Geländer, Pflichtlift im Lauf, Schirme, Räume und Teppichbonus |
 | `python3 -B tests/atlantik.py` | Extras, Stege, Zapfi, Dach, Bunker, Schirme, Windzelte und Jetski |
 | `python3 -B tests/korsika.py` | Eingabe, Hauptstrecke mit beiden Kindern, Rutsche, Wasser, Kiesel, Treffer, Luft und Bonusrückkehr |
 

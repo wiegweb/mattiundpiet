@@ -40,8 +40,8 @@ assert ev("""()=>{
 }"""
 )
 p.wait_for_timeout(600)
-assert ev("document.querySelectorAll('#land .ort').length") == 7
-for id in ['ost','dus','atl','lan','tha','boss','kor']:
+assert ev("document.querySelectorAll('#land .ort').length") == 8
+for id in ['tur','ost','dus','atl','lan','tha','boss','kor']:
     ev("UI.load('%s')" % id)
     p.wait_for_function("G.st==='play'",timeout=7000)
     ev("G.paused=true;render(0)")

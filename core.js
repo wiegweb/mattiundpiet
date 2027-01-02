@@ -27,12 +27,13 @@ const punkte = (sterne, schaetze, zeit, g) => Math.round((sterne * 10 + schaetze
 // ---------- Spielstand (nur auf diesem Gerät) ----------
 const Save = {
   key: 'matti-piet-v2',          // v2: alles einmal auf Anfang; der alte Stand liegt unberührt unter v1
-  neu: () => ({ done: {}, best: {}, items: {}, bank: 0, hats: ['none'], hat: { matti: 'none', piet: 'none' }, specials: [], weit: [], spez: { matti: null, piet: null }, spez2: { matti: null, piet: null }, slot2: false, hero: 'matti', two: false, wechsel: false, music: true, sfx: true, grade: { matti: 2, piet: 0 }, hs: {}, bonus: {}, ringe: {}, magnetfrei: false, all: false, eltern: false, lanfrei: false, bossfrei: false, intro: false, karten: {} }),
+  neu: () => ({ done: {}, best: {}, items: {}, bank: 0, hats: ['none'], hat: { matti: 'none', piet: 'none' }, specials: [], weit: [], spez: { matti: null, piet: null }, spez2: { matti: null, piet: null }, slot2: false, hero: 'matti', two: false, wechsel: false, music: true, sfx: true, grade: { matti: 2, piet: 0 }, hs: {}, bonus: {}, ringe: {}, magnetfrei: false, all: false, eltern: false, lanfrei: false, turfrei: false, bossfrei: false, intro: false, karten: {} }),
   load() { this.d = this.neu(); try { const j = JSON.parse(localStorage.getItem(this.key)); if (j) { const N = { viking: 'knight', capt: 'astro', prop: 'ninja', shades: 'hero', crown: 'king' }, WEG = { xmas: 0, king: 90, astro: 300 }, alle = [...new Set((Array.isArray(j.hats) ? j.hats : []).map(h => N[h] || h))], u = h => { h = N[h] || h; return h in WEG ? 'none' : h; }; this.d = { ...this.d, ...j, hats: [...new Set(['none', ...alle.map(u)])], bank: (Number.isFinite(j.bank) ? j.bank : 0) + alle.reduce((a, h) => a + (WEG[h] || 0), 0) /* abgeschaffte Kostüme: Sterne zurück */, hat: { matti: u(j.hat?.matti || 'none'), piet: u(j.hat?.piet || 'none') } }; const it = this.d.items?.ost; if (Array.isArray(it) && it.length > 3) this.d.items.ost = [it[0], it[1], it[3]];
     this.heil();
     const alt = Number.isInteger(j.grad) && GRADE[j.grad] ? j.grad : j.easy === false ? 1 : 0; if (!j.grade) this.d.grade = { matti: alt, piet: alt }; delete this.d.easy; delete this.d.grad;          // früher nur 5 oder 3 Herzen
     if (!j.eltern) this.d.all = false;          // „Alle Level öffnen“ gibt es nur mit der Rechenaufgabe für Eltern
     if (j.lanfrei === undefined) this.d.lanfrei = !!this.d.done.atl;
+    if (j.turfrei === undefined) this.d.turfrei = !!this.d.done.kor;          // wer Korsika schon geschafft hatte, behält Lanzarote offen
     if (j.bossfrei === undefined) this.d.bossfrei = !!this.d.done.lan;          // früher stand Lanzarote direkt vor der Wolkenburg: wer sie schon offen hatte, behält sie
     if (!j.hs) { this.d.hs = {}; for (const k in this.d.best) { const b = this.d.best[k], z = b.time < 1e9 ? b.time : 300, n = (this.d.items[k] || []).filter(Boolean).length; this.d.hs[k] = [{ p: punkte(b.stars || 0, n, z, alt), w: this.d.two ? 'beide' : this.d.hero, z, g: alt }]; } } } } catch (e) { } this.heil(); },
   heil() { // kaputte oder fehlende Einzelwerte durch die Grundwerte ersetzen
@@ -222,6 +223,10 @@ const SONGS = {
   atl: {
     bpm: 148, bar: 16, ch: ['Em', 'D', 'C', 'B', 'G', 'D', 'C', 'D'], lead: 'surf', beat: 'surf',
     mel: 'e4.2 e4.2 g4.2 a4.2 b4.4 a4.2 g4.2 | e4.2 g4.2 a4.2 b4.2 d5.4 b4.4 | c5.2 c5.2 b4.2 a4.2 c5.4 b4.2 a4.2 | b4.6 a4.2 g4.4 f#4.4 | b4.4 d5.4 g5.4 f#5.2 e5.2 | d5.6 b4.2 d5.8 | e5.4 g5.4 b5.4 a5.2 g5.2 | a5.6 f#5.2 d5.8'
+  },
+  tur: {
+    bpm: 138, bar: 16, ch: ['Am', 'Am', 'F', 'E', 'Am', 'C', 'G', 'Am'], lead: 'git', beat: 'clap',
+    mel: 'a4.2 b4.2 c5.2 e5.2 d5.2 c5.2 b4.4 | c5.2 e5.2 a5.4 g5.2 e5.2 d5.2 c5.2 | f5.4 e5.2 d5.2 c5.2 d5.2 e5.2 f5.2 | e5.2 g#5.2 b5.2 g#5.2 e5.8 | a5.2 a5.2 c6.4 b5.2 a5.2 g5.4 | e5.2 g5.2 c6.4 b5.2 g5.2 e5.4 | d5.2 g5.2 b5.4 a5.2 g5.2 d5.4 | c5.2 b4.2 c5.2 d5.2 a4.8'
   },
   lan: {
     bpm: 122, bar: 16, ch: ['Am', 'G', 'F', 'E', 'Am', 'G', 'F', 'E'], lead: 'git', beat: 'clap',

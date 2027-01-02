@@ -128,7 +128,7 @@ function risse(c, p, sx) {
   }
 }
 function drawPlat(c, p, t) {
-  if (p.kind === 'unsichtbar' || p.gone) return; let a = p.nur ? 1 - p.nur.a : 1, sx = 0; if (a < .02) return;
+  if (p.kind === 'unsichtbar' || p.gone) return; if (p.bild) return TPLATT[p.bild](c, p, t); let a = p.nur ? 1 - p.nur.a : 1, sx = 0; if (a < .02) return;
   if (p.kind === 'puff') { a = p.sol ? 1 : .22; if (p.warn) sx = Math.sin(t * 50) * 2; } if ((p.morsch || p.kind === 'broesel') && p.br > 0 || p.kalt < 1.3) sx = Math.sin(t * 60) * 3;
   if (p.kind === 'vorsprung') return Korsika.vorsprung(c, p, sx); if (p.kind === 'laterne') return laterneBild(c, p, t); if (p.kind === 'hebe') return hebeBild(c, p); if (p.kind === 'teller') return tellerBild(c, p); if (p.kind === 'rgondel') return gondelBild(c, p, t); if (p.kind === 'gondel' && p.w > 220) return breiteGondel(c, p);
   if (p.kind === 'fels') felsFuss(c, p); if (p.kind === 'holz' && !p.nur) for (const x of [p.x + 16, p.x + p.w - 16]) { const g = G.L.raw(x); if (g < 1e8 && g - p.y < 520) for (const [col, d, w, u] of [[INK, 9.5, 19, 4], ['#b9702f', 6.5, 13, 1], ['#dd9549', 6.5, 6, 1]]) { c.fillStyle = col; c.fillRect(x - d, p.y + 30, w, g - p.y - 30 + u); } }
@@ -231,7 +231,7 @@ const SEE = ['#7fdcd2', '#2b9fae', '#0f6a86', '#0b3f5e'];
 const TIEF = ['#2f94b4', '#15678a', '#0b4568', '#082c47'];      // Lücken in Thailand: tiefes, dunkles Wasser, in dem man versinkt
 const THASEE = ['#a4f3df', '#35cfc8', '#1290b4', '#0b4f7a'];
 function drawSea(c, L, cam, VW, VH, t) {
-  const lava = L.lavasee, farben = lava ? LAVASEE : G.id === 'tha' ? THASEE : SEE;
+  const lava = L.lavasee, farben = lava ? LAVASEE : ['tha', 'tur'].includes(G.id) ? THASEE : SEE;
   const atl = L.id === 'atl' && !L.D.bonus;
   const x0 = Math.max(0, Math.floor(cam.x / 14) * 14 - 14), x1 = cam.x + VW + (atl ? 112 : 28), pts = [];
   const flush = () => { if (pts.length < 4) { pts.length = 0; return; } const n = pts.length, B = cam.y + VH + 50; let mn = 1e9; for (let i = 1; i < n; i += 2) mn = Math.min(mn, pts[i]);
@@ -279,7 +279,7 @@ function drawGap(c, g, cam, VH, t) { // Wasser, Lava oder Abgrund in Lücken
   if (g.kind === 'void') return grube(c,g,bot);
   if (g.kind === 'lava' && IMG.lavasee && !G.L.lavasee) { const im = IMG.lavasee, W = 480, H = W * im.height / im.width, o = (t * 26) % W, Y = y - 24 + Math.sin(t * 1.8 + g.x0) * 2; glow(c, (g.x0 + g.x1) / 2, y + 10, (g.x1 - g.x0) * .8 + 120, '#ff6a1e', .7); c.save(); c.beginPath(); c.rect(g.x0 - 2, Y - 10, g.x1 - g.x0 + 4, bot - Y + 10); c.clip(); c.fillStyle = '#b00812'; c.fillRect(g.x0 - 2, Y + H - 4, g.x1 - g.x0 + 4, Math.max(0, bot - Y - H + 4)); for (let X = Math.floor((g.x0 - o) / W) * W + o; X < g.x1; X += W) c.drawImage(im, X, Y, W + 1, H); c.restore(); return; }
   const la = g.kind === 'lava', x0 = g.x0 - 3, x1 = g.x1 + 3, w = (x, k) => lueckeWelle(x, t, k, la); if (la) glow(c, (x0 + x1) / 2, y + 10, (x1 - x0) * .8 + 120, '#ff6a1e', .8);
-  const W = (o, k) => { const p = new Path2D(); p.moveTo(x0, bot); for (let x = x0; x < x1; x += 10) p.lineTo(x, y + o + w(x, k)); p.lineTo(x1, y + o + w(x1, k)); p.lineTo(x1, bot); p.closePath(); return p; }, fl = G.id === 'dus' ? ['#7fa9c4', '#3f7396', '#1f4460', '#12293c'] : G.id === 'ost' ? ['#8fc6d6', '#4a93ac', '#255a74', '#16384a'] : G.id === 'tha' ? TIEF : SEE;
+  const W = (o, k) => { const p = new Path2D(); p.moveTo(x0, bot); for (let x = x0; x < x1; x += 10) p.lineTo(x, y + o + w(x, k)); p.lineTo(x1, y + o + w(x1, k)); p.lineTo(x1, bot); p.closePath(); return p; }, fl = G.id === 'dus' ? ['#7fa9c4', '#3f7396', '#1f4460', '#12293c'] : G.id === 'ost' ? ['#8fc6d6', '#4a93ac', '#255a74', '#16384a'] : G.id === 'tha' ? TIEF : g.schoko ? ['#a8683a', '#7a4322', '#552a14', '#331708'] : G.id === 'tur' ? ['#8ff2e6', '#3cc9d8', '#1a93bd', '#0f5f92'] : SEE;
   c.fillStyle = la ? lg(c, 0, y, 0, y + 240, '#ffd25e', '#ff8a2c', '#d23a18', '#6a1218') : lg(c, 0, y, 0, y + 260, ...fl); c.fill(W(0, 0)); c.save(); c.clip(W(0, 0)); for (let k = 1; k < 9; k++) { c.fillStyle = la ? `rgba(150,20,10,${.14 + k * .025})` : 'rgba(8,40,66,.16)'; const q = W(k * 30, k * 1.9); c.fill(q); c.strokeStyle = la ? 'rgba(255,220,120,.4)' : 'rgba(230,250,255,.3)'; c.lineWidth = 2.4; c.stroke(q); }
   if (la) for (let i = 0; i < (x1 - x0) / 70; i++) { const X = x0 + ((hash(i + g.x0) * (x1 - x0) + t * 14) % (x1 - x0)), Y = y + 16 + w(X, 0) + hash(i + 3) * 26; c.fillStyle = '#4a1c14'; c.fill(el(X, Y, 13 + hash(i) * 12, 4.5)); c.fillStyle = '#6e2c1c'; c.fill(el(X - 2, Y - 1.4, 10 + hash(i) * 9, 2.4)); } c.restore();
   c.beginPath(); for (let x = x0; x <= x1; x += 10) { const Y = y + w(x, 0) + 2; x === x0 ? c.moveTo(x, Y) : c.lineTo(x, Y); } c.strokeStyle = la ? '#fff3b0' : 'rgba(255,255,255,.92)'; c.lineWidth = 4.4; c.stroke();

@@ -17,6 +17,8 @@ const KARTEN = {
   blitz: { t: 'Weg da!', s: 'Gelber Kreis? Schnell weg!' },
   geyser: { t: 'Hoch!', s: 'Rein in den Strahl!' },
   dose: { t: 'Anmalen!', s: 'Hol die Farbe!' },
+  schirm: { bild: schirmBild, t: 'Boing!', s: 'Spring auf den Schirm!', k: [[427, 235, 'j']] },
+  rutschen: { t: 'Rutschen!', s: 'Auf den Turm, rein ins Wasser!' },
   // die eigene Kraft: einmal je Bruder, kurz vor dem ersten Gegner
   matti: { fund: 1, t: 'Turbo!', s: 'Blaue Taste drücken.', k: [[430, 238, 'matti']] },
   piet: { fund: 1, t: 'Croc-Wurf!', s: 'Blaue Taste drücken.', k: [[430, 238, 'piet']] },
@@ -99,6 +101,13 @@ function ringBild() {
   const cv = mk(1440, 870), c = cv.getContext('2d'); c.scale(3, 3); c.drawImage(IMG['post_' + G.id], -20, -35, 510, 340); c.fillStyle = '#fff6'; c.fillRect(0, 0, 480, 290);
   for (const [i, x, y] of [[0, 222, 178], [1, 306, 132], [2, 390, 98]]) { glow(c, x, y, 92, '#4fe3e0', .8); put(c, 'wring', x, y, 0, .82 + i * .05); for (let k = 0; k < 3; k++) put(c, 'star', x + 40 * Math.cos(k * 2.1 + i), y + 66 * Math.sin(k * 2.1 + i), k * 3, .6); }
   glow(c, 96, 178, 104, '#8ff0ff', 1); rays(c, 96, 178, 96, 12, .8); c.save(); c.translate(90, 262); c.scale(1.4, 1.4); drawActor(c, { who: G.P[0].who, x: 0, y: 0, f: 1, t: 1, ph: .3, cv: 1, m: 'foot', an: 'run' }); c.restore(); return cv;
+}
+function schirmBild() { // ein Kind federt vom Sonnenschirm
+  const cv = mk(1440, 870), c = cv.getContext('2d'); c.scale(3, 3); const im = IMG.b_tur3; if (im) c.drawImage(im, 0, 0, im.width * .5, im.height, -20, -40, 620, 410);
+  toon(c, [[pa('M-3 250 Q120 243 248 248 T483 246 V293 H-3Z'), lg(c, 0, 240, 0, 290, '#ffe7a0', '#f4c46c', '#dc9a52')]], 3); glow(c, 236, 120, 130, '#fff6c0', .8); put(c, 'tschirm', 236, 272, 0, .56);
+  for (const [i, x, y] of [[0, 108, 150], [1, 140, 84], [2, 332, 84], [3, 364, 150]]) put(c, 'star', x, y, i * 3, .7);
+  for (const s of [-1, 1]) for (let k = 0; k < 3; k++) ln(c, '#fff', 5, 236 + s * (48 + k * 17), 132 - k * 3, 236 + s * (60 + k * 19), 110 - k * 2);
+  c.save(); c.translate(236, 128); c.scale(1.25, 1.25); drawActor(c, { who: G.P[0].who, x: 0, y: 0, f: 1, t: 1, ph: .3, cv: 1, m: 'foot', an: 'up' }); c.restore(); return cv;
 }
 const SOFORT = ['ringe', 'gleit', 'drei', 'stampf', 'magnet', 'schild', 'stark'];      // Eingesammeltes
 Object.assign(UI, {

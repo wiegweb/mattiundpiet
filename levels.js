@@ -94,7 +94,7 @@ const GROSS = {
 // Speicherfahnen je Level: viele (leicht), mittlere (mittel und schwer), wenige (superschwer) (feste Stellen: eben, ohne Gegner und Loch daneben)
 const FAHNEN = {
   ost: [[], [], []], dus: [[], [], []], atl: [[12250, 22380, 29140], [12250, 29140], [22380]],
-  lan: [[], [], []], tha: [[12830, 24355, 40430], [24355, 40430], [24355]], boss: [[4180, 6300, 9740], [6300, 9740], [9740]]
+  lan: [[], [], []], tha: [[12830, 24355, 40430], [24355, 40430], [24355]], tur: [[], [], []], boss: [[4180, 6300, 9740], [6300, 9740], [9740]]
 };
 
 const HAUSB = [243, 221, 224, 246, 239, 232, 251, 176];      // Breite der acht Altstadthäuser
@@ -492,11 +492,11 @@ const LEVELS = {
 };
 // Duck-Hindernisse je Level: Breite des Rumpfs und Höhe, auf der man oben stehen kann
 const WAND = { ost: [130, 397, .92], dus: [163, 486], atl: [186, 420, .72], lan: [190, 424], tha: [186, 385, 1.05], boss: [180, 372] };      // Breite, Höhe, Dachneigung
-const ORDER = ['ost', 'dus', 'atl', 'kor', 'lan', 'tha', 'boss'];
+const ORDER = ['ost', 'dus', 'atl', 'kor', 'tur', 'lan', 'tha', 'boss'];
 
 // Leicht und Mittel dünnen jede Art aus. Zusätzliche Begegnungen erst ab Schwer.
 // Ab welchem Level (Reihenfolge ORDER) eine Gegnerart mitspielt; vorher steht dort der leichtere Ersatz
-const staffel = id => ORDER.indexOf(id) - Number(ORDER.indexOf(id) > ORDER.indexOf('kor'));
+const staffel = id => ORDER.indexOf(id) - ['kor', 'tur'].filter(k => ORDER.indexOf(id) > ORDER.indexOf(k)).length;
 const AB = { wisp: 0, hover: 0, flitz: 0, hopsi: 1, spuck: 1, knuff: 2, wache: 2, rumpel: 3, wirbel: 3, kuller: 4 }, darf = (id, art) => staffel(id) >= (AB[art] ?? 0);
 function gegnerStaffeln(L) {
   L.ents = L.ents.filter(e => e.type !== 'tipp' || !(e.txt in AB) || darf(L.id, e.txt)); for (const e of L.ents) if (!darf(L.id, e.type)) { if (e.type === 'wirbel' || e.luft || e.sea) { if (e.type !== 'wirbel') e.y = e.y0 = e.y - 60; e.type = 'hover'; } else e.type = 'wisp'; e.v = undefined; }
@@ -515,7 +515,7 @@ function freihalten(L,x) {
 }
 // Aufeinander folgende kleine Wolken sehen verschieden aus
 // Windringe: zwölf je Level, auf jeder Stufe dieselben, von links nach rechts nummeriert. Je drei gehören zusammen und bringen den Windrausch
-const RINGE = 12, RINGLEVEL = ['ost', 'dus', 'atl', 'kor', 'lan', 'tha'], RINGVOLL = (1 << RINGE) - 1;
+const RINGE = 12, RINGLEVEL = ['ost', 'dus', 'atl', 'kor', 'tur', 'lan', 'tha'], RINGVOLL = (1 << RINGE) - 1;
 function ringeOrdnen(L) { L.ringe = L.ents.filter(e => e.type === 'ring').sort((a, b) => a.x - b.x || b.y - a.y); L.ringe.forEach((e, i) => { e.rnr = i; e.trio = Math.floor(i / 3); }); }
 const ringZahl = n => { let k = 0; for (n = n || 0; n; n &= n - 1) k++; return k; }, ringMaske = L => (L.ringe || []).reduce((m, e) => e.done ? m | 1 << e.rnr : m, 0), ringAlle = () => RINGLEVEL.reduce((n, id) => n + ringZahl(Save.d.ringe[id]), 0);
 function wolkenSorten(L) { const S = WART[L.id] || WART._t; L.ents.filter(e => ['wisp', 'hover', 'flitz', 'wache'].includes(e.type)).sort((a, b) => a.x - b.x).forEach((e, i) => { e.wa = S[i % S.length]; }); }
@@ -599,7 +599,7 @@ function emporeBauen(L) {
   // Wachen: je weiter die Reise, desto stärker
   const n = ORDER.indexOf(L.id), wer = (type, dx, o = {}) => L.ents.push({ type, x: x + dx, y: L.raw(x + dx), x0: x + dx, y0: L.raw(x + dx), g: 1, posten: 1, ...o }), hoch = (dx, h) => L.ents.push({ type: 'hover', x: x + dx, y: g - h, x0: x + dx, y0: g - h, amp: 34, posten: 1 });
   // Nie noch einen Knuff auf dem letzten Sprung der Reitstrecke oder im Landegebiet aufstellen.
-  const art = ['wisp', 'hopsi', 'knuff', 'hopsi', 'rumpel', 'kuller'][n] || 'knuff';
+  const art = ['wisp', 'hopsi', 'knuff', 'hopsi', 'rumpel', 'rumpel', 'kuller'][n] || 'knuff';
   const gelandet = L.ents.some(e => ['landeplatz', 'ankunft'].includes(e.type) && Math.abs(e.x - x) < 2600);
   if (!gelandet) wer(stufe() === 0 && WESEN[art] ? 'wisp' : art, -1120);      // nach der Landung wird gejubelt, nicht gekämpft
   if (!gelandet && n > 0 && stufe() > 0) wer('spuck', -700);
@@ -610,7 +610,7 @@ function emporeBauen(L) {
 // Rohbau → spielbare Daten
 function buildLevel(id, D = LEVELS[id]) { // mit D aus BONUS: ein Bonuslevel, ohne Gegner und ohne Fahnen
   const b = new Bau(); b.id = id; const F = D.bonus || id === 'kor' ? [] : [...FAHNEN[id][[0, 1, 1, 2][stufe()]]]; D.build(b); if (b.kor) F.push(...b.kor.fahnen); F.forEach((x, i) => F[i] = x + b.ein.reduce((a, [p, w]) => a + (p <= x ? w : 0), 0)); for (const [x, immer] of b.fah) if (immer || stufe() < 3) F.push(x); F.sort((a, z) => a - z);
-  const L = { id, D, knapp: b.knapp, kor: b.kor, sturm: b.sturm, pinien: b.pinien, H: Float32Array.from(b.H), M: b.M, A: Float32Array.from(b.A), len: b.x, gaps: b.gaps, plats: b.plats, zones: b.zones, items: b.items, goalX: b.goalX, bossX: b.bossX, stars: b.stars, ents: b.ents, deco: b.deco, verst: b.verst, bahnen: b.bahnen, frei: b.frei || [], nah: b.nah }; L.S = L.H; if (b.verst.length) { L.S = L.H.slice(); for (const i in b.S) L.S[i] = b.S[i]; }
+  const L = { id, D, knapp: b.knapp, kor: b.kor, tur: b.tur, sturm: b.sturm, pinien: b.pinien, H: Float32Array.from(b.H), M: b.M, A: Float32Array.from(b.A), len: b.x, gaps: b.gaps, plats: b.plats, zones: b.zones, items: b.items, goalX: b.goalX, bossX: b.bossX, stars: b.stars, ents: b.ents, deco: b.deco, verst: b.verst, bahnen: b.bahnen, frei: b.frei || [], nah: b.nah }; L.S = L.H; if (b.verst.length) { L.S = L.H.slice(); for (const i in b.S) L.S[i] = b.S[i]; }
   L.mn = 1e9; L.mx = -1e9; for (const h of L.H) if (h === h) { L.mn = Math.min(L.mn, h); L.mx = Math.max(L.mx, h); }
   const hoehe = H => x => { const i = clamp(Math.floor(x / ST), 0, H.length - 2), a = H[i], c = H[i + 1]; if (a !== a || c !== c) return Infinity; const d = c - a; if (Math.abs(d) > 24) return (x / ST - i) < .5 ? a : c; return lerp(a, c, x / ST - i); }; L.raw = hoehe(L.H); L.sicht = hoehe(L.S); L.sicht0 = hoehe;      // Boden für die Füße und Boden fürs Auge (versteck.js)
   L.seaAmp = x => L.A[clamp(Math.round(x / ST), 0, L.A.length - 1)];

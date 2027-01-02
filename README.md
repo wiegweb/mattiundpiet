@@ -69,6 +69,7 @@ Einstellbar in den Einstellungen und bei der Figurenwahl. Die Werte stehen in `c
 | Speicherfahnen in Ostfriesland, Düsseldorf, Lanzarote, Thailand und der Gewitterburg | 3 | 2 | 2 | 1 |
 | Speicherfahnen an der Atlantikküste | 5 | 4 | 4 | 3 |
 | Speicherfahnen auf Korsika | 6 | 5 | 4 | 3 |
+| Speicherfahnen in der Türkei | 11 | 11 | 11 | 5 |
 | Extras in den Kisten | viele | normal | wenige | kaum |
 | Superkraft „Unverwundbar“ | 10 s, häufiger | 8 s | 6 s, selten | 5 s, sehr selten |
 | Gegner | etwa halb so viele | etwas weniger | etwas mehr | viele |
@@ -86,7 +87,7 @@ Matti und Piet haben je eine eigene Stufe. Spielen beide gleichzeitig, gilt für
 
 Grummel flieht mit seinem letzten Herz. Folgt ihm über die Wolken bis in die zweite Arena. Dort hat er wieder alle Herzen. Springt über die Bodenwellen und landet auf dem großen goldenen Stern, um ihn zurückzuschicken. Wenn ihr eine Fahne neu ansteuert, behält Grummel die verbleibenden Herzen des laufenden Kampfs.
 
-Jede der sechs Reisen hat einen eigenen Sonnenkristall. Beim Sieg in der Gewitterburg leuchten alle sechs um den Pokal.
+Jede der sieben Reisen hat einen eigenen Sonnenkristall. Beim Sieg in der Gewitterburg leuchten alle sieben um den Pokal.
 
 Nach dem Ziel läuft das Siegerbild (`sieg.js`) fast ohne Text ab: Kristall, Sterne, Schätze, Zeit, Medaille, halbes Herz. Antippen springt ans Ende.
 
@@ -114,7 +115,7 @@ Ein Stern gibt 10 Punkte, ein Schatz 100 und jede gesparte Sekunde unter fünf M
 
 ## Geheime Bonuslevel
 
-Jede der sieben Welten hat einen verborgenen Abzweig. Kleine Sternspuren, Graffiti oder Luftblasen geben Hinweise. Die Bonussterne gehen direkt aufs Konto, getrennt von Medaille und Highscore der Hauptstrecke. Nach dem Ausflug geht es am Zugang weiter.
+Jede der acht Welten hat einen verborgenen Abzweig. Kleine Sternspuren, Graffiti oder Luftblasen geben Hinweise. Die Bonussterne gehen direkt aufs Konto, getrennt von Medaille und Highscore der Hauptstrecke. Nach dem Ausflug geht es am Zugang weiter.
 
 | Welt | Bonuslevel | Das Tor steht |
 |---|---|---|
@@ -122,6 +123,7 @@ Jede der sieben Welten hat einen verborgenen Abzweig. Kleine Sternspuren, Graffi
 | Düsseldorf | Skatepark am Rhein: Halfpipes, Loopings, Downhill | hinter dem Rücksprung von der fahrenden Wolke über den Balkonen |
 | Atlantikküste | Dune du Pilat: Sandboarden | draußen die Dose einsammeln, im Bunker mit ↓ ins Untergeschoss und unter „Psssst!“ wieder ↓ drücken |
 | Korsika | Tauchen | am Strand von Santa Giulia liegt im flachen Wasser ein Felsloch, davor am Strand das Tauchzeug: drüberspringen oder hineinhüpfen |
+| Türkei | Fliegender Teppich | vom Turmdach nach links über drei Wolken, auf der letzten liegt der Teppich |
 | Lanzarote | Lavasurfen den Vulkan hinunter | am linken Sims der Magmakammer |
 | Thailand | Dschungelrutsche: vom Wasserfall bis ans Meer | in der Höhle hinter dem Wasserfall, sobald ihr beide Glühwürmchen berührt habt |
 | Gewitterburg | Regenbogenbahn | in der Riesenwolke |
@@ -156,6 +158,7 @@ Nach jeder Änderung die Versionsnummer hinter `?v=` in `index.html` überall gl
 | `thai.js` | Thailand: Elefanten mit Bambustreppe, Äffchen, Palmen, Kokosnüsse, Schaukeln |
 | `weg.js` | Aufzüge, Schwingseile, Klippen, Doppelschaukel, Holzsteg, Jetski, Chichi-Verkäufer |
 | `korsika.js` | Korsika, Gebirge, Fluss und Küste |
+| `tuerkei.js` | Türkei: Turm, Buffet, Hamam, Sauna, Rutschenpark, Lagune und Lichterfest |
 | `tauchen.js` | Tauchbonus, Steuerung, Luft und Grafik |
 | `bonus.js` | Bonuslevel: Strecken, Tor, Loopings, Turbo |
 | `ui.js` | Menüs, Anzeigen, Touch-Tasten |

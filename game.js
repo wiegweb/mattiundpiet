@@ -87,7 +87,7 @@ function ruhig() { [[72, .5], [67, .95], [64, 1.4], [60, 1.9]].forEach(([m, d]) 
 // nächste Stelle mit festem Boden, damit eine Blase nie über einem Loch platzt
 function festland(x) { const ok = q => [-40, 0, 40].every(d => G.L.raw(q + d) !== Infinity); for (let d = 0; d < 1500; d += 20) for (const s of [-1, 1]) if (x + d * s > 60 && ok(x + d * s)) return x + d * s; return x; }
 // Blase: o.w wartet am Fleck, o.d dauert der Flug, o.h schwebt sie noch am Ziel, o.ko: danach liegend ausruhen
-function bubble(p, tx, ty, o = {}) { const fx = festland(tx); if (fx !== tx) { tx = fx; ty = Math.min(ty, G.L.ground(tx, G.t) - 90); } p.bub = { sx: p.x, sy: Math.min(p.y, G.cam.y + VH * .9), tx, ty, d: 1.15, h: 0, ...o, t: -(o.w || 0) / (o.d || 1.15) }; p.ko = 0; p.wurf = null; p.vx = p.vy = 0; p.rot = 0; p.on = null; p.dash = p.flug = p.wir = 0; p.fs = p.fd = null; p.hl = p.bru = p.swz = p.wsr = 0; p.croc = null; p.st = 0; p.schirm = 0; Sound.play('bubble'); }
+function bubble(p, tx, ty, o = {}) { const fx = festland(tx); if (fx !== tx) { tx = fx; ty = Math.min(ty, G.L.ground(tx, G.t) - 90); } p.bub = { sx: p.x, sy: Math.min(p.y, G.cam.y + VH * .9), tx, ty, d: 1.15, h: 0, ...o, t: -(o.w || 0) / (o.d || 1.15) }; p.ko = 0; p.wurf = p.weite = null; p.vx = p.vy = 0; p.rot = 0; p.on = null; p.dash = p.flug = p.wir = 0; p.fs = p.fd = null; p.hl = p.bru = p.swz = p.wsr = 0; p.croc = null; p.st = 0; p.schirm = 0; Sound.play('bubble'); }
 // Beim Fahren und Reiten geht es erst dort weiter, wo genug Boden bis zur nächsten Lücke folgt
 function weiter(g) { for (let q; q = G.L.gaps.find(n => n.x0 >= g.x1 && n.x0 - g.x1 < 600);) g = q; return g.x1 + 90; }
 function fellIn(p, g) {
@@ -115,7 +115,7 @@ const near = (p, e, rx, ry, oy = 0) => Math.abs(p.x - e.x) < rx + p.w && p.y > e
 const MAGNET = 120;                                                 // so weit zieht der Sternenmagnet
 const STAMPFBAR = ['kiesel', 'wisp', 'knuff', 'wirbel', 'flitz', 'hover', 'wache', 'spuck', 'rumpel', 'hopsi', 'kuller'];
 // zwei Bodenwellen, nach links und rechts; stehen sie auf einer Plattform, bleiben sie dort
-const WOGE = { grass: 'grass', mud: 'sand', sand: 'sand', asche: 'asche', lava: 'asche', pflaster: 'stein', promenade: 'stein', cloud: 'wolke', bogen: 'wolke', steg: 'holz' }, PLWOGE = { basalt: 'asche', fels: 'stein', balkon: 'stein', wolke: 'wolke', puff: 'wolke' };   // Bodenwelle passend zum Untergrund
+const WOGE = { grass: 'grass', mud: 'sand', sand: 'sand', asche: 'asche', lava: 'asche', pflaster: 'stein', promenade: 'stein', cloud: 'wolke', bogen: 'wolke', steg: 'holz', tplatz: 'stein', tmarmor: 'stein' }, PLWOGE = { basalt: 'asche', fels: 'stein', balkon: 'stein', wolke: 'wolke', puff: 'wolke' };   // Bodenwelle passend zum Untergrund
 function wogen(x, y, weit, v, gut) { const pl = G.near.find(q => !q.gone && !q.T && x > q.x && x < q.x + q.w && Math.abs(oben(q, x) - y) < 14) || null; if (!pl && Math.abs(G.L.raw(x) - y) > 30) return; for (const f of [-1, 1]) G.L.ents.push({ type: 'woge', x: x + f * 26, y, x0: x, y0: y, f, v, weit, pl, gut, hit: new Set() }); }
 const LADE = 15;                                                    // Sekunden, bis die Schutzblase wieder da ist
 function dritterSprung(p) { p.tj = false; Sound.play('salto'); Sound.play('trick'); p.rot = 0; part({ x: p.x, y: p.y - 4, k: 'ring', r: 10, w: 9, l: .4, c: '#ffe14a' }); burst(p.x, p.y - 20, 16, ['#ff9a1e', '#ffd23e', '#7fe83a', '#fff'], { k: 'star', v: 240 }); }
@@ -218,6 +218,7 @@ function kurzVorLandung(p) {
   return G.solid.some(e => !e.dead && Math.max(Math.abs(x - e.x), Math.abs(p.x - e.x)) < 28 + p.w - 4 && nah(e.y - 56));
 }
 function stepFoot(p, dt) {
+  if (G.L.tur && Tuerkei.schritt(p, dt)) return;
   if (G.L.kor && (Korsika.durchflug(p, dt) || Korsika.rutschen(p, dt))) return;
   const fl = flott(p), hh = hoch(p), L = G.L, pad = p.pad, t = G.t, mv = p.hurt > 0 ? 0 : pad.r - pad.l; const eng = p.gr && !p.on && unterWand(p.x, p.y); p.duck = (pad.d || eng) && p.gr && (p.hurt <= 0 || eng); if (eng && !pad.d && !p.slide) p.slide = .01; if (p.duck && p.slide <= 0 && (mv || Math.abs(p.vx) > 220)) p.slide = .01; if (!p.duck) p.slide = 0; else if (p.slide > 0) p.slide += dt;
   saebel(p, dt); Nacht.schritt(p, dt); Dino.schritt(p, dt); Feuer.schritt(p, dt); special(p, dt); p.wind = Math.max(0, (p.wind || 0) - dt); if (p.dash <= 0) p.flug = 0;
@@ -376,7 +377,7 @@ function stepPlayer(p, dt) {
       b.ty = Math.min(ziel.y - (fuss ? 110 : 48), G.L.ground(b.tx, G.t) - 48);
       p.innen = ziel.innen;
     }
-    b.t += dt / (b.d || 1.15); const e = ease(sat(b.t)); p.x = lerp(b.sx, b.tx, e); p.y = lerp(b.sy, b.ty, e) - Math.sin(e * Math.PI) * 120 + (b.w || b.h ? Math.sin(G.t * 3.2) * 7 : 0); if (b.t >= 1 + (b.h || 0) / (b.d || 1.15)) { p.bub = null; p.inv = Math.max(p.inv, b.h ? 2.4 : 1.4); p.ko = b.ko || 0; p.mode = zoneAt(p.x).mode; p.gr = false; p.vx = zuFuss(p) || p.ko ? 0 : (ziel?.vx || 420); Sound.play('pop'); burst(p.x, p.y - 50, 10, ['#fff', '#bfeaff'], { v: 200, k: 'spray' }); } return; }
+    b.t += dt / (b.d || 1.15); const e = ease(sat(b.t)); p.x = lerp(b.sx, b.tx, e); p.y = lerp(b.sy, b.ty, e) - Math.sin(e * Math.PI) * 120 + (b.w || b.h ? Math.sin(G.t * 3.2) * 7 : 0); if (b.t >= 1 + (b.h || 0) / (b.d || 1.15)) { p.bub = null; p.inv = Math.max(p.inv, b.h ? 2.4 : 1.4); p.ko = b.ko || 0; p.mode = zoneAt(p.x).mode; p.gr = false; p.vx = zuFuss(p) || p.ko ? 0 : (ziel?.vx || 420); if (ziel?.bahn && !p.ko) p.bahn = { ...ziel.bahn, s: Math.max(0, ziel.bahn.s - 130), h: 0, vh: 0 }; Sound.play('pop'); burst(p.x, p.y - 50, 10, ['#fff', '#bfeaff'], { v: 200, k: 'spray' }); } return; }
   if (G.st === 'win') { p.br = p.wir = p.flug = 0; p.fs = p.fd = null; p.vx = lerp(p.vx, 0, 1 - Math.exp(-6 * dt)); if (G.L.raw(p.x + p.vx * dt * 8) < 1e8 && Math.abs(G.L.raw(p.x + p.vx * dt * 4) - G.L.raw(p.x)) < 20) p.x += p.vx * dt; if (p.gr) p.ph += Math.abs(p.vx) * dt / 128 / SIZE[p.who]; p.mode = 'foot'; p.dash = 0; vertical(p, dt, true); if (!p.gr) p.vy += 2300 * dt; else if (G.winT > .5 + p.i * .25) { p.vy = -560; p.gr = false; p.on = null; } return; }
   let m = zoneAt(p.x).mode; if (p.mode === 'foot' && p.landung && p.landung.art === 'matte') m = 'foot';      // nach dem letzten Sprung bleibt das Brett unter dem Arm
   if (m !== p.mode) { enterMode(p, m); p.mode = m; } schildLaden(p,dt);
@@ -398,10 +399,10 @@ function addStars(p, n) { if (G.st !== 'play') return; G.stars += n; UI.hud(); }
 // ---------- Darstellung der Spieler ----------
 function poseOf(p) {
   p.dz = p.duck ? p.dz ?? G.t + p.i : undefined;
-  const o = { ele: p.mode === 'camel' && G.id === 'tha', spritzt: p.ruessel?.t > 0, who: p.who, x: p.x, y: p.y, f: p.f, ph: p.ph, rot: p.rot, tilt: p.tilt, k: p.k, sx: (1 + p.sq * .6) * (p.kl || 1), sy: (1 - p.sq) * (p.kl || 1), t: G.t + p.i, cv: ['foot', 'boss'].includes(p.mode) ? Math.abs(p.vx) / 380 : .95, cvy: p.gr ? 0 : p.vy / 900, m: p.mode === 'surf' || p.mode === 'sand' ? (p.nass || zoneAt(p.x).jet ? 'surf' : 'sand') : p.mode, jet: p.mode === 'surf' && zoneAt(p.x).jet, wade: p.mode === 'camel' ? p.wade || 0 : 0, sch: p.schirm, cape: kraft(p.who, 'segel'), gr: p.gr && !p.on, tr: p.tr && p.tr.t < p.tr.d ? { a: p.tr.a, u: p.tr.t / p.tr.d } : null, gz: p.mode === 'skate' && p.on?.kind === 'rail' ? p.gz : '', man: p.gr && !p.on && !p.duck && p.man > 0, kx: p.kx - p.x, ky: p.ky - p.y, segler: p.mode === 'kite' && zoneAt(p.x).schirm, an: 'idle', lu: !p.gr && !p.on, du: !!p.duck, dz: p.dz, la: p.land > 0 };
+  const o = { ele: p.mode === 'camel' && G.id === 'tha', spritzt: p.ruessel?.t > 0, who: p.who, x: p.x, y: p.y, f: p.f, ph: p.ph, rot: p.rot, tilt: p.tilt, k: p.k, sx: (1 + p.sq * .6) * (p.kl || 1), sy: (1 - p.sq) * (p.kl || 1), t: G.t + p.i, cv: ['foot', 'boss'].includes(p.mode) ? Math.abs(p.vx) / 380 : .95, cvy: p.gr ? 0 : p.vy / 900, m: p.mode === 'surf' || p.mode === 'sand' ? (p.nass || zoneAt(p.x).jet ? 'surf' : 'sand') : p.mode, jet: p.mode === 'surf' && zoneAt(p.x).jet, wade: p.mode === 'camel' ? p.wade || 0 : 0, sch: p.schirm, cape: kraft(p.who, 'segel'), gr: p.gr && !p.on, tr: p.tr && p.tr.t < p.tr.d ? { a: p.tr.a, u: p.tr.t / p.tr.d } : null, gz: p.mode === 'skate' && p.on?.kind === 'rail' ? p.gz : '', man: p.gr && !p.on && !p.duck && p.man > 0, kx: p.kx - p.x, ky: p.ky - p.y, segler: p.mode === 'kite' && zoneAt(p.x).schirm, teppich: p.mode === 'kite' && zoneAt(p.x).teppich, an: 'idle', lu: !p.gr && !p.on, du: !!p.duck, dz: p.dz, la: p.land > 0 };
   if (p.kopf != null) { o.kopf = p.kopf; o.sx = p.kl || 1; return o; }
   if (p.wurf) return wurfPose(p, o);
-  if (p.kran) { o.an = 'gleit'; o.m = 'foot'; return o; }
+  if (p.kran || p.bahn?.b.art === 'seil') { o.an = 'gleit'; o.m = 'foot'; return o; }
   if (G.st === 'aus') o.an = 'ko'; else if (p.ko > 0) o.an = p.gr ? 'ko' : 'hurt'; else if (p.bub) { o.an = 'land'; o.bub = 1; o.m = 'foot'; o.tilt = Math.sin(G.t * 3) * .1; } else if (p.mode === 'kite') o.an = 'kite'; else if (p.mode === 'skate' || p.mode === 'surf' || p.mode === 'sand') { o.an = p.rv ? 'salto' : p.hurt > 0 ? 'hurt' : 'board'; if (!p.gr && !p.on) o.k = .75; } else if (p.mode === 'camel') { o.an = 'ride'; }
   else if (G.st === 'win') o.an = p.gr ? Math.abs(p.vx) > 90 ? 'run' : 'idle' : 'win'; else if (p.bach && !p.rv) o.an = 'slide'; else if (p.hurt > 0) o.an = 'hurt'; else if (p.flug) { o.an = 'flug'; o.fl = p.flug; } else if (p.fs) { o.an = 'schwung'; o.fw = p.fs.a ?? -1; o.fa = [p.fs.x, p.fs.y]; o.f = p.fs.f; } else if (p.bru) { o.an = 'bruell'; o.bt = p.bru; } else if (p.swz) { o.an = 'schwanz'; o.bt = p.swz; } else if (p.wsr) { o.an = 'strahl'; o.wt = p.wsr; } else if (p.dus > 0) { o.an = 'duese'; o.wt = Feuer.tief(p); } else if (p.hl && !p.fd) { o.an = 'helden'; o.hl = p.hl; } else if (p.fd) o.an = 'schuss'; else if (p.wir && p.dash > 0) { o.an = 'wirbel'; o.wir = 1; } else if (p.dash > 0) o.an = 'dash'; else if (p.br && p.br < 1.3) { o.an = 'brems'; o.br = p.br; } else if (p.st) o.an = 'duck'; else if (p.schirm > .3) o.an = o.cape ? 'segel' : 'gleit'; else if (p.sturz) { o.an = p.rv || p.durch ? 'salto' : 'top'; o.tilt = clamp(p.vx / 1500, -.3, .3); } else if (!p.gr) o.an = p.rv ? 'salto' : p.fsprung > 0 ? 'los' : p.vy < -180 ? 'up' : p.vy < 180 ? 'top' : 'down'; else if (p.duck) o.an = p.slide > 0 && Math.abs(p.vx) > 60 ? 'slide' : 'duck'; else if (p.thr > 0) o.an = 'throw'; else if (Math.abs(p.vx) > 170) o.an = 'run'; else if (Math.abs(p.vx) > 24) o.an = 'walk'; else if (p.land > 0) o.an = 'land'; else if (p.sinn > .35) o.an = 'alarm';
   return o;
@@ -418,6 +419,7 @@ function drawActor(c, o, a = 1) {
      if (o.tr && o.an === 'board') trickBild(c, o.who, o.tr, o.t); else if (o.m === 'skate' && brettBild(c, o.who, { ...o, a: h.a })); else { if (o.an === 'salto') { c.translate(0, -54); c.rotate(o.rot); c.translate(0, 54); } else if (o.du && h.an === 'skate') { h.an = 'duck'; h.sx = 1.05; h.sy = .88; } put(c, n, 0, by, brettV(o.who)); drawHero(c, o.who, { ...h, rot: 0, tilt: 0, y: lift }); } }
   else if (o.m === 'camel') { if (o.wade) c.translate(0, o.wade / z); c.rotate((o.tilt || 0) * .7); const bat = Save.d.hat[o.who] === 'batman', n = o.ele ? 6 : 8, ef = o.spritzt ? 8 : o.gr ? Math.floor((o.ph - Math.floor(o.ph)) * n) : 3; if (o.ele) { if (o.gr && Math.abs(o.v || 0) > 40) { c.translate(0, Math.sin(o.ph * TAU) * 2.5); c.rotate(Math.sin(o.ph * TAU + .8) * .02); } put(c, 'ele', 0, 0, ef); } else drawCamel(c, o.ph, !o.gr, o.v || 0); drawHero(c, o.who, { ...h, tilt: 0, x: bat ? -14 : 0, y: (o.ele ? -([123, 117, 122, 120, 120, 122][ef] ?? 120) : -108) + (bat ? 27 : 0) }); }
   else if (o.m === 'kite' && o.segler) Lanzarote.figur(c, o, h);
+  else if (o.m === 'kite' && o.teppich) teppichFigur(c, o, h);
   else if (o.m === 'kite') { // Drachen, zwei kräftige Leinen, Lenkstange in den Händen
     const X = o.kx / z, Y = o.ky / z, le = -.62 + (o.tilt || 0) * .7, Q = kiteHand(o.who, le), H = Q[0], an = Math.atan2(Y - H[1], X - H[0]), st = Q[1] ?? (an + Math.PI / 2) * .5, hb = Q[2] || 25, T = [], kr = .32 + (o.tilt || 0) * .9, v = o.who === 'piet' ? 1 : 0, am = (x, y) => [X + Math.cos(kr) * x - Math.sin(kr) * y, Y + Math.sin(kr) * x + Math.cos(kr) * y], [sx, sy] = am(1, 66);      // am: Punkt auf dem gedrehten Drachen, sx/sy seine untere Spitze
     const teil = (n, w, x, y, r, f = 1) => { c.save(); c.translate(x, y); c.rotate(r); c.scale(f, 1); put(c, n, 0, 0, w); c.restore(); };
@@ -451,7 +453,7 @@ function buddyStep(dt) {
   if (b.ruht) { b.ruht = 0; T.length = 0; b.neu = 1; } b.a = clamp((b.a ?? 1) + dt * 4, 0, 1);
   if (!T.length) { const o = poseOf(p); b.i = 0; for (let k = 18; k > 0; k--) { const x = o.x - k * 5, g = G.L.ground(x, G.t); T.push({ ...o, x, y: g < 1e8 && Math.abs(g - o.y) < 120 ? g : o.y, gr: g < 1e8 && Math.abs(g - o.y) < 120, d: (18 - k) * 5, rest: true }); } if (b.neu && b.o) { b.neu = 0; const d = b.o.x - T[0].x; if (Math.abs(d) < 420 && b.a > .9 && Math.abs(b.o.y - T[0].y) < 60) b.ab = d; else { b.ab = 0; b.a = 0; } } }   // Bruder startet ein Stück dahinter
   const l = T[T.length - 1], [lx, ly] = ort(l), rest = p.gr || p.mode === 'kite'; if (Math.hypot(lx - p.x, ly - p.y) > 3 || (rest && !l.rest)) { const o = poseOf(p), q = p.on; if (q) { o.auf = q; o.ax = p.x - q.x; o.ay = p.y - q.y; } T.push({ ...o, d: l.d + Math.hypot(o.x - lx, o.y - ly), rest }); if (T.length > 500) { T.splice(0, 100); b.i = Math.max(0, b.i - 100); } }
-  const end = T[T.length - 1].d, fuss = zuFuss(p), gap = p.mode === 'camel' ? (G.lava ? 158 : 190) : p.mode === 'kite' ? 225 : p.fs ? 130 : fuss ? 92 : 130, cur = T[Math.min(Math.floor(b.i), T.length - 1)], lag = end - cur.d; b.mv = false;
+  const end = T[T.length - 1].d, fuss = zuFuss(p), gap = p.bahn || p.schwebt > 0 ? 128 : p.mode === 'camel' ? (G.lava ? 158 : 190) : p.mode === 'kite' ? 225 : p.fs ? 130 : fuss ? 92 : 130, cur = T[Math.min(Math.floor(b.i), T.length - 1)], lag = end - cur.d; b.mv = false;
   const go = (v, halt) => { let n = v * dt, i = Math.floor(b.i); while (i < T.length - 1 && n > 0) { n -= T[i + 1].d - T[i].d; i++; b.mv = true; if (halt && T[i].rest) break; } b.i = i; };
   const hinten = G.st === 'win' ? Math.abs(ort(cur)[0] - p.x) > 110 : lag > gap; if (hinten) go(Math.max(380, (lag - gap) * 9)); else if (lag > 0 && !cur.rest && !p.fs && !(p.dus > 0)) go(520, 1); else if (lag > 0 && (fuss && !zuFuss({ mode: cur.m }) || p.on && (p.on.dx || p.on.dy) && cur.auf !== p.on)) go(520);
   if (lag > 1200) b.i = Math.max(0, T.length - 40); b.halt = clamp((b.halt || 0) + (bruderHaelt(p, b) ? dt * 7 : -dt * 6), 0, 1);
@@ -714,10 +716,13 @@ function sim(dt) {
     if (!wart && gap < 120 && !(l.rueck > 0)) { let tr = false; for (const p of G.P) if (p.x - l.x < 160) tr = hurt(p, 1) || tr; if (tr) l.rueck = 260; else l.x = Math.min(l.x, px - 118); } } if (Math.random() < .7) part({ x: l.x + rand(-60, 60), y: L.ground(Math.max(0, l.x), G.t) - rand(100, 380), vx: rand(60, 340), vy: rand(-340, 0), g: 700, l: .9, r: rand(4, 9), c: pick(['#ff7a28', '#ffd25e']), k: 'glow' }); shake(1.6); }
   // zu zweit: wer zurückbleibt, kommt in der Blase nach
   if (G.P[1] && G.st === 'play') {
-    const [a,b] = G.P, ok = !a.bub && !b.bub && !a.ko && !b.ko && !G.wallL && !a.sturz && !b.sturz;
+    const [a,b] = G.P;
+    // Auf der Rutsche hängt sich das andere Kind hinten an
+    if (L.tur) for (const [q, r] of [[a,b],[b,a]]) if (r.bahn && (q.x - r.bahn.b.X.at(-1)) * (r.bahn.b.X.at(-1) - r.bahn.b.X[0]) < 0 && !q.bahn && !q.bub && !q.ko && !(q.schwebt > 0) && Math.hypot(q.x - r.x, q.y - r.y) > VW * .5) { q.bahn = { ...r.bahn, s: Math.max(0, r.bahn.s - 130), h: 0, vh: 0 }; q.on = null; }
+    const ok = !a.bahn && !b.bahn && !(a.schwebt > 0) && !(b.schwebt > 0) && !a.bub && !b.bub && !a.ko && !b.ko && !G.wallL && !a.sturz && !b.sturz;
     G.hoch = ok && zuFuss(a) && zuFuss(b) && Math.abs(a.y - b.y) > VH * .72 && !a.lenk && !b.lenk ? (G.hoch || 0) + dt : 0;
     if (G.hoch > 1 || (ok && Math.abs(a.x - b.x) > VW * .7)) {
-      const q = G.hoch > 1 ? (a.idle > b.idle || (a.idle === b.idle && a.y > b.y) ? a : b) : (a.x < b.x ? a : b);
+      const q = G.hoch > 1 ? L.tur ? (a.y > b.y ? a : b) : (a.idle > b.idle || (a.idle === b.idle && a.y > b.y) ? a : b) : (a.x < b.x ? a : b);
       const r = q === a ? b : a;
       G.hoch = 0; bubble(q, r.x - 50, r.y - 130, { partner:r.i });
     }
@@ -742,7 +747,7 @@ function ruhe(c, ref, p, dt) {
 }
 function camera(dt) {
   if (!G.zone) G.zone = zoneAt(G.P[0].x);
-  const A = G.P.filter(p => !p.ko), P = A.length ? A : G.P, ride = !['foot', 'boss'].includes(G.zone.mode), z = G.zone.mode === 'boss' ? (innerHeight < 500 ? 1.27 : 1.2) : G.lava && G.zone.chase ? 1.3 : ride ? 1.16 * (G.bonus ? 1.14 : 1) : G.L.kor ? Korsika.zoom() : 1, k = 1 - Math.exp(-1.6 * dt), oz = VW, oz0 = G.zoom; G.zoom = lerp(G.zoom, z, k);
+  const A = G.P.filter(p => !p.ko), P = A.length ? A : G.P, ride = !['foot', 'boss'].includes(G.zone.mode), z = G.zone.mode === 'boss' ? (innerHeight < 500 ? 1.27 : 1.2) : G.lava && G.zone.chase ? 1.3 : ride ? 1.16 * (G.bonus ? 1.14 : 1) : G.L.kor ? Korsika.zoom() : G.L.tur && !G.bonus ? Tuerkei.zoom() : 1, fahrt = G.L.tur && P.some(p => p.bahn), k = 1 - Math.exp(-1.6 * dt), oz = VW, oz0 = G.zoom; G.zoom = lerp(G.zoom, z, k);
   // Ein gemeinsamer Bildausschnitt für die gesamte Breite der Arena.
   const gemeinsam = G.zone.mode === 'boss' && (G.P.length > 1 || G.boss?.finale);
   if (gemeinsam) {
@@ -752,7 +757,7 @@ function camera(dt) {
   else if (G.zone.mode === 'boss' && G.boss?.weit) G.zoom = lerp(oz0, 1360 / Math.max(900,(innerHeight < 500 ? 610 : 720) * W / HH), 1 - Math.exp(-2.6 * dt));      // auch allein sieht man Grummel und seine Kugeln
   view(); const c = G.cam, kx = c.x, ky = c.y; c.x -= (VW - oz) * .3;
   const px = P.reduce((s, p) => s + (p.loop ? lerp(p.loop.x, p.x, .3) : p.x), 0) / P.length, p = P[0]; c.f = lerp(c.f ?? 1, p.f, 1 - Math.exp(-1.5 * dt)); c.jagd = lerp(c.jagd || 0, G.lava && G.zone.chase ? .135 : 0, 1 - Math.exp(-1.6 * dt)); let tx = ride ? px - VW * (.27 + c.jagd) + clamp((p.vx - 480) * .12, -20, 60) : px - VW * (.5 - .12 * c.f) + clamp(p.vx * .12, -60, 60); if (G.zone.mode === 'boss') tx = G.zone.x + 650 - VW / 2 + clamp((px - G.zone.x - 650) * .7, -Math.max(0, 680 - VW / 2), Math.max(0, 680 - VW / 2));
-  if (G.st === 'win') tx = (G.goal || { x: G.L.goalX }).x - VW * .5; c.x = lerp(c.x, tx, 1 - Math.exp(-(ride ? 7 : 5) * dt)); if (ride && p.dash <= 0) c.x = lerp(c.x, tx, 1 - Math.exp(-6 * dt)); if (gemeinsam && G.wallL) c.x = clamp(c.x, G.wallR + 70 - VW, G.wallL - 70);
+  if (G.st === 'win') tx = (G.goal || { x: G.L.goalX }).x - VW * .5; c.x = lerp(c.x, tx, 1 - Math.exp(-(fahrt ? 9 : ride ? 7 : 5) * dt)); if (ride && p.dash <= 0) c.x = lerp(c.x, tx, 1 - Math.exp(-6 * dt)); if (gemeinsam && G.wallL) c.x = clamp(c.x, G.wallR + 70 - VW, G.wallL - 70);
   else if (P.length === 2 && G.st === 'play') {
     // Auch beim Auseinanderlaufen am schmalen Bildschirm beide Kinder im Blick behalten.
     const links = Math.min(P[0].x,P[1].x), rechts = Math.max(P[0].x,P[1].x);
@@ -763,7 +768,7 @@ function camera(dt) {
   // senkrecht: Boden als Bezug, ruhig bei Sprüngen
   const py = P.reduce((s, q) => s + q.y, 0) / P.length, gr = G.L.raw(p.x); let ref; if (G.zone.mode === 'kite') ref = Math.min(gr === Infinity ? c.gy : gr, py + VH * (GL - .46)); else if (G.zone.mode === 'boss') ref = G.L.raw(G.zone.x + 100); else if (ride) { const vor = G.bonus ? G.L.raw(p.x + 320) : gr, m = vor === Infinity || gr === Infinity ? gr : (gr + clamp(vor, gr - 200, gr + 300)) / 2; ref = Math.min(m === Infinity ? c.gy : m, py + VH * .34); if (G.bonus && p.gr && !p.loop) ref += clamp((p.gvy || 0) * .28, 0, 330); } else { ref = p.gr ? py + clamp((gr - py - 60) * .3, 0, VH * .11) * (gr < 1e8 && G.P.length < 2 ? 1 : 0) : Math.max(Math.min(c.gy, py + VH * .3), py - 30); if (p.on?.sicht) ref += p.on.sicht; if (py > c.gy) ref = py; if (G.t < G.malZeit) ref += 120; if (G.L.kor) ref += p.sturz ? 190 : p.vy > 340 ? Math.min(155, (p.vy - 340) * .2) : 0; if (G.L.verst.length) ref += versteckBlick(); if (G.zone.mode === 'foot') ref = ruhe(c, ref, p, dt); }
   // beim Heldenflug bleibt das Bild stehen, damit er wirklich bis zur Oberkante kommt
-  c.gy = lerp(c.gy, ref, 1 - Math.exp(-(ride ? 6 : 4.5) * dt)); c.y = c.gy - VH * GL; const fl = P.some(q => q.flug); if (fl && c.y < ky) { c.y = ky; c.gy = ky + VH * GL; } const rnd = 190 + VH * .06; c.rand = lerp(c.rand ?? rnd, fl ? 112 : rnd, 1 - Math.exp(-(fl ? 14 : 1.7) * dt)); const hi = py - (G.zone.schirm ? 540 : G.zone.mode === 'kite' ? 385 : c.rand); if (c.y > hi) c.y = hi; if (G.bonus) for (const q of G.pops) { q.x += (c.x - kx) * .9; q.y += (c.y - ky) * .9; } c.sh = Math.max(0, c.sh - dt * 34); if (c.sh > 14) c.sh = 14;
+  if (fahrt) ref = Tuerkei.blick(p, ref, py); c.gy = lerp(c.gy, ref, 1 - Math.exp(-(fahrt ? 9 : ride ? 6 : 4.5) * dt)); c.y = c.gy - VH * GL; const fl = P.some(q => q.flug); if (fl && c.y < ky) { c.y = ky; c.gy = ky + VH * GL; } const rnd = 190 + VH * .06; c.rand = lerp(c.rand ?? rnd, fl ? 112 : rnd, 1 - Math.exp(-(fl ? 14 : 1.7) * dt)); const hi = py - (G.zone.schirm ? 540 : G.zone.mode === 'kite' ? 385 : c.rand); if (c.y > hi) c.y = hi; if (G.bonus) for (const q of G.pops) { q.x += (c.x - kx) * .9; q.y += (c.y - ky) * .9; } c.sh = Math.max(0, c.sh - dt * 34); if (c.sh > 14) c.sh = 14;
 }
 
 // ---------- Bild ----------
@@ -800,6 +805,7 @@ function render(dt) {
   c.save(); c.translate(-cam.x + sx, -cam.y + sy); const x0 = cam.x - 60, x1 = cam.x + VW + 60;
   if (L.pinien) pinienBild(c, L.pinien, false, x0, x1);
   sturmLicht(c, L);
+  if (L.tur) Tuerkei.raeume(c, t);
   for (const d of L.deco) if (d.x > x0 - (d.lang || 380) && d.x < x1 + (d.lang || 380)) { c.globalAlpha = 1; if (d.n === 'seil') seil(c, d); else if (d.sockel) { toon(c, [[rr(d.x - 91, d.y - 6, 190, d.sockel + 6, 4), '#8d8791']], 4); c.fillStyle = 'rgba(30,24,44,.16)'; for (let y = 14, n = 0; y < d.sockel; y += 17, n++) { c.fillRect(d.x - 89, d.y + y, 186, 2.4); for (let x = -70 + (n & 1) * 19; x < 88; x += 38) c.fillRect(d.x + x, d.y + y, 2.4, 17); } put(c, d.n, d.x, d.y, d.v, d.s, d.f); } else if (d.watt) put(c, d.n, d.x, d.y, d.v, d.s, d.f, d.f * .14); else if (d.n === 'kutter' || d.n === 'yacht') put(c, d.n, d.x, d.y + Math.sin(t * 1.9 + d.x) * 1.8, d.v, d.s, d.f, Math.sin(t * 1.4 + d.x * .01) * .028); else put(c, d.n, d.x, d.y, d.v, d.s, d.f); if (d.weg) palmweg(c, d); if (d.n === 'oturm' || d.n === 'cordouan') glow(c, d.x, d.y - (d.n === 'oturm' ? 446 : 452) * d.s, 80 + Math.sin(t * 3) * 14, '#fff2b0', .8); }
   const back = G.act || []; for (const e of back) if (!e.dead && HINTEN[e.type]) E[e.type].d(c, e, t);
   for (const q of L.plats) if (q.halt && q.halt.x > x0-600 && q.halt.x < x1+600) tragwerk(c,q.halt);
@@ -822,6 +828,7 @@ function render(dt) {
   // Das Strandtuch liegt flach über der Sandkante, aber unter den Füßen.
   if (L.tuecher) for (const d of L.tuecher) if (d.x > x0-85 && d.x < x1+85) put(c, d.n, d.x, d.y, d.v, d.s, d.f);
   }
+  if (L.tur || G.haupt?.L?.tur || L.zones.some(z => z.teppich)) Tuerkei.abend(c);
   nachtLicht(c, t); for (const q of G.near) drawPlat(c, q, t);
   for (const k of L.checks) if (k.x > x0 && k.x < x1) { const see = L.isSea(k.x); if (see) { k.y = L.ground(k.x, t) - 12; const n = Math.sin(t * 1.7 + k.x) * .05; c.save(); c.translate(k.x, k.y); c.rotate(n); toon(c, [[rr(-44, -7, 88, 27, 12), '#e8323c'], [rr(-15, -7, 30, 27, 1), '#fff']], 4.4); c.fillStyle = 'rgba(20,14,50,.2)'; c.fill(rr(-44, 9, 88, 11, 6)); c.restore(); }      // auf dem Meer steht die Fahne auf einer Boje
   const an = k.on && !k.weg, u = an ? sat((t - k.on) * 2.4) : 0; if (k.weg) c.globalAlpha = .55; put(c, 'flag', k.x, k.y + 2, an ? 1 + (Math.floor(t * 8) % 3) : 0, 1 + Math.sin(u * Math.PI) * .22); c.globalAlpha = 1; }
@@ -845,7 +852,7 @@ function render(dt) {
   for (const p of G.P) if (p.ko > 0 && p.gr) for (let i = 0; i < 5; i++) { const a = t * 1.5 + i * TAU / 5; put(c, 'star', p.x + p.f * 34 * SIZE[p.who] + Math.cos(a) * 40, p.y - 74 + Math.sin(a) * 11, i * 2, .62 + .12 * Math.sin(a)); }      // Sternchen über dem Kopf
   for (const p of G.P) if (p.ko > 0 && p.gr) liegt(c, p, t);
   if (G.bonus) loopingVorn(c);
-  if (L.verst.length) versteckVorn(c, t); if (L.id === 'lan') Lanzarote.vorn(c, t);
+  if (L.verst.length) versteckVorn(c, t); if (L.id === 'lan') Lanzarote.vorn(c, t); if (L.tur) Tuerkei.vorn(c, t);
   for (const e of back) if (e.type === 'bunker' && !e.rampe) bunkerVorn(c, e, t);
   if (L.pinien) pinienBild(c, L.pinien, true, x0, x1);
   if (L.kor) { Korsika.wasser(c,L,t); Korsika.vorn(c,L); } else drawSea(c, L, cam, VW, VH, t); if (see) { figuren(); brettsaum(c, t); } for (const e of back) if (e.rampe) bunkerNass(c, e, t); drawParts(c, dt);

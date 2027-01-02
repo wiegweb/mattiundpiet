@@ -1,7 +1,7 @@
 // ============ Grummels Bande und Captain Grummel ============
 // Sprites von den Figurenbögen: GRA[name] = [x, y, w, h, ankerX, ankerY, mitteX, mitteY, Bildpunkte je Zeichenpunkt, Bogen]
 // Welche Sorten kleiner Wolken in einem Level vorkommen. Sie wechseln sich entlang des Weges ab (wolkenSorten in levels.js) und unterscheiden sich nur im Aussehen.
-const WART = { ost: ['w'], dus: ['w'], atl: ['abend', 'brise', 'stachel'], kor: ['brise', 'w', 'abend'], lan: ['feuer', 'stachel'], tha: ['abend', 'w', 'brise'], boss: ['blitz'], _t: ['w'] };
+const WART = { ost: ['w'], dus: ['w'], atl: ['abend', 'brise', 'stachel'], kor: ['brise', 'w', 'abend'], tur: ['w', 'brise', 'abend'], lan: ['feuer', 'stachel'], tha: ['abend', 'w', 'brise'], boss: ['blitz'], _t: ['w'] };
 const wart = e => e.wa ??= (q => q[Math.floor(hash(e.x0 || 0) * q.length)])(WART[G.id] || WART._t);
 const WCOL = { w: ['#ffe14a', '#c9d2ea'], stachel: ['#ffd98a', '#e8b266'], brise: ['#8ff0e0', '#ffffff'], abend: ['#ffc07a', '#c9a2ff'], feuer: ['#ff8a2a', '#ffd25e'], blitz: ['#d58bff', '#ffffff'] };
 const gspr = (c, n, x, y, k) => { const f = GRA[n], s = k / f[8]; c.drawImage(IMG[f[9]], f[0], f[1], f[2], f[3], x - f[4] * s, y - f[5] * s, f[2] * s, f[3] * s); };   // Anker: Boden unter der Figur

@@ -29,7 +29,7 @@ p.wait_for_function("UI.cur==='title'")
 # Jeden Ort und jedes Bonuslevel echt laden und Bild für Bild abfahren: Es darf kein gemaltes Bild fehlen.
 # Aufruf: python3 -B tests/requisiten.py [Ort …]
 fehlt = {}
-for ort in sys.argv[1:] or ['ost', 'dus', 'atl', 'kor', 'lan', 'tha', 'boss']:
+for ort in sys.argv[1:] or ['ost', 'dus', 'atl', 'kor', 'tur', 'lan', 'tha', 'boss']:
     for bonus in ['false', 'true']:
         errors.clear()
         p.evaluate("Save.d = Save.neu(); Save.d.grade.matti = 2; UI.load('%s', %s)" % (ort, bonus))

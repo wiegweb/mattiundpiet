@@ -157,13 +157,13 @@ assert ev("""()=>{
   delete navigator.getGamepads; Input.clear(); return !!ok;
 }""")
 
-# Alle Weltvarianten bauen. Die sechs Reiseziele haben verschiedene Kristalle.
+# Alle Weltvarianten bauen. Die sieben Reiseziele haben verschiedene Kristalle.
 counts = ev("""()=>{
   const counts={};
-  if(new Set(ORDER.filter(id=>id!=='boss').map(id=>LEVELS[id].gem)).size!==6)throw Error('Kristall');
+  if(new Set(ORDER.filter(id=>id!=='boss').map(id=>LEVELS[id].gem)).size!==7)throw Error('Kristall');
   for(const id of ORDER) for(let g=0;g<4;g++){
     neu(id,false,g); const L=G.L;
-    const fahnen=id==='kor'?[5,5,4,3]:id==='atl'?[6,5,4,3]:id==='tha'?[4,3,3,1]:id==='boss'?[4,3,3,1]:[3,2,2,1];
+    const fahnen=id==='tur'?[11,11,11,5]:id==='kor'?[5,5,4,3]:id==='atl'?[6,5,4,3]:id==='tha'?[4,3,3,1]:id==='boss'?[4,3,3,1]:[3,2,2,1];
     if(L.checks.length!==fahnen[g])throw Error('Fahnen '+id+' '+g+' '+L.checks.length);
     if(L.items.length!==3 || L.checks.some(o=>!Number.isFinite(L.raw(o.x))) ||
        L.stars.some(s=>!Number.isFinite(s.x)||(!s.fl&&!Number.isFinite(s.y))||s.x>L.goalX))
@@ -225,7 +225,7 @@ assert ev("""()=>{
 }""")
 
 # Grummels Wolkenschrein: beide Kinder laufen ohne Sprung die Stufen hinauf bis zum Kristall.
-schrein = ev("""()=>['ost','dus','atl','kor','lan','tha'].filter(id=>{
+schrein = ev("""()=>['ost','dus','atl','kor','tur','lan','tha'].filter(id=>{
   const p=neu(id); p.inv=9; setze(p,G.L.goalX-380); G.L.ents=[]; p.pad.r=1;
   for(let i=0;i<300 && G.st==='play';i++) ticks(1);
   return G.st!=='win';

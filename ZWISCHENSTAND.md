@@ -6,22 +6,23 @@ Der [Abnahmebericht](ABNAHME.md) fasst die Änderungen an Spielphysik, Weltgesta
 
 ## Start und Prüfung
 
-Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123/ öffnen. Die Konsole lädt mit `UI.load('kor')` die Hauptstrecke und mit `UI.load('kor',1)` den Bonus. Die Level heißen `ost`, `dus`, `atl`, `kor`, `lan`, `tha` und `boss`.
+Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123/ öffnen. Die Konsole lädt mit `UI.load('kor')` die Hauptstrecke und mit `UI.load('kor',1)` den Bonus. Die Level heißen `ost`, `dus`, `atl`, `kor`, `tur`, `lan`, `tha` und `boss`.
 
 - `python3 -B tests/requisiten.py` lädt jeden Ort und jedes Bonuslevel echt und meldet fehlende Bilder. Vor jeder Veröffentlichung laufen lassen.
 - `python3 -B tests/bilder.py` prüft in Sekunden alle Bildbögen auf fehlende, leere oder überlappende Figuren und doppelte Namen. Nach jedem Umpacken laufen lassen; Figuren aus `GRA` können in `p_`-Bögen liegen (Zapfi in `p_atl_8`).
 - `python3 -B tests/vorrat.py` prüft den Offline-Speicher: erster Besuch, Start ohne Netz, neue Fassung, Spielstand. `offline.py` trägt dafür neben den Prüfsummen auch die Versionsnummer in `sw.js` ein.
-- `python3 -B tests/abnahme.py` prüft den Start, gespeicherte Spielstände, Shop, 28 Levelvarianten, Sterne, Fundkisten, Aufhängungen, Zapfis Ziel, Koop und die Tauchroute.
+- `python3 -B tests/abnahme.py` prüft den Start, gespeicherte Spielstände, Shop, 32 Levelvarianten, Sterne, Fundkisten, Aufhängungen, Zapfis Ziel, Koop und die Tauchroute.
 - `python3 -B tests/atlantik.py` prüft unter anderem die Extras, die Sichtbarkeit der Stege, Zapfi, den Sprung vom Pickup zur Wache, beide Bunkerwege, die Stranddächer und die Jetski-Fahrt.
 - `python3 -B tests/korsika.py` prüft Freischaltung, Eingaben, Rutschen, Wasserlinie, Kiesel, Hauptstrecke, Luftvorrat, Treffer und Rückkehr aus dem Tauchbonus. Alle Tests verwenden Python mit Playwright und Chromium.
 - `python3 -B tests/wege.py` prüft die Monsterkarten im Koop, die gezeichneten Plattformen, die beiden Lichträtsel, Tiere, Fähren, Skatepark und sechs Spielweisen auf drei Bonusstrecken. Geprüft werden auch die gemeinsame Ringserie und die Rückkehr aus dem Bonus.
 - `python3 -B tests/drachen.py` vergleicht den sicheren Überflug mit den Wegen zu den Ringen und zur Teetasse. Ab Schwer folgt ein Sinkflug unter der hohen Wolke.
 - `python3 -B tests/kletterwege.py` prüft die drei zusätzlichen Wege auf Korsika mit beiden Kindern auf allen vier Stufen.
-- `python3 -B tests/ringe.py` prüft die Windringe: zwölf je Level auf jeder Stufe, Schub, Windrausch, Sammeln über mehrere Läufe und den Magneten für alle 72.
+- `python3 -B tests/ringe.py` prüft die Windringe: zwölf je Level auf jeder Stufe, Schub, Windrausch, Sammeln über mehrere Läufe und den Magneten für alle 84.
+- `python3 -B tests/tuerkei.py` fährt jede Rutsche, jeden Lift und das Seil mit einem und zwei Kindern auch gegen die Richtung, steigt Tritt für Tritt auf den Turm und prüft Geländer, Schirme, Hamam, Räume und Teppichflug.
 - `python3 -B tests/tricks.py` zeichnet jeden Trick und Grind in jedem Kostüm und fährt den Skatepark mit beiden Kindern.
 - `python3 -B tests/physik.py` prüft stehende und bewegte Plattformen, späte Sprünge und das Durchfallen bei fünf Schrittweiten.
 - `python3 -B tests/grummel.py` prüft beide Kämpfe, den Phasenwechsel, Spielwechsel, Koop und die vier Schwierigkeitsstufen.
-- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `studio62`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
+- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `studio63`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
 
 ## Gemeinsame Spielwelt
 
@@ -47,6 +48,14 @@ Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123
 - Auf dem Campingplatz gibt es zwei Zapfis mit getrennten Baumgruppen (`e.gebiet` in `pinien.js`). Jeder braucht zwei Treffer. Nach der Landung bleiben 1,85 Sekunden für den Gegensprung. Die vorderen Pinien bleiben blickdicht. Zwischen den Gruppen führen drei Schaukeln und zwei bewegliche Holzplattformen durch die Bäume. Die erste Fahne steht hinter dem Van von Anne und Martin.
 - Der obere Bunkergang führt geradeaus weiter. Zuerst die Dose vor dem Bunker holen. Am Bodenpfeil mit ↓ ins Untergeschoss steigen und unter „Psssst!“ wieder ↓ drücken. Ohne Farbe zeigt die Luke zusätzlich das Spraydosensymbol. `versteck.js` verwaltet den Schacht und die Geheimklappe getrennt.
 - Vom Pickup führt ein Sprung nach links zu den Sternen auf der Rettungswache. Am Strand beim Stern vor dem ersten Windzelt springen und rechts halten. Die Sprungflächen der sieben Schirme und fünf Windzelte stehen in `STRANDDACH` in `weg.js`. Das Jetski startet am Ufer mit einer Speicherboje in der ruhigen Bucht. Die Geschwindigkeit steht in `stepRide` in `game.js`. Der Grundwert fürs Surfbrett an der Atlantikküste liegt bei 550, der fürs Jetski bei 835.
+
+## Türkei
+
+- Alles steht in `tuerkei.js`, das Skript lädt vor `bonus.js`. `bahn({art, P, …})` baut Rutsche, Röhre, Seil oder Lift aus Stützpunkten `[x, Höhe]`, `fahren` bewegt die Kinder darauf. `p.bahn` hält die Fahrt, `p.schwebt` und `p.wellenflug` den Flug nach der grünen Welle, `p.nachrutsch` das Ausgleiten im Becken.
+- `raum(dx, bild, n)` stellt ein Zimmer im Querschnitt auf (`bg/tur_halle`, `tur_hamam`, `tur_sauna`), `tuer` den Rahmen davor. `Tuerkei.raeume` malt die Rückwände vor allen Gegenständen.
+- Rutschentürme: Decks in `TSTG.decks`. `L.tur.gitter` hält die Geländer, damit niemand vor der ersten Rutsche ins Becken läuft. Die gelben Pfeile zeigen den Weg.
+- Am großen Turm führt auf Leicht und Mittel unten ein Weg über Badespielzeug vorbei, ab Schwer nur der Aufstieg mit dem Seil.
+- Plattformen mit `bild` zeichnet `TPLATT`. Im Spiel, in Dateinamen und Bildaufträgen steht kein Hotelname.
 
 ## Korsika
 

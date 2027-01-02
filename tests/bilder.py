@@ -25,7 +25,7 @@ for bogen, teile in boegen.items():
             bx = min(p[0] + p[2], q[0] + q[2]) - max(p[0], q[0]); by = min(p[1] + p[3], q[1] + q[3]) - max(p[1], q[1])
             if bx > 3 and by > 3 and p != q: fehler.append(f'{bogen}: {n} überlappt {m}')
 # (Der Menübogen m enthält absichtlich gleiche Kopien.) Gleicher Name in zwei zugleich geladenen Sätzen einer Welt: der zweite verdrängt den ersten.
-for ort in ('ost', 'dus', 'atl', 'kor', 'lan', 'tha'):
+for ort in ('ost', 'dus', 'atl', 'kor', 'tur', 'lan', 'tha'):
     wo = {}
     for satz in props:
         if satz == 'a' or satz.split('_')[0] == ort:
