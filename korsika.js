@@ -135,6 +135,7 @@ const Korsika = (() => {
     h+=hoch1-10; b.ents.push({type:'federast',x:sw.x+600,y:sw.y-h,x0:sw.x+600,y0:sw.y-h,up:1500,v:0,bw:400,wohin:sw.x+760});
     for(let i=0;i<4;i++) sternAn(612+i*14,h+130+i*95);
     h+=430; tritt(760,h,s<2?330:250); sternAn(760,h+64);
+    if(s<3) tritt(1165,h,170);      // fängt den letzten Sprung auf
     h+=hoch1; tritt(1010,h,breit);
     b.ents.push({type:'lotse',nah:1,x:sw.x+1100,y:sw.y,x0:sw.x+1100,y0:sw.y,von:sw.x+800,bis:sw.x+sw.w+10,tief:sw.y-60,weg:[[1130,80],[800,90],[470,hoch1+70],[715,hoch1*2+70],[480,hoch1*3+70]].map(([m,y])=>[sw.x+m,sw.y-y])});      // wer unter den Tritten durchläuft, wird zurückgeführt
     sw.h=h+=hoch1;
@@ -402,7 +403,7 @@ const Korsika = (() => {
     const k=G.L.kor, st=k.sturz;
     G.P.forEach((p,i)=>{
       const x=st.loch.x+i*54; hinstellen(p,x,st.loch.y);
-      Object.assign(p,{durch:null,ko:p.hp>0?0:p.ko,vy:-420,vx:240,gr:false,on:null,sturz:1,unten:0,gross:1,kl:.25,rot:0,rv:TAU/.5,dj:true,inv:2,f:1});
+      Object.assign(p,{durch:null,ko:p.hp>0?0:p.ko,vy:-420,vx:240,gr:false,on:null,sturz:1,unten:0,gross:1,kl:.25,rot:0,rv:TAU/.5,dj:true,inv:2,f:1,tiefst:undefined,djL:undefined,djS:0});
     });
     if(G.buddy) G.buddy.i=0; G.pops=[];
     G.zone=null; camSnap(); Sound.play('trick'); Sound.hiss({f:500,f2:1500,t:.9,v:.14}); $('tipp').classList.remove('an');      // sanft hinaus, ohne Knall
@@ -426,7 +427,8 @@ const Korsika = (() => {
       if(p.x<st.x+52) { p.x=st.x+52; p.vx=Math.abs(p.vx)*.5; } if(p.x>st.x+st.w-60) { p.x=st.x+st.w-60; p.vx=-Math.abs(p.vx)*.5; }
       // Ein Luftstrom weist zum nächsten Ring, gegensteuern geht jederzeit
       const R=G.L.ents.find(e=>e.type==='ring' && e.wert===15 && !e.done && e.y>p.y && e.y-p.y<620); if(R) p.x+=clamp(R.x-p.x,-260,260)*[1.5,1.1,.7,.5][stufe()]*dt;
-      p.dj=true;
+      // Nach jedem Hüpfer muss man erst 300 tiefer fallen, sonst trüge Tippen endlos nach oben
+      p.tiefst=Math.max(p.tiefst??-1e9,p.y); if(p.vy<-500 && !p.djS) { p.djS=1; p.djL=p.tiefst; } else if(p.vy>0) p.djS=0; p.dj=p.vy>=0 && p.y>=(p.djL??-1e9)+300;
       if(Math.random()<dt*26) part({x:p.x+rand(-26,26),y:p.y-90,vy:-160,vx:rand(-20,20),k:'star',c:pick(['#ffe14a','#fff','#8ff0ff']),r:rand(3,7),l:.5});
       if(Math.random()<dt*30) part({x:p.x+rand(-420,420),y:p.y+rand(100,480),vy:-900,vx:0,k:'spray',c:'#fff',r:rand(2,4),l:.45});
     } else if(p.sturz && (p.gr || p.y>=st.see)) {

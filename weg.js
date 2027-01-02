@@ -31,7 +31,7 @@ Object.assign(Bau.prototype, {
     for (const h of [280, 150]) { x += 55; this.plat(x, h, w, f).row(x + 40, h + 62, 2, w - 80); x += w; } this.hw = x; return this; },
   // Klippe: nur der Aufzug führt hinauf, oben geht es über einen tiefen Graben, danach wieder hinunter
   klippe([m, mw], o = {}) {
-    const up = o.up || 430, q = 240 * Math.sin(.6) + 55, G = Math.ceil((42 + q) * 4 + 90 + 210 + mw) - 82; this.hebe(270, 12, up + 4).arc(300, 200, 140, 160, 4).flat(530).step(up).ent(o.wer || 'wisp', 330).row(80, 60, 5).flat(560);
+    const up = o.up || 430, q = 240 * Math.sin(.6) + 55, G = Math.ceil((42 + q) * 4 + 90 + 210 + mw) - 82; this.hebe(320, 12, up + 4).arc(300, 200, 140, 160, 4).flat(530).step(up).ent(o.wer || 'wisp', 330).row(80, 60, 5).flat(560);
     let x = 0; const seil = ph => { x += (x ? 42 : 20) + q; this.schwing(x, 20, 240, { ph, frei: o.palme }).arc(x - 130, 110, 260, -40, 5); x += q + 42; }; if (o.palme) this.d('spalme', 20 + q - 350, 0, { fy: this.y - 20 - 240 + 390 }); seil(0); x += 3; this.mov(x + 105, 60, mw, m, 105, 0, 4.4).arc(x + 20, 140, 170 + mw, 60, 5); x += 210 + mw + 45; seil(.5); if (o.palme) this.d('spalme', x + 118, 0, { f: -1, fy: this.y - 20 - 240 + 390 });
     return this.gap(G, o.graben || 'void').row(60, 60, 6).ent(o.wer2 || 'knuff', 430).flat(700).slope(800, -up); },
   // Zwei Surfbrett-Schaukeln hintereinander über einer sehr breiten Lücke: von der einen auf die andere springen
@@ -143,7 +143,7 @@ Object.assign(E, {
       put(c, 'jetski', e.x + 4 * s, e.y + 14 * s, 0, 1.05 * s);
     }
   },
-  sandsteg: { u() { }, d(c, e) { const n = Math.round((e.z - e.a) / 236), w = (e.z - e.a) / n; for (let i = 0; i < n; i++) { const x0 = e.a + i * w, x1 = x0 + w; if (x1 < G.cam.x - 60 || x0 > G.cam.x + VW + 60) continue; const y0 = G.L.raw(x0), y1 = G.L.raw(x1), l = Math.hypot(w, y1 - y0), s = l / 322, a = Math.atan2(y1 - y0, w), t = 86 * s * .47; put(c, 'seilsteg', (x0 + x1) / 2 - Math.sin(a) * t, G.L.raw((x0 + x1) / 2) + Math.cos(a) * t - 3, 0, s, 1, a); } } },
+  sandsteg: { u() { }, d(c, e) { const n = Math.round((e.z - e.a) / 236), w = (e.z - e.a) / n; for (let i = 0; i < n; i++) { const x0 = e.a + i * w, x1 = x0 + w; if (x1 < G.cam.x - 60 || x0 > G.cam.x + VW + 60) continue; const y0 = G.L.raw(x0), y1 = G.L.raw(x1), l = Math.hypot(w, y1 - y0), s = l / 322, a = Math.atan2(y1 - y0, w), t = 86 * s * .47; put(c, 'seilsteg', (x0 + x1) / 2 - Math.sin(a) * t, (y0 + y1) / 2 + Math.cos(a) * t - 3, 0, s, 1, a); } } },
   // Verkäufer mit Bauchladen: dreimal draufspringen, dann fliegt ein Herz heraus
   chichi: {
     u(e, dt) {

@@ -33,7 +33,13 @@ c.set_offline(True); p.reload(); titel(); p.evaluate("UI.load('tha')"); p.wait_f
 v = p.evaluate("VERSION"); alt['nacht.js'] = (W / 'nacht.js').read_bytes()
 for f in [*W.glob('*.html'), *W.glob('*.js')]: f.write_text(f.read_text(encoding='utf-8').replace(v[3:], 'test99'), encoding='utf-8')
 (W / 'nacht.js').write_text((W / 'nacht.js').read_text(encoding='utf-8') + '\nwindow.NEUFASSUNG = 1;\n', encoding='utf-8'); liste(); time.sleep(1.1); log.clear(); c.set_offline(False)
-p.reload(); titel(); p.wait_for_function("typeof VERSION!=='undefined' && VERSION==='?v=test99' && window.NEUFASSUNG===1 && UI.cur==='title'", timeout=40000)
+p.reload(); titel(); ende = time.time() + 40      # einzeln nachfragen: das Spiel lädt sich dabei selbst neu, ein durchgehendes Warten bliebe daran hängen
+while True:
+    p.wait_for_timeout(400)
+    try: neu = p.evaluate("typeof VERSION!=='undefined' && VERSION==='?v=test99' && window.NEUFASSUNG===1 && typeof UI!=='undefined' && UI.cur==='title'")
+    except Exception: neu = False
+    if neu: break
+    assert time.time() < ende, 'neue Fassung kommt nicht an'
 geladen = [u for _, u, _ in log if '.webp' in u]; print('Update: Anfragen', len(log), 'Bilder', len(geladen)); assert not geladen, geladen[:5]
 c.set_offline(True); p.reload(); titel(); assert p.evaluate("window.NEUFASSUNG") == 1 and p.evaluate("Save.d.bank") == 777
 assert not errors, errors

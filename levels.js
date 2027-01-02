@@ -244,15 +244,15 @@ const LEVELS = {
       b.neu(b => {
         b.pinienwald();
         // Oberhalb der Zelte über eine Hängebrücke aus beweglichen Brettern und Seilen.
-        b.d('zelt', 150, 2).ent('iglu', 380, 0, {v:2}).camp(880, 0).d('zelt', 1320, 3)
-          .camp(1870, 1).d('zelt', 2400, 1).d('ganiv', 2640, 1);
+        b.d('zelt', -40, 2).ent('iglu', 380, 0, {v:2}).camp(880, 0).d('zelt', 1320, 3)
+          .camp(1610, 1).d('zelt', 2400, 1).d('ganiv', 2640, 1);
         b.plat(50,130,190).plat(310,255,190).row(330,320,3)
           .schwing(720,260,235).arc(602,365,236,-40,5)
-          .mov(1060,295,190,'holz',105,0,4.5).row(1070,365,4)
+          .mov(1060,295,190,'wolke',105,0,4.5).row(1070,365,4)
           .schwing(1510,270,240,{ph:.5}).arc(1380,370,260,-35,5)
           .plat(1740,292,190).row(1760,355,2).fundkiste(1880,292)
           .schwing(2150,265,230).arc(2035,350,230,-36,5)
-          .mov(2450,160,190,'holz',90,0,4).row(2480,228,3).flat(2820);
+          .mov(2450,160,190,'wolke',90,0,4).row(2480,228,3).flat(2820);
         // Auf dem Wohnwagendach hinter Louis' Trecker durch den Kiefernwald: über die Wäscheleine springen, unter dem Ast ducken, dann fliegt das ganze Gespann über die Zelte
         const st = stufe(), R = { a: b.x + 4150, b: b.x + 4480, h: 160, L: 900 };
         b.halteFrei(0, 6800); if (st < 2) b.fahne(230); b.ent('trecker', 620, 0, { von: b.x + 620, weit: 5280, sprung: R, gross: 1, bw: 12500 }).plat(280, 63, 104, 'unsichtbar');

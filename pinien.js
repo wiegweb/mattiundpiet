@@ -8,8 +8,8 @@ Bau.prototype.pinienwald = function () {
     -1890, -1550, -1260, -1010, -730, -480, -250]), 20, 1560, 1740, 2050, 2390, 2650, 2860].entries()) {
     baum(hinten, dx, i % 3, .71 + .42 * hash(i + 8), i % 2 ? -1 : 1);
   }
-  for (const [i, dx] of [...(zweite ? [-2450,-1080,-130] : [-4320,-3330,-2430,-1540,-910,-210]), 439,1165,1760,...(zweite ? [2690] : [])].entries()) {
-    baum(vorn, dx, (i + 1) % 3, 1.06 + .24 * hash(40 + i), i % 2 ? 1 : -1);
+  for (const [i, dx] of [...(zweite ? [null,-1080,-130] : [-4320,null,-2430,-1540,-910,-210]), 439,1165,1760,...(zweite ? [2690] : [])].entries()) {
+    if (dx !== null) baum(vorn, dx, (i + 1) % 3, 1.06 + .24 * hash(40 + i), i % 2 ? 1 : -1);
   }
   // Griffpunkte auf der Rinde der vier Pinien, abhängig von der Neigung des gezeichneten Stamms.
   for (const [dx, h, v, s] of [[250, 205, 0, 1.04], [610, 260, 2, 1.15], [974, 225, 0, 1.09], [1350, 278, 2, 1.2]]) {
