@@ -10,7 +10,8 @@ function platten(S, each, c, [tief, kante, flaeche, licht], b) {
 }
 Object.assign(BG, { tur1: { grade: ['#cfeaff', .06] }, tur2: { low: 20, grade: ['#cfeaff', .06] }, tur3: { grade: ['#ffe2a8', .10] }, tur4: { grade: ['#3a1c78', .12] }, tur5: { grade: ['#1b1560', .10] }, tur6: { grade: ['#cfeaff', .06] } });
 Object.assign(DUNST, { tur1: 'rgba(225,240,255,.16)', tur2: 'rgba(214,240,240,.22)', tur3: 'rgba(255,240,210,.12)' });
-WAND.tur = [236, 205];
+// Zum Durchrutschen: Teppichstange, Torte, Handtücher, Liegenwagen, Flügel
+Object.assign(WAND, { tur: [236, 205], tur1: [236, 205], tur2: [236, 205], tur3: [236, 205], tur4: [236, 205] });
 
 const TSTG = { dach: 2042, decks: [301, 652, 1003], halb: 268 };      // Höhe des Turmdachs; Decks und halbe Breite der Rutschentürme
 const TRICHTER = { x: 1420, h: 860, rx: 292, ry: 128, tief: 72, aus: 351, runden: 2.5 };      // Mitte, Randhöhe, Halbachsen, Loch und Auslauf unter dem Rand
@@ -46,8 +47,9 @@ Object.assign(Bau.prototype, {
   rutschenturm(dx, nur) { // nur: eine einzige Rutsche ganz oben
     const D = TSTG.decks, b = TSTG.halb; this.ent('tturm', dx, 0, { bw: 640, nur }); this.tur.gitter = [...(this.tur.gitter || []), { x: this.x + dx + b - 22, l: this.x + dx - b + 22, y: this.y, o: nur ? 990 : 640 }];
     for (const h of D) this.plat(dx - b, h, 2 * b, 'unsichtbar', { deck: 1 });
-    const treppe = (x0, h0, x1, h1) => { const l = Math.min(x0, x1), w = Math.abs(x1 - x0), y = x0 < x1 ? h0 : h1, e = x0 < x1 ? h1 : h0; this.plat(dx + l, y, w, 'unsichtbar', { sl: (y - e) / w, treppe: { f: Math.sign(x1 - x0), x: this.x + dx + x0, y: this.y - h0 } }); };
-    treppe(-140, 2, 178, D[0] + 3); treppe(130, D[0], -176, D[1] + 3); treppe(-140, D[1], 178, D[2] + 3); if (!nur) this.plats.at(-1).treppe = null;
+    // f: Laufrichtung hinauf; am Fuß steigt man von selbst ein. Zur zweiten Rutsche erst, wenn die erste geschafft ist (wahl)
+    const nr = this.tur.bahnen.length, treppe = (x0, h0, x1, h1, wahl) => { const l = Math.min(x0, x1), w = Math.abs(x1 - x0), y = x0 < x1 ? h0 : h1, e = x0 < x1 ? h1 : h0; this.plat(dx + l, y, w, 'unsichtbar', { sl: (y - e) / w, treppe: { f: Math.sign(x1 - x0), x: this.x + dx + x0, y: this.y - h0, wahl } }); for (let i = 1; i < 4; i++) this.star(dx + lerp(x0, x1, i / 4), lerp(h0, h1, i / 4) + 58); };
+    treppe(-140, 2, 178, D[0] + 3); treppe(130, D[0], -176, D[1] + 3); treppe(-140, D[1], 178, D[2] + 3, nur ? null : [nr, nr + 1]);
     return this;
   }
 });
@@ -94,6 +96,22 @@ const Tuerkei = (() => {
     if (q.z > 2) { p.rot = 0; p.tilt = lerp(p.tilt, s * (q.z === 4 ? .5 : .18), .2); }
     return true;
   }
+  // ---------- Treppentürme: eine Richtung halten genügt. Am Eckpfosten schwingt man herum und läuft die nächste Treppe hinauf ----------
+  function treppenhaus(p, dt) {
+    const roh = p.pad.r - p.pad.l, B = G.L.tur.bahnen; if (!roh || roh !== p.kehrR || p.bub || p.hurt > 0) p.kehr = 1; p.kehrR = roh;
+    let drin = false; for (const q of G.L.tur.gitter || []) {
+      if (p.x < q.l - 60 || p.x > q.x + 60 || p.y < q.y - 1010) continue; const h = q.y - p.y; drin = p.x > q.l - 6 && p.x < q.x + 6 && h > -30;
+      const um = f => { p.vx = Math.min(0, p.vx * f) * f; if (!p.gr || roh * p.kehr !== f || G.t < (p.kehrT || 0)) return; p.kehr = -p.kehr; p.kehrT = G.t + .25; p.kehrS = .22; p.vx = -f * 250; p.f = -f; Sound.play('trick'); dust(p.x, p.y, 4); burst(p.x + f * 16, p.y - 62, 5, ['#fff', '#ffe14a', '#8ff0ff'], { k: 'star', v: 150 }); };
+      // rechts ist bis zur ersten Rutsche Schluss, links ab dem ersten Deck
+      if (p.x > q.x - 2 && p.x < q.x + 40 && (p.px ?? p.x) <= q.x + 1 && h < q.o && h > -30) { p.x = q.x - 2; um(1); } else if (p.x < q.l + 2 && p.x > q.l - 40 && (p.px ?? p.x) >= q.l - 1 && h > 290) { p.x = q.l + 2; um(-1); }
+      if (h < 60 && p.gr && roh > 0 && p.kehr < 0 && p.x < q.l + 76) { p.kehr = 1; p.vx = Math.abs(p.vx); }      // unten wieder zum Fuß der Treppe
+    }
+    p.px = p.x; if (!drin) p.kehr = 1; p.kehrS = Math.max(0, (p.kehrS || 0) - dt);
+    const mv = roh * p.kehr, T = p.on?.treppe;
+    if (p.gr && mv && !p.pad.d) for (const q of G.near) { const s = q.treppe; if (!s || s.f !== mv || p.on === q || Math.abs(p.x - s.x) >= 20 || Math.abs(p.y - s.y) >= 16 || s.wahl && !(B[s.wahl[0]]?.fertig && !B[s.wahl[1]]?.fertig)) continue; p.on = q; p.y = oben(q, p.x); break; }
+    // Die Stufen klingen: hinauf wird die Melodie höher
+    if (T && p.gr) { if (mv === T.f && p.hurt <= 0) schrittX(p, p.vx * dt * .3); const n = clamp(Math.floor(Math.abs(p.x - T.x) / 29), 0, 10); if (p.stufe !== n) { p.stufe = n; p.on.klang = { n, t: G.t }; Sound.tone({ f: 392 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24][n] / 12), t: .16, v: .045, type: 'triangle' }); } } else p.stufe = -1;
+  }
   // ---------- Der nasse Marmor: mit Schwung drauf, sitzend drüber, am Rand abspringen ----------
   function marmor(p, dt) {
     const g = p.on?.glatt ? p.on : null;
@@ -129,11 +147,7 @@ const Tuerkei = (() => {
       if (p.wellenflug > 0) { p.wellenflug -= dt; p.pad.l = 0; if (p.bub || p.gr && p.schwebt <= 0) p.wellenflug = 0; else p.vx = Math.max(p.vx, 290); }
       if (p.schwebt > 0) { p.schwebt -= dt; p.bach = false; p.gr = false; p.on = null; p.vy += 560 * dt; p.x += (p.vx + (p.pad.r - p.pad.l) * 120) * dt; p.y += p.vy * dt; if (Math.random() < .5) part({ x: p.x + rand(-50, 50), y: p.y - rand(0, 100), vx: rand(-60, 60), vy: rand(-90, 60), l: .8, r: rand(4, 8), c: pick(['#fff', '#8ff0ff', '#ffe14a']), k: 'star' }); if (G.L.ground(p.x, G.t) < p.y) p.schwebt = 0; return true; }
       if (p.nachrutsch > 0) { p.nachrutsch -= dt; if (p.gr && Math.abs(p.vx) > 120 && !p.pad.l) { if (!p.platscht) { p.platscht = 1; Sound.play('splash'); platsch(p.x, p.y, 'gischt', 1.1); burst(p.x, p.y, 20, ['#fff', '#8fe6f5', '#4fc0e8'], { up: 300, v: 260, g: 900, k: 'spray' }); } const f = Math.sign(p.vx); p.bach = true; p.vx -= f * 520 * dt; if (Math.random() < dt * 40) part({ x: p.x - f * 20, y: p.y - 6, vx: rand(-80, 80), vy: rand(-260, -90), g: 900, l: .5, r: rand(4, 8), c: pick(['#fff', '#8fe6f5']), k: 'spray' }); if (p.pad.jp < .14) { p.bach = false; p.nachrutsch = 0; } else { schrittX(p, p.vx * dt); vertical(p, dt, true); return true; } } else if (p.gr) p.nachrutsch = 0; if (p.nachrutsch <= 0 || !p.gr) p.bach = false; } else p.platscht = 0;
-      // rechts am Rutschenturm ist bis zur ersten Rutsche ein Geländer: niemand läuft aus Versehen ins Becken
-      for (const q of G.L.tur.gitter || []) if (p.x > q.x && p.x < q.x + 40 && (p.px ?? p.x) <= q.x + 1 && p.y > q.y - q.o && p.y < q.y + 30) { p.x = q.x; p.vx = Math.min(0, p.vx); } else if (p.x < q.l && p.x > q.l - 40 && (p.px ?? p.x) >= q.l - 1 && p.y < q.y - 290 && p.y > q.y - 1010) { p.x = q.l; p.vx = Math.max(0, p.vx); } p.px = p.x;
-      if (p.treppeT && p.on !== p.treppeT) p.treppeT = null;
-      // am Fuß einer Treppe geht es in Laufrichtung von selbst hinauf
-      const mv = p.pad.r - p.pad.l; if (p.gr && mv && !p.pad.d) for (const q of G.near) if (q.treppe && q.treppe.f === mv && p.on !== q && Math.abs(p.x - q.treppe.x) < 20 && Math.abs(p.y - q.treppe.y) < 16) { p.on = q; p.y = oben(q, p.x); break; }
+      treppenhaus(p, dt);
       if (G.t > (p.bahnz || 0) && p.hurt <= 0 && !p.st) for (const b of G.L.tur.bahnen) {
         if (Math.abs(p.x - b.X[0]) > 30 || p.y < b.Y[0] - (b.rutsche ? 330 : 90) || p.y > b.Y[0] + 26) continue;      // auch wer hineinspringt, landet in der Rinne
         const r = Math.sign(b.X[1] - b.X[0]) || 1; if (b.klappe) { if (p.pad.l > p.pad.r) continue; if (!p.gr) { p.vx = 0; p.pad.r = p.pad.j = 0; p.pad.jp = 9; p.x = lerp(p.x, b.X[0], 1 - Math.exp(-14 * dt)); continue; } b.zahl = (b.zahl || 0) + dt; const n = 3 - Math.floor(b.zahl / .55); if (n !== b.zn && n > 0) { b.zn = n; pop(b.X[0], p.y - 150, String(n), '#ffe14a', 70, .5); Sound.tone({ f: 400 + 120 * (3 - n), t: .12, v: .1, type: 'square' }); } if (n > 0) { p.vx = 0; p.x = lerp(p.x, b.X[0], 1 - Math.exp(-12 * dt)); return true; } b.zahl = 0; b.zn = 0; shake(7); start(p, b); return true; }
@@ -148,6 +162,13 @@ const Tuerkei = (() => {
     strich(c, P, col, w, dash, off = 0) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = dash ? 'butt' : 'round'; c.lineJoin = 'round'; c.setLineDash(dash || []); c.lineDashOffset = off; c.stroke(P); if (dash) c.setLineDash([]); },
     stuetzen(c, b) { // Stahlrohre bis in den Pool
       const L = G.L; for (let x = Math.ceil((b.von + 150) / 330) * 330; x < b.bis - 60; x += 330) { if (x < G.cam.x - 40 || x > G.cam.x + VW + 40) continue; let y = -1e9, z = 0; for (let i = 1; i < b.X.length; i++) if ((b.X[i - 1] - x) * (b.X[i] - x) <= 0) if (b.Y[i] > y) { y = b.Y[i]; z = b.Z[i]; } if (y < -1e8 || z > 2) continue; const g = L.raw(x), u = g === Infinity ? y + Math.max(200, (L.gaps.find(q => x >= q.x0 - 2 && x <= q.x1 + 2)?.yb ?? y) - y + 150) : g + 4; if (u < y + 50) continue; ln(c, INK, 20, x, y + 16, x, u); ln(c, '#8d9ab8', 14, x, y + 16, x, u); ln(c, '#d4dcec', 4, x - 3, y + 20, x - 3, u); toon(c, [[rr(x - 20, y + 20, 40, 16, 5), '#8d9ab8']], 3); }
+    },
+    // Anfang und Ende sind offene Schnittkanten: alles jenseits davon wird abgeschnitten
+    schnitt(c, b) { const P = b.sn ||= (() => { const P = new Path2D(); P.rect(b.von - 900, b.oben - 900, b.bis - b.von + 1800, 3800); for (const [q, r] of [[Tuerkei.lage(b, 0), -1], [Tuerkei.lage(b, b.len), 1]]) { const C = Math.cos(q.w), S = Math.sin(q.w); [[0, -104], [80, -104], [80, 66], [0, 66]].forEach(([u, v], i) => { const x = q.x + C * u * r - S * v, y = q.y + S * u * r + C * v; i ? P.lineTo(x, y) : P.moveTo(x, y); }); P.closePath(); } return P; })(); c.clip(P, 'evenodd'); },
+    auslauf(c, b, t) { // Lippe an beiden Enden; unten schießt Wasser ins Becken
+      const F = TFARBE[b.farbe], q = Tuerkei.lage(b, b.len), B = G.act.find(e => e.type === 'tbecken' && Math.abs(q.x + 60 - e.x) < e.bw / 2), y1 = B && B.y - (B.h || 24), o = b.art === 'rohr' ? 4 : 6;
+      if (B && y1 - q.y > 20 && b.X.at(-1) > G.cam.x - 200 && b.X.at(-1) < G.cam.x + VW + 60) { const h = y1 - q.y - o, z = Math.sqrt(2 * h / 1500), v = 300, w = 15, P = (d, e) => { const P = new Path2D(); for (let i = 0; i <= 8; i++) { const u = z * i / 8; P.lineTo(q.x + 10 + (v + d) * u * Math.cos(q.w), q.y + o + e + v * Math.sin(q.w) * u * .4 + 750 * u * u); } return P; }, M = P(0, 0); c.save(); c.beginPath(); c.rect(q.x - 60, q.y - 40, 700, y1 - q.y + 41); c.clip(); Tuerkei.strich(c, M, INK, w * 2 + 9); Tuerkei.strich(c, M, '#58cdec', w * 2); Tuerkei.strich(c, P(8, -7), '#c6f3ff', 7); Tuerkei.strich(c, M, 'rgba(255,255,255,.85)', 8, [26, 40, 12, 30], -t * 520); c.restore(); const X = q.x + 10 + v * z * Math.cos(q.w); for (let i = 0; i < 6; i++) { const u = (t * 1.9 + i / 6) % 1, a = i * 2.4; c.globalAlpha = 1 - u; c.fillStyle = '#fff'; c.fill(el(X + Math.cos(a) * 46 * u, y1 - 5 - Math.sin(u * Math.PI) * (12 + i * 3), 12 - 6 * u, 10 - 5 * u)); } c.globalAlpha = 1; }
+      if (b.art === 'rohr') return; for (const s of [0, b.len]) { const q = Tuerkei.lage(b, s); c.save(); c.translate(q.x, q.y); c.rotate(q.w); toon(c, [[rr(-8, -36, 16, 79, 7), F[2]]], 4.6); c.fillStyle = F[0]; c.fill(rr(1, -31, 5, 69, 2)); c.restore(); }
     },
     rutscheHinten(c, b, t) {
       const F = TFARBE[b.farbe], K = b.pf ||= {}, M = Tuerkei, S = M.strich, rohr = b.art === 'rohr', zs = b.Z.some(z => z) ? [1, 0] : [undefined]; 
@@ -167,17 +188,18 @@ const Tuerkei = (() => {
     },
     rutscheVorn(c, b, t) {
       const F = TFARBE[b.farbe], K = b.pf ||= {}, M = Tuerkei, S = M.strich, z = b.Z.some(z => z) ? 0 : undefined;
-      if (b.art === 'rohr') { const P = K.r ||= [M.linie(b, -38), M.linie(b, -72), M.linie(b, 6)]; c.globalAlpha = .16; S(c, P[0], F[0], 96); c.globalAlpha = 1; S(c, P[0], F[0], 109, [13, 150]); S(c, P[1], 'rgba(255,255,255,.75)', 6); S(c, P[2], F[1], 16); const q = M.lage(b, b.len); c.save(); c.translate(q.x + Math.sin(q.w) * 38, q.y - Math.cos(q.w) * 38); c.rotate(q.w); toon(c, [[el(0, 0, 25, 64), F[2] || '#b9f5d8']], 5); c.fillStyle = '#1b1f4d'; c.fill(el(3, 0, 16, 51)); c.fillStyle = 'rgba(120,225,250,.95)'; c.fill(el(5, 42, 13, 12)); c.restore(); return; }
+      if (b.art === 'rohr') { const P = K.r ||= [M.linie(b, -38), M.linie(b, -72), M.linie(b, 6)]; c.globalAlpha = .16; S(c, P[0], F[0], 96); c.globalAlpha = 1; S(c, P[0], F[0], 109, [13, 150]); S(c, P[1], 'rgba(255,255,255,.75)', 6); S(c, P[2], F[1], 16); return; }
       if (z === 0 && G.P.some(p => p.bahn?.b === b && p.hinten === 1)) { const Q = K[0]; if (Q) { S(c, Q[0], INK, 66); S(c, Q[0], F[1], 58); S(c, Q[1], 'rgba(120,225,250,.92)', 28); S(c, Q[2], F[2], 7); } }
       const P = K.v ||= [M.linie(b, 24, z), M.linie(b, 19, z)]; S(c, P[0], INK, 28); S(c, P[0], F[0], 21); S(c, P[0], F[1], 21, [4, 176]); S(c, P[1], F[2], 5);
       if (b.trichter && G.P.some(p => p.bahn?.b === b && p.hinten > 2)) {
         const [x, y] = b.trichter, T = TRICHTER; c.save(); c.beginPath(); if (!G.P.some(p => p.bahn?.b === b && p.hinten === 4)) { c.ellipse(x, y, T.rx + 6, T.ry + 4, 0, Math.PI, 0, true); c.lineTo(x + 400, y + 420); c.lineTo(x - 400, y + 420); c.closePath(); c.clip(); } put(c, 'ttrichter', x, y); c.restore();
       }
     },
+    muendung(c, b) { const F = TFARBE[b.farbe]; for (const s of [0, b.len]) { const q = Tuerkei.lage(b, s); c.save(); c.translate(q.x + Math.sin(q.w) * 38, q.y - Math.cos(q.w) * 38); c.rotate(q.w); toon(c, [[rr(-11, -64, 22, 128, 9), F[2]]], 5); c.fillStyle = F[0]; c.fill(rr(2, -58, 6, 116, 3)); c.restore(); } },
     vorn(c, t) { // alles, was vor den Kindern liegt: Rinnenkanten, Türrahmen, flaches Wasser
-      const x0 = G.cam.x - 80, x1 = G.cam.x + VW + 80; for (const b of G.L.tur.bahnen) if (['rutsche', 'rohr'].includes(b.art) && b.bis > x0 - 200 && b.von < x1 + 200) Tuerkei.rutscheVorn(c, b, t);
+      const x0 = G.cam.x - 80, x1 = G.cam.x + VW + 80; for (const b of G.L.tur.bahnen) if (['rutsche', 'rohr'].includes(b.art) && b.bis > x0 - 200 && b.von < x1 + 200) { c.save(); Tuerkei.schnitt(c, b); Tuerkei.rutscheVorn(c, b, t); c.restore(); if (b.art === 'rohr') Tuerkei.muendung(c, b); Tuerkei.auslauf(c, b, t); }
       // wer gerade hinten um die Spirale saust, blitzt nur kurz durch
-      for (const e of G.act) { if (e.type === 'tguss') E.tguss.vorn(c, e, t); else if (e.type === 'tbecken') E.tbecken.vorn(c, e, t); }
+      for (const e of G.act) { if (e.type === 'tturm') E.tturm.pfosten(c, e); else if (e.type === 'tguss') E.tguss.vorn(c, e, t); else if (e.type === 'tbecken') E.tbecken.vorn(c, e, t); }
       const d = G.P.find(p => p.bahn?.b.sternig && !p.bub), L = G.L.tur; L.dunkel = lerp(L.dunkel || 0, d && d.bahn.s > 60 && d.bahn.s < d.bahn.b.len - 90 ? 1 : 0, .07);
       if (L.dunkel > .02) { const p = d || L.dp || G.P[0]; L.dp = p; const X = p.x, Y = p.y - 50; c.fillStyle = rg(c, X, Y, 520, `rgba(14,10,52,0)`, `rgba(30,40,130,${.12 * L.dunkel})`, `rgba(30,40,130,${.34 * L.dunkel})`); c.fillRect(G.cam.x - 40, G.cam.y - 40, VW + 80, VH + 80); }
       if (G.t - (L.gold ?? -9) < 3.2 && Math.random() < .7) part({ x: G.cam.x + rand(0, VW), y: G.cam.y - 10, vx: rand(-30, 30), vy: rand(160, 320), g: 40, l: 3, r: rand(5, 9), k: 'star', c: pick(['#ffe14a', '#fff', '#8ff0ff']) });
@@ -203,6 +225,13 @@ const TPLATT = {
   tfloss(c, q, t) { const X = q.x + q.w / 2; for (const s of [-1, 1]) glow(c, X + s * q.w * .42, q.y - 26, 74 + 8 * Math.sin(t * 5 + s + q.x0), '#ffc24a', .75); put(c, 'tfloss', X, q.y + 27 + Math.sin(t * 2 + q.x0) * 1.5, Math.round(q.x0 / 250) & 1, q.w / 190, 1, Math.sin(t * 1.5 + q.x0) * .012); }
 };
 
+// Namensschild einer Rutsche: hängt an einem Ausleger über dem Einstieg, nach der Fahrt leuchtet es grün
+function tafel(c, b, x, y, t, f = 1) {
+  const w = 40 + b.name.length * 14.5, X = x + f * (w + 20); ln(c, INK, 16, x - f * 14, y, X, y); ln(c, '#fff6ea', 9, x - f * 14, y, X, y); toon(c, [[el(X, y, 10), '#2cc4d8']], 4);
+  c.save(); c.translate(x + f * (14 + w / 2), y + 48); c.rotate(Math.sin(t * 1.3 + b.nr) * .014); if (b.fertig) glow(c, 0, 0, 120, '#7dff6a', .5); c.save(); c.scale(w / 220, 1.15); put(c, 'ttschild', 0, 0); c.restore();
+  c.font = 'italic 800 32px "Barlow Condensed", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 7; c.strokeStyle = INK; c.strokeText(b.name, 0, 1); c.fillStyle = b.fertig ? '#c9ff9a' : '#fff'; c.fillText(b.name, 0, 1); c.restore();
+}
+
 const TSPRUNG = (e, rx, top, v, fn) => { e.sq = lerp(e.sq || 0, 0, 1 - Math.exp(-7 * 1 / 60)); bounceOn(e, rx, top, v, fn); };
 Object.assign(E, {
   tbahn: {
@@ -214,15 +243,31 @@ Object.assign(E, {
     d(c, e, t) {
       const b = e.b;
       if (b.art === 'seil') { const P = b.pl ||= Tuerkei.linie(b, -128, undefined, 'lot'); Tuerkei.strich(c, P, INK, 9); Tuerkei.strich(c, P, '#e8c98a', 4); for (const i of [0, b.X.length - 1]) { const x = b.X[i], y = b.Y[i], g = G.L.raw(x); toon(c, [[rr(x - 9, y - 150, 18, i && g < 1e8 ? g - y + 152 : 152, 4), '#9a5f2e']], 4); } for (const p of G.P) if (p.bahn?.b === b) { const q = Tuerkei.lage(b, p.bahn.s); toon(c, [[rr(q.x - 26, q.y - 142, 52, 18, 7), '#e8483c'], [el(q.x - 13, q.y - 130, 6), '#ffe14a'], [el(q.x + 13, q.y - 130, 6), '#ffe14a']], 3.4); ln(c, INK, 6, q.x, q.y - 126, q.x, q.y - 100); } return; }
-      Tuerkei.rutscheHinten(c, b, t); if (b.rutsche) { const X = b.X[0] - 40, Y = b.Y[0]; if (b.fertig) glow(c, X, Y - 64, 60, '#7dff6a', .7); put(c, 'tlampe', X, Y + 2, b.fertig ? 1 : 0); }
+      c.save(); Tuerkei.schnitt(c, b); Tuerkei.rutscheHinten(c, b, t); c.restore();
       for (const q of b.schaum || []) { const o = Tuerkei.lage(b, q.s), a = G.t - (q.ab ?? -9); c.save(); c.translate(o.x, o.y); c.rotate(o.w); put(c, 'tschaum', 0, 12, 0, .8 * (a < 2 ? .5 + a / 4 : 1)); c.restore(); }
       if (b.klappe) { const k = b.zahl ? Math.sin(t * 60) * 2 : 0; toon(c, [[rr(b.X[0] - 34 + k, b.Y[0] - 2, 74, 12, 3), '#e8483c']], 3.6); for (let i = 0; i < 3; i++) { c.fillStyle = '#fff'; c.fill(pl(b.X[0] - 28 + i * 24 + k, b.Y[0] + 8, b.X[0] - 18 + i * 24 + k, b.Y[0], b.X[0] - 8 + i * 24 + k, b.Y[0], b.X[0] - 18 + i * 24 + k, b.Y[0] + 8)); } }
       if (b.ringboot) for (const p of G.P) if (p.bahn?.b === b) { c.save(); c.translate(p.x, p.y); c.rotate(p.tilt || 0); put(c, 'treifen', 0, 20, 0, 1.06); c.restore(); }
     }
   },
-  tturm: { u() { }, d(c, e, t) { put(c, 'trturm', e.x, e.y + 4, 0, 1, -1);
-    // Wegweiser an den Geländern: unten links weiter hinauf, darüber rechts in die Rutsche
-    for (const [i, f] of e.nur ? [[0, -1], [1, 0], [2, 1]] : [[0, -1], [1, 1], [2, 1], [1, 0]]) for (let k = 0; k < 2; k++) { const o = 4 * Math.sin(t * 5 - k), x = e.x + (f ? 88 + (k - .5) * 30 + o * f : -178), y = e.y - TSTG.decks[i] - 50 - (f ? 0 : (k - .5) * 26 + o); c.save(); c.translate(x, y); f ? c.scale(f, 1) : c.rotate(-Math.PI / 2); for (const [w, q] of [[15, INK], [8, '#ffc928']]) { c.strokeStyle = q; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(-8, -15); c.lineTo(8, 0); c.lineTo(-8, 15); c.stroke(); } c.restore(); } } },
+  // Treppenturm aus Holz: hinten Treppen, Decks und Geländer, die weißen Eckpfosten stehen vor den Kindern
+  tturm: {
+    u() { },
+    pfosten(c, e) { const D = [0, ...TSTG.decks, TSTG.decks[2] + 262]; for (const s of [-1, 1]) { for (let i = 0; i < 4; i++) { c.save(); c.translate(e.x + s * 251, e.y + 4 - D[i]); c.scale(1, (D[i + 1] - D[i]) / 300); put(c, 'ttpost', 0, 0); c.restore(); } toon(c, [[rr(e.x + s * 251 - 27, e.y - 16, 54, 20, 5), '#e9dccb']], 4); } },
+    d(c, e, t) {
+      const D = [0, ...TSTG.decks], X = e.x, Y = e.y, mitte = e.deko ? null : G.L.tur.bahnen.filter(b => b.rutsche && Math.abs(b.X[0] - X - 250) < 4);
+      // Rückseite: dünne Streben geben dem Turm Tiefe
+      for (const s of [-1, 1]) { ln(c, INK, 15, X + s * 205, Y + 2, X + s * 205, Y - 1240); ln(c, '#d8c4ac', 9, X + s * 205, Y + 2, X + s * 205, Y - 1240); }
+      for (let i = 0; i < 3; i++) { const f = i & 1 ? -1 : 1, g = D[i + 1] - D[i], q = (e.stiege ||= (G.L.plats || []).filter(q => q.treppe && Math.abs(q.treppe.x - X) < 200 && Math.abs(Y - q.treppe.y) < 1010).sort((a, b) => b.treppe.y - a.treppe.y))[i]; c.save(); c.translate(X + (i & 1 ? -30 : 49), Y - D[i] + 2); c.scale(f * (i & 1 ? .963 : 1), (g + 3) / 276.3); put(c, 'ttstufe', 0, 0); c.restore();
+        // Handlauf
+        const a = i & 1 ? 118 : -128, b = i & 1 ? -168 : 170; for (let k = 0; k < 4; k++) { const x = X + lerp(a, b, k / 4.2), y = Y - D[i] - g * k / 4.2 - 6; ln(c, INK, 11, x, y, x, y - 66); ln(c, '#fff6ea', 5.5, x, y, x, y - 66); } for (const [w, z] of [[15, INK], [8, '#fff6ea']]) ln(c, z, w, X + a, Y - D[i] - 72, X + lerp(a, b, .72), Y - D[i] - g * .72 - 72);
+        if (q?.klang && G.t - q.klang.t < .35) { const n = q.klang.n, x = q.treppe.x + f * (n + .5) * 29, y = q.treppe.y - (n + .6) * g / 11, k = 1 - (G.t - q.klang.t) / .35; glow(c, x, y, 54, '#ffe14a', .8 * k); } }
+      for (let i = 1; i < 4; i++) { const raus = e.nur ? i === 3 : i > 1; c.save(); c.translate(X - (raus ? 62 : 0), Y - D[i] + 3); c.scale(raus ? .745 : 1, 1); put(c, 'ttgel', 0, 0); c.restore(); put(c, 'ttdeck', X, Y - D[i]);
+        if (raus) { const b = mitte?.find(b => Math.abs(b.Y[0] - Y + D[i]) < 12); put(c, 'ttgate', X + 194, Y - D[i] + 4, b ? { gruen: 0, creme: 1, mint: 2, blau: 3 }[b.farbe] : 0); if (b) tafel(c, b, X + (b.links ? -266 : 266), Y - D[i] - 214, t, b.links ? -1 : 1); } }
+      put(c, 'ttdach', X, Y - D[3] - 256); if (e.deko) this.pfosten(c, e);
+      // Wegweiser: wo die nächste Treppe beginnt
+      if (!e.deko) for (const [i, f] of e.nur ? [[0, -1], [1, 1]] : [[0, -1], [1, 1]]) for (let k = 0; k < 2; k++) { const o = 4 * Math.sin(t * 5 - k), x = X + f * (64 + (k - .5) * 30 + o) - (i ? 60 : 0), y = Y - D[i + 1] - 44; c.save(); c.translate(x, y); c.scale(f, 1); for (const [w, q] of [[15, INK], [8, '#ffc928']]) { c.strokeStyle = q; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(-8, -15); c.lineTo(8, 0); c.lineTo(-8, 15); c.stroke(); } c.restore(); }
+    }
+  },
   tding: { u() { }, d(c, e) { put(c, e.n, e.x, e.y + 3, 0, ESSEN); } },
   // Zimmer im Querschnitt: gemalte Rückwand, Dachkante; die Böden malt das Level
   traum: {
@@ -244,7 +289,7 @@ Object.assign(E, {
       for (const [Y, H] of [[y, 30], [e.y - 34, 36]]) toon(c, [[rr(x - 37, Y, 74, H, 5), a]], 4.4);
     }
   },
-  tbecken: { u() { }, d() { }, vorn(c, e, t) { const x0 = e.x - e.bw / 2, x1 = e.x + e.bw / 2, y = e.y - (e.h || 24), P = new Path2D(); P.moveTo(x0, y); for (let x = x0; x <= x1; x += 12) P.lineTo(x, y + Math.sin(x / 31 + t * 2.6) * 2.6 + Math.sin(x / 13 - t * 2) * 1.2); for (let x = x1; x >= x0; x -= 12) { const g = G.L.raw(x); P.lineTo(x, Math.max(y - 2, (g < 1e8 ? g : e.y) + 1)); } P.closePath(); c.fillStyle = 'rgba(70,208,222,.55)'; c.fill(P); c.beginPath(); for (let x = x0; x <= x1; x += 12) c.lineTo(x, y + Math.sin(x / 31 + t * 2.6) * 2.6 + Math.sin(x / 13 - t * 2) * 1.2); c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 4; c.stroke(); } },
+  tbecken: { u() { }, d() { }, vorn(c, e, t) { const x0 = e.x - e.bw / 2, x1 = e.x + e.bw / 2, y = e.y - (e.h || 24), P = new Path2D(); P.moveTo(x0, y); for (let x = x0; x <= x1; x += 12) P.lineTo(x, y + Math.sin(x / 31 + t * 2.6) * 2.6 + Math.sin(x / 13 - t * 2) * 1.2); for (let x = x1; x >= x0; x -= 12) { const g = G.L.raw(x); P.lineTo(x, Math.max(y - 2, (g < 1e8 ? g : e.y) + 1)); } P.closePath(); c.fillStyle = 'rgba(70,208,222,.8)'; c.fill(P); c.beginPath(); for (let x = x0; x <= x1; x += 12) c.lineTo(x, y + Math.sin(x / 31 + t * 2.6) * 2.6 + Math.sin(x / 13 - t * 2) * 1.2); c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 4; c.stroke(); } },
   // ---------- Gasse ----------
   tmarkise: { u(e) { TSPRUNG(e, 84 * (e.s || 1), 34, e.v || 960); }, d(c, e) { const q = e.sq || 0; if (e.pf) for (const s of [-1, 1]) { const x = e.x + s * 70 * (e.s || 1), g = G.L.raw(x); ln(c, INK, 15, x, e.y - 6, x, g); ln(c, '#e2552f', 9, x, e.y - 6, x, g - 2); } c.save(); c.translate(e.x, e.y); c.scale((e.s || 1) * (1 + q * .05), 1 + q * .5); if (!e.pf) for (const s of [-1, 1]) { ln(c, INK, 6, s * 78, -6, s * 62, 40); ln(c, '#d7dde8', 2.6, s * 78, -6, s * 62, 40); } put(c, 'tmarkise', 0, 2); c.restore(); } },
   // Der Eismann zieht die Waffel zweimal weg, beim dritten Griff darf man zupacken
@@ -337,7 +382,7 @@ LEVELS.tur = {
     b.mat = 'tmarmor'; b.fahne(-370); b.halteFrei(-260, 5000); b.raum(0, 'halle', 4).front(0, 0, -1).front(4916, 0, 1); katz.push(K(1100), K(2200));
     b.theke(260, 0).speise('tbrot', 420, 126).speise('tkaese', 860, 126).row(360, 320, 3, 60).row(800, 340, 3, 60);
     b.ent('tpudding', 1200).arc(1120, 300, 320, 120, 5).plat(1330, 400, 170, 'tab', { bild: 'ttablett' }).row(1360, 462, 3, 52);
-    b.theke(1380, 1).speise('tpfann', 1560, 92).speise('tbaklava', 1830, 92).row(1800, 290, 2, 60).plat(1640, 420, 170, 'tab', { bild: 'ttablett', ax: 130, ay: 0, T: takt(4.4) }).plat(1990, 520, 160, 'tab', { bild: 'ttablett' }).row(2040, 582, 3, 50);
+    b.sperre(1680, 1).plat(1640, 420, 170, 'tab', { bild: 'ttablett', ax: 130, ay: 0, T: takt(4.4) }).plat(1990, 520, 160, 'tab', { bild: 'ttablett' }).row(2040, 582, 3, 50);
     b.flat(2260);
     // Schokosee: Toast schwimmt im Takt
     const see = s > 1 ? 900 : 760; b.gap(see); b.gaps.at(-1).schoko = 1; for (let i = 0; i < 3; i++) b.plat(-see + 60 + i * (see - 150) / 2.6, -6, [176, 170, 150, 132][s], 'tab', { bild: 'ttray', ax: i === 1 ? 46 : 0, ay: 26, T: takt(3.2), ph: i * .33 }); b.arc(-see + 20, 110, see - 40, 70, 7).d('tbrunnen', 130, 0, { s: .72 }).flat(4);
@@ -364,13 +409,13 @@ LEVELS.tur = {
     // Leicht und Mittel: Wer den Turm nicht schafft, hüpft unten über das Badespielzeug
     if (s < 2) { for (let i = 0; i < 6; i++) b.plat(-1560 + 70 + i * 250, i & 1 ? 22 : 4, i & 1 ? 150 : 170, 'tab', { bild: ['tmatte', 'treifen', 'tkroko', 'treifen'][i % 4], ax: i & 1 ? 20 : 0, ay: 0, T: takt(4) }); b.arc(-1490, 120, 1400, 60, 6); }
     b.mat = 'steg'; const nass = [330, 380, 430, 470][s]; b.fahne(360);
-    for (let i = 0; i < 3; i++) { b.d('tsee', 500, 0, { lang: 800 }).plat(75, 362, 850, 'unsichtbar').ent('tdach', 395 + 0, 226, { b: 300 }).ent('tdach', 700, 226, { b: 300 }).row(180, 424, i < 2 ? 7 : 5, 105); if (i) b.d('tliege', 120); if (i === 0) b.ent('wisp', 620); if (i === 1) b.ent('hover', 500, 450).ent('knuff', 620); if (i === 2) b.fundkiste(700, 362).ent('spuck', 560); b.flat(1000); if (i < 2) { b.gap(nass + 190); b.gaps.at(-1).pool = 1; b.plat(-nass - 110, -4, 120, 'tab', { bild: i ? 'treifen' : 'tmatte', ax: 70, ay: 0, T: takt(4.2) }).plat(-nass + 190, 24, 110, 'tab', { bild: i ? 'tmatte' : 'treifen', ax: -40, ay: 0, T: takt(3.6) }).arc(-nass - 160, 110, nass + 130, 70, 6); } }
+    for (let i = 0; i < 3; i++) { b.d('tsee', 500, i & 1, { lang: 800 }).plat(75, 362, 850, 'unsichtbar').ent('tdach', 395 + 0, 226, { b: 300 }).ent('tdach', 700, 226, { b: 300 }).row(180, 424, i < 2 ? 7 : 5, 105); if (i) b.d('tliege', 120); if (i === 0) b.ent('wisp', 620); if (i === 1) b.ent('hover', 500, 450).ent('knuff', 620); if (i === 2) b.fundkiste(700, 362).ent('spuck', 560); b.flat(1000); if (i < 2) { b.gap(nass + 190); b.gaps.at(-1).pool = 1; b.plat(-nass - 110, -4, 120, 'tab', { bild: i ? 'treifen' : 'tmatte', ax: 70, ay: 0, T: takt(4.2) }).plat(-nass + 190, 24, 110, 'tab', { bild: i ? 'tmatte' : 'treifen', ax: -40, ay: 0, T: takt(3.6) }).arc(-nass - 160, 110, nass + 130, 70, 6); } }
     b.mat = 'tplatz'; b.d('tpalme', 130, 0).row(150, 60, 4).flat(640);
     // ===== 5. Hamam: über den nassen Marmor; dahinter die kleine Sauna =====
     b.mat = 'tmarmor'; b.fahne(-370, 1); b.halteFrei(-200, 5500); b.raum(0, 'hamam', 3).front(0, 1, -1).front(1229, 1).front(2458, 1).front(3687, 2).raum(3687, 'sauna', 1).front(3687 + 1229, 2, 1);
     const stein = (dx, k, ziel) => { const w = 860 * k, h = 94 * k; b.ent('tstein', dx + w / 2, 0, { k, bw: w + 60 }).plat(dx, h, w, 'unsichtbar', { glatt: 1, ziel }); };
     b.d('ttuch', 210).tipp(300, 'rutschen').row(240, 60, 3, 60); stein(560, .6, 8); b.row(620, 116, 5, 90).ent('tschaum', 1290).ent('tschaum', 1400, 0, { s: .7 }).d('tkupfer', 1500).d('ttuch', 1590).flat(1660);
-    b.row(-60, 58, 3, 60); stein(160, .85, 10); b.ent('tseife', 480, 80).row(300, 144, 5, 90).flat(900).gap([110, 190, 260, 280][s]); b.gaps.at(-1).pool = 1; b.arc(-200, 190, 240, 40, 4).ent('tschaum', 190).ent('tschaum', 300, 0, { s: .8 }).d('tkupfer', 470).d('tschale', 550).row(640, 60, 4, 70).d('ttuch', 1000);
+    b.row(-60, 58, 3, 60); stein(160, .85, 10); b.ent('tseife', 480, 80).row(300, 144, 5, 90).flat(900).gap([110, 190, 260, 280][s]); b.gaps.at(-1).pool = 1; b.arc(-200, 190, 240, 40, 4).ent('tschaum', 190).ent('tschaum', 300, 0, { s: .8 }).sperre(620, 2);
     const r2 = 3687 - 1660 - 900 - [110, 190, 260, 280][s]; b.flat(r2);
     b.ent('tguss', 300, 0, { bw: 400 }).plat(50, 400, 168, 'tab', { bild: 'tbrett' }).row(80, 462, 3, 46); b.d('tbank', 780, 0, { lang: 500 }).plat(460, 93, 309, 'unsichtbar').plat(677, 194, 271, 'unsichtbar').plat(888, 294, 212, 'unsichtbar').row(520, 156, 3, 80).row(730, 256, 3, 70).row(940, 356, 2, 70).d('ttuch', 1150).flat(1229);
     // ===== 6. Rutschenpark =====
@@ -389,7 +434,7 @@ LEVELS.tur = {
       // Der Trichter: auf der Schüsselwand kreisen, durchs Loch in der Mitte fallen, unten wieder heraus
       const M = TRICHTER, Q = [...ganz, [620, 985], [860, 1010], [1010, M.h + 46]]; for (let i = 0; i <= 26; i++) { const u = i / 26, a = -Math.PI / 2 + u * M.runden * TAU, r = (1 - u) ** .62 * .93 + .03; Q.push([M.x + M.rx * r * Math.sin(a), M.h + M.ry * r * Math.cos(a) * -1 - M.tief * (1 - r), 3]); } Q.push([M.x, M.h - 160, 4], [M.x, M.h - M.aus + 30, 4], [M.x + 10, M.h - M.aus - 36], [M.x + 62, 390], [M.x + 160, 310], [M.x + 290, 365], [M.x + 440, 250], [1990, 180], [2120, 145]);
       park({ name: 'Schneckenrutsche', farbe: 'creme', max: 640, sterne: 9, P }, { name: 'Trichter', max: 760, sterne: 9, trichter: [b.x + 330 + M.x, b.y - M.h], P: Q }, 1620); }
-    park({ name: 'Entenrennen', rennen: 1, schach: 1, farbe: 'blau', normal: 1, max: 780, sterne: 9, ringe: [[.33, 150], [.7, 150]], P: [...mitte, [600, 590], [770, 460], [930, 550], [1090, 540], [1280, 400], [1440, 370], [1620, 450], [1780, 390], [1960, 170], [2100, 62]] },
+    park({ name: 'Entenrennen', links: 1, rennen: 1, schach: 1, farbe: 'blau', normal: 1, max: 780, sterne: 9, ringe: [[.33, 150], [.7, 150]], P: [...mitte, [600, 590], [770, 460], [930, 550], [1090, 540], [1280, 400], [1440, 370], [1620, 450], [1780, 390], [1960, 170], [2100, 62]] },
       { name: 'Freier Fall!', klappe: 1, farbe: 'creme', normal: 1, max: 1100, zug: 2900, min: 420, sterne: 10, ringe: [[.62, 150]], schatz: .8, P: [[250, D[2] + 3], [330, D[2] - 8], [400, 900], [450, 700], [505, 470], [590, 240], [740, 100], [930, 70], [1100, 175], [1270, 205], [1450, 90], [1620, 55], [1800, 150], [1960, 190], [2150, 140]] }, 1680, { lang: 1.4 });
     // Finale: die grüne Welle
     b.fahne(-150); b.rutschenturm(330, 1).row(270, 58, 3, 60);
@@ -402,12 +447,12 @@ LEVELS.tur = {
     // ===== 8. Strand: über die Schirme =====
     b.mat = 'sand'; b.zone({ mode: 'foot', bg: 'tur3', hot: 1 }); b.fahne(200, 1); b.halteFrei(-100, 3700); b.d('tkabine', 480).plat(330, 306, 300, 'unsichtbar').row(380, 366, 3, 90).d('tschirm', 860, 1).d('tliege', 1000).flat(700);
     // Federnde Schirme im Sand: von Dach zu Dach über die Krebse
-    b.ent('tkrebs', 380).ent('tkrebs', 1160, undefined, { v: 1.2 }); if (s > 0) b.ent('tkrebs', 800); schirmAn(300, 400).arc(300, 380, 400, 130, 5); schirmAn(700, 400).arc(700, 380, 400, 130, 5); schirmAn(1100); b.d('tliege', 500).d('tliege', 920).d('tkabine', 1520).plat(1370, 306, 300, 'unsichtbar').row(1410, 366, 3, 90).ent('wisp', 1540).d('tpalme', 1860, 1).row(1700, 58, 3).flat(2000);
+    b.ent('tkrebs', 380).ent('tkrebs', 1160, undefined, { v: 1.2 }); if (s > 0) b.ent('tkrebs', 800); schirmAn(300, 400).arc(300, 380, 400, 130, 5); schirmAn(700, 400).arc(700, 380, 400, 130, 5); schirmAn(1100); b.d('tliege', 500).d('tliege', 920).d('tkabine', 1520).plat(1370, 306, 300, 'unsichtbar').row(1410, 366, 3, 90).ent('wisp', 1360).sperre(1810, 3).flat(2000);
     b.gap(620); b.plat(-600, 8, 150, 'tab', { bild: 'tmatte', ax: 30, ay: 0, T: takt(3.6) }).plat(-370, 20, 150, 'tab', { bild: 'treifen', ax: 50, ay: 0, T: takt(4) }).plat(-170, 8, 130, 'tab', { bild: 'tmatte', ax: 20, ay: 0, T: takt(3.4), ph: .4 }).arc(-610, 110, 600, 70, 7);
     b.mat = 'steg'; b.slope(200, 40).d('tkabine', 340).plat(190, 306, 300, 'unsichtbar').row(240, 366, 3, 90).ent('wisp', 620).ent('flitz', 900, 200).row(560, 58, 5).flat(1100);
     // ===== 9. Abend: Lichterdach und leuchtende Inseln =====
     b.mat = 'tplatz'; b.zone({ mode: 'foot', bg: 'tur4', hot: 1 }); b.fahne(170); b.halteFrei(0, 5200);
-    b.ent('tpergola', 800, 0, { bw: 900 }).plat(372, 212, 856, 'unsichtbar').markise(290, 90, { s: .8, v: 980, pf: 1 }).row(460, 272, 7, 100).ent('tmosaik', 560, 110, { v: 0, seil: 96 }).ent('tmosaik', 800, 110, { v: 1, seil: 96 }).ent('tmosaik', 1040, 110, { v: 2, seil: 96 }).ent('wisp', 930).d('tschirm', 1330, 3).flat(1420);
+    b.ent('tpergola', 800, 0, { bw: 900 }).plat(372, 212, 856, 'unsichtbar').markise(290, 90, { s: .8, v: 980, pf: 1 }).row(460, 272, 7, 100).ent('tmosaik', 560, 110, { v: 0, seil: 96 }).ent('tmosaik', 800, 110, { v: 1, seil: 96 }).ent('tmosaik', 1040, 110, { v: 2, seil: 96 }).ent('wisp', 930).flat(1420);
     { const n = 6, L = 262, W = n * L + 130; for (let i = 0; i < n; i++) b.plat(60 + i * L, -4 + (i % 3) * 5, [200, 186, 170, 150][s], 'tab', { bild: 'tfloss', ax: i & 1 ? [0, 26, 44, 60][s] : 0, ay: 0, T: takt(3.6), ph: i * .2 }); b.ent('tmosaik', 445, 290, { v: 1, seil: 420 }).ent('tmosaik', 945, 300, { v: 0, seil: 420 }).plat(600, 290, 170, 'tab', { bild: 'tschaukel' }).plat(840, 420, 170, 'tab', { bild: 'tschaukel', ax: 30, ay: 0, T: takt(4) }).plat(1080, 540, 170, 'tab', { bild: 'tschaukel' }).item(1165, 630).ent('ring', 190, 330).ent('ring', 685, 460).arc(60, 110, W - 120, 90, 11); b.gap(W); b.gaps.at(-1).pool = 1; }
     b.ent('ring', 260, 300).markise(260, 110, { v: 900, pf: 1 }).d('tleuchte', 420).ent('tpergola', 1000, 0, { bw: 900 }).plat(572, 212, 856, 'unsichtbar').row(640, 272, 7, 100).ent('tmosaik', 850, 110, { v: 2, seil: 96 }).ent('tmosaik', 1120, 110, { v: 0, seil: 96 });
     b.ent('kater', 1560, 0, { W: [[b.x + 1560, b.y], [b.x + 1561, b.y]], ende: 1, fest: 1 }).goal(2200).d('tpalme', 1700, 0).d('tpalme', 2760, 1).ent('tfest', 2200, 0).flat(3000);

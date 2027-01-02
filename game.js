@@ -220,7 +220,7 @@ function kurzVorLandung(p) {
 function stepFoot(p, dt) {
   if (G.L.tur && Tuerkei.schritt(p, dt)) return;
   if (G.L.kor && (Korsika.durchflug(p, dt) || Korsika.rutschen(p, dt))) return;
-  const fl = flott(p), hh = hoch(p), L = G.L, pad = p.pad, t = G.t, mv = p.hurt > 0 ? 0 : pad.r - pad.l; const eng = p.gr && !p.on && unterWand(p.x, p.y); p.duck = (pad.d || eng) && p.gr && (p.hurt <= 0 || eng); if (eng && !pad.d && !p.slide) p.slide = .01; if (p.duck && p.slide <= 0 && (mv || Math.abs(p.vx) > 220)) p.slide = .01; if (!p.duck) p.slide = 0; else if (p.slide > 0) p.slide += dt;
+  const fl = flott(p), hh = hoch(p), L = G.L, pad = p.pad, t = G.t, mv = p.hurt > 0 ? 0 : (pad.r - pad.l) * (p.kehr || 1); const eng = p.gr && !p.on && unterWand(p.x, p.y); p.duck = (pad.d || eng) && p.gr && (p.hurt <= 0 || eng); if (eng && !pad.d && !p.slide) p.slide = .01; if (p.duck && p.slide <= 0 && (mv || Math.abs(p.vx) > 220)) p.slide = .01; if (!p.duck) p.slide = 0; else if (p.slide > 0) p.slide += dt;
   saebel(p, dt); Nacht.schritt(p, dt); Dino.schritt(p, dt); Feuer.schritt(p, dt); special(p, dt); p.wind = Math.max(0, (p.wind || 0) - dt); if (p.dash <= 0) p.flug = 0;
   // Ein bewusster Absprung hat Vorrang vor der automatischen Kantenbremse.
   // Nur am Boden den Turbo lösen. Salto, Schwung und Aufladezeit bleiben.

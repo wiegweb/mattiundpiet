@@ -63,7 +63,7 @@ class Bau {
   badeturm(dx, o = {}) { const q = { x: this.x + dx - 96, w: 192, y: this.y - 119, kind: 'unsichtbar' }; this.plats.push(q); return this.ent('badeturm', dx, undefined, { q, ...o }); }
   tipp(dx, txt) { return this.ent('tipp', dx, 0, { txt }); }
   camp(dx, v = 0) { this.plats.push({ x: this.x + dx - 102, w: 200, y: this.y - 132, kind: 'unsichtbar' }); return this.ent('camp', dx, undefined, { v, sperrig: 98, hoch2: 132 }); }      // 0 Wohnwagen, 1 Campervan
-  sperre(dx) { const sp = ['foot', 'boss'].includes(this.zones[this.zones.length - 1].mode) ? 62 : 104, [w, h0, dach = 0] = WAND[this.id], h = h0 + sp - 62, k = w / 2 + 12; if (dach) this.plat(dx - k, h - dach * k, k, 'unsichtbar', { sl: -dach }).plat(dx, h, k, 'unsichtbar', { sl: dach }); else this.plat(dx - w / 2, h, w, 'unsichtbar'); return this.ent('sperre', dx, undefined, { hb: w / 2, hh: h, dach, sp }).row(dx - 46, 28, 3); }      // großes Hindernis mit niedrigem Durchschlupf
+  sperre(dx, v = 0) { const sp = ['foot', 'boss'].includes(this.zones[this.zones.length - 1].mode) ? 62 : 104, [w, h0, dach = 0] = WAND[this.id + (v || '')], h = h0 + sp - 62, k = w / 2 + 12; if (dach) this.plat(dx - k, h - dach * k, k, 'unsichtbar', { sl: -dach }).plat(dx, h, k, 'unsichtbar', { sl: dach }); else this.plat(dx - w / 2, h, w, 'unsichtbar'); return this.ent('sperre', dx, undefined, { hb: w / 2, hh: h, dach, sp, v }).row(dx - 46, 28, 3); }      // großes Hindernis mit niedrigem Durchschlupf
   spuck(dx, h, o = {}) { return this.ent('spuck', dx, h, o); }
   item(dx, h) { this.items.push({ x: this.x + dx, y: this.y - h, i: this.items.length }); return this; }
   zone(o) { this.zones.push({ x: this.x, ...o }); return this; }

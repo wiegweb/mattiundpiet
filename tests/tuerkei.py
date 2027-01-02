@@ -52,12 +52,16 @@ bahnen=ev("""()=>{
   return out;
 }""")
 print('Fahrten',len(bahnen),'längste',max(bahnen)/60,'s')
-# Rutschentürme: unten hinein, nach links hoch, nach rechts in die Rutsche. Nirgends läuft man aus Versehen ins Becken.
+# Rutschentürme: eine Richtung halten genügt, am Pfosten schwingt man herum. Erst die untere, danach die obere Rutsche, niemand fällt herunter.
 assert ev("""()=>{
-  neu(0);
-  for(const q of G.L.tur.gitter.filter(q=>q.l>-1e8)){ hin(q.l-80,q.y); lauf(200); const p=G.P[0]; if(p.bub||Math.round(q.y-p.y)!==301||p.x>q.x+1) throw Error('Geländer '+[p.x-q.x,q.y-p.y,!!p.bub]);
-    lauf(150,0,1); if(p.bub||Math.round(q.y-p.y)!==652) throw Error('Treppe '+[p.x-q.x,q.y-p.y]);
-    let drin=false; for(let i=0;i<200&&!drin;i++){lauf(1);drin=!!p.bahn} if(!drin) throw Error('Einstieg'); }
+  neu(0); const R=G.L.tur.bahnen.filter(b=>b.rutsche);
+  const fahrt=(x,y,r)=>{ hin(x,y); const p=G.P[0]; for(let i=0;i<560;i++){lauf(1,r>0?1:0,r<0?1:0); if(p.bub) throw Error('Sturz am Turm'); if(p.bahn) return p.bahn.b;} throw Error('Einstieg '+[x,Math.round(y-p.y),r]); };
+  for(const q of G.L.tur.gitter){ const A=R.filter(b=>Math.abs(b.X[0]-q.x)<20), nur=A.length===1;
+    for(const b of A){ if(fahrt(q.l-80,q.y,1)!==b) throw Error('falsche Rutsche '+b.name); b.fertig=1; }
+    for(const b of A) b.fertig=0;
+    if(fahrt(q.l+60,q.y-301,-1)!==A[0]) throw Error('nach links');       // auch links halten führt ans Ziel
+    if(fahrt(q.x-40,q.y,1)!==A[0]) throw Error('unter der Treppe');      // wer an der Treppe vorbeigesprungen ist, kommt zurück
+  }
   return G.L.tur.gitter.length===4 && !G.L.tur.bahnen.some(b=>b.art==='lift');
 }""")
 # Der große Turm: Tritt für Tritt bis aufs Dach und weiter zu den Wolken, auf jeder Stufe
