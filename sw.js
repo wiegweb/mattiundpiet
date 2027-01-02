@@ -81,6 +81,7 @@ const LISTE = {
 "bg/tur_halle2.webp": "e4e9e3c845bdcda2",
 "bg/tur_hamam.webp": "32ba74cfa7e789e4",
 "bg/tur_hamam2.webp": "7c1776468b38e900",
+"bg/tur_rutsche.webp": "ca0c6834aa2f5aba",
 "bg/tur_sauna.webp": "f06304b20d212266",
 "bg/tur_tore.webp": "5e978a4ca97764d0",
 "bonus.js": "ac20dda5453a43fb",
@@ -281,7 +282,7 @@ const LISTE = {
 "himmel.js": "4d11454db2dd0e8f",
 "icon-192.png": "ff9d56ea9d61de47",
 "icon-512.png": "698f0a26726252cd",
-"index.html": "412c597b15f84627",
+"index.html": "4cd2c81446481e4f",
 "karten/atl_dose.webp": "dfc782de715e491f",
 "karten/atl_ducken.webp": "d52e5a5195f038b2",
 "karten/atl_spuck.webp": "58f7fe5cf531d1e3",
@@ -334,16 +335,16 @@ const LISTE = {
 "style.css": "4a292637dcfb30cb",
 "tauchen.js": "1b28724c1d3392f6",
 "thai.js": "c3d5a82f63005a76",
-"tuerkei.js": "affa8e7f7a93f60e",
+"tuerkei.js": "a3676050e6c20cfa",
 "tuerspiel.js": "aba02fb212025ea2",
 "ufer.js": "c8595d72ab1f23da",
-"ui.js": "2114379b6676cb12",
+"ui.js": "7e3f412e34f8457d",
 "versteck.js": "a2f55112ec294f30",
 "weg.js": "492e67f764bb0767",
 "wesen.js": "5d39f3d11549eb68",
 "world.js": "6db9911937a2b41e"
 };
-const FASSUNG = '?v=studio77'; // ?v=… aus index.html, trägt offline.py ein
+const FASSUNG = '?v=studio78'; // ?v=… aus index.html, trägt offline.py ein
 const LAGER = 'mattiundpiet', DATEIEN = Object.keys(LISTE), basis = new URL('./', self.location).href, schluessel = d => `${basis}${d}?h=${LISTE[d]}`;
 
 async function pruefsumme(buf) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16); }
