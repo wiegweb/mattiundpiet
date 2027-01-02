@@ -300,26 +300,25 @@ const UI = {
   // ---------- Touch-Tasten ----------
   keys() {
     const T = $('tasten'), w = innerWidth, h = innerHeight; T.textContent = ''; this.btns = []; const add = (p, k, x, y, r, ic) => { const e = document.createElement('div'); e.className = `tb ${k} p${p}`; e.style.cssText = `left:${x - r}px;top:${y - r}px;width:${2 * r}px;height:${2 * r}px`; e.innerHTML = SVGS[ic || k]; T.append(e); this.btns.push({ p, k, x, y, r, e }); }; const hero = i => G.P[i]?.who || Save.d.hero;
+    // Rechte Hand als Raute: oben groß Springen, unten klein Ducken, rechts Sprint/Croc, links die Kraft des Kostüms. rand = rechter Rand, u = Maß (Breite 5,53 u, Höhe 3,94 u)
+    const raute = (i, rand, unten, u) => { const x = rand - 2.92 * u; add(i, 'd', x, unten - .72 * u, .72 * u); add(i, 's', x + 1.92 * u, unten - 1.5 * u, u, hero(i)); add(i, 'k', x - 1.75 * u, unten - 1.5 * u, .86 * u); add(i, 'j', x, unten - 2.74 * u, 1.2 * u); };
     // Tablet quer. Die Standlinie liegt bei 73 % der Höhe. Die Tasten bleiben
-    // darunter (nur die Power-Taste ragt ein paar Punkte darüber) und lassen unten Platz für den Home-Indikator, auch mit Safari-Leiste.
+    // darunter (nur die Sprungtaste ragt ein paar Punkte darüber) und lassen unten Platz für den Home-Indikator, auch mit Safari-Leiste.
     if (w >= 960 && h >= 540 && w > h && document.body.classList.contains('touch')) {
       const n = Save.d.two ? 2 : 1, feld = w / n;
       const b = clamp((h * .27 - 26) / 3.66, 34, Math.min(56, feld * .09));
       const unten = h - 24, y = unten - 1.52 * b;
       for (let i = 0; i < n; i++) {
-        const x = i * feld + 22, rechts = (i + 1) * feld - 22 - b * 1.12;
+        const x = i * feld + 22;
         add(i, 'l', x + b, y, b);
         if (n > 1) { const s = document.createElement('div'); s.className = 'tbn p' + i; s.textContent = hero(i) === 'piet' ? 'Piet' : 'Matti'; s.style.cssText = `left:${x + 2 * b + 6}px;top:${y + b + 4}px`; T.append(s); }
         add(i, 'r', x + 3 * b + 12, y, b);
-        add(i, 'd', rechts - 1.5 * b, unten - .98 * b, .84 * b);
-        add(i, 's', rechts - 3.3 * b, unten - 1.2 * b, .92 * b, hero(i));
-        add(i, 'k', rechts - 2.5 * b, unten - 2.98 * b, .86 * b);
-        add(i, 'j', rechts, unten - 2.30 * b, 1.12 * b);
+        raute(i, (i + 1) * feld - 22, unten, b);
       }
       this.griffZeichen(); return;
     }
-    if (!Save.d.two) { const b = clamp(h * .105, 40, 56), y = h - b - 18; add(0, 'l', b + 14, y, b); add(0, 'r', b * 3 + 26, y, b); const J = b * 1.28, d = b * .78, S = b * .92, jy = h - J - 16, dx = w - J * 2 - 24 - d; add(0, 'd', dx, h - d - 12, d); add(0, 'j', w - J - 14, jy, J); add(0, 's', dx - S * .3, h - 2 * d - S - 20, S, hero(0)); add(0, 'k', w - J - 30, jy - J - S * .88 - 10, S * .88); }
-    else for (let i = 0; i < 2; i++) { const b = Math.min(w * .052, 50), x0 = i * w / 2, ww = w / 2, d = b * .66, yd = h - d - 10, yj = yd - d - b - 8, y = yj + b * .7; add(i, 'l', x0 + b + 10, y, b); add(i, 'r', x0 + b * 3 + 18, y, b); add(i, 'd', x0 + ww - b - 12, yd, d); add(i, 's', x0 + ww - b * 3 - 24, y, b * .9, hero(i)); add(i, 'j', x0 + ww - b - 12, yj, b); add(i, 'k', x0 + ww - b * 2.45 - 18, yj - b * 1.24, b * .8); }
+    if (!Save.d.two) { const b = clamp(h * .105, 40, 56), y = h - b - 18; add(0, 'l', b + 14, y, b); add(0, 'r', b * 3 + 26, y, b); raute(0, w - 14, h - 12, Math.min(b * 1.06, (w - b * 4 - 52) / 5.53)); }
+    else for (let i = 0; i < 2; i++) { const ww = w / 2, x0 = i * ww, b = Math.min(w * .05, 50), u = Math.min(b, (ww - b * 4 - 36) / 5.53), y = h - 10 - Math.max(1.5 * u, b); add(i, 'l', x0 + b + 10, y, b); add(i, 'r', x0 + b * 3 + 18, y, b); raute(i, x0 + ww - 10, h - 10, u); }
     this.griffZeichen();
   },
   knopf(q) { let best = null, bd = 1e9; for (const b of this.btns) { if (G.bonus?.dive && 'sk'.includes(b.k)) continue; const d = Math.hypot(q.x - b.x, q.y - b.y) - b.r; if (d < (b.k === 'd' ? 62 : 26) && d < bd) { bd = d; best = b; } } return best; },

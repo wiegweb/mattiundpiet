@@ -489,5 +489,5 @@ body.bonus:not(.tauchen) .leben .spz{display:none}
 /* Auf dem iPad ist Platz: Kräfte im Kaufdialog und in der Pause größer */
 @media(min-width:700px) and (min-height:501px){#kauf.mitkraft .tafel{max-width:540px}#k-t ul{width:min(100%,460px)}#k-t li,#p-kraft li:not(.wer){font-size:21px;grid-template-columns:42px 1fr auto 92px}#k-t li.immer,#p-kraft li.immer{grid-template-columns:42px 1fr}#k-t em,#p-kraft em{font-size:18px}}
 #p-go{margin-bottom:10px}
-/* Zu zweit auf dem Handy liegen Kraft- und Sprungtaste auf dem Weg: durchscheinender */
-@media(max-height:500px) and (orientation:landscape){body.zwei .tb:is(.k,.j):not(.z){opacity:.55}}
+/* Zu zweit auf dem Handy liegt die Sprungtaste auf dem Weg: durchscheinender */
+@media(max-height:500px) and (orientation:landscape){body.zwei .tb.j:not(.z){opacity:.6}}
