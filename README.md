@@ -52,6 +52,8 @@ Kostümkräfte (`kraft` in `art.js`):
 | Dino | 800 Sterne (`kostueme.js`). Brüller: Power-Taste, trifft alles im Umkreis von 430 Einheiten. Schwanzschlag: ▼ am Boden, trifft beide Seiten. Dickhaut: Der erste Treffer prallt ab, an jeder Fahne wieder voll |
 | Nachtspinne | eigene Heldenfigur, 1.200 Sterne (`nacht.js`). Fadenschwung: Power-Taste im Sprung (Tipp: bis zur Mitte, halten: bis ganz nach vorn), höchstens zweimal je Sprung. Der Faden hängt oberhalb des Bildrands. Aus großer Höhe folgt eine Heldenlandung. Fadenschuss: Power-Taste am Boden, trifft den nächsten Gegner bis 620 Einheiten, sonst holt der Faden bis zu fünf Sterne. Spürsinn: warnt vor nahen Gegnern und bremst sie gut eine Sekunde, lädt fünf Sekunden |
 
+Jedes Kostüm hat zwei Farbfassungen: Matti trägt beim Piraten, Ritter und Ninja Rot, Piet Grün, Blau und Hellblau; beim Superhelden sind Hemd und Hose getauscht. Batman teilt sich einen Bildbogen, das Spiel legt M oder P auf die Brust (`BRUST` in `art.js`, je Bild Mitte, halbe Breite und Neigung).
+
 Im ersten Level mit einem neuen Kostüm erklärt eine Infokarte jede auslösbare Kraft (`kraftBild` und `UI.kraftKarte` in `karten.js`), danach steht alles im Pausenmenü. Neue Kräfte in `KRAFT` und `AUSLOESER` (`ui.js`), `Kraft.ANGRIFF` oder `Kraft.LUFT` und `KARTEN` eintragen.
 
 Kostümkräfte, Gleitschirm, Dreifachsprung und Donnerstampfer gelten nur zu Fuß. Auf Skateboard, Surfbrett, Kamel, Elefant und Drachen sind sie aus (`zuFuss` in `game.js`); Sprint, Croc, Herzen, Schutzblase und Magnet bleiben.
