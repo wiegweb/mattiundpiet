@@ -66,7 +66,8 @@ const UI = {
   titleLage() {
     const w = innerWidth, h = innerHeight, B = this.TB, s = Math.max(w / B.w, h / B.h), frei = B.h - h / s, oben = Math.min(frei, B.oben * sat(frei / 260)), x = (w - B.w * s) / 2, y = -oben * s; this.tq = { s, x, y, w, h };
     const unten = Math.min(1000, oben + h / s) - 14, P = clamp((unten - 640) * .4, 72, 118), k = clamp((unten - 640 - P) * .5, 46, 72), l = 478, b = 560, Y = Math.max(622, Math.min(664, unten - P - k - 20));
-    for (const [id, X, T, W, H] of [['b-play', l, Y, b, P], ['b-hs', l, Y + P + 14, b / 2 - 8, k], ['b-einst', l + b / 2 + 8, Y + P + 14, b / 2 - 8, k]]) $(id).style.cssText = `left:${x + X * s}px;top:${y + T * s}px;width:${W * s}px;height:${H * s}px;font-size:${H * s * (id === 'b-play' ? .56 : .5)}px`;
+    const flach = h / s < 740, F = Math.min(96, unten - 642), K = flach ? [['b-play', 440, 642, 400, F], ['b-hs', 858, 642, 232, F], ['b-einst', 1108, 642, 264, F]] : [['b-play', l, Y, b, P], ['b-hs', l, Y + P + 14, b / 2 - 8, k], ['b-einst', l + b / 2 + 8, Y + P + 14, b / 2 - 8, k]];      // auf flachen Handys alle drei in eine Reihe, damit der Daumen trifft
+    for (const [id, X, T, W, H] of K) $(id).style.cssText = `left:${x + X * s}px;top:${y + T * s}px;width:${W * s}px;height:${H * s}px;font-size:${H * s * (flach ? id === 'b-play' ? .58 : .36 : id === 'b-play' ? .56 : .5)}px`;
   },
   titleDraw(dt) {
     if (this.cur !== 'title') return; const c = ctx, B = this.TB; G.t += dt; if (!IMG.t_bild || !IMG.t_glut) { if (!this.tlad) { this.tlad = 1; this.titleLoad().finally(() => { this.tlad = 0; }); } return; } if (!this.tq || this.tq.w !== innerWidth || this.tq.h !== innerHeight) this.titleLage();

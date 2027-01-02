@@ -66,25 +66,47 @@ const RUTSCHUNTER = {
 
 Object.assign(E, {
   taufbau: { u() { }, d(c, e, t) { e.e.spiel.auf(c, e.e, t); } },
-  // Der Kippeimer läuft voll, macht dicke Backen und kippt: wer darunter steht, bekommt eine Dusche und Sterne
+  // Der Kippeimer hängt hoch über dem Becken, läuft voll, macht dicke Backen und kippt: das Wasser schießt über den unteren Rand heraus
   teimer: {
     u(e, dt) {
-      const u = e.u = ((G.t / 4.4 + (e.ph || 0)) % 1 + 1) % 1, nah = Math.abs(e.x - G.P[0].x) < 800, w = e.w ||= { y: 0, v: 0 };      // w = Neigung
-      const voll = u > .44 && u < .6, kipp = u >= .6 && u < .86; if (kipp) { w.v += 62 * dt; if (w.y > 2.05) { w.y = 2.05; w.v *= -.18; } w.y += w.v * dt; } else { FEDER(w, 70, 3.1, dt); if (voll) w.y = Math.sin(G.t * 34) * .035 * (u - .44) / .16; }
-      if (voll && nah && G.t > (e.tk || 0)) { e.tk = G.t + .13; Sound.tone({ f: 300 + (u - .44) * 2600, t: .07, v: .04, type: 'square' }); }
-      const gu = kipp && w.y > 1.2; if (gu && !e.gu) { e.nr = (e.nr || 0) + 1; e.tg = G.t; if (nah) { Sound.play('splash'); shake(5); } } e.gu = gu; if (!gu || u > .83) return; const fuss = G.t - e.tg > .14;
-      if (fuss && Math.random() < .6) part({ x: e.x + 46 + rand(-50, 50), y: e.y - 34, vx: rand(-260, 260), vy: rand(-380, -120), g: 950, l: .6, r: rand(5, 10), c: pick(['#fff', '#8fe6f5', '#27d3f5']), k: 'spray' });
-      for (const p of G.P) if (fuss && !p.bub && Math.abs(p.x - e.x - 46) < 84 && p.y > e.y - 240) { p.nass = G.t; if ((e.war ||= {})[p.i] === e.nr) continue; e.war[p.i] = e.nr; p.sq = .34; const n = (e.d = (e.d || 0) + 1); if (n < 4) { addStars(p, 3); pop(p.x, p.y - 150, n === 1 ? 'Dusche! +3' : 'Nochmal! +3', '#8ff0ff', 40); } burst(p.x, p.y - 90, 22, ['#fff', '#8fe6f5'], { k: 'spray', v: 330, up: 160, g: 900 }); }
+      const u = e.u = ((G.t / 5.2 + (e.ph || 0)) % 1 + 1) % 1, nah = Math.abs(e.x - G.P[0].x) < 800, w = e.w ||= { y: 0, v: 0 };      // w = Neigung
+      const voll = u > .4 && u < .57, kipp = u >= .57 && u < .87; if (kipp) { w.v += 46 * dt; w.y += w.v * dt; if (w.y > EIMER.kipp) { w.y = EIMER.kipp; w.v *= -.16; } } else { FEDER(w, 42, 8, dt); if (voll) w.y = Math.sin(G.t * 34) * .035 * (u - .4) / .17; }
+      if (voll && nah && G.t > (e.tk || 0)) { e.tk = G.t + .13; Sound.tone({ f: 300 + (u - .4) * 2600, t: .07, v: .04, type: 'square' }); }
+      if (kipp && w.y > 1.15 && !e.gu) { e.gu = 1; e.da = 0; e.nr = (e.nr || 0) + 1; e.tg = G.t; if (nah) Sound.play('geyser'); } if (!kipp) e.gu = 0;
+      const z = e.tg === undefined ? 9 : G.t - e.tg, T = EIMER.fall, nass = z > T && z < T + EIMER.dauer; if (!nass) return; const x = e.x + EIMER.land;
+      if (!e.da) { e.da = 1; if (nah) { Sound.play('splash'); shake(5); } }
+      if (Math.random() < .6) part({ x: x + rand(-56, 56), y: e.y - 34, vx: rand(-280, 280), vy: rand(-400, -120), g: 950, l: .6, r: rand(5, 10), c: pick(['#fff', '#8fe6f5', '#27d3f5']), k: 'spray' });
+      for (const p of G.P) if (!p.bub && Math.abs(p.x - x) < 88 && p.y > e.y - 240) { p.nass = G.t; if ((e.war ||= {})[p.i] === e.nr) continue; e.war[p.i] = e.nr; p.sq = .34; const n = (e.d = (e.d || 0) + 1); if (n < 4) { addStars(p, 3); pop(p.x, p.y - 150, n === 1 ? 'Dusche! +3' : 'Nochmal! +3', '#8ff0ff', 40); } burst(p.x, p.y - 90, 22, ['#fff', '#8fe6f5'], { k: 'spray', v: 330, up: 160, g: 900 }); }
     },
     d(c, e, t) {
-      const u = e.u || 0, a = e.w?.y || 0, X = e.x, Y = e.y - 252, z = e.gu ? t - (e.tg || 0) : 9, n = u < .2 ? 0 : u < .44 ? 1 : a < 1 && u < .86 ? 2 : 3, voll = n === 2 ? 1 + .035 * Math.sin(t * 20) : 1;
-      if (u < .6) { ln(c, INK, 19, X, Y - 118, X, Y - 40); ln(c, '#35cff2', 12, X, Y - 118, X, Y - 40); c.save(); c.setLineDash([14, 18]); c.lineDashOffset = -t * 420; ln(c, '#fff', 4, X - 1, Y - 116, X - 1, Y - 42); c.restore(); }
-      if (e.gu) { const y0 = Y + 26, k = Math.min(1, z / .14), weg = sat((u - .79) / .07), q = prop('tvorhang', Math.floor(t * 11) & 1), s = q.s, H = e.y - 8 - y0; if (q.im && k > .05) { c.save(); c.translate(X + 46 + Math.sin(t * 26) * 2, y0); const v = weg ? weg : 1 - k; c.drawImage(q.im, s[1], s[2] + s[4] * v, s[3], s[4] * (1 - v), -q.p.w / 2 * (1 - weg * .4), weg ? H * weg : 0, q.p.w * (1 - weg * .4), H * (1 - v)); c.restore(); }
-        if (z > .12) { const r = Math.min(1, (z - .12) / .1) * (1 - weg * .8), f = Math.floor(t * 9) & 1 ? -1 : 1; c.save(); c.translate(X + 46, e.y - 6); c.scale(f * (1.02 + .05 * Math.sin(t * 31)) * Math.max(.3, r), r * (1 + .1 * Math.sin(t * 24))); put(c, 'tkrone', 0, 0); c.restore(); } }
-      put(c, 'tgestell', X, e.y + 2); c.save(); c.translate(X, Y); c.rotate(a); c.scale(voll, 2 - voll); put(c, 'teimer', 0, 0, n); c.restore();
+      const u = e.u || 0, a = e.w?.y || 0, X = e.x, Y = e.y - EIMER.hoch, z = e.tg === undefined ? 9 : t - e.tg, n = u < .2 ? 0 : u < .4 ? 1 : a < .7 && u < .87 ? 2 : 3, voll = n === 2 ? 1 + .035 * Math.sin(t * 20) : 1;
+      if (u < .57) { ln(c, INK, 19, X, Y - 126, X, Y - 40); ln(c, '#35cff2', 12, X, Y - 126, X, Y - 40); c.save(); c.setLineDash([14, 18]); c.lineDashOffset = -t * 420; ln(c, '#fff', 4, X - 1, Y - 124, X - 1, Y - 42); c.restore(); }
+      EIMER.gestell(c, X, e.y + 2); ln(c, INK, 17, X - 128, Y, X + 128, Y); ln(c, '#dfe8f5', 10, X - 128, Y, X + 128, Y);
+      c.save(); c.translate(X, Y); c.rotate(a); c.scale(voll, 2 - voll); put(c, 'teimer', 0, 0, n); c.restore();
+      if (e.gu || z < 2) EIMER.strahl(c, X, Y, e.y - 4, a, z, t);
+      if (z > EIMER.fall && z < EIMER.fall + EIMER.dauer + .15) { const r = Math.min(1, (z - EIMER.fall) / .1) * sat((EIMER.fall + EIMER.dauer + .15 - z) / .2), f = Math.floor(t * 9) & 1 ? -1 : 1; c.save(); c.translate(X + EIMER.land, e.y - 2); c.scale(f * (1.02 + .05 * Math.sin(t * 31)) * Math.max(.3, r), r * (1 + .1 * Math.sin(t * 24))); put(c, 'tkrone', 0, 0); c.restore(); }
     }
   }
 });
+
+const EIMER = {
+  hoch: 412, kipp: 2.02, fall: .5, dauer: .85, land: 74,
+  // Der Bogen ist größer als das Bild: oben und unten bleiben heil, nur die glatten Pfosten werden gestreckt
+  gestell(c, x, y) { const q = prop('tgestell'), s = q.s, k = 1.2, w = q.p.w * k, W = s[3], f = s[4] / q.p.h, L = x - w / 2, oben = 255, unten = 60, H = 562; if (!q.im) return;
+    c.drawImage(q.im, s[1], s[2], W, oben * f, L, y - H, w, oben * k); c.drawImage(q.im, s[1], s[2] + (oben - 1) * f, W, (q.p.h - unten - oben + 2) * f, L, y - H + oben * k - 1, w, H - (oben + unten) * k + 2); c.drawImage(q.im, s[1], s[2] + (q.p.h - unten) * f, W, unten * f, L, y - unten * k, w, unten * k); },
+  // Wasser: Spiegel in der Öffnung, dann ein Strahl aus zwei Wurfbahnen, vom unteren Rand und aus der Mitte der Öffnung
+  strahl(c, X, Y, boden, a, z, t) {
+    const C = Math.cos(a), S = Math.sin(a), welt = (x, y) => [X + x * C - y * S, Y + x * S + y * C], l = welt(90, -40), m = welt(lerp(-26, 62, sat((z - this.dauer * .55) / (this.dauer * .45))), -47), aus = z > this.dauer;
+    if (!aus) { c.save(); c.translate(X, Y); c.rotate(a); c.beginPath(); c.ellipse(0, -45, 88, 17, 0, 0, TAU); c.clip(); c.rotate(-a); c.fillStyle = '#35bdf0'; const h = m[1] - Y - 8 + 26 * sat(z / this.dauer); c.fillRect(-140, h, 280, 300); c.fillStyle = '#c9f6ff'; c.fillRect(-140, h, 280, 5); c.restore(); }
+    const g = 2250, vL = [14, 50], vR = [158, -60], ort = (o, v, q) => [o[0] + v[0] * q, o[1] + v[1] * q + g * q * q / 2], ende = o => { const d = boden - o[1], v = o === l ? vL[1] : vR[1]; return (-v + Math.sqrt(v * v + 2 * g * d)) / g; }, TL = ende(l), TR = ende(m), k0 = sat((z - this.dauer) / this.fall), k1 = sat(z / this.fall); if (k0 >= 1 || k1 <= 0) return;
+    const N = 12, A = [], B = []; for (let i = 0; i <= N; i++) { const u = k0 + (k1 - k0) * i / N, wob = Math.sin(u * 15 - t * 24) * 5 * u, eng = k0 > 0 ? (1 - i / N) ** 2 * .46 : 0, p = ort(l, vL, TL * u), q = ort(m, vR, TR * u); A.push([lerp(p[0], q[0], eng) + wob, lerp(p[1], q[1], eng)]); B.push([lerp(q[0], p[0], eng) + Math.sin(u * 13 - t * 21 + 2) * 6 * u, lerp(q[1], p[1], eng)]); }
+    const zug = (P, erst) => P.forEach((p, i) => i || !erst ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])), frei = k1 < 1, eA = A[N], eB = B[N];
+    c.save(); c.lineJoin = c.lineCap = 'round'; c.beginPath(); zug(A, 1); if (frei) c.bezierCurveTo(eA[0] + 6, Math.max(eA[1], eB[1]) + 52, eB[0] + 10, Math.max(eA[1], eB[1]) + 56, eB[0], eB[1]); else c.lineTo(eB[0], eB[1]); zug([...B].reverse()); if (k0 > 0) c.closePath(); c.strokeStyle = INK; c.lineWidth = 7; c.stroke();
+    const f = c.createLinearGradient(l[0], 0, l[0] + 150, 0); f.addColorStop(0, '#1593dd'); f.addColorStop(.3, '#4fd0f6'); f.addColorStop(.62, '#a4ecfd'); f.addColorStop(1, '#23a9ea'); c.fillStyle = f; c.fill();
+    c.setLineDash([46, 30, 20, 34]); for (const [w, d, farbe, o] of [[.2, 5, '#e9fcff', 0], [.47, 9, '#fff', 40], [.74, 4, '#e9fcff', 85], [.9, 5, '#0f7fc9', 20]]) { c.strokeStyle = farbe; c.lineWidth = d; c.globalAlpha = .85; c.lineDashOffset = -t * 760 - o; c.beginPath(); A.forEach((p, i) => { const q = B[i], x = lerp(p[0], q[0], w), y = lerp(p[1], q[1], w); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke(); }
+    c.restore();
+  }
+};
 
 // Stempelpass: nach jeder neuen Rutsche fährt er herein, der Stempel knallt auf das nächste Feld. Die Reihenfolge der Felder ist die der Rutschen im Level.
 const PASSX = -204, PASSD = 67.85, PASSY = 79.6;      // Felder auf der Karte

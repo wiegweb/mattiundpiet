@@ -50,7 +50,7 @@ Object.assign(UI, {
   // ---------- Kamera ----------
   mass() { const e = $('welt'); return [e.clientWidth || innerWidth, e.clientHeight || innerHeight]; },
   ganz() { const [w, h] = this.mass(); return { x: 768, y: 512, z: Math.max(w / 1536, h / 1024) }; },
-  nah(id) { const [w, h] = this.mass(), [x, y, b] = REISE[id], z = Math.max(w / 1536, h / 1024) * 1.95; return { x, y: y - b * .36 + h * .1 / z, z }; },
+  nah(id) { const [w, h] = this.mass(), [x, y, b] = REISE[id], frei = Math.max(120, ($('ortk').offsetTop || h * .7) - 14), z = Math.min(Math.max(w / 1536, h / 1024) * 1.95, frei / (b * .95 + 46)); return { x, y: y + 16 - b * .42 + (h / 2 - frei / 2 - 4) / z, z }; },      // der Ort steht in der freien Fläche über der Postkarte
   kamera(b) {
     const [w, h] = this.mass(), z = Math.max(b.z, w / 1536, h / 1024), x = clamp(b.x, w / 2 / z, 1536 - w / 2 / z), y = clamp(b.y, h / 2 / z, 1024 - h / 2 / z);
     this.blick = { x, y, z }; $('land').style.transform = `translate3d(${w / 2 - x * z}px,${h / 2 - y * z}px,0) scale(${z})`;

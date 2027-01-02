@@ -135,7 +135,7 @@ const LISTE = {
 "fig/matti_none.webp": "f54c1a9d15e13878",
 "fig/matti_pirate.webp": "71d2d62586ba0468",
 "fig/ort_atl.webp": "eec524465f604677",
-"fig/ort_boss.webp": "a6855c8f858a268f",
+"fig/ort_boss.webp": "7af5ad122d2c9b4f",
 "fig/ort_dus.webp": "cac164a6be1ea84e",
 "fig/ort_kor.webp": "388332e614635490",
 "fig/ort_lan.webp": "dd45ddb711e59257",
@@ -272,7 +272,7 @@ const LISTE = {
 "himmel.js": "4d11454db2dd0e8f",
 "icon-192.png": "ff9d56ea9d61de47",
 "icon-512.png": "698f0a26726252cd",
-"index.html": "1eabebc708ff1912",
+"index.html": "767a662fad7eba37",
 "karten/atl_dose.webp": "dfc782de715e491f",
 "karten/atl_ducken.webp": "d52e5a5195f038b2",
 "karten/atl_spuck.webp": "58f7fe5cf531d1e3",
@@ -318,23 +318,23 @@ const LISTE = {
 "ostfriesland.js": "11ae53168b81e392",
 "pinien.js": "78aef5a8e9203143",
 "props.js": "0a2b0e87bd590026",
-"reise.js": "2aac3bb23d3620b5",
+"reise.js": "44636730a40b507f",
 "rekord.js": "5bee92de89c1b3c1",
 "sieg.js": "029d0f53598c8d63",
 "strand.js": "2222fade69e9c2f3",
-"style.css": "28aee8bc73ea30d7",
+"style.css": "8eba76271ca92367",
 "tauchen.js": "e17ea817af89d4bd",
 "thai.js": "c3d5a82f63005a76",
 "tuerkei.js": "aed5fee48c417d38",
-"tuerspiel.js": "39c279a9f04f0c15",
+"tuerspiel.js": "1ecbfc91dd676745",
 "ufer.js": "47a454842cde733d",
-"ui.js": "d3706302f5d63721",
+"ui.js": "61a0e716638e24ea",
 "versteck.js": "a2f55112ec294f30",
 "weg.js": "0af82434263ad6c5",
 "wesen.js": "5d39f3d11549eb68",
 "world.js": "870f9223ad13f41c"
 };
-const FASSUNG = '?v=studio66'; // ?v=… aus index.html, trägt offline.py ein
+const FASSUNG = '?v=studio67'; // ?v=… aus index.html, trägt offline.py ein
 const LAGER = 'mattiundpiet', DATEIEN = Object.keys(LISTE), basis = new URL('./', self.location).href, schluessel = d => `${basis}${d}?h=${LISTE[d]}`;
 
 async function pruefsumme(buf) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16); }
