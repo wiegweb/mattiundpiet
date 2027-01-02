@@ -455,7 +455,7 @@ function buddyStep(dt) {
   }
   if (b.ruht) { b.ruht = 0; T.length = 0; b.neu = 1; } b.a = clamp((b.a ?? 1) + dt * 4, 0, 1);
   if (!T.length) { const o = poseOf(p); b.i = 0; for (let k = 18; k > 0; k--) { const x = o.x - k * 5, g = G.L.ground(x, G.t); T.push({ ...o, x, y: g < 1e8 && Math.abs(g - o.y) < 120 ? g : o.y, gr: g < 1e8 && Math.abs(g - o.y) < 120, d: (18 - k) * 5, rest: true }); } if (b.neu && b.o) { b.neu = 0; const d = b.o.x - T[0].x; if (Math.abs(d) < 420 && b.a > .9 && Math.abs(b.o.y - T[0].y) < 60) b.ab = d; else { b.ab = 0; b.a = 0; } } }   // Bruder startet ein Stück dahinter
-  const l = T[T.length - 1], [lx, ly] = ort(l), rest = p.gr || p.mode === 'kite'; if (Math.hypot(lx - p.x, ly - p.y) > 3 || (rest && !l.rest)) { const o = poseOf(p), q = p.on; if (q) { o.auf = q; o.ax = p.x - q.x; o.ay = p.y - q.y; } T.push({ ...o, d: l.d + Math.hypot(o.x - lx, o.y - ly), rest }); if (T.length > 500) { T.splice(0, 100); b.i = Math.max(0, b.i - 100); } }
+  const l = T[T.length - 1], [lx, ly] = ort(l), rest = p.gr || p.mode === 'kite'; if (Math.hypot(lx - p.x, ly - p.y) > 3 || (rest && !l.rest)) { const o = poseOf(p), q = p.on; if (p.bahn?.b.art === 'seil') { const z = SIZE[p.who] - SIZE[b.who], C = Math.cos(p.tilt), D = Math.sin(p.tilt); o.x += z * (16 * C + 146 * D); o.y -= z * (146 * C - 16 * D); } if (q) { o.auf = q; o.ax = p.x - q.x; o.ay = p.y - q.y; } T.push({ ...o, d: l.d + Math.hypot(o.x - lx, o.y - ly), rest }); if (T.length > 500) { T.splice(0, 100); b.i = Math.max(0, b.i - 100); } }
   const end = T[T.length - 1].d, fuss = zuFuss(p), gap = p.bahn || p.schwebt > 0 ? 128 : p.mode === 'camel' ? (G.lava ? 158 : 190) : p.mode === 'kite' ? 225 : p.fs ? 130 : fuss ? 92 : 130, cur = T[Math.min(Math.floor(b.i), T.length - 1)], lag = end - cur.d; b.mv = false;
   const go = (v, halt) => { let n = v * dt, i = Math.floor(b.i); while (i < T.length - 1 && n > 0) { n -= T[i + 1].d - T[i].d; i++; b.mv = true; if (halt && T[i].rest) break; } b.i = i; };
   const hinten = G.st === 'win' ? Math.abs(ort(cur)[0] - p.x) > 110 : lag > gap; if (hinten) go(Math.max(380, (lag - gap) * 9)); else if (lag > (p.gr || p.on ? 0 : 76) && !cur.rest && !p.fs && !(p.dus > 0) && !p.bahn && !(p.schwebt > 0)) go(520, 1); else if (lag > 0 && (fuss && !zuFuss({ mode: cur.m }) || p.on && (p.on.dx || p.on.dy) && cur.auf !== p.on)) go(520);
@@ -685,7 +685,7 @@ function goalWin() {
 }
 function sim(dt) {
   if (G.bonus?.dive) return Tauchen.schritt(dt);
-  const L = G.L; G.t += dt; G.zl = G.P.some(p => kann(p, 'zeit')) ? .85 : 1; Nacht.spueren(dt); Feuer.welt(dt); G.ft = (G.ft || 0) + dt * G.zl; hatT = G.t; G.bgT = Math.min(1, G.bgT + dt / (G.zone?.sanft ? 5 : 1.5)); const lead = G.P[0];
+  const L = G.L; G.t += dt; G.zl = G.P.some(p => kann(p, 'zeit')) ? .85 : 1; Nacht.spueren(dt); Feuer.welt(dt); G.ft = (G.ft || 0) + dt * G.zl; hatT = G.t; G.bgT = Math.min(1, G.bgT + dt / (G.zone?.sanft ? 2.6 : 1.5)); const lead = G.P[0];
   if (G.st === 'play') G.time += dt; else if (G.st === 'win') { G.winT += dt; if (Math.random() < .5) part({ x: G.cam.x + rand(0, VW), y: G.cam.y - 10, vx: rand(-40, 40), vy: rand(120, 260), g: 30, l: 4, r: rand(5, 9), k: 'conf', w: rand(-6, 6), c: pick(['#ff4560', '#ffd23e', '#3fb8ff', '#4fd37a', '#a67bff', '#ff8a3c']) }); if (G.winT > (G.bonus ? 2.8 : 3.4) && !G.shown) { G.shown = 1; G.bonus ? bonusRaus() : UI.result(); } }
   // Bereich, Musik, Hintergrund
   const z = L.bossX != null ? bossZone() : zoneAt((G.P.find(q => !q.ko && !q.bub) || lead).x);

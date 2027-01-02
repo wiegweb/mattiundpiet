@@ -71,10 +71,15 @@ for g in [0,3]:
  const T=()=>{G.t+=1/60; for(const q of L.plats){ if(q.T&&q.ax!==undefined){const s=clamp(Math.sin(TAU*(G.t/q.T+(q.ph||0))),-1,1),ox=q.x,oy=q.y;q.x=q.x0+q.ax*s;q.y=q.y0-q.ay*(s+1)/2;q.dx=q.x-ox;q.dy=q.y-oy} if(q.kind==='puff'){const u=((G.t/q.T+(q.ph||0))%1+1)%1;q.sol=u<.68;q.warn=u>.5&&u<.68}} p.pad.jp+=1/60;p.pad.sp+=1/60; stepPlayer(p,1/60); for(const e of G.act) if(e.type==='tmarkise'||e.type==='tdach'||e.type==='tschirm'||e.type==='tpudding'||e.type==='ttoaster') E[e.type].u(e,1/60)};
  const umg=x=>{G.near=L.plats.filter(q=>q.x<x+1600&&q.x+q.w>x-1600);G.act=L.ents.filter(e=>Math.abs(e.x-x)<1600);G.solid=[];G.sper=[]};
  const sprung=(A,B)=>{ for(const t0 of [0,.7,1.5,2.3,3.1]) for(const u of [.5,.12,.88]) for(const d of [0,1]) for(const dj of [99,24,16]) { G.t=t0; for(const q of Input.pads)Object.assign(q,{l:0,r:0,d:0,j:1,s:0,jp:9,sp:9}); T(); if(A.kind==='puff'&&!A.sol)continue; Object.assign(p,{bahn:null,bahnz:0,bub:null,ko:0,hurt:0,vx:0,vy:0,x:A.x+A.w*u,y:A.y,on:A.boden?null:A,gr:true,dj:true,bach:false,glitt:null,nachrutsch:0,schwebt:0,dash:0,hp:3}); umg(p.x); p.pad.jp=0; const Z=()=>B.x+B.w/2; for(let i=0;i<130;i++){ const dx=Z()-p.x; if(d||i>8){p.pad.r=dx>25?1:0;p.pad.l=dx<-25?1:0} if(i===dj)p.pad.jp=0; T(); if(p.on===B&&p.gr)return [t0,u,d,dj]; if(i>6&&p.gr&&p.on!==B)break; if(p.bub)break } } return null};
- const Z=L.tur.bahnen[0].X[0], t=L.plats.filter(q=>q.bild&&q.x0>Z-1060&&q.x0<Z+360&&600-q.y0>100||q.w===808&&q.kind==='unsichtbar'||q.kind==='wolke'||q.kind==='puff'&&!q.bild).filter(q=>q.x0>Z-1840&&q.x0<Z+560).sort((a,b)=>b.y0-a.y0); const boden={boden:1,x:t[0].x0-200,w:500,y:600};
+ const Z=L.tur.bahnen[0].X[0], O=L.plats.find(q=>q.oma), t=L.plats.filter(q=>!q.oma&&(q.bild&&q.x0>Z-1060&&q.x0<Z+360&&600-q.y0>100||q.w===808&&q.kind==='unsichtbar'||q.kind==='wolke'||q.kind==='puff'&&!q.bild)).filter(q=>q.x0>Z-1840&&q.x0<Z+560).sort((a,b)=>b.y0-a.y0); const boden={boden:1,x:t[0].x0-200,w:500,y:600};
  const name=q=>q.boden?'boden':(q.bild||q.kind)+Math.round(600-q.y0)+'@'+Math.round(q.x0+q.w/2); const err=new Set([boden]); for(let k=0;k<3;k++) for(const B of t) if(!err.has(B)) for(const A of [...err].filter(a=>a.y-B.y<420&&a.y-B.y>-60).sort((a,b)=>a.y-b.y)){const g=sprung(A,B); if(g){err.add(B);out.push(name(A)+' -> '+name(B)+' '+g);break}}
- out.push('NICHT: '+t.filter(q=>!err.has(q)).map(name)); return out}""")
+ out.push('NICHT: '+t.filter(q=>!err.has(q)).map(name));
+ // Omas Korb erscheint erst nach einem Absturz vom Gurt. Der Aufstieg oben ist deshalb ohne ihn geprüft.
+ const e=L.ents.find(e=>e.type==='turmbau'), gurt=t.find(q=>q.bild==='tgurt'), steht=(x,y,on)=>{Object.assign(p,{x,y,on,gr:true,vx:0,vy:0,bub:null}); E.turmbau.u(e,1/60); return !O.gone}, u=O.x0+O.w/2;
+ const korb=[steht(u,600,null), steht(gurt.x+gurt.w/2,gurt.y,gurt), steht(u,600,null)];
+ korb.push(!!sprung({boden:1,x:u-250,w:500,y:600},O), !!sprung(O,gurt)); return [korb,...out]}""")
     assert weg[-1]=='NICHT: ', weg[-1]
+    assert weg[0]==[False,False,True,True,True], ('Omas Korb',weg[0])
 print('Turm und Wolken OK')
 # Auf Leicht führt unten ein Weg am Turm vorbei, auf Schwer nicht. Schirme tragen auf Leicht ohne zweiten Sprung.
 assert ev("[0,1,2,3].map(g=>{neu(g);const z=G.L.tur.bahnen[0].X[0];return G.L.plats.filter(q=>q.x0>z+200&&q.x0<z+2300&&600-q.y0<60).length>=6})")==[True,True,False,False]
