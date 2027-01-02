@@ -43,7 +43,7 @@ assert r == [], r
 start = """(who)=>{ Save.d.two=false; Save.d.hero=who; startLevel('dus'); G.st='play'; G.paused=true; const P=G.P[0]; let x=1500;
   G.L.ents=G.L.ents.filter(e=>!ZAEH.has(e.type)&&!e.solid&&!['cone','barrier','crate'].includes(e.type)); G.L.plats=[];
   while([...Array(30).keys()].some(i=>!isFinite(G.L.raw(x+i*50))||Math.abs(G.L.raw(x+i*50)-G.L.raw(x))>30)) x+=50; P.x=x; P.y=G.L.raw(x); P.gr=true; UI.hudInit(); UI.hud(); camSnap(); return P.who; }"""
-lauf = """([n,halt])=>{ const P=G.P[0], aus=[]; for(let i=0;i<n;i++) { P.pad.j=halt; P.pad.jp+=1/120; P.pad.sp+=1/120; sim(1/120); const B=G.buddy?.o; if(P.fs) window.randOk=(window.randOk??true)&&P.fs.y<G.cam.y; aus.push([P.x,P.y,P.fs?1:0,poseOf(P).an,B&&P.fs?.t>.25?Math.hypot(B.x-P.x,B.y-P.y):999]); } return aus; }"""
+lauf = """([n,halt])=>{ const P=G.P[0], aus=[]; for(let i=0;i<n;i++) { P.pad.j=P.pad.k=halt; P.pad.kp+=1/120; P.pad.jp+=1/120; P.pad.sp+=1/120; sim(1/120); const B=G.buddy?.o; if(P.fs) window.randOk=(window.randOk??true)&&P.fs.y<G.cam.y; aus.push([P.x,P.y,P.fs?1:0,poseOf(P).an,B&&P.fs?.t>.25?Math.hypot(B.x-P.x,B.y-P.y):999]); } return aus; }"""
 for who in ('matti', 'piet'):
     assert ev(start, who) == who
     x0 = ev("G.P[0].x"); ev("G.P[0].pad.r=1; G.P[0].pad.jp=0; G.P[0].pad.j=true"); a = ev(lauf, [20, True]); ev("G.P[0].pad.jp=0"); a += ev(lauf, [60, True])
@@ -84,12 +84,18 @@ assert ev("(()=>{G.P[0].mode='skate'; const a=Nacht.bereit(G.P[0]); G.P[0].mode=
 # Fadenschuss trifft auch schräg oben und bei Matti wie Piet; ohne Gegner holt er Sterne
 for who in ('matti', 'piet'):
     ev(start, who)
-    r = ev("""()=>{ const P=G.P[0]; G.L.ents.push({type:'hover',x:P.x+430,y:P.y-190,x0:P.x+430,y0:P.y-190,amp:4}); P.scd=99; const tipp=n=>{P.pad.sp=0; for(let i=0;i<n;i++){P.pad.sp+=1/120; sim(1/120);}}; const e=G.L.ents.at(-1); tipp(14); const eins=!!P.fd; tipp(5); return [eins,!!P.fd,poseOf(P).an]; }""")
+    r = ev("""()=>{ const P=G.P[0]; G.L.ents.push({type:'hover',x:P.x+430,y:P.y-190,x0:P.x+430,y0:P.y-190,amp:4}); P.scd=99; const tipp=(t,n)=>{P.pad[t]=0; for(let i=0;i<n;i++){P.pad.sp+=1/120; P.pad.kp+=1/120; sim(1/120);}}; const e=G.L.ents.at(-1); tipp('sp',14); tipp('sp',14); const eins=!!P.fd; tipp('kp',5); return [eins,!!P.fd,poseOf(P).an]; }""")
     print(who, 'Schuss', r); assert r == [False, True, 'schuss']
     ev("()=>{for(let i=0;i<12;i++) sim(1/120)}"); bild('schuss_' + who)
     assert ev("()=>{for(let i=0;i<60;i++) sim(1/120); return !G.L.ents.some(e=>e.type==='hover'&&!e.dead) && !G.P[0].fd}")
-    s = ev("""()=>{ const P=G.P[0]; P.dcd=P.ncd=0; P.ntz=9; P.croc=null; P.vx=0; G.L.stars=[1,2,3].map(i=>({x:P.x+P.f*(150+i*70),y:P.y-160})); sim(1/120); const n=G.stars; Nacht.schuss(P); for(let i=0;i<40;i++){P.pad.sp=9; sim(1/120);} return G.stars-n; }""")
+    s = ev("""()=>{ const P=G.P[0]; P.dcd=P.kcd=0; P.croc=null; P.vx=0; G.L.stars=[1,2,3].map(i=>({x:P.x+P.f*(150+i*70),y:P.y-160})); sim(1/120); const n=G.stars; Nacht.schuss(P); for(let i=0;i<40;i++){P.pad.sp=9; sim(1/120);} return G.stars-n; }""")
     assert s >= 3, s
+# Springen allein schwingt nicht mehr; ein kurzer Tipp im Sprung schwingt bis zur Mitte und gibt Schub
+tipp = "([n,j])=>{ const P=G.P[0], aus=[]; for(let i=0;i<n;i++) { P.pad.j=j; P.pad.k=0; P.pad.kp+=1/120; P.pad.jp+=1/120; sim(1/120); aus.push([P.fs?1:0,P.vy]); } return aus; }"
+for mit in (False, True):
+    ev(start, 'matti'); ev("G.P[0].pad.jp=0"); ev(tipp, [20, True]); ev("G.P[0].pad.jp=0"); ev(tipp, [45, True])
+    if mit: ev("G.P[0].pad.kp=0")
+    a = ev(tipp, [140, True]); assert any(q[0] for q in a) == mit; assert not mit or min(q[1] for q in a) < -500
 # Spürsinn: warnt rechtzeitig, bremst nur Gegner, lädt nach
 ev(start, 'matti')
 r = ev("""()=>{ const P=G.P[0], e={type:'kiesel',x:P.x+400,y:P.y,x0:P.x+400,y0:P.y}; G.L.ents.push(e); P.pad.r=1; let i=0; while(!P.sinn&&i++<200) sim(1/120); sim(1/120); const d=e.x-P.x, z=G.zl, hp=P.hp; P.pad.r=0; for(let k=0;k<20;k++) sim(1/120); return [Math.round(d),z,P.scd>4,P.hp===hp]; }"""); print('Spürsinn', r); bild('sinn')

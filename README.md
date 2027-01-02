@@ -17,7 +17,8 @@ In Safari öffnen, Teilen, „Zum Home-Bildschirm“. Danach einmal mit Internet
 | Laufen | ← → oder A D | A D | ← → | Stick / Steuerkreuz |
 | Springen (2× = Salto) | Leertaste, ↑ oder W | W oder Leertaste | ↑ | A |
 | Ducken, Rutschen | ↓ oder S | S | ↓ | ↓ |
-| Spezialkraft | X, E, Umschalt oder Enter | E, F oder Umschalt links | Enter oder Umschalt rechts | B, X oder RB |
+| Sprint oder Croc (blaue Taste) | X, E, Umschalt oder Enter | E, F oder Umschalt links | Enter oder Umschalt rechts | B, X oder RB |
+| Power-Taste (lila): Kostümkraft | C, Q, V oder R | Q oder R | #, + oder Ä | Y oder LB |
 | Pause | Esc oder P | Esc oder P | Esc oder P | Start |
 
 Menüs: Pfeiltasten und Enter, Esc = zurück. Auf Touch-Geräten erscheinen Tasten auf dem Bildschirm.
@@ -36,20 +37,22 @@ Der Gleitschirm kostet 150 Sterne, der Dreifachsprung 200, der Donnerstampfer 25
 
 Außerdem gibt es je Person ein Extra für immer, das keinen Platz braucht: „Langer Sprint“ für Matti und „Weitwurf“ für Piet (`WEIT` in `art.js`).
 
+Alle Kostümkräfte, die man auslöst, liegen auf der lila **Power-Taste**, über Sprint und Croc. Sie hat eine eigene Ladung (`p.kcd`, drei Sekunden) und stört weder Sprint und Croc noch das Springen. Ein Druck löst aus, was gerade passt: am Boden den Angriff, in der Luft die Luftkraft. Hat das Kostüm in der Luft nichts zu bieten, hilft sie dem mitgebrachten Donnerstampfer oder Gleitschirm; deren gewohnte Auslöser (▼ im Sprung, Springen halten) bleiben. Die Taste zeigt das Bild der Kraft und einen Ladekreis. Sie ist grau ohne Kraft, auf Brett und Tier, in der Blase und im Bonus. Sie pulsiert, wenn die Kraft gerade richtig hilft, bis man sie im Level dreimal benutzt hat (`Kraft` in `kostueme.js`, `UI.kraftZeigen`). Ohne Touch steht ihr Zeichen neben den Herzen.
+
 Kostümkräfte (`kraft` in `art.js`):
 
 | Kostüm | Kraft |
 |---|---|
-| Pirat | Säbeltornado: Spezialkraft zweimal schnell hintereinander (`saebel`), doppelter Schaden bei zähen Gegnern |
+| Pirat | Säbeltornado: Power-Taste (`saebel`), doppelter Schaden bei zähen Gegnern |
 | Ritter | ein Herz mehr |
-| Superheld | 15 % schneller, springt 15 % höher; Heldenflug: dreimal springen, fliegt im 45-Grad-Winkel bis zur Oberkante des Bildschirms (`heldenflug`) |
+| Superheld | 15 % schneller, springt 15 % höher; Heldenflug: Power-Taste am Boden oder in der Luft, fliegt im 45-Grad-Winkel bis zur Oberkante des Bildschirms (`heldenflug`) |
 | Ninja | 15 % schneller, springt 50 % höher; Gegner und Geschosse sind 15 % langsamer (`ZAEH`, eigene Uhr `G.ft`) |
-| Batman | ein Herz mehr, springt 20 % höher; segelt mit dem Umhang, solange Springen gehalten wird |
-| Feuerwehrmann | 400 Sterne (`kostueme.js`). Wasserstrahl: Spezialkraft zweimal schnell, spült Gegner weg, löscht Feuer und lässt Lava für sechs Sekunden zu Stein werden. Wasserdüse: in der Luft Springen halten, trägt je Sprung gut eine Sekunde |
-| Dino | 800 Sterne (`kostueme.js`). Brüller: Spezialkraft zweimal schnell, trifft alles im Umkreis von 430 Einheiten. Schwanzschlag: ▼ am Boden, trifft beide Seiten. Dickhaut: Der erste Treffer prallt ab, an jeder Fahne wieder voll |
-| Nachtspinne | eigene Heldenfigur, 1.200 Sterne (`nacht.js`). Fadenschwung: im Fallen Springen halten, höchstens zweimal je Sprung. Der Faden hängt oberhalb des Bildrands. Aus großer Höhe folgt eine Heldenlandung. Fadenschuss: Spezialkraft zweimal schnell, trifft den nächsten Gegner bis 620 Einheiten, sonst holt der Faden bis zu fünf Sterne. Spürsinn: warnt vor nahen Gegnern und bremst sie gut eine Sekunde, lädt fünf Sekunden |
+| Batman | ein Herz mehr, springt 20 % höher; segelt mit dem Umhang, solange die Power-Taste gehalten wird; am Boden springt er dafür ab |
+| Feuerwehrmann | 400 Sterne (`kostueme.js`). Wasserstrahl: Power-Taste am Boden, spült Gegner weg, löscht Feuer und lässt Lava für sechs Sekunden zu Stein werden. Wasserdüse: Power-Taste in der Luft halten, trägt je Sprung gut eine Sekunde |
+| Dino | 800 Sterne (`kostueme.js`). Brüller: Power-Taste, trifft alles im Umkreis von 430 Einheiten. Schwanzschlag: ▼ am Boden, trifft beide Seiten. Dickhaut: Der erste Treffer prallt ab, an jeder Fahne wieder voll |
+| Nachtspinne | eigene Heldenfigur, 1.200 Sterne (`nacht.js`). Fadenschwung: Power-Taste im Sprung (Tipp: bis zur Mitte, halten: bis ganz nach vorn), höchstens zweimal je Sprung. Der Faden hängt oberhalb des Bildrands. Aus großer Höhe folgt eine Heldenlandung. Fadenschuss: Power-Taste am Boden, trifft den nächsten Gegner bis 620 Einheiten, sonst holt der Faden bis zu fünf Sterne. Spürsinn: warnt vor nahen Gegnern und bremst sie gut eine Sekunde, lädt fünf Sekunden |
 
-Wie man die Kräfte auslöst, steht im Pausenmenü und als kleines Bild an den Touch-Tasten (`AUSLOESER` in `ui.js`; neue Kräfte dort eintragen).
+Im ersten Level mit einem neuen Kostüm erklärt eine Infokarte jede auslösbare Kraft (`kraftBild` und `UI.kraftKarte` in `karten.js`), danach steht alles im Pausenmenü. Neue Kräfte in `KRAFT` und `AUSLOESER` (`ui.js`), `Kraft.ANGRIFF` oder `Kraft.LUFT` und `KARTEN` eintragen.
 
 Kostümkräfte, Gleitschirm, Dreifachsprung und Donnerstampfer gelten nur zu Fuß. Auf Skateboard, Surfbrett, Kamel, Elefant und Drachen sind sie aus (`zuFuss` in `game.js`); Sprint, Croc, Herzen, Schutzblase und Magnet bleiben.
 

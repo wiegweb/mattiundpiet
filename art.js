@@ -53,7 +53,7 @@ function glow(c, x, y, r, col, a = 1) {
 
 // ---------- Matti & Piet ----------
 const CS = .556;                    // Sprite-Pixel → Welteinheiten
-const OUTFITS = [   // kraft: herz = ein Herz mehr, flink = 15 % schneller und 15 % höher, sprung = 15 % schneller und 50 % höher, hops = 20 % höher, zeit = Gegner und Geschosse 15 % langsamer, wirbel = Säbeltornado (Krafttaste zweimal schnell), segel = mit dem Umhang gleiten (Springen halten), start = Heldenflug (dreimal springen)
+const OUTFITS = [   // kraft: herz = ein Herz mehr, flink = 15 % schneller und 15 % höher, sprung = 15 % schneller und 50 % höher, hops = 20 % höher, zeit = Gegner und Geschosse 15 % langsamer, wirbel = Säbeltornado, segel = mit dem Umhang gleiten, start = Heldenflug; ausgelöst mit der Power-Taste (Kraft in kostueme.js)
   { id: 'none', n: 'Alltag', cost: 0 }, { id: 'pirate', n: 'Pirat', cost: 350, kraft: ['wirbel'] }, { id: 'feuer', n: 'Feuerwehrmann', cost: 400, kraft: ['strahl', 'duese'] },
   { id: 'knight', n: 'Ritter', cost: 500, kraft: ['herz'] }, { id: 'hero', n: 'Superheld', cost: 700, kraft: ['flink', 'start'] }, { id: 'dino', n: 'Dino', cost: 800, kraft: ['bruell', 'schwanz', 'haut'] }, { id: 'ninja', n: 'Ninja', cost: 1000, kraft: ['sprung', 'zeit'] }, { id: 'batman', n: 'Batman', cost: 1000, kraft: ['herz', 'hops', 'segel'] },
   { id: 'nacht', n: 'Nachtspinne', cost: 1200, kraft: ['faden', 'schuss', 'sinn'] }      // siehe nacht.js; Feuerwehrmann und Dino: kostueme.js

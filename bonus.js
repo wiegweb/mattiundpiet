@@ -278,7 +278,7 @@ function umzug(o) { // Bühne leeren und neu besetzen
 const hinstellen = (p, x, y) => Object.assign(p, { x, y, vx: 0, vy: 0, f: 1, gr: false, on: null, croc: null, dash: 0, loop: null, tr: null, trick: 0, rot: 0, rv: 0, tilt: 0, st: 0, schirm: 0, duck: 0, bub: null, ko: 0, hurt: 0, boost: 0, spr: 0, gvy: 0, slope: 0, air: 0, mode: 'foot', trail: [], ghosts: [], innen: null, hp: Math.max(1, p.hp) });
 function bonusRein(tor) { // tor: das Tor im Hauptlevel, oder null beim Start von der Levelauswahl
   if (tor) { G.haupt = { tor, P: G.P.map(p => ({ safe: p.safe, stark: p.stark, hp: p.hp, ko: p.ko || p.bub?.ko || 0,
-    sz: p.sz, blase: p.blase, lade: p.lade, dcd: p.dcd, starkM: p.starkM })) }; for (const k of MERKEN) G.haupt[k] = G[k]; }
+    sz: p.sz, blase: p.blase, lade: p.lade, dcd: p.dcd, kcd: p.kcd, kn: p.kn, starkM: p.starkM })) }; for (const k of MERKEN) G.haupt[k] = G[k]; }
   const f = Save.d.bonus[G.id]; if (!f) { Save.d.bonus[G.id] = { s: 0, v: 0 }; Save.put(); } bonusNeu();
 }
 // Probefahrt mit halb gedrücktem Rechts über die ganze Strecke, unsichtbar beim Start: Wo sie abhebt, liegen die Sterne genau auf der Flugbahn, passend zum Tempo des Levels

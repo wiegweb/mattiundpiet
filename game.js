@@ -132,36 +132,33 @@ function stampfen(p) { // Aufprall: alles in der Nähe bekommt etwas ab
 function luft(p, dt, max) { // Gleitschirm und Donnerstampfer, solange jemand in der Luft ist
   const pad = p.pad, frei = !p.gr && !p.on && p.dash <= 0 && p.hurt <= 0; if (p.st) { p.hang -= dt; if (p.hang <= 0) { if (p.vy < -91) p.st = 0; else { p.vy = 1350; p.vx *= Math.exp(-9 * dt); } } else p.vy = -90; }
   else if (frei && pad.d && !p.dl && (p.drop || 0) <= 0 && extra(p, 'stampf')) stampfStart(p);
-  if (frei && !p.st && pad.j && Nacht.bereit(p)) Nacht.start(p); const nass = frei && !p.st && !p.fs && pad.j && Feuer.schweben(p, dt), auf = frei && !p.st && !p.fs && !nass && pad.j && p.vy > 0 && zuFuss(p) && (hat(p, 'gleit') || kraft(p.who, 'segel')); if (auf) { p.vy = Math.min(p.vy, hat(p, 'gleit') && kraft(p.who, 'segel') ? max * .75 : max); if (p.schirm < .1) Sound.hiss({ f: 500, f2: 1400, t: .25, v: .16 }); } p.schirm = lerp(p.schirm, auf ? 1 : 0, 1 - Math.exp(-(auf ? 16 : 22) * dt)); p.dl = pad.d;
+  if (frei && !p.st && (pad.k || pad.kp < .35) && Nacht.bereit(p)) Nacht.start(p); const nass = frei && !p.st && !p.fs && pad.k && Feuer.schweben(p, dt), cape = pad.k && kraft(p.who, 'segel'), schirm = hat(p, 'gleit') && (pad.j || pad.k && (cape || Kraft.jetzt(p) === 'gleit')), auf = frei && !p.st && !p.fs && !nass && p.vy > 0 && zuFuss(p) && (schirm || cape); if (auf) { p.vy = Math.min(p.vy, schirm && cape ? max * .75 : max); if (p.schirm < .1) Sound.hiss({ f: 500, f2: 1400, t: .25, v: .16 }); } p.schirm = lerp(p.schirm, auf ? 1 : 0, 1 - Math.exp(-(auf ? 16 : 22) * dt)); p.dl = pad.d;
 }
 function jumpFx(p) { dust(p.x, p.y, 5); Sound.play('jump'); p.sq = -.22; }
 
-// Säbeltornado: Pirat, zu Fuß, Krafttaste zweimal schnell. Der erste Druck sprintet oder wirft wie immer sofort los.
-const DOPPEL = .45;
-function saebel(p, dt) {
-  const pad = p.pad, neu = pad.sp < (p.lsp ?? 9); p.lsp = pad.sp; p.wcd = Math.max(0, (p.wcd || 0) - dt); p.tz = (p.tz ?? 9) + dt; if (!neu || !kraft(p.who, 'wirbel') || !['foot', 'boss'].includes(p.mode)) return;
-  if (p.tz > DOPPEL || p.wcd > 0 || p.hurt > 0 || p.wir) { p.tz = p.dcd > 0 ? 9 : 0; return; }      // nur mit geladener Kraft
-  pad.sp = 9; p.tz = 9; p.wir = 1; p.dash = .5; p.wcd = 1; p.dcd = Math.max(p.dcd, .6); p.vy = Math.min(p.vy, 0); Sound.hiss({ f: 900, f2: 3200, t: .5, v: .2 }); Sound.tone({ f: 1900, f2: 2600, t: .18, v: .05, type: 'triangle' });
+// Säbeltornado: Pirat, zu Fuß, Power-Taste
+function saebel(p) {
+  p.wir = 1; p.dash = .5; p.vy = Math.min(p.vy, 0); Sound.hiss({ f: 900, f2: 3200, t: .5, v: .2 }); Sound.tone({ f: 1900, f2: 2600, t: .18, v: .05, type: 'triangle' });
 }
-// Heldenflug: Superheld, dritter Sprung in der Luft. Kurz ausholen, dann im 45-Grad-Winkel bis zur Oberkante des Bildschirms; Gegner auf dem Weg fliegen weg.
+// Heldenflug: Superheld, Power-Taste am Boden oder in der Luft. Kurz ausholen, dann im 45-Grad-Winkel bis zur Oberkante des Bildschirms; Gegner auf dem Weg fliegen weg.
 const FLUG = 780;
 function schwungAb(p, v) { // im richtigen Moment von der Schaukel: weiter und etwas höher
   p.schwung = 1; if (Math.abs(v) > 150) { p.vy *= 1.07; Sound.hiss({ f: 500, f2: 1900, t: .3, v: .2 }); burst(p.x, p.y - 20, 9, ['#fff', '#ffe14a'], { k: 'star', v: 220 }); }
 }
 function heldenflug(p) {
-  p.hs = 0; p.tj = false; p.fcd = KRAFTZEIT; p.flug = .001; p.dash = 2; p.wir = p.br = 0; p.ziel = Math.min(G.cam.y + 118, p.y - 260); p.rot = p.rv = 0; p.cut = false; p.schirm = 0; p.pad.jp = 9; Sound.play('salto'); Sound.hiss({ f: 260, f2: 2600, t: .75, v: .3 }); Sound.tone({ f: 260, f2: 1040, t: .6, v: .09, type: 'sawtooth', lp: 1800 });
+  p.dj = p.tj = p.gr = false; p.on = null; p.coy = p.duck = p.slide = 0; p.flug = .001; p.dash = 2; p.wir = p.br = 0; p.ziel = Math.min(G.cam.y + 118, p.y - 260); p.rot = p.rv = 0; p.cut = false; p.schirm = 0; p.pad.jp = 9; Sound.play('salto'); Sound.hiss({ f: 260, f2: 2600, t: .75, v: .3 }); Sound.tone({ f: 260, f2: 1040, t: .6, v: .09, type: 'sawtooth', lp: 1800 });
 }
 function fliegen(p, dt) {
   const vor = p.flug; p.flug += dt; if (p.flug < .13) { p.vx = p.vy = 0; return; }
   if (vor < .13) { shake(4); Sound.play('boom'); part({ x: p.x, y: p.y - 40, k: 'ring', r: 16, w: 13, l: .45, c: '#ffe14a' }); burst(p.x, p.y - 30, 18, ['#ffe14a', '#fff', '#3fb8ff'], { k: 'star', v: 300 }); }
-  p.vx = p.f * FLUG; p.vy = -FLUG; p.ghost = 1; if (Math.random() < .8) part({ x: p.x - p.f * rand(20, 70), y: p.y - 50 + rand(10, 60), vx: -p.f * rand(40, 160), vy: rand(40, 160), l: .45, r: rand(3, 7), c: pick(['#ffe14a', '#fff', '#3fb8ff']), k: 'star' });
+  p.on = null; p.gr = p.dj = false; p.vx = p.f * FLUG; p.vy = -FLUG; p.ghost = 1; if (Math.random() < .8) part({ x: p.x - p.f * rand(20, 70), y: p.y - 50 + rand(10, 60), vx: -p.f * rand(40, 160), vy: rand(40, 160), l: .45, r: rand(3, 7), c: pick(['#ffe14a', '#fff', '#3fb8ff']), k: 'star' });
   if (p.y <= p.ziel || p.flug > 1.1) { p.flug = p.dash = p.nach = 0; p.vx = p.f * 345; p.vy = -230; p.inv = Math.max(p.inv, .25); p.rv = TAU / .5 * p.f; p.rot = 0; }
 }
-const KRAFTZEIT = 3;                                                // so lange laden Turbo-Sprint und Croc-Wurf wieder auf; Kreis um Gesicht und Taste zeigen es (UI.laden)
+const KRAFTZEIT = 3;                                                // so lange laden Turbo-Sprint und Croc-Wurf (p.dcd) und getrennt davon die Power-Taste (p.kcd) wieder auf; Kreise um Gesicht und Tasten zeigen es (UI.laden)
 // Windring: Rückenwind und eine frisch geladene Kraft. Wer alle drei einer Strecke holt, macht das ganze Team kurz unbesiegbar
 const RAUSCH = 5;
 function rueckenwind(e, p) {
-  const n = G.L.ringe.filter(r => r.trio === e.trio && r.done).length; p.boost = .8 + n * .35; p.wind = 1 + n * .4; p.dcd = p.fcd = 0; if (!zuFuss(p) || p.gr && !p.on && p.pad.r !== p.pad.l) p.vx = p.f * Math.max(Math.abs(p.vx), 460 + n * 50);
+  const n = G.L.ringe.filter(r => r.trio === e.trio && r.done).length; p.boost = .8 + n * .35; p.wind = 1 + n * .4; p.dcd = p.kcd = 0; if (!zuFuss(p) || p.gr && !p.on && p.pad.r !== p.pad.l) p.vx = p.f * Math.max(Math.abs(p.vx), 460 + n * 50);
   for (let i = 0; i < 6 + n * 4; i++) part({ x: p.x + rand(-60, 30), y: p.y - rand(5, 115), vx: -p.f * rand(250, 620), vy: rand(-30, 30), l: rand(.3, .6), r: rand(3, 7), c: pick(WINDFARBE), k: 'glow' });
   for (let i = 0; i < n; i++) Sound.tone({ f: [523, 659, 784][i], t: .22, v: .06, type: 'triangle', at: i * .07 }); pop(e.x, e.y - 90, n < 3 ? `${n}/3` : 'Windrausch!', n < 3 ? '#8ff0ff' : '#ffe14a', n < 3 ? 40 : 54);
   if (n === 3) { for (const q of G.P) if (!q.bub && !q.ko) { q.rausch = q.stark > 0 && !q.rausch ? 0 : 1; q.stark = Math.max(q.stark || 0, RAUSCH); q.starkM = Math.max(q.stark, RAUSCH); part({ x: q.x, y: q.y - 55, k: 'ring', r: 30, w: 16, l: .5, c: '#8ff0ff' }); } Sound.play('jubel'); shake(5); burst(p.x, p.y - 60, 26, WINDFARBE, { k: 'star', v: 420 }); }
@@ -169,8 +166,8 @@ function rueckenwind(e, p) {
 }
 function special(p, dt) {
   if (p.dcd > 0 && p.dcd - dt <= 0) { Sound.tone({ f: 880, f2: 1320, t: .12, v: .05, type: 'triangle' }); part({ x: p.x, y: p.y - 55, k: 'ring', r: 24, w: 7, l: .35, c: '#8fd4ff' }); }
-  const pad = p.pad; p.dcd -= dt; p.thr -= dt; if (p.fcd > 0 && (p.fcd -= dt) <= 0 && kraft(p.who, 'start')) part({ x: p.x, y: p.y - 55, k: 'ring', r: 24, w: 7, l: .35, c: '#ffe14a' }); if (pad.sp < .3 && p.dcd <= 0 && !p.hurt && !p.croc && !p.flug) {      // zu früh gedrückt? wird kurz gemerkt
-    pad.sp = 9; if (p.who === 'matti') { p.dash = weit('matti') ? .45 : .3; p.dcd = KRAFTZEIT; p.vy = Math.min(p.vy, 0); Sound.play('dash'); burst(p.x, p.y - 50, 8, ['#fff', '#8fd4ff', '#ffe14a'], { k: 'star', v: 200 }); part({ x: p.x, y: p.y - 50, k: 'ring', r: 14, w: 8, l: .35, c: '#bfe9ff' }); }
+  const pad = p.pad; p.dcd -= dt; p.thr -= dt; if (p.kcd > 0 && (p.kcd -= dt) <= 0) { Sound.tone({ f: 660, f2: 990, t: .12, v: .05, type: 'triangle' }); part({ x: p.x, y: p.y - 55, k: 'ring', r: 24, w: 7, l: .35, c: '#d9a6ff' }); } if (pad.sp < .3 && p.dcd <= 0 && !p.hurt && !p.croc && !p.flug) {      // zu früh gedrückt? wird kurz gemerkt
+    pad.sp = 9; if (p.who === 'matti') { p.wir = p.bru = p.wsr = 0; p.dash = weit('matti') ? .45 : .3; p.dcd = KRAFTZEIT; p.vy = Math.min(p.vy, 0); Sound.play('dash'); burst(p.x, p.y - 50, 8, ['#fff', '#8fd4ff', '#ffe14a'], { k: 'star', v: 200 }); part({ x: p.x, y: p.y - 50, k: 'ring', r: 14, w: 8, l: .35, c: '#bfe9ff' }); }
     else { p.croc = { x: p.x, y: p.y - 62, f: p.f, t: 0, v: weit('piet') ? 1450 : 940, hit: new Set() }; p.thr = .25; p.dcd = KRAFTZEIT; Sound.play('throw'); }
   }
   const k = p.croc; if (k) { k.t += dt; if (k.t < .42) { k.x += k.f * (k.v * (1 - k.t / .5)) * dt + p.vx * dt * .9; k.y += Math.sin(k.t * 9) * 60 * dt; } else { const dx = p.x - k.x, dy = p.y - 60 - k.y, d = Math.hypot(dx, dy) || 1, v = 620 + (k.t - .42) * 1500; k.x += dx / d * v * dt; k.y += dy / d * v * dt; if (d < Math.max(40, v * dt) || k.t > 1.6) { p.croc = null; Sound.play('land'); } } if (Math.random() < .5) part({ x: k.x, y: k.y, k: 'star', c: pick(['#8fd4ff', '#fff']), r: 4, l: .35 }); }
@@ -226,7 +223,7 @@ function stepFoot(p, dt) {
   if (G.L.tur && Tuerkei.schritt(p, dt)) return;
   if (G.L.kor && (Korsika.durchflug(p, dt) || Korsika.rutschen(p, dt))) return;
   const fl = flott(p), hh = hoch(p), L = G.L, pad = p.pad, t = G.t, mv = p.hurt > 0 ? 0 : (pad.r - pad.l) * (p.kehr || 1); const eng = p.gr && !p.on && unterWand(p.x, p.y); p.duck = (pad.d || eng) && p.gr && (p.hurt <= 0 || eng); if (eng && !pad.d && !p.slide) p.slide = .01; if (p.duck && p.slide <= 0 && (mv || Math.abs(p.vx) > 220)) p.slide = .01; if (!p.duck) p.slide = 0; else if (p.slide > 0) p.slide += dt;
-  saebel(p, dt); Nacht.schritt(p, dt); Dino.schritt(p, dt); Feuer.schritt(p, dt); special(p, dt); p.wind = Math.max(0, (p.wind || 0) - dt); if (p.dash <= 0) p.flug = 0;
+  Kraft.schritt(p, dt); Nacht.schritt(p, dt); Dino.schritt(p, dt); Feuer.schritt(p, dt); special(p, dt); p.wind = Math.max(0, (p.wind || 0) - dt); if (p.dash <= 0) p.flug = 0;
   // Ein bewusster Absprung hat Vorrang vor der automatischen Kantenbremse.
   // Nur am Boden den Turbo lösen. Salto, Schwung und Aufladezeit bleiben.
   if (p.dash > 0 && !p.flug && p.mode === 'foot' && p.gr && !p.wir && !eng && !p.hurt && pad.jp === 0) {
@@ -243,11 +240,10 @@ function stepFoot(p, dt) {
     p.coy = p.gr ? .12 : p.coy - dt;
     if (pad.jp < .14 && p.hurt <= 0 && !eng) {
       if (p.coy > 0) { if (pad.d && p.on && p.on.kind !== 'schiff' && !p.on.haut && !(p.on.nur && p.on.kind === 'unsichtbar') && !p.on.solid) { p.drop = .22; p.on = null; p.gr = false; p.y += 8; } else { p.vy = -875 * hh; jumpFx(p); if (p.on) { const v = (p.on.dx || 0) / Math.max(dt, .001); p.vx += v * (p.on.pend ? .9 : .5); if (p.on.pend && v * p.f > 90) schwungAb(p, v); } } p.coy = 0; p.gr = false; p.on = null; pad.jp = 9; p.dj = true; p.cut = true; }
-      else if (!p.dj && p.hs && !p.gr && !p.st && (p.fcd || 0) <= 0) heldenflug(p);
       else if (!p.dj && p.tj && !p.gr && !p.st) { p.vy = -1040 * hh; dritterSprung(p); p.rv = -TAU / .4 * p.f; p.cut = true; pad.jp = 9; }
-      else if (p.dj && !p.gr && !p.st && !(p.lenk > 0 && (p.fest || p.vy < -300)) && !kurzVorLandung(p)) { p.vy = -770 * hh; p.dj = false; p.tj = hat(p, 'drei'); p.hs = kraft(p.who, 'start'); p.rv = TAU / .42 * p.f; p.rot = 0; p.cut = true; pad.jp = 9; Sound.play('salto'); burst(p.x, p.y - 20, 6, ['#fff', '#ffe9a0'], { k: 'star', v: 150 }); part({ x: p.x, y: p.y - 4, k: 'ring', r: 8, w: 5, l: .3, c: '#fff' }); if (Save.d.hat[p.who] === 'astro') { Sound.hiss({ f: 700, f2: 2600, t: .35, v: .25 }); for (let i = 0; i < 16; i++) part({ x: p.x + rand(-12, 12), y: p.y - 20, vx: rand(-60, 60), vy: rand(180, 520), l: rand(.25, .5), r: rand(5, 11), c: pick(['#ffd25e', '#ff8a2a', '#8fe6ff']), k: 'glow' }); } }
+      else if (p.dj && !p.gr && !p.st && !(p.lenk > 0 && (p.fest || p.vy < -300)) && !kurzVorLandung(p)) { p.vy = -770 * hh; p.dj = false; p.tj = hat(p, 'drei'); p.rv = TAU / .42 * p.f; p.rot = 0; p.cut = true; pad.jp = 9; Sound.play('salto'); burst(p.x, p.y - 20, 6, ['#fff', '#ffe9a0'], { k: 'star', v: 150 }); part({ x: p.x, y: p.y - 4, k: 'ring', r: 8, w: 5, l: .3, c: '#fff' }); if (Save.d.hat[p.who] === 'astro') { Sound.hiss({ f: 700, f2: 2600, t: .35, v: .25 }); for (let i = 0; i < 16; i++) part({ x: p.x + rand(-12, 12), y: p.y - 20, vx: rand(-60, 60), vy: rand(180, 520), l: rand(.25, .5), r: rand(5, 11), c: pick(['#ffd25e', '#ff8a2a', '#8fe6ff']), k: 'glow' }); } }
     }
-    if (p.cut && !pad.j && p.vy < -260) { p.vy *= .52; p.cut = false; } p.vy = Math.min(p.vy + (p.vy > 0 ? 2650 : 2300) * dt, 1150);
+    if (p.cut && !pad.j && !(pad.k && kraft(p.who, 'segel')) && p.vy < -260) { p.vy *= .52; p.cut = false; } p.vy = Math.min(p.vy + (p.vy > 0 ? 2650 : 2300) * dt, 1150);
   }
   luft(p, dt, 165);
   schrittX(p, p.vx * dt);
@@ -657,7 +653,7 @@ function startLevel(id, wer) { // wer: nur beim Abwechseln, wenn der andere zum 
   if (!wer) { G.tausch = Save.d.wechsel && !Save.d.two ? {} : null; wer = Save.d.hero; } G.wer = wer; G.hoch = 0;
   const D = LEVELS[id]; G.id = id; G.bonus = G.haupt = G.blende = null; document.body.classList.remove('bonus'); G.L = buildLevel(id); if (G.L.kor) G.L.mittel = mittelHoehe(G.L); chunks.clear(); G.rng = strecken(G.L); if (id === 'boss') G.rng.boss2 = G.rng.boss1;
   G.P = [new Player(wer, 0)]; const o = wer === 'matti' ? 'piet' : 'matti'; if (Save.d.two) G.P.push(new Player(o, 1)); G.buddy = Save.d.two || G.tausch ? null : { who: o, i: 0 };
-  Object.assign(G, { parts: [], pops: [], kq: [], shots: [], hail: [], stars: 0, items: [0, 0, 0], time: 0, check: null, lava: null, malZeit: 0, boss: null, wallL: 0, wallR: 0, goal: null, winT: 0, zone: null, bgA: null, bgB: null, act: [], zoom: 1, stop: 0, millA: 0, paused: false, fr: 0 });
+  Object.assign(G, { parts: [], pops: [], kq: [], kraftK: 0, kraftTipp: 0, shots: [], hail: [], stars: 0, items: [0, 0, 0], time: 0, check: null, lava: null, malZeit: 0, boss: null, wallL: 0, wallR: 0, goal: null, winT: 0, zone: null, bgA: null, bgB: null, act: [], zoom: 1, stop: 0, millA: 0, paused: false, fr: 0 });
   for (const e of G.L.ents) if (e.type === 'mill') for (let k = 0; k < 4; k++) G.L.plats.push({ kind: 'fluegel', w: 116, x: e.x, y: e.y, x0: e.x, y0: e.y, dx: 0, dy: 0, rot: { x: e.x, y: e.y + 62, r: 232 * e.s * .92 - 8, a: k * TAU / 4 } });
   for (const p of G.P) { p.y = G.L.ground(p.x, 0); } setBG(G.L.zones[0].bg); view(); camSnap(); G.solid = []; G.sper = []; G.near = []; G.nstars = []; Input.clear(); Music.hot = 0; Music.play(D.song);
 }
@@ -703,7 +699,7 @@ function sim(dt) {
   G.solid = G.act.filter(e => e.solid); G.sper = G.act.filter(e => e.type === 'sperre'); G.nstars = L.stars.filter(s => !s.got && s.x > x0 && s.x < x1);
   for (const p of G.P) { stepPlayer(p, dt); if (p.ghost && G.fr % 3 === 0) { p.ghosts = p.ghosts || []; p.ghosts.push({ o: poseOf(p), t: .28 }); p.ghost = 0; } }
   if (L.verst.length) versteckSchritt(dt); else if (L.tur) baden(dt);
-  for (const e of G.act) if (!e.dead) E[e.type].u(e, ZAEH.has(e.type) && !e.gut ? dt * G.zl : dt); if (G.boss) bossStep(dt * G.zl); if (G.kq.length) UI.karteDran();
+  for (const e of G.act) if (!e.dead) E[e.type].u(e, ZAEH.has(e.type) && !e.gut ? dt * G.zl : dt); if (G.boss) bossStep(dt * G.zl); UI.kraftKarte(); if (G.kq.length) UI.karteDran();
   for (const s of G.nstars) { s.yy = (s.fl ? L.ground(s.x, G.t) - s.hug : s.y) + Math.sin(G.t * 3 + s.x * .02) * 4; if (s.got || G.st !== 'play') continue; for (const p of G.P) { if (p.bub || p.ko || (s.nur && p.innen !== s.nur)) continue; let d = Math.hypot(s.x - p.x, s.yy - p.y + 52); if (d > 0 && d < MAGNET && hat(p, 'magnet')) { if (!s.mag) { s.mag = .1; s.y = s.yy; s.fl = 0; } s.mag = Math.min(1, s.mag + dt * 2.6); const v = Math.min(d, (260 + 1100 * s.mag) * dt); s.x += (p.x - s.x) / d * v; s.y += (p.y - 52 - s.yy) / d * v; s.yy = s.y; d -= v; if (Math.random() < dt * 12) part({ x: s.x, y: s.y, l: .3, r: 3, c: '#fff6b0', k: 'star' }); } if (d < (G.bonus ? 76 : 60)) { takeStar(s, p); break; } if (p.croc && Math.hypot(s.x - p.croc.x, s.yy - p.croc.y) < 54) { takeStar(s, p); break; } if (p.dash > 0 && d < 130) { takeStar(s, p); break; } } }
   if (G.st === 'play') L.items.forEach((k, i) => { if (!G.items[i]) for (const p of G.P) if (!p.bub && !p.ko && (Math.hypot(k.x - p.x, k.y - p.y + 52) < 72 || (p.croc && Math.hypot(k.x - p.croc.x, k.y - p.croc.y) < 56))) { if (G.items[i]) break; G.items[i] = 1; Sound.play('item'); addStars(p, 5); burst(k.x, k.y, 24, ['#ffe14a', '#fff', '#8ff0ff'], { k: 'star', v: 360 }); pop(k.x, k.y - 50, `${G.items.reduce((a, b) => a + b)}/3`, '#ffe14a', 32); UI.hud(); } });
   if (G.st === 'play') for (const k of L.checks) if (!k.on && G.P.some(p => p.x > k.x && p.x < k.x + 400 && !p.bub && !p.ko)) { k.on = G.t; G.check = k; for (const p of G.P) { p.hautweg = 0;

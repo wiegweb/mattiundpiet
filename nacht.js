@@ -4,19 +4,20 @@ const FADEN = { matti: '#2ff4ff', piet: '#c8ff1e' };
 const MITTE = e => e.y - (['hover', 'flitz'].includes(e.type) ? 4 : 46);      // Körpermitte eines Gegners
 const Nacht = {
   W: 3, HAND: 125,      // Tempo des Schwungs, Höhe der Hand über den Füßen
-  // ---------- Fadenschwung: Springen halten. Zweimal je Sprung, danach erst wieder nach dem Landen ----------
-  bereit(p) { return kann(p, 'faden') && !p.fs && (p.fz || 0) < 2 && !p.flos && p.vy > 0 && !p.sturz && !p.lenk && !p.kran && Math.min(G.L.ground(p.x, G.t), G.L.ground(p.x + p.f * 150, G.t)) - p.y > 105; },
+  // ---------- Fadenschwung: Power-Taste im Sprung. Zweimal je Sprung, danach erst wieder nach dem Landen. Ein Tipp schwingt bis zur Mitte, Halten bis ganz nach vorn ----------
+  tief: p => Math.min(G.L.ground(p.x, G.t), G.L.ground(p.x + p.f * 150, G.t)) - p.y > 105,
+  bereit(p) { return kann(p, 'faden') && !p.fs && (p.fz || 0) < 2 && !p.flos && p.vy > -220 && !p.sturz && !p.lenk && !p.kran && this.tief(p); },
   start(p) {
     // Der Faden hängt oberhalb des Bildrands: je tiefer man springt, desto länger ist er und desto flacher der Bogen
     const r = clamp(p.y - G.cam.y + 130, 520, 1000), A = Math.min(Math.asin(330 / r), Math.acos(1 - 95 / r));
-    p.fz = (p.fz || 0) + 1; p.fs = { t: 0, f: p.f, r, A, x: p.x + p.f * Math.sin(A) * r, y: p.y - Math.cos(A) * r }; p.rot = p.rv = 0; p.cut = false; p.schirm = 0;
+    p.pad.kp = 9; p.kn = (p.kn || 0) + 1; p.fz = (p.fz || 0) + 1; p.fs = { t: 0, f: p.f, r, A, x: p.x + p.f * Math.sin(A) * r, y: p.y - Math.cos(A) * r }; p.rot = p.rv = 0; p.cut = false; p.schirm = 0;
     Sound.hiss({ f: 900, f2: 2600, t: .22, v: .2 }); Sound.tone({ f: 520, f2: 880, t: .16, v: .06, type: 'triangle' }); burst(p.x + p.f * 20, p.y - this.HAND * SIZE[p.who], 7, [FADEN[p.who], '#fff'], { k: 'star', v: 160 });
   },
   schwung(p, dt) { // Pendel um den Punkt über dem Bild; Wände und Boden beenden es ganz normal
     const s = p.fs, vor = s.t; s.t += dt; const a = -s.A * Math.cos(this.W * s.t), X = s.x + s.f * Math.sin(a) * s.r, Y = s.y + Math.cos(a) * s.r; s.a = a / s.A;
     p.vx = (X - p.x) / dt; p.vy = (Y - p.y) / dt; if (Math.abs(p.vx) > 1500 || Math.abs(p.vy) > 1500) { p.fs = null; p.vx = p.f * 345; p.vy = 0; return; }
     if (Math.random() < .5) part({ x: p.x + rand(-14, 14), y: p.y - rand(10, 90), l: .35, r: rand(2, 5), c: FADEN[p.who], k: 'glow' });
-    if (a > s.A * .74) this.los(p, 1); else if (!p.pad.j && vor > .1) this.los(p, a > 0);
+    if (a > s.A * .74) this.los(p, 1); else if (!p.pad.k && a > 0) this.los(p, 1);
   },
   los(p, gut) { const f = p.fs.f; p.fs = null; p.flos = 1; p.fsprung = .5; p.vx = f * Math.min(Math.abs(p.vx), gut ? 470 : 345); p.vy = gut ? -600 : Math.min(p.vy, 200); p.schwung = 1; if (gut) { Sound.play('trick'); burst(p.x, p.y - 60, 8, [FADEN[p.who], '#fff'], { k: 'star', v: 200 }); } },
   // ---------- Heldenlandung: aus großer Höhe oder nach dem Schwung in die tiefe Hocke, eine Hand am Boden ----------
@@ -24,7 +25,7 @@ const Nacht = {
     if (!kann(p, 'faden') || !zuFuss(p) || p.y - (p.gipfel ?? p.y) < (p.fz ? 200 : 330)) return;
     p.hl = .001; p.sq = .12; shake(5); Sound.tone({ f: 150, f2: 60, t: .2, v: .16 }); dust(p.x - 40, p.y, 7); dust(p.x + 40, p.y, 7); burst(p.x + p.f * 34, p.y - 8, 8, [FADEN[p.who], '#fff'], { k: 'star', v: 220 });
   },
-  // ---------- Fadenschuss: Krafttaste zweimal schnell. Wickelt den nächsten Gegner ein; ist keiner da, holt der Faden Sterne ----------
+  // ---------- Fadenschuss: Power-Taste am Boden. Wickelt den nächsten Gegner ein; ist keiner da, holt der Faden Sterne ----------
   schuss(p) {
     const weit = 620, hand = [p.x + p.f * 30, p.y - 82 * SIZE[p.who]]; let ziel = null, d0 = 1e9;
     for (const e of G.act) { if (e.dead || e.frei > 0 || !STAMPFBAR.includes(e.type)) continue; const dx = (e.x - p.x) * p.f, dy = e.y - p.y, d = Math.hypot(dx, dy); if (dx > -30 && d < weit && Math.abs(dy) < 330 && d < d0) { d0 = d; ziel = e; } }
@@ -35,9 +36,7 @@ const Nacht = {
   schritt(p, dt) { // jeden Schritt zu Fuß, vor Sprint und Croc
     const pad = p.pad; p.gipfel = p.gr || p.on ? p.y : Math.min(p.gipfel ?? p.y, p.y); if (p.gr || p.on) { p.fz = 0; p.fs = null; }
     if (p.hl) { p.hl += dt; if (!p.gr || p.duck || p.dash > 0 || p.hurt > 0 || p.hl > (Math.abs(p.vx) > 60 ? .3 : .7)) p.hl = 0; }      // Bild nur: laufen und springen geht sofort weiter
-    if (!pad.j) p.flos = 0; if (p.fsprung > 0) p.fsprung = p.gr ? 0 : p.fsprung - dt; if (p.fs && (p.hurt > 0 || !kann(p, 'faden'))) p.fs = null;
-    const neu = pad.sp < (p.nsp ?? 9); p.nsp = pad.sp; p.ntz = (p.ntz ?? 9) + dt; p.ncd = Math.max(0, (p.ncd || 0) - dt);
-    const art = ['schuss', 'bruell', 'strahl'].find(k => kann(p, k)); if (neu && art) { if (p.ntz <= DOPPEL && p.ncd <= 0 && p.hurt <= 0 && !p.fs) { pad.sp = 9; p.ntz = 9; p.ncd = 1; p.dcd = Math.max(p.dcd, .6); if (art === 'schuss') this.schuss(p); else if (art === 'bruell') Dino.bruell(p); else Feuer.strahl(p); } else p.ntz = p.dcd > 0 ? 9 : 0; }      // nur mit geladener Kraft
+    if (!pad.k) p.flos = 0; if (p.fsprung > 0) p.fsprung = p.gr ? 0 : p.fsprung - dt; if (p.fs && (p.hurt > 0 || !kann(p, 'faden'))) p.fs = null;
     const q = p.fd; if (q) { q.t += dt; if (q.e && q.t < .16) { q.x = q.e.x; q.y = MITTE(q.e); }
       if (q.t >= .14 && !q.da) { q.da = 1; if (q.e && !q.e.dead) { burst(q.x, q.y, 14, [FADEN[p.who], '#fff'], { k: 'star', v: 240 }); treffer(q.e, p, 9); } for (const s of q.st) if (!s.got) takeStar(s, p); } if (q.t > .42) p.fd = null; }
   },

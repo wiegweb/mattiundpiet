@@ -1,18 +1,18 @@
 // ============ Menüs, Anzeigen, Touch-Tasten ============
-const SVGS = { l: '<svg viewBox="0 0 24 24"><path d="M15.500 4L6 12l9.500 8z"/></svg>', r: '<svg viewBox="0 0 24 24"><path d="M8.500 4L18 12l-9.500 8z"/></svg>', d: '<svg viewBox="0 0 24 24"><path d="M4 8.500L12 18l8-9.500z"/></svg>', j: '<svg viewBox="0 0 24 24"><path d="M12 2l8.500 9.500H16V17H8v-5.500H3.500zM7 19h10v3H7z"/></svg>', matti: '<svg viewBox="0 0 24 24"><path d="M14 1L4 13.500h6L8.500 23 20 9.500h-6.500z"/></svg>', piet: '<svg viewBox="0 0 24 24"><path d="M2 14c0-3 1-7 3.500-7 2 0 2.500 2 5 3 4 1.500 11 1 11.500 5.500.2 2.500-1.500 3.500-4 3.500H6c-3 0-4-2-4-5z"/><circle cx="12" cy="13.200" r="1.200" fill="#2a6cae"/><circle cx="16" cy="14" r="1.200" fill="#2a6cae"/></svg>' };
+const SVGS = { l: '<svg viewBox="0 0 24 24"><path d="M15.500 4L6 12l9.500 8z"/></svg>', r: '<svg viewBox="0 0 24 24"><path d="M8.500 4L18 12l-9.500 8z"/></svg>', d: '<svg viewBox="0 0 24 24"><path d="M4 8.500L12 18l8-9.500z"/></svg>', k: '<svg viewBox="0 0 24 24"><path d="M10 3c.9 6.100 2.400 7.600 8.500 8.500-6.100.9-7.600 2.400-8.500 8.500-.9-6.100-2.400-7.600-8.500-8.500C7.600 10.600 9.100 9.100 10 3zM18.700 1.500c.4 2.700 1.100 3.400 3.800 3.800-2.700.4-3.400 1.100-3.800 3.800-.4-2.700-1.100-3.400-3.800-3.800 2.700-.4 3.400-1.100 3.800-3.800zM18.700 15c.4 2.700 1.100 3.400 3.800 3.800-2.700.4-3.400 1.100-3.800 3.800-.4-2.700-1.100-3.400-3.800-3.800 2.700-.4 3.400-1.100 3.800-3.800z"/></svg>', j: '<svg viewBox="0 0 24 24"><path d="M12 2l8.500 9.500H16V17H8v-5.500H3.500zM7 19h10v3H7z"/></svg>', matti: '<svg viewBox="0 0 24 24"><path d="M14 1L4 13.500h6L8.500 23 20 9.500h-6.500z"/></svg>', piet: '<svg viewBox="0 0 24 24"><path d="M2 14c0-3 1-7 3.500-7 2 0 2.500 2 5 3 4 1.500 11 1 11.500 5.500.2 2.500-1.500 3.500-4 3.500H6c-3 0-4-2-4-5z"/><circle cx="12" cy="13.200" r="1.200" fill="#2a6cae"/><circle cx="16" cy="14" r="1.200" fill="#2a6cae"/></svg>' };
 const BILD = { note: '<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>', laut: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9a4 4 0 0 1 0 6M19.5 6.500a8 8 0 0 1 0 11"/></svg>' };
 // Herz für die Anzeige. v: 0, ½ oder 1 gefüllt; halb: es gibt nur die linke Hälfte
 const HERZ = (v, halb) => { const l = '12 21.500C5 16.500 2 12.500 2 8.500 2 5.300 4.300 3 7.200 3c2.100 0 3.800 1.100 4.800 3', r = 'c1-1.900 2.700-3 4.800-3C19.700 3 22 5.300 22 8.500 22 12.500 19 16.500 12 21.500z', leer = 'rgba(255,255,255,.22)', p = (d, f) => `<path d="${d}" fill="${f}"/>`; return `<svg viewBox="0 0 24 24">${p(`M${l}z`, v >= .5 ? '#ff4560' : leer)}${halb ? '' : p('M12 6' + r, v >= 1 ? '#ff4560' : leer)}<path d="M${l}${halb ? 'z' : r}" fill="none" stroke="#191e3f" stroke-width="1.500" stroke-linejoin="round"/></svg>`; };
 const KRAFT = {   // Kostümkräfte: Text im Kaufdialog und Abzeichen
   herz: ['Ein Herz mehr', []], flink: ['Schneller und springt höher', ['kr_flink', 'kr_hoch']], sprung: ['Schneller und springt viel höher', ['kr_flink', 'kr_hoch']], zeit: ['Gegner werden langsamer', ['kr_zeit']],
-  hops: ['Springt höher', ['kr_hoch']], wirbel: ['Zweimal schnell Sprint oder Croc: Säbeltornado', ['kr_wirbel']], segel: ['Springen halten: segeln', ['kr_segel']], start: ['Dreimal springen: Heldenflug', ['kr_start']],
-  faden: ['Springen halten: am Faden schwingen', ['kr_faden']], schuss: ['Zweimal schnell Sprint oder Croc: Fadenschuss', ['kr_schuss']], sinn: ['Spürsinn: Gefahr wird kurz langsam', ['kr_sinn']],
-  strahl: ['Zweimal schnell Sprint oder Croc: Wasserstrahl, macht Lava zu Stein', ['kr_strahl']], duese: ['Springen halten: auf Wasser schweben', ['kr_duese']],
-  bruell: ['Zweimal schnell Sprint oder Croc: Brüller', ['kr_bruell']], schwanz: ['▼ am Boden: Schwanzschlag', ['kr_schwanz']], haut: ['Dickhaut: Der erste Treffer prallt ab', ['kr_haut']]
+  hops: ['Springt höher', ['kr_hoch']], wirbel: ['Power-Taste: Säbeltornado', ['kr_wirbel']], segel: ['Power-Taste halten: segeln', ['kr_segel']], start: ['Power-Taste: Heldenflug', ['kr_start']],
+  faden: ['Power-Taste im Sprung: am Faden schwingen', ['kr_faden']], schuss: ['Power-Taste am Boden: Fadenschuss', ['kr_schuss']], sinn: ['Spürsinn: Gefahr wird kurz langsam', ['kr_sinn']],
+  strahl: ['Power-Taste am Boden: Wasserstrahl, macht Lava zu Stein', ['kr_strahl']], duese: ['Power-Taste im Sprung halten: auf Wasser schweben', ['kr_duese']],
+  bruell: ['Power-Taste: Brüller', ['kr_bruell']], schwanz: ['▼ am Boden: Schwanzschlag', ['kr_schwanz']], haut: ['Dickhaut: Der erste Treffer prallt ab', ['kr_haut']]
 };
 const AUSLOESER = {   // Kostümkräfte: Taste, wie, Name; ohne Taste wirken sie von selbst. Für die Zeichen an den Tasten und die Liste in der Pause
-  wirbel: ['s', '2×', 'Säbeltornado'], schuss: ['s', '2×', 'Fadenschuss'], strahl: ['s', '2×', 'Wasserstrahl'], bruell: ['s', '2×', 'Brüller'],
-  faden: ['j', 'halten', 'Fadenschwung'], duese: ['j', 'halten', 'Wasserdüse'], segel: ['j', 'halten', 'Segeln'], start: ['j', '3×', 'Heldenflug'], schwanz: ['d', '1×', 'Schwanzschlag'],
+  wirbel: ['k', 'drücken', 'Säbeltornado'], schuss: ['k', 'am Boden', 'Fadenschuss'], strahl: ['k', 'am Boden', 'Wasserstrahl'], bruell: ['k', 'drücken', 'Brüller'],
+  faden: ['k', 'im Sprung', 'Fadenschwung'], duese: ['k', 'im Sprung', 'Wasserdüse'], segel: ['k', 'halten', 'Segeln'], start: ['k', 'drücken', 'Heldenflug'], schwanz: ['d', 'drücken', 'Schwanzschlag'],
   herz: ['', '', 'Ein Herz mehr'], flink: ['', '', 'Schneller und höher'], sprung: ['', '', 'Springt viel höher'], zeit: ['', '', 'Gegner langsamer'], hops: ['', '', 'Springt höher'], sinn: ['', '', 'Spürsinn'], haut: ['', '', 'Dickhaut']
 };
 const tsd = n => n.toLocaleString('de-DE'), fehlen = n => n === 1 ? 'Noch 1 Stern!' : `Noch ${tsd(n)} Sterne!`;
@@ -162,14 +162,15 @@ const UI = {
     }
   },
   kraftZeilen(u, K, i, wer) { // je Kraft: Abzeichen, Name, Taste, wie oft
-    const zwei = Save.d.two, touch = document.body.classList.contains('touch'), NAME = zwei ? [{ j: 'W', s: 'E', d: 'S' }, { j: '↑', s: 'Enter', d: '↓' }] : [{ j: 'Leertaste', s: 'X', d: '↓' }], el = (t, k = '', s = '') => { const e = document.createElement(t); e.className = k; e.textContent = s; return e; };
+    const zwei = Save.d.two, touch = document.body.classList.contains('touch'), NAME = zwei ? [{ j: 'W', s: 'E', k: 'Q', d: 'S' }, { j: '↑', s: 'Enter', k: '#', d: '↓' }] : [{ j: 'Leertaste', s: 'X', k: 'C', d: '↓' }], el = (t, k = '', s = '') => { const e = document.createElement(t); e.className = k; e.textContent = s; return e; };
     for (const g of K) {
         const z = el('li', g.taste ? '' : 'immer'); if (g.bild) { const cv = mk(120, 120); put(cv.getContext('2d'), g.bild, 60, 60, 0, 1.9); z.append(cv); } else { const s = el('span', 'eigen'); s.innerHTML = HERZ(1); z.append(s); }
         z.append(el('b', '', g.n)); if (g.taste) { const t = el('i', 't' + g.taste, touch ? '' : NAME[i][g.taste]); if (touch) t.innerHTML = SVGS[g.taste === 's' ? wer : g.taste]; z.append(t, el('em', '', g.wie)); } u.append(z);
       }
   },
-  griffZeichen() { // kleine Bilder der Kräfte am Rand der Touch-Tasten, höchstens zwei je Taste
-    for (const b of this.btns) { const p = G.P?.[b.p]; if (!p) continue; this.griffe(p).filter(g => g.taste === b.k).slice(0, 2).forEach((g, i) => { const e = document.createElement('i'), cv = mk(72, 72); e.className = 'gz g' + i; put(cv.getContext('2d'), g.bild, 36, 36, 0, 1.14); e.append(cv); if (/[23]×/.test(g.wie)) { const w = document.createElement('em'); w.textContent = g.wie; e.append(w); } b.e.append(e); }); }
+  griffZeichen() { // kleines Bild der Kraft am Rand der Touch-Taste ▼ (Schwanzschlag); die Power-Taste zeigt ihr Bild selbst
+    for (const p of G.P || []) p.pwz = null;
+    for (const b of this.btns) { const p = G.P?.[b.p]; if (!p) continue; this.griffe(p).filter(g => b.k !== 'k' && g.taste === b.k).slice(0, 1).forEach((g, i) => { const e = document.createElement('i'), cv = mk(72, 72); e.className = 'gz g' + i; put(cv.getContext('2d'), g.bild, 36, 36, 0, 1.14); e.append(cv); b.e.append(e); }); }
   },
   marke(t) { const m = document.createElement('i'); m.className = 'marke'; m.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>'; m.append(t); return m; },
   // Rückfrage vor jedem Kauf
@@ -252,7 +253,7 @@ const UI = {
   kette(n, wort, gold) {
     const k = $('kette'); clearTimeout(this.kt); k.textContent = `${n} ${wort}`; k.classList.toggle('gold', !!gold); k.classList.add('an'); this.kt = setTimeout(() => k.classList.remove('an'), gold ? 2200 : 1700);
   },
-  hudInit() { clearTimeout(this.kt); $('kette').classList.remove('an'); const L = $('leben'); L.textContent = ''; for (const p of G.P) { const d = document.createElement('div'); d.className = 'leben'; const cv = mk(120, 120); kopfRund(cv.getContext('2d'), p.who); const s = document.createElement('span'); d.append(cv, s); L.append(d); p.el = s; p.lk = null; p.ic = null; [Save.d.spez[p.who], ...(Save.d.slot2 ? [Save.d.spez2[p.who]] : []), p.sz].forEach((sp, i, alle) => { const k = mk(72, 72), q = k.getContext('2d'); if (sp) put(q, 'sp_' + sp, 36, 36, 0, 1.14); k.className = 'spz' + (i === alle.length - 1 ? ' fund2' : '') + (sp ? ' voll' : ''); d.append(k); if (sp === 'schild') p.ic = k; }); /* Plätze: mitgenommen (einer oder zwei) und gefunden */ } const T = $('dinge'); T.textContent = ''; for (let i = 0; i < 3; i++) { const cv = mk(76, 76), c = cv.getContext('2d'); c.translate(38, 40); put(c, G.L.D.item, 0, 0); T.append(cv); } if (G.L.ringe?.length && !G.bonus) { const z = document.createElement('span'), cv = this.ringSym(38); z.className = 'rz'; z.append(cv, document.createElement('b')); T.append(z); } document.body.classList.toggle('zwei', G.P.length > 1); $('bossleiste').hidden = true; $('weg').hidden = false; this.ls = -1; },
+  hudInit() { clearTimeout(this.kt); $('kette').classList.remove('an'); const L = $('leben'); L.textContent = ''; for (const p of G.P) { const d = document.createElement('div'); d.className = 'leben'; const cv = mk(120, 120); kopfRund(cv.getContext('2d'), p.who); const s = document.createElement('span'); d.append(cv, s); L.append(d); p.el = s; p.lk = null; p.ic = null; p.pwz = null; p.kpz = document.createElement('i'); p.kpz.className = 'kpz'; if (Kraft.aktiv(p.who).length) d.append(p.kpz); [Save.d.spez[p.who], ...(Save.d.slot2 ? [Save.d.spez2[p.who]] : []), p.sz].forEach((sp, i, alle) => { const k = mk(72, 72), q = k.getContext('2d'); if (sp) put(q, 'sp_' + sp, 36, 36, 0, 1.14); k.className = 'spz' + (i === alle.length - 1 ? ' fund2' : '') + (sp ? ' voll' : ''); d.append(k); if (sp === 'schild') p.ic = k; }); /* Plätze: mitgenommen (einer oder zwei) und gefunden */ } const T = $('dinge'); T.textContent = ''; for (let i = 0; i < 3; i++) { const cv = mk(76, 76), c = cv.getContext('2d'); c.translate(38, 40); put(c, G.L.D.item, 0, 0); T.append(cv); } if (G.L.ringe?.length && !G.bonus) { const z = document.createElement('span'), cv = this.ringSym(38); z.className = 'rz'; z.append(cv, document.createElement('b')); T.append(z); } document.body.classList.toggle('zwei', G.P.length > 1); $('bossleiste').hidden = true; $('weg').hidden = false; this.ls = -1; },
   // Fund deutlich zeigen: groß über der Figur aufploppen, dann in die Anzeige oben fliegen, dort hüpft das Neue. was: herz, stark, kost oder ein Extra
   zeig(p, was, nr = 0, platz = 0) {
     if (!p.el || G.skip) return; const herz = was === 'herz', box = p.el.parentNode, d = document.createElement('div'), ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches; d.className = 'fund' + (herz ? ' herz' : ''); d.innerHTML = '<i></i>';
@@ -272,9 +273,23 @@ const UI = {
       for (const s of [-1, 1]) { const d = document.createElement('div'); d.className = 'bruch'; d.innerHTML = HERZ(1); d.style.cssText = `left:${x - g / 2}px;top:${y - g / 2}px;width:${g}px;height:${g}px;clip-path:polygon(${s < 0 ? '0 0,50% 0,40% 35%,58% 60%,50% 100%,0 100%' : '100% 0,50% 0,40% 35%,58% 60%,50% 100%,100% 100%'})`; $('hud').append(d); d.animate([{ transform: 'scale(.5)', opacity: 1 }, { transform: 'scale(1.15)', opacity: 1, offset: .3 }, { transform: `translate(${s * g * .5}px,${g * .9}px) rotate(${s * 50}deg)`, opacity: 0 }], { duration: 850, easing: 'ease-in' }).onfinish = () => d.remove(); } }
   },
   liegt() { const an = G.P.length > 0 && G.P.every(p => p.ko > 0); if (an !== this.la) { this.la = an; document.body.classList.toggle('liegt', an); } },
-  laden() { // Kreis um Gesicht und Krafttaste füllt sich, bis die Kraft wieder bereit ist
+  laden() { this.kraftZeigen(); // Kreis um Gesicht und Krafttaste füllt sich, bis die Kraft wieder bereit ist
     G.P.forEach((p, i) => { const zu = !!G.bonus || !zuFuss(p); if (p.gzu !== zu) { p.gzu = zu; $('tasten').classList.toggle('ohne' + i, zu); }      // auf Brett und Tier und im Bonus gelten die Kräfte nicht
       const v = Math.round(100 * (1 - clamp(p.dcd / KRAFTZEIT, 0, 1))); if (p.la === v) return; p.la = v; for (const e of [p.el?.parentNode, ...(this.btns || []).filter(b => b.k === 's' && b.p === i).map(b => b.e)]) if (e) { e.style.setProperty('--la', v); e.classList.toggle('laedt', v < 100); } });
+  },
+  // Power-Taste: zeigt die Kraft, die ein Druck jetzt auslöst; grau ohne Kraft oder wenn sie hier nicht geht, Kreis beim Laden, Puls, wenn sie gerade richtig hilft
+  kraftZeigen() {
+    G.P.forEach((p, i) => {
+      const k = Kraft.jetzt(p), la = Math.round(100 * (1 - clamp((p.kcd || 0) / KRAFTZEIT, 0, 1))), an = Kraft.geht(p, k), b = k || Kraft.aktiv(p.who)[0] || '', ruf = an && (G.fr % 12 ? !!p.ruf : p.ruf = Kraft.lohnt(p)), z = [b, an, la, ruf].join(); if (p.pwz === z) return;
+      const neu = (p.pwz || '').split(',')[0] !== b || !p.pwz; p.pwz = z; for (const e of [p.kpz, ...this.btns.filter(q => q.k === 'k' && q.p === i).map(q => q.e)]) if (e) {
+        if (neu) { e.textContent = ''; if (b) { const cv = mk(150, 150); put(cv.getContext('2d'), AUSLOESER[b] ? KRAFT[b][1].at(-1) : 'sp_' + b, 75, 75, 0, 2.3); e.append(cv); } else e.innerHTML = SVGS.k; }
+        e.style.setProperty('--la', la); e.classList.toggle('aus', !an); e.classList.toggle('laedt', an && la < 100); e.classList.toggle('ruf', ruf);
+      }
+    });
+  },
+  kraftNein(p) { // geht gerade nicht: kurzes Kopfschütteln der Taste
+    Sound.tone({ f: 210, f2: 170, t: .09, v: .05, type: 'triangle' }); for (const e of [p.kpz, ...this.btns.filter(q => q.k === 'k' && q.p === p.i).map(q => q.e)]) e?.animate([{ translate: '0' }, { translate: '-6px' }, { translate: '6px' }, { translate: '-3px' }, { translate: '0' }], { duration: 260 });
+    if (!G.bonus && zuFuss(p) && !Kraft.aktiv(p.who).length && !G.kraftTipp) { G.kraftTipp = 1; this.hint('Kostüme haben Extrakräfte!'); }
   },
   prog() { const g = G.L.goalX < 1e8 ? G.L.goalX : G.L.bossX, p = Math.round(sat(G.P[0].x / g) * 200) / 2; if (p !== this.lp) { this.lp = p; $('weg').firstChild.style.width = `calc(${p}% - 4px)`; } },
   boss(hp, weg = false) { const b = $('bossleiste'); document.body.classList.toggle('kampf', hp > 0 && !weg); $('weg').hidden = !weg; b.hidden = hp <= 0; b.innerHTML = '<span>Captain Grummel</span>' + Array.from({ length: G.boss?.max || 5 }, (_, i) => `<i class="${i < hp ? 'v' : ''}"></i>`).join(''); },
@@ -286,10 +301,10 @@ const UI = {
   keys() {
     const T = $('tasten'), w = innerWidth, h = innerHeight; T.textContent = ''; this.btns = []; const add = (p, k, x, y, r, ic) => { const e = document.createElement('div'); e.className = `tb ${k} p${p}`; e.style.cssText = `left:${x - r}px;top:${y - r}px;width:${2 * r}px;height:${2 * r}px`; e.innerHTML = SVGS[ic || k]; T.append(e); this.btns.push({ p, k, x, y, r, e }); }; const hero = i => G.P[i]?.who || Save.d.hero;
     // Tablet quer. Die Standlinie liegt bei 73 % der Höhe. Die Tasten bleiben
-    // darunter und lassen unten Platz für den Home-Indikator, auch mit Safari-Leiste.
+    // darunter (nur die Power-Taste ragt ein paar Punkte darüber) und lassen unten Platz für den Home-Indikator, auch mit Safari-Leiste.
     if (w >= 960 && h >= 540 && w > h && document.body.classList.contains('touch')) {
       const n = Save.d.two ? 2 : 1, feld = w / n;
-      const b = clamp((h * .27 - 32) / 3.42, 34, Math.min(56, feld * .09));
+      const b = clamp((h * .27 - 26) / 3.66, 34, Math.min(56, feld * .09));
       const unten = h - 24, y = unten - 1.52 * b;
       for (let i = 0; i < n; i++) {
         const x = i * feld + 22, rechts = (i + 1) * feld - 22 - b * 1.12;
@@ -297,17 +312,18 @@ const UI = {
         if (n > 1) { const s = document.createElement('div'); s.className = 'tbn p' + i; s.textContent = hero(i) === 'piet' ? 'Piet' : 'Matti'; s.style.cssText = `left:${x + 2 * b + 6}px;top:${y + b + 4}px`; T.append(s); }
         add(i, 'r', x + 3 * b + 12, y, b);
         add(i, 'd', rechts - 1.5 * b, unten - .98 * b, .84 * b);
-        add(i, 's', rechts - 2.95 * b, unten - 2.19 * b, .94 * b, hero(i));
+        add(i, 's', rechts - 3.3 * b, unten - 1.2 * b, .92 * b, hero(i));
+        add(i, 'k', rechts - 2.5 * b, unten - 2.98 * b, .86 * b);
         add(i, 'j', rechts, unten - 2.30 * b, 1.12 * b);
       }
       this.griffZeichen(); return;
     }
-    if (!Save.d.two) { const b = clamp(h * .105, 40, 56), y = h - b - 18; add(0, 'l', b + 14, y, b); add(0, 'r', b * 3 + 26, y, b); const J = b * 1.28, d = b * .78, S = b * .92, jy = h - J - 16, dx = w - J * 2 - 24 - d; add(0, 'd', dx, h - d - 12, d); add(0, 'j', w - J - 14, jy, J); add(0, 's', dx - S * .3, h - 2 * d - S - 20, S, hero(0)); }
-    else for (let i = 0; i < 2; i++) { const b = Math.min(w * .052, 50), x0 = i * w / 2, ww = w / 2, d = b * .66, yd = h - d - 10, yj = yd - d - b - 8, y = yj + b * .7; add(i, 'l', x0 + b + 10, y, b); add(i, 'r', x0 + b * 3 + 18, y, b); add(i, 'd', x0 + ww - b - 12, yd, d); add(i, 's', x0 + ww - b * 3 - 24, y, b * .9, hero(i)); add(i, 'j', x0 + ww - b - 12, yj, b); }
+    if (!Save.d.two) { const b = clamp(h * .105, 40, 56), y = h - b - 18; add(0, 'l', b + 14, y, b); add(0, 'r', b * 3 + 26, y, b); const J = b * 1.28, d = b * .78, S = b * .92, jy = h - J - 16, dx = w - J * 2 - 24 - d; add(0, 'd', dx, h - d - 12, d); add(0, 'j', w - J - 14, jy, J); add(0, 's', dx - S * .3, h - 2 * d - S - 20, S, hero(0)); add(0, 'k', w - J - 30, jy - J - S * .88 - 10, S * .88); }
+    else for (let i = 0; i < 2; i++) { const b = Math.min(w * .052, 50), x0 = i * w / 2, ww = w / 2, d = b * .66, yd = h - d - 10, yj = yd - d - b - 8, y = yj + b * .7; add(i, 'l', x0 + b + 10, y, b); add(i, 'r', x0 + b * 3 + 18, y, b); add(i, 'd', x0 + ww - b - 12, yd, d); add(i, 's', x0 + ww - b * 3 - 24, y, b * .9, hero(i)); add(i, 'j', x0 + ww - b - 12, yj, b); add(i, 'k', x0 + ww - b * 2.45 - 18, yj - b * 1.24, b * .8); }
     this.griffZeichen();
   },
-  knopf(q) { let best = null, bd = 1e9; for (const b of this.btns) { if (G.bonus?.dive && b.k === 's') continue; const d = Math.hypot(q.x - b.x, q.y - b.y) - b.r; if (d < (b.k === 'd' ? 62 : 26) && d < bd) { bd = d; best = b; } } return best; },
-  liegen() { this.touchCalc(); for (const q of Input.touch) q.j = q.s = 0; for (const q of Input.ttipp) q.j = q.s = 0; },      // Finger, die beim Weiterspielen schon auf ◀ ▶ ▼ liegen, zählen sofort
+  knopf(q) { let best = null, bd = 1e9; for (const b of this.btns) { if (G.bonus?.dive && 'sk'.includes(b.k)) continue; const d = Math.hypot(q.x - b.x, q.y - b.y) - b.r; if (d < (b.k === 'd' ? 62 : 26) && d < bd) { bd = d; best = b; } } return best; },
+  liegen() { this.touchCalc(); for (const q of [...Input.touch, ...Input.ttipp]) q.j = q.s = q.k = 0; },      // Finger, die beim Weiterspielen schon auf ◀ ▶ ▼ liegen, zählen sofort
   touchCalc() { const a = [{}, {}], on = new Set(); for (const [, q] of this.ptr) { const best = this.knopf(q); if (best) { a[best.p][best.k] = 1; on.add(best); } else if (!Save.d.two && q.x > innerWidth * .45) a[0].j = 1; } Input.touch = a; a.forEach((q, i) => Object.assign(Input.ttipp[i], q)); for (const b of this.btns) b.e.classList.toggle('z', on.has(b)); }
 };
 window.UI = UI;

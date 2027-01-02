@@ -1,7 +1,7 @@
 // Offline-Speicher: legt das ganze Spiel auf dem Gerät ab. Die Liste (Datei → Prüfsumme) schreibt offline.py.
 // Eine neue Fassung wird erst benutzt, wenn alle Dateien vollständig da sind; geladen wird nur, was sich geändert hat.
 const LISTE = {
-"art.js": "051e59cd76d70723",
+"art.js": "43891933c16bc11c",
 "atlantik.js": "cfa3a085ea3de7e4",
 "atlas.js": "e1329eebd4d443f3",
 "bg/atl1_0.webp": "ed7215f9185aa9a5",
@@ -76,8 +76,8 @@ const LISTE = {
 "bg/tur_hamam.webp": "96c60f765458d1a4",
 "bg/tur_hamam2.webp": "7af9d91bd1fd47d1",
 "bg/tur_sauna.webp": "4461a72d9fec1ee5",
-"bonus.js": "520453b80790f023",
-"core.js": "7b85e8bb2bb07565",
+"bonus.js": "cdb1e0b00384a6bf",
+"core.js": "dcb4a4e0509bb133",
 "duesseldorf.js": "b07d18d965e99b88",
 "feinde.js": "0665d0589ca25035",
 "fig/bande.webp": "ac59c8f899df982f",
@@ -268,13 +268,13 @@ const LISTE = {
 "fonts/barlow-condensed-latin-700-normal.woff2": "3787a5a419171630",
 "fonts/barlow-condensed-latin-800-italic.woff2": "59b48100622b2dea",
 "fonts/barlow-condensed-latin-900-italic.woff2": "b58672f4b4057243",
-"game.js": "f1a6c4818b9afd07",
+"game.js": "5a297d9c56330a51",
 "gewitter.js": "4e01116dff35e715",
 "grummel.js": "a46106b079994a06",
 "himmel.js": "4d11454db2dd0e8f",
 "icon-192.png": "ff9d56ea9d61de47",
 "icon-512.png": "698f0a26726252cd",
-"index.html": "563907308475cd5f",
+"index.html": "732459794d61ec0b",
 "karten/atl_dose.webp": "dfc782de715e491f",
 "karten/atl_ducken.webp": "d52e5a5195f038b2",
 "karten/atl_spuck.webp": "58f7fe5cf531d1e3",
@@ -308,14 +308,14 @@ const LISTE = {
 "karten/tha_spuck.webp": "d6c2a0d7e1b907ff",
 "karten/tur_ducken.webp": "f698ba6325a3a861",
 "karten/tur_rutschen.webp": "de0064cf5c113802",
-"karten.js": "2a85d1acd7eff5b9",
+"karten.js": "19d6fc26829c0202",
 "korsika.js": "3ca28ddaad3a6bff",
-"kostueme.js": "4555881cd90fe172",
+"kostueme.js": "67549ed6e53dc30a",
 "lanzarote.js": "007f14bb2cd7589c",
 "levels.js": "c5276c4e0f18c421",
 "manifest.webmanifest": "174c8a0fef99f0a9",
 "mehr.js": "b735632fa9220c0c",
-"nacht.js": "fbd838cd03773c51",
+"nacht.js": "32274e4286fa7daf",
 "offline.js": "949c2935e64b5798",
 "ostfriesland.js": "11ae53168b81e392",
 "pinien.js": "78aef5a8e9203143",
@@ -324,19 +324,19 @@ const LISTE = {
 "rekord.js": "5bee92de89c1b3c1",
 "sieg.js": "029d0f53598c8d63",
 "strand.js": "2222fade69e9c2f3",
-"style.css": "ee1e39dd9bf27112",
+"style.css": "f08b73674f1c012c",
 "tauchen.js": "e17ea817af89d4bd",
 "thai.js": "c3d5a82f63005a76",
 "tuerkei.js": "df74195bc82e1bb7",
 "tuerspiel.js": "64875f4398418a14",
 "ufer.js": "8d59128105b4bf04",
-"ui.js": "6f539bb02378cbb2",
+"ui.js": "47a2d94c6c7f6850",
 "versteck.js": "a2f55112ec294f30",
 "weg.js": "0af82434263ad6c5",
 "wesen.js": "5d39f3d11549eb68",
 "world.js": "4b8c729a7907a840"
 };
-const FASSUNG = '?v=studio68'; // ?v=… aus index.html, trägt offline.py ein
+const FASSUNG = '?v=studio69'; // ?v=… aus index.html, trägt offline.py ein
 const LAGER = 'mattiundpiet', DATEIEN = Object.keys(LISTE), basis = new URL('./', self.location).href, schluessel = d => `${basis}${d}?h=${LISTE[d]}`;
 
 async function pruefsumme(buf) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16); }

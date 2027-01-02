@@ -1,5 +1,33 @@
 // ============ Dino und Feuerwehrmann: Brüller, Schwanzschlag, Dickhaut, Wasserstrahl, Wasserdüse ============
-// Die Krafttaste zweimal schnell löst Nacht.schritt aus (nacht.js), alles Weitere steht hier.
+// ---------- Power-Taste (pad.k): eine Taste für alle Kostümkräfte, getrennt von Sprint und Croc ----------
+// Ein Druck löst aus, was gerade passt: am Boden der Angriff, in der Luft die Luftkraft. Gibt das Kostüm in der Luft nichts her, hilft die Taste dem mitgebrachten Extra.
+const Kraft = {
+  ANGRIFF: ['wirbel', 'schuss', 'strahl', 'bruell', 'start'], LUFT: ['duese', 'faden', 'segel'],
+  aktiv(who) { return [...this.ANGRIFF, ...this.LUFT].filter(k => kraft(who, k)); },
+  jetzt(p) { // Name der Kraft, die ein Druck jetzt auslöst, oder ''
+    if (G.bonus || !zuFuss(p)) return ''; const w = p.who, luft = !p.gr && !p.on;
+    if (kraft(w, 'segel')) return 'segel'; if (p.fs) return 'faden';
+    if (luft) { if (kraft(w, 'duese')) return 'duese'; if (kraft(w, 'faden') && (p.fz || 0) < 2 && (p.vy <= 0 || Nacht.tief(p))) return 'faden'; }
+    const a = this.ANGRIFF.find(k => kraft(w, k)); if (a) return a;
+    return luft ? hat(p, 'stampf') ? 'stampf' : hat(p, 'gleit') ? 'gleit' : '' : '';
+  },
+  gesperrt: p => !!(p.bub || p.ko || p.bahn || p.kran || p.sturz || p.wurf || p.flug || p.lenk > 0 && p.fest || G.st !== 'play'),
+  geht(p, k = this.jetzt(p)) { return !!k && !this.gesperrt(p) && !(k === 'duese' && (p.tank || 0) >= Feuer.TANK) && !(k === 'start' && unterWand(p.x, p.y)); },
+  schritt(p) { // nur zu Fuß; zu früh gedrückt wird kurz gemerkt
+    const pad = p.pad; if (pad.kp >= .3) return; const neu = pad.kp === 0, k = this.jetzt(p), nein = () => { pad.kp = 9; UI.kraftNein(p); };
+    if (!k || !this.geht(p, k)) { if (neu) nein(); return; } if (k === 'duese' || k === 'faden' || k === 'gleit') return;      // gehalten, siehe luft()
+    if (k === 'segel') { pad.kp = 9; p.kn = (p.kn || 0) + 1; if (p.coy > 0 || p.gr) pad.jp = 0; return; }      // am Boden springt er dafür ab
+    if (k === 'stampf') { pad.kp = 9; if (!p.st && p.dash <= 0 && p.hurt <= 0) stampfStart(p); return; }
+    if (p.kcd > 0 || p.hurt > 0) { if (neu && p.kcd > .3) nein(); return; }
+    pad.kp = 9; p.kcd = KRAFTZEIT; p.kn = (p.kn || 0) + 1; p.wir = p.bru = p.wsr = p.swz = 0; part({ x: p.x, y: p.y - 55, k: 'ring', r: 18, w: 9, l: .35, c: '#d9a6ff' });
+    ({ wirbel: saebel, schuss: q => Nacht.schuss(q), strahl: q => Feuer.strahl(q), bruell: q => Dino.bruell(q), start: heldenflug })[k](p);
+  },
+  lohnt(p) { // gerade richtig nützlich? Dann ruft die Taste, bis man sie im Level dreimal benutzt hat
+    if ((p.kn || 0) > 2 || p.kcd > 0 || p.hurt > 0) return false; const k = this.jetzt(p); if (!this.geht(p, k)) return false;
+    if (this.ANGRIFF.includes(k)) { const w = k === 'bruell' ? 330 : 420; return G.act.some(e => !e.dead && !(e.frei > 0) && STAMPFBAR.includes(e.type) && Math.abs(e.y - p.y) < 130 && (e.x - p.x) * p.f > 60 && (e.x - p.x) * p.f < w) || k === 'strahl' && G.L.gaps.some(g => g.kind === 'lava' && g.x0 > p.x && g.x0 - p.x < 300); }
+    return !p.gr && p.vy > -300 && G.L.gaps.some(g => p.x > g.x0 - 60 && p.x < g.x1);
+  }
+};
 const DINO = { matti: ['#2c9c44', '#ff7a14'], piet: ['#d5521f', '#14d6f0'] }, HINDERNIS = ['cone', 'barrier', 'cactus', 'lavastein', 'sbrett'];
 const Dino = {
   WEIT: 430,
@@ -61,10 +89,10 @@ const Feuer = {
     if (n) { shake(3); Sound.tone({ f: 420, f2: 140, t: .3, v: .12, type: 'triangle' }); }
   },
   welt(dt) { const P = G.L?.plats; if (!P) return; for (let i = P.length - 1; i >= 0; i--) { const q = P[i]; if (q.kalt === undefined || (q.kalt -= dt) > 0) continue; for (const p of G.P) if (p.on === q) p.on = null; P.splice(i, 1); burst(q.x + q.w / 2, q.y + 10, 12, ['#ff7a28', '#ffd25e', '#5a3a48'], { v: 200, k: 'glow' }); } },
-  // ---------- Wasserdüse: Springen halten. Trägt kurz, je Sprung eine Tankfüllung ----------
+  // ---------- Wasserdüse: Power-Taste in der Luft halten. Trägt kurz, je Sprung eine Tankfüllung ----------
   schweben(p, dt) {
     if (!kann(p, 'duese') || p.sturz || p.wsr || p.vy < -70 || (p.tank || 0) >= this.TANK) return false; if (!p.dus) Sound.hiss({ f: 800, f2: 1500, t: .3, v: .22 }); else if (Math.random() < dt * 7) Sound.hiss({ f: 1100, f2: 900, t: .2, v: .12 });
-    p.tank = (p.tank || 0) + dt; p.dus = .07; p.vy = Math.max(-80, p.vy - 4300 * dt); const u = this.tief(p);
+    if (!p.tank) { p.kn = (p.kn || 0) + 1; p.pad.kp = 9; } p.tank = (p.tank || 0) + dt; p.dus = .07; p.vy = Math.max(-80, p.vy - 4300 * dt); const u = this.tief(p);
     for (const e of G.act) { if (e.dead || Math.abs(e.x - p.x) > 58) continue; const dy = e.y - p.y; if (e.type === 'fire' ? e.a >= 0 && dy > 0 && dy < u + 30 : STAMPFBAR.includes(e.type) && !(e.frei > 0) && dy > 10 && dy < u + 50) { if (e.type === 'fire') { e.dead = 1; this.dampf(e.x, e.y); } else treffer(e, p, 9); } }
     return true;
   },

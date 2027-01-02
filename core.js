@@ -69,13 +69,13 @@ const Save = {
 Save.load();
 
 // ---------- Eingabe: Tastatur, Touch, Gamepad ----------
-const mkPad = () => ({ l: 0, r: 0, d: 0, j: 0, s: 0, jp: 9, sp: 9 });   // jp/sp: Sekunden seit letztem Druck
+const mkPad = () => ({ l: 0, r: 0, d: 0, j: 0, s: 0, k: 0, jp: 9, sp: 9, kp: 9 });   // s: Sprint oder Croc, k: Power-Taste (Kostümkraft); jp/sp/kp: Sekunden seit letztem Druck
 const Input = {
   pads: [mkPad(), mkPad()], keys: {}, touch: [{}, {}], tipp: {}, ttipp: [{}, {}], neu: [{}, {}], prev: [{}, {}], gm: {},
   maps: {
-    one: [{ l: ['ArrowLeft', 'KeyA'], r: ['ArrowRight', 'KeyD'], d: ['ArrowDown', 'KeyS'], j: ['Space', 'ArrowUp', 'KeyW'], s: ['KeyX', 'KeyE', 'ShiftLeft', 'ShiftRight', 'Enter'] }],
-    two: [{ l: ['KeyA'], r: ['KeyD'], d: ['KeyS'], j: ['KeyW', 'Space'], s: ['KeyE', 'KeyF', 'ShiftLeft'] },
-    { l: ['ArrowLeft'], r: ['ArrowRight'], d: ['ArrowDown'], j: ['ArrowUp'], s: ['Enter', 'ShiftRight', 'Minus', 'Slash'] }]
+    one: [{ l: ['ArrowLeft', 'KeyA'], r: ['ArrowRight', 'KeyD'], d: ['ArrowDown', 'KeyS'], j: ['Space', 'ArrowUp', 'KeyW'], s: ['KeyX', 'KeyE', 'ShiftLeft', 'ShiftRight', 'Enter'], k: ['KeyC', 'KeyQ', 'KeyV', 'KeyR'] }],
+    two: [{ l: ['KeyA'], r: ['KeyD'], d: ['KeyS'], j: ['KeyW', 'Space'], s: ['KeyE', 'KeyF', 'ShiftLeft'], k: ['KeyQ', 'KeyR'] },
+    { l: ['ArrowLeft'], r: ['ArrowRight'], d: ['ArrowDown'], j: ['ArrowUp'], s: ['Enter', 'ShiftRight', 'Minus', 'Slash'], k: ['Backslash', 'BracketRight', 'Quote', 'Backspace'] }]
   },
   poll(dt, two) {
     const m = two ? this.maps.two : this.maps.one;
@@ -89,16 +89,17 @@ const Input = {
       const ax = g ? g.axes[0] || 0 : 0, b = n => g && g.buttons[n] && g.buttons[n].pressed;
       p.l = on('l') || ax < -.35 || b(14) ? 1 : 0; p.r = on('r') || ax > .35 || b(15) ? 1 : 0;
       p.d = on('d') || (g && g.axes[1] > .5) || b(13) ? 1 : 0;
-      p.j = (G.bonus?.dive && g && g.axes[1] < -.5) || on('j') || b(0) || b(12) ? 1 : 0; p.s = on('s') || b(1) || b(2) || b(5) ? 1 : 0;
-      p.jp += dt; p.sp += dt;
+      p.j = (G.bonus?.dive && g && g.axes[1] < -.5) || on('j') || b(0) || b(12) ? 1 : 0; p.s = on('s') || b(1) || b(2) || b(5) ? 1 : 0; p.k = on('k') || b(3) || b(4) ? 1 : 0;
+      p.jp += dt; p.sp += dt; p.kp += dt;
       const f = this.neu[i], taste = aktion => k?.[aktion].some(code => this.tipp[code]);
       if (p.j && (!q.j || f.j || taste('j'))) p.jp = 0;
       if (p.s && (!q.s || f.s || taste('s'))) p.sp = 0;      // neu: frisch aufgesetzter Finger zählt immer, auch wenn der Knopf noch als gedrückt gilt
-      q.j = p.j; q.s = p.s;
+      if (p.k && (!q.k || f.k || taste('k'))) p.kp = 0;
+      q.j = p.j; q.s = p.s; q.k = p.k;
     }
     this.tipp = {}; this.ttipp = [{}, {}]; this.neu = [{}, {}];
   },
-  clear() { this.keys = {}; this.touch = [{}, {}]; this.tipp = {}; this.ttipp = [{}, {}]; this.neu = [{}, {}]; this.prev = [{ j: 1, s: 1 }, { j: 1, s: 1 }]; for (const p of this.pads) Object.assign(p, mkPad()); },   // noch gedrückte Tasten zählen erst nach dem Loslassen
+  clear() { this.keys = {}; this.touch = [{}, {}]; this.tipp = {}; this.ttipp = [{}, {}]; this.neu = [{}, {}]; this.prev = [{ j: 1, s: 1, k: 1 }, { j: 1, s: 1, k: 1 }]; for (const p of this.pads) Object.assign(p, mkPad()); },   // noch gedrückte Tasten zählen erst nach dem Loslassen
   menu() { // Gamepad: Start = Pause, im Menü Steuerkreuz + A (wählen) und B (zurück)
     let g = []; try { g = [...(navigator.getGamepads?.() || [])].filter(Boolean); } catch (e) { } if (!g.length) return;
     const b = n => g.some(p => p.buttons[n]?.pressed), a = (i, v) => g.some(p => (p.axes[i] || 0) * v > .55), jetzt = { l: b(14) || a(0, -1), r: b(15) || a(0, 1), o: b(12) || a(1, -1), u: b(13) || a(1, 1), ok: b(0), zur: b(1), start: b(9) }, neu = k => jetzt[k] && !this.gm[k];
@@ -110,7 +111,7 @@ const Input = {
 addEventListener('keydown', e => {
   Sound.unlock(); const menu = window.UI?.cur, pfeil = /^Arrow/.test(e.code); document.body.classList.add('tastatur');
   if (pfeil || (e.code === 'Space' && !menu)) e.preventDefault();          // im Menü drückt die Leertaste den gewählten Knopf
-  if (menu === 'tk') { e.preventDefault(); if (!e.repeat && ['Enter', 'NumpadEnter', 'Space', 'Escape', 'KeyX'].includes(e.code)) UI.karteZu(); return; }        // Infokarte: zu geht sie erst, wenn der Balken voll ist
+  if (menu === 'tk') { e.preventDefault(); if (!e.repeat && ['Enter', 'NumpadEnter', 'Space', 'Escape', 'KeyX', 'KeyC'].includes(e.code)) UI.karteZu(); return; }        // Infokarte: zu geht sie erst, wenn der Balken voll ist
   if (menu && pfeil) UI.nav((e.code === 'ArrowRight') - (e.code === 'ArrowLeft'), (e.code === 'ArrowDown') - (e.code === 'ArrowUp'));
   if (e.repeat) { if (menu && !pfeil && e.target.tagName !== 'INPUT') e.preventDefault(); return; } if (!menu) Input.keys[e.code] = Input.tipp[e.code] = 1;
   if (e.code === 'Escape') UI.back(); else if (e.code === 'KeyP') UI.togglePause();
