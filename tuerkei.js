@@ -38,7 +38,7 @@ Object.assign(Bau.prototype, {
   },
   rutschsteg(w) { return this.plat(-w - 4, 0, w + 8, 'tab', { bild: 'tsteg' }); },
   raum(dx, bild, n, dach) { const bw = n * 1229; return this.ent('traum', dx + bw / 2, 0, { bild, n, bw: bw + 700, br: bw, dach, ox: this.x + dx }); },
-  front(dx, v, f = 0) { return this.ent('ttor2', dx, 0, { v, f, bw: 760 }); },      // Hausfront mit offener Tür, am Übergang ein Pfeiler; f: Seite der Front, 0 = nur Pfeiler
+  front(dx, v, f = 0) { return this.ent('ttor2', dx, 0, { v, f, bw: 760 }); },      // Tor, durch das man ins Haus (f = -1) oder hinaus (f = 1) geht; 0 = Pfeiler im Saal
   speise(n, dx, h = 0, o = {}) { const [top, b] = SPEISE[n].map(v => v * ESSEN); this.ent('tding', dx, h, { n, ...o }); return this.plat(dx - b, h + top, 2 * b, 'unsichtbar', o.p || {}); },
   theke(dx, v) { const h = [126, 92, 126][v]; this.d('ttheke', dx + 390, v, { lang: 700, fy: this.y + 2 }); return this.plat(dx + 4, h, 772, 'unsichtbar'); },
   // Haus der Bistrogasse: Balkon und Dachfirst tragen
@@ -214,7 +214,7 @@ const Tuerkei = (() => {
         put(c, 'ttrichter', x, y); c.save(); c.beginPath(); c.ellipse(x, y, T.rx + 6, T.ry + 4, 0, 0, TAU); c.clip();
         for (let k = 0; k < 4; k++) { c.beginPath(); for (let i = 0; i <= 20; i++) { const u = i / 20, a = t * 3.4 * -1 + k * TAU / 4 - u * 4.2, q = 1 - u * .94; c.lineTo(x + T.rx * q * Math.cos(a), y + T.ry * q * Math.sin(a) + T.tief * (1 - q)); } c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = k & 1 ? 4 : 8; c.lineCap = 'round'; c.setLineDash(k & 1 ? [30, 40] : [70, 46, 20, 40]); c.stroke(); } c.setLineDash([]); c.restore();
       }
-      if (b.lauf && !b.lauf.fort) b.lauf.s.forEach((s, i) => { if (s >= b.len) return; const q = M.lage(b, s); put(c, 'tente', q.x, q.y + 10 + Math.sin(t * 9 + i * 2) * 3, i, 1, 1, q.w * .8); });
+      if (b.lauf && !b.lauf.fort) b.lauf.s.forEach((s, i) => { if (s >= b.len) return; const q = M.lage(b, s); put(c, 'tente', q.x + Math.sin(q.w) * 17, q.y - Math.cos(q.w) * 17 + 6 + Math.sin(t * 9 + i * 2) * 3, i, .84, 1, q.w * .8); });
     },
     rutscheVorn(c, b, t) {
       const F = TFARBE[b.farbe], K = b.pf ||= {}, M = Tuerkei, S = M.strich, z = b.Z.some(z => z) ? 0 : undefined;
@@ -228,10 +228,10 @@ const Tuerkei = (() => {
     },
     muendung(c, b) { const F = TFARBE[b.farbe]; for (const s of [0, b.len]) { const q = Tuerkei.lage(b, s); c.save(); c.translate(q.x + Math.sin(q.w) * 38, q.y - Math.cos(q.w) * 38); c.rotate(q.w); toon(c, [[rr(-11, -64, 22, 128, 9), F[2]]], 5); c.fillStyle = F[0]; c.fill(rr(2, -58, 6, 116, 3)); c.restore(); } },
     vorn(c, t) { // alles, was vor den Kindern liegt: Rinnenkanten, Türrahmen, flaches Wasser
-      for (const p of [...G.P, G.buddy?.o && !G.P[1] ? G.buddy.o : null]) { if (!p || p.bub) continue; const q = p.on || G.near.find(q => (q.bild === 'tkorb' || q.bild === 'tbalkon') && p.x > q.x && p.x < q.x + q.w && Math.abs(p.y - q.y) < 30); if (q?.bild === 'tkorb') { const X = q.x + q.w / 2; c.save(); c.beginPath(); c.rect(X - 110, q.y - 30, 220, 160); c.clip(); put(c, 'tkorbw', X, q.y + 108, 0, q.w / 150); c.restore(); } else if (q?.bild === 'tbalkon' && p.y <= q.y + 2) put(c, 'tbalkon', q.x + q.w / 2, q.y + 40, 0, q.w / 236); }
+      for (const p of [...G.P, G.buddy?.o && !G.P[1] ? G.buddy.o : null]) { if (!p || p.bub) continue; const q = p.on || G.near.find(q => (q.bild === 'tkorb' || q.bild === 'tbalkon') && p.x > q.x && p.x < q.x + q.w && Math.abs(p.y - q.y) < 30); if (q?.bild === 'tkorb') { const X = q.x + q.w / 2; c.save(); c.beginPath(); c.rect(X - 110, q.y - 48, 220, 180); c.clip(); put(c, 'tkorbw', X, q.y + 108, 0, q.w / 150); c.restore(); } else if (q?.bild === 'tbalkon' && p.y <= q.y + 2) put(c, 'tbalkon', q.x + q.w / 2, q.y + 40, 0, q.w / 236); }
       const x0 = G.cam.x - 80, x1 = G.cam.x + VW + 80; for (const b of G.L.tur.bahnen) if (['rutsche', 'rohr'].includes(b.art) && b.bis > x0 - 200 && b.von < x1 + 200) { c.save(); Tuerkei.schnitt(c, b); Tuerkei.rutscheVorn(c, b, t); c.restore(); if (b.art === 'rohr') Tuerkei.muendung(c, b); Tuerkei.auslauf(c, b, t); if (b.klappe) E.tbahn.schranke(c, b, t); }
       // wer gerade hinten um die Spirale saust, blitzt nur kurz durch
-      for (const e of G.act) { if (e.type === 'traum') E.traum.dach(c, e); else if (e.type === 'tturm') E.tturm.pfosten(c, e); else if (e.type === 'tguss') E.tguss.vorn(c, e, t); else if (e.type === 'tbecken') E.tbecken.vorn(c, e, t); }
+      for (const e of G.act) { if (e.type === 'traum') E.traum.dach(c, e); else if (e.type === 'ttor2') E.ttor2.vorn(c, e); else if (e.type === 'tturm') { E.tturm.tore(c, e, t); E.tturm.pfosten(c, e); } else if (e.type === 'tguss') E.tguss.vorn(c, e, t); else if (e.type === 'tbecken') E.tbecken.vorn(c, e, t); }
       const d = G.P.find(p => p.bahn?.b.sternig && !p.bub), L = G.L.tur; L.dunkel = lerp(L.dunkel || 0, d && d.bahn.s > 60 && d.bahn.s < d.bahn.b.len - 90 ? 1 : 0, .07);
       if (L.dunkel > .02) { const p = d || L.dp || G.P[0]; L.dp = p; const X = p.x, Y = p.y - 50; c.fillStyle = rg(c, X, Y, 520, `rgba(14,10,52,0)`, `rgba(30,40,130,${.12 * L.dunkel})`, `rgba(30,40,130,${.34 * L.dunkel})`); c.fillRect(G.cam.x - 40, G.cam.y - 40, VW + 80, VH + 80); }
       if (G.t - (L.gold ?? -9) < 3.2 && Math.random() < .7) part({ x: G.cam.x + rand(0, VW), y: G.cam.y - 10, vx: rand(-30, 30), vy: rand(160, 320), g: 40, l: 3, r: rand(5, 9), k: 'star', c: pick(['#ffe14a', '#fff', '#8ff0ff']) });
@@ -244,11 +244,14 @@ function wippe(q, t) {
   const p = G.P.find(p => p.on === q && !p.bub), u = p ? (p.x - q.x - q.w / 2) / (q.w / 2) * .075 : 0; if (p && !q.da) { q.da = 1; q.stoss = t; for (const s of [-1, 1]) platsch(q.x + q.w / 2 + s * q.w * .42, q.y + 22, 'gischt', .5); } if (!p) q.da = 0;
   q.neig = lerp(q.neig || 0, u, .14); const a = t - (q.stoss ?? -9); return q.neig + (a < 1.4 ? Math.sin(a * 15) * .05 * (1 - a / 1.4) : 0);
 }
+// Einzelstücke aus bg/tur_extra.webp, doppelt so groß gemalt; (x, y) ist die Mitte unten
+const TEXTRA = { wagen: [0, 0, 440, 114], rahmen: [0, 118, 400, 415], glocke: [404, 160, 209, 285], tee: [450, 0, 430, 152], kater: [640, 170, 236, 230] };
+function textra(c, n, x, y, f = 1) { const im = IMG.raum_extra, [X, Y, W, H] = TEXTRA[n]; if (!im) return; c.save(); c.translate(x, y); c.scale(f, 1); c.drawImage(im, X, Y, W, H, -W / 4, -H / 2, W / 2, H / 2); c.restore(); }
 // Besondere Trittflächen: q.bild nennt das Aussehen
 const TPLATT = {
   tladen(c, q) { const zu = q.sol === false, z = q.warn && Math.sin(G.t * 40) > 0 ? 2 : 0; q.zu = lerp(q.zu ?? 0, zu ? 1 : 0, .35); const X = q.x + q.w / 2, k = q.w / 160; if (q.zu > .5) { c.save(); c.translate(X, q.y); c.scale(k, .35 + .65 * (q.zu - .5) * 2); put(c, 'tklappe', 0, 0, 1); c.restore(); } else { c.save(); c.translate(X, q.y + z); c.scale(k, 1 - q.zu * 1.2); put(c, 'tklappe', 0, 32, 0); c.restore(); } if (q.warn) glow(c, X, q.y, 90, '#ff9a3c', .5); },
   // Korb am Flaschenzug: Der Ausleger sitzt an der Turmwand, oben auf dem Dach auf einem Pfosten
-  tkorb(c, q) { const X = q.x + q.w / 2, o = (q.y0 - (q.ay || 0)) - 200; if (q.pfosten) { ln(c, INK, 24, X + 184, o - 50, X + 184, o + 200); ln(c, '#b8702c', 16, X + 184, o - 50, X + 184, o + 200); } if (q.arm) { c.save(); c.beginPath(); c.rect(X - 200, o - 200, 308, 400); c.clip(); put(c, 'tausleger', X, o - 12); c.restore(); c.save(); c.beginPath(); c.rect(X + 108, o - 200, 400, 400); c.clip(); put(c, 'tausleger', X + q.arm, o - 12); c.restore(); } else put(c, 'tausleger', X, o - 12); for (const s of [-20, 0]) { if (s && q.y - o < 150) continue; ln(c, INK, 6, X + s, o + (s ? 0 : 12), X + s * .1, q.y - 84); ln(c, '#e8c98a', 3, X + s, o + (s ? 0 : 12), X + s * .1, q.y - 84); } put(c, 'tkorbw', X, q.y + 108, 0, q.w / 150); },
+  tkorb(c, q) { const X = q.x + q.w / 2, o = (q.y0 - (q.ay || 0)) - 300; if (q.pfosten) { ln(c, INK, 24, X + 184, o - 50, X + 184, o + 300); ln(c, '#b8702c', 16, X + 184, o - 50, X + 184, o + 300); } if (q.arm) { c.save(); c.beginPath(); c.rect(X - 200, o - 200, 308, 400); c.clip(); put(c, 'tausleger', X, o - 12); c.restore(); c.save(); c.beginPath(); c.rect(X + 108, o - 200, 400, 400); c.clip(); put(c, 'tausleger', X + q.arm, o - 12); c.restore(); } else put(c, 'tausleger', X, o - 12); for (const s of [-20, 0]) { if (s && q.y - o < 150) continue; ln(c, INK, 6, X + s, o + (s ? 0 : 12), X + s * .1, q.y - 84); ln(c, '#e8c98a', 3, X + s, o + (s ? 0 : 12), X + s * .1, q.y - 84); } put(c, 'tkorbw', X, q.y + 108, 0, q.w / 150); },
   tgurt(c, q) { toon(c, [[rr(q.x, q.y, q.w, 24, 5), '#f6d98f']], 4.4); ln(c, '#fff2c8', 5, q.x + 10, q.y + 5, q.x + q.w - 10, q.y + 5); for (let x = q.x + 40; x < q.x + q.w - 12; x += 62) ln(c, '#c9974a', 2.6, x, q.y + 10, x, q.y + 21); },
   tbrett(c, q) { for (const x of [q.x + 20, q.x + q.w - 20]) toon(c, [[pl(x - 5, q.y + 12, x + 5, q.y + 12, x + 5, q.y + 44, x - 5, q.y + 30), '#8f4a1a']], 3.4); toon(c, [[rr(q.x, q.y, q.w, 19, 6), '#e08a2e']], 4.4); ln(c, '#ffc46a', 4, q.x + 10, q.y + 5, q.x + q.w - 10, q.y + 5); },
   tsteg(c, q) { const a = Math.max(q.x, G.cam.x - 40), e = Math.min(q.x + q.w, G.cam.x + VW + 40); if (e < a) return; for (let x = q.x + 60; x < q.x + q.w - 20; x += 190) if (x > a - 20 && x < e + 20) { c.fillStyle = lg(c, 0, q.y + 40, 0, q.y + 210, INK, 'rgba(20,40,90,0)'); c.fillRect(x - 8.5, q.y + 10, 17, 200); c.fillStyle = lg(c, 0, q.y + 30, 0, q.y + 190, '#9a5f2e', 'rgba(60,110,150,0)'); c.fillRect(x - 5.5, q.y + 10, 11, 190); } toon(c, [[rr(a, q.y, e - a, 20, 3), '#c98a44']], 4.4); ln(c, '#f0c27c', 5, a, q.y + 5, e, q.y + 5); for (let x = q.x + Math.ceil((a - q.x) / 46) * 46; x < e; x += 46) ln(c, '#8a5524', 2.6, x, q.y + 2, x, q.y + 18); },
@@ -267,7 +270,7 @@ const TPLATT = {
     toon(c, [[rr(-b, -1, 2 * b, 13, 5), '#dba05a']], 3.6); ln(c, '#ffdfa4', 3, -b + 7, 2.5, b - 7, 2.5); for (let x = -b + 22; x < b - 8; x += 24) ln(c, '#99602c', 2.2, x, 2, x, 10);
     c.restore();
   },
-  tfloss(c, q, t) { const X = q.x + q.w / 2; for (const s of [-1, 1]) glow(c, X + s * q.w * .42, q.y - 26, 74 + 8 * Math.sin(t * 5 + s + q.x0), '#ffc24a', .75); put(c, 'tfloss', X, q.y + 27 + Math.sin(t * 2 + q.x0) * 1.5, Math.round(q.x0 / 250) & 1, q.w / 190, 1, wippe(q, t) + Math.sin(t * 1.5 + q.x0) * .012); }
+  tfloss(c, q, t) { const X = q.x + q.w / 2; for (const s of [-1, 1]) glow(c, X + s * q.w * .42, q.y - 26, 74 + 8 * Math.sin(t * 5 + s + q.x0), '#ffc24a', .75); put(c, 'tfloss', X, q.y + 27 + Math.sin(t * 2 + q.x0) * 1.5, Math.round(q.x0 / 250) & 1, q.w / 190, 1, wippe(q, t) + Math.sin(t * 1.5 + q.x0) * .012); if (q.kater) { const n = Math.floor(t * 2.5), d = Math.abs(G.P[0].x - X); textra(c, 'kater', X + q.w * .2, q.y + 5 - Math.abs(Math.sin(t * 7.85)) * 3); if (n !== q.ton && d < 620) { q.ton = n; const i = [0, 2, 4, 7, 4, 2, 5, 9][n % 8]; Sound.tone({ f: 330 * 2 ** (i / 12), t: .3, v: .045 * (1 - d / 700), type: 'triangle' }); part({ x: X + q.w * .2 - 40, y: q.y - 90, vx: rand(-50, 10), vy: rand(-110, -70), g: -10, l: 1.2, r: 6, k: 'star', c: pick(['#ffe14a', '#8ff0ff', '#ff9ac0']) }); } } }
 };
 
 // Namensschild einer Rutsche: hängt an einem Ausleger über dem Einstieg, nach der Fahrt leuchtet es grün
@@ -317,6 +320,8 @@ Object.assign(E, {
   // Treppenturm aus Holz: hinten Treppen, Decks und Geländer, die weißen Eckpfosten stehen vor den Kindern
   tturm: {
     u() { },
+    tore(c, e, t) { for (const [i, d] of TSTG.decks.entries()) { if (e.deko || (e.nur ? i < 2 : i < 1)) continue; const X = e.x + 194, Y = e.y - d + 4; if (![...G.P, G.buddy?.o].some(p => p && Math.abs(p.x - X) < 130 && Math.abs(p.y - Y) < 150)) continue; c.save(); c.beginPath(); c.rect(X, Y - 185, 110, 185); c.clip(); E.tturm.tor(c, e, i + 1); c.restore(); } },
+    tor(c, e, i) { const Y = e.y - TSTG.decks[i - 1], b = e.deko ? null : G.L.tur.bahnen.find(b => b.rutsche && Math.abs(b.X[0] - e.x - 250) < 4 && Math.abs(b.Y[0] - Y) < 12); put(c, 'ttgate', e.x + 194, Y + 4, b ? { gruen: 0, creme: 1, mint: 2, blau: 3 }[b.farbe] : 0); },
     pfosten(c, e) { const D = [0, ...TSTG.decks, TSTG.decks[2] + 262]; for (const s of [-1, 1]) { for (let i = 0; i < 4; i++) { c.save(); c.translate(e.x + s * 251, e.y + 4 - D[i]); c.scale(1, (D[i + 1] - D[i]) / 300); put(c, 'ttpost', 0, 0); c.restore(); } toon(c, [[rr(e.x + s * 251 - 27, e.y - 16, 54, 20, 5), '#e9dccb']], 4); } },
     d(c, e, t) {
       if (e.deko && !e.roh) { // im Nachtflug: einmal gemalt, blau getönt, mit Lichtern
@@ -348,15 +353,23 @@ Object.assign(E, {
     },
     dach(c, e) { const [L, R] = e.dach || [46, 46], Y = e.y - 672, a = e.ox - L, b = e.ox + e.br + R, n = Math.round((b - a) / 560), w = (b - a) / n; for (let i = 0; i < n; i++) { const x = a + i * w; if (x > G.cam.x + VW + 40 || x + w < G.cam.x - 40) continue; c.save(); c.beginPath(); c.rect(x - (i ? 0 : 20), Y - 90, w + (i ? 0 : 20) + (i < n - 1 ? .6 : 20), 120); c.clip(); c.translate(x + w / 2, Y + 6); c.scale((w + 12) / 566, 1.1); put(c, 'tziegel', 0, 0); c.restore(); } }
   },
+  // Tor quer zum Weg, schräg von außen gesehen. f = -1 Eingang (das Haus liegt rechts von e.x), 1 Ausgang (Haus links), 0 nur ein Pfeiler.
+  // Die nahe Mauerhälfte kommt in vorn() noch einmal vor die Kinder: So gehen sie wirklich hindurch.
   ttor2: {
+    K: .7025, MITTE: 157, LICHT: [80, 226], BLICK: { halle: [345, 136], hamam: [345, 146], sauna: [92, 146] },      // Maßstab, Mitte und Öffnung ab der nahen Mauerkante; ruhiger Ausschnitt der Saalwand, den man durchs Tor sieht
     u() { },
+    bild(c, e) { const im = IMG.raum_tore, k = E.ttor2.K; if (!im) return; c.save(); c.translate(e.x, e.y + 3); c.scale(e.f * k, k); c.drawImage(im, e.v * 410, 0, 410, 970, -4, -961, 410, 970); c.restore(); },
     d(c, e) {
-      if (e.f) put(c, 'tfront', e.x + e.f * 153, e.y + 4, e.v, 1, e.f);
+      if (e.f) { // durch die Öffnung sieht man die Wand des Saals, in den es geht
+        const r = e.raum ||= G.L.ents.find(q => q.type === 'traum' && Math.abs((e.f < 0 ? q.ox : q.ox + q.br) - e.x) < 4), im = r && IMG['raum_' + r.bild], [a, b] = E.ttor2.LICHT; if (im) { const [q, w] = E.ttor2.BLICK[r.bild], k = im.width / 1229; c.save(); c.translate(e.x, 0); c.scale(e.f, 1); c.drawImage(im, q * k, 340, w * k, 510, a, e.y - 400, b - a, 408); c.fillStyle = lg(c, a, 0, b, 0, 'rgba(50,20,40,.5)', 'rgba(50,20,40,.14)'); c.fillRect(a, e.y - 400, b - a, 403); c.fillStyle = lg(c, 0, e.y - 400, 0, e.y - 230, 'rgba(50,20,40,.45)', 'rgba(50,20,40,0)'); c.fillRect(a, e.y - 400, b - a, 170); c.restore(); }
+        E.ttor2.bild(c, e); return;
+      }
       const [a, b, l] = [['#f0dfc4', '#c9a06a', '#fff6e4'], ['#d9d2d6', '#a79aa6', '#f6f2f4'], ['#c07a34', '#8a4b1c', '#eaa75c']][e.v], h = 672, y = e.y - h, x = e.x;
       toon(c, [[rr(x - 27, y, 54, h + 2, 3), a]], 4.4); c.fillStyle = b; c.fillRect(x + 8, y + 4, 16, h - 4); c.fillStyle = l; c.fillRect(x - 20, y + 4, 7, h - 4);
-      if (e.v === 2) for (const k of [.2, .5, .8]) ln(c, b, 3, x - 22, y + h * k, x + 22, y + h * k); else if (e.v) for (let i = 0; i < 4; i++) ln(c, 'rgba(120,105,120,.35)', 3, x - 9 + i * 5, y + 30 + i * 9, x - 9 + i * 5, y + h - 20 - i * 14);
+      for (let i = 0; i < 4; i++) ln(c, 'rgba(120,105,120,.35)', 3, x - 9 + i * 5, y + 30 + i * 9, x - 9 + i * 5, y + h - 20 - i * 14);
       for (const [Y, H] of [[y, 30], [e.y - 34, 36]]) toon(c, [[rr(x - 37, Y, 74, H, 5), a]], 4.4);
-    }
+    },
+    vorn(c, e) { if (!e.f) return; const m = E.ttor2.MITTE; c.save(); c.beginPath(); c.rect(e.f > 0 ? e.x - 12 : e.x - m, e.y - 700, m + 12, 708); c.clip(); E.ttor2.bild(c, e); c.restore(); }
   },
   tbecken: { u() { }, d() { }, vorn(c, e, t) { const R = (e.ringe || []).filter(r => G.t - r[1] < 2.2), W = x => R.reduce((s, [X, T, k]) => { const a = G.t - T, d = (Math.abs(x - X) - 430 * a) / 46; return s - 17 * k * Math.exp(-d * d) * (1 - a / 2.2); }, Math.sin(x / 31 + t * 2.6) * 2.6 + Math.sin(x / 13 - t * 2) * 1.2); const x0 = e.x - e.bw / 2, x1 = e.x + e.bw / 2, y = e.y - (e.h || 24), P = new Path2D(); P.moveTo(x0, y); for (let x = x0; x <= x1; x += 12) P.lineTo(x, y + W(x)); for (let x = x1; x >= x0; x -= 12) { const g = G.L.raw(x); P.lineTo(x, Math.max(y - 2, (g < 1e8 ? g : e.y) + 1)); } P.closePath(); c.fillStyle = 'rgba(70,208,222,.8)'; c.fill(P); c.beginPath(); for (let x = x0; x <= x1; x += 12) c.lineTo(x, y + W(x)); c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 4; c.stroke(); } },
   // ---------- Wasserspiele in den Landebecken ----------
@@ -401,7 +414,7 @@ Object.assign(E, {
     d(c, e, t) { const v = e.jubel || (!e.W[(e.i || 0) + 1] && e.ende) ? 7 : e.lauf ? e.hop ? 6 : Math.floor(t * 12) % 4 : e.mi > 0 ? 5 : 4; if (!e.hop || !e.lauf) shadow(c, e.x, e.y - 2, 26); put(c, 'tkatz', e.x, e.y + 3 - (v === 7 ? Math.abs(Math.sin(t * 7)) * 12 : 0), v, 1, e.f || 1); }
   },
   // ---------- Buffet ----------
-  tpudding: { u(e) { TSPRUNG(e, 46, 108 * .6, e.v || 1120); }, d(c, e, t) { const q = e.sq || 0, w = Math.sin(t * 11) * q; shadow(c, e.x, e.y - 2, 56); c.save(); c.translate(e.x, e.y + 4); c.scale(.6, .6); c.transform(1, 0, w * .22, 1, 0, 0); c.scale(1 + q * .22, 1 - q * .3 + Math.sin(t * 2.6 + e.x0) * .012); put(c, 'tpudding', 0, 0); c.restore(); } },
+  tpudding: { u(e) { if ((e.sq || 0) < .12 && G.P.some(p => !p.bub && Math.abs(p.x - e.x) < 60 && Math.abs(p.vx) > 90 && p.y > e.y - 90 && p.y < e.y + 70)) e.sq = .45; TSPRUNG(e, 46, 108 * .6, e.v || 1120); }, d(c, e, t) { const q = e.sq || 0, w = Math.sin(t * 11) * q; shadow(c, e.x, e.y - 2, 56); c.save(); c.translate(e.x, e.y + 4); c.scale(.6, .6); c.transform(1, 0, w * .22, 1, 0, 0); c.scale(1 + q * .22, 1 - q * .3 + Math.sin(t * 2.6 + e.x0) * .012); put(c, 'tpudding', 0, 0); c.restore(); } },
   ttoaster: { // drauf stellen, tick tick tick, pling
     u(e, dt) { const q = e.q ||= G.L.plats.find(p => p.toaster === e.nr); const da = G.P.filter(p => p.on === q && !p.bub); e.z = da.length ? (e.z || 0) + dt : 0; e.hu = lerp(e.hu || 0, 0, 1 - Math.exp(-4 * dt)); if (da.length && Math.floor(e.z * 5) !== Math.floor((e.z - dt) * 5)) Sound.tone({ f: 900, t: .03, v: .05, type: 'square' }); if (e.z > .6) { e.z = 0; e.hu = 1; for (const p of da) { p.vy = -(e.v || 1330); p.gr = false; p.on = null; p.dj = true; p.cut = false; p.sq = -.35; } Sound.play('boing'); shake(5); burst(e.x, e.y - 74, 18, ['#c98a44', '#8a5524', '#f0c27c'], { up: 420, v: 190, g: 1000, r: 3 }); pop(e.x, e.y - 300, 'Pling!', '#ffe14a', 44); } },
     d(c, e) { const z = e.z > 0 ? Math.sin(e.z * 70) * 2.4 : 0, h = e.hu || 0; if (h > .03) for (const s of [-1, 1]) { const u = 1 - h; put(c, 'ttoast', e.x + s * (14 + u * 60), e.y - 70 - Math.sin(Math.min(1, u * 1.08) * Math.PI) * 230, s > 0 ? 1 : 0, 1, 1, s * u * 9); } put(c, 'ttoaster', e.x + z, e.y + 3, 0, ESSEN); if (e.z > 0) glow(c, e.x, e.y - 72, 60, '#ff8a2a', .6); }
@@ -411,18 +424,30 @@ Object.assign(E, {
       if (e.platt > 0) { e.platt -= dt; if (e.platt <= 0) { e.x = e.x0; e.vy = 0; e.y = e.y0; } return; } const nah = G.P.some(p => p.x > e.x0 - e.weit - 500 && p.x < e.x0 + 200); if (!nah) { e.x = e.x0; e.y = e.y0; e.vy = 0; return; }
       // über den Toaster hüpft sie, an der Kante platscht sie in die Schokolade
       const v = e.v || 250, k = e.x0 - e.weit; e.x -= v * dt; e.r = (e.r || 0) - v * dt / 29; if (e.x < k - 24) { e.vy = (e.vy || 0) + 1900 * dt; e.y += e.vy * dt; if (e.y > e.y0 + 46) { e.platt = 1.1; if (Math.abs(G.P[0].x - e.x) < 1100) Sound.play('splash'); platsch(e.x, e.y0 + 14, 'gischt', .9); burst(e.x, e.y0, 18, ['#8a4b1c', '#5b2c10', '#c98a44'], { up: 420, v: 240, g: 1000, r: 7 }); } return; }
-      const d = Math.abs(e.x - e.tx); e.y = e.y0 - (d < 130 ? 128 * (1 - (d / 130) ** 2) : 0);
+      const d = Math.abs(e.x - e.tx); e.y = e.y0 - (d < 170 ? 182 * (1 - (d / 170) ** 2) : 0);
       const auf = p => { e.platt = 2.6; Sound.play('splash'); addStars(p, 2); burst(e.x, e.y - 28, 26, ['#ff4a5e', '#ff8a96', '#3b9630', '#fff'], { v: 360, up: 240, g: 1100, k: 'crate' }); pop(e.x, e.y - 120, 'Matsch! +2', '#ff8a96', 38); }; bounceOn(e, 32, 56, 760, auf); if (e.platt > 0) return; for (const p of G.P) if (near(p, e, 20, 42)) { if (p.dash > 0 || p.stark > 0) auf(p); else hurt(p, -1, KLEIN); } },
     d(c, e) { if (e.platt > 0) return; if (!e.vy) shadow(c, e.x, e.y0 - 2, 30); c.save(); c.translate(e.x, e.y - 28); c.rotate(e.r || 0); c.scale(.66, .66); put(c, 'tmelone', 0, 44); c.restore(); }
   },
   // ---------- Hamam und Sauna ----------
   tschaum: { u(e) { for (const p of G.P) if (!p.bub && p.gr && Math.abs(p.x - e.x) < 62 && Math.abs(p.y - e.y) < 20 && Math.abs(p.vx) > 90 && Math.random() < .3) part({ x: p.x + rand(-40, 40), y: p.y - rand(0, 50), vx: rand(-60, 60), vy: rand(-130, -30), g: -20, l: 1.1, r: rand(6, 12), c: '#fff', k: 'blase' }); }, d(c, e, t) { put(c, 'tschaum', e.x, e.y + 6, 0, (e.s || 1) * (1 + Math.sin(t * 1.5 + e.x0) * .012)); } },
   tseife: { u(e, dt) { e.weg = Math.max(0, (e.weg || 0) - dt); if (e.weg > 0) return; for (const p of G.P) if (near(p, e, 20, 34) && p.glitt) { e.weg = 4; p.vx = Math.sign(p.vx) * Math.min(900, Math.abs(p.vx) + 170); Sound.play('dash'); burst(e.x, e.y - 10, 14, ['#fff', '#d8f59a', '#bdf3ff'], { v: 240, k: 'star' }); pop(e.x, e.y - 130, 'Flutsch!', '#d8f59a', 36); } }, d(c, e, t) { if (e.weg > 0) return; glow(c, e.x, e.y - 14, 56, '#d8ff8a', .4); put(c, 'tseife', e.x, e.y + 4 + Math.sin(t * 4 + e.x0) * 1.5); } },
+  twagen: { u() { }, d(c, e) { shadow(c, e.x, e.y - 1, 100); textra(c, 'wagen', e.x, e.y + 4); } },
+  ttee: { u() { }, d(c, e, t) { glow(c, e.x - 56, e.y - 44, 60 + 5 * Math.sin(t * 5), '#ffc24a', .5); textra(c, 'tee', e.x, e.y + 4); } },
+  // Gipfelglocke: Wer oben ankommt, läutet sie einmal für alle
+  tglocke: {
+    u(e, dt) {
+      e.a = (e.a || 0) * Math.exp(-.9 * dt); const p = G.P.find(p => !p.bub && Math.abs(p.x - e.x) < 46 && Math.abs(p.y - e.y) < 130); if (!p) { e.nah = 0; return; } if (e.nah) return; e.nah = 1; e.a = .5; e.t0 = G.t;
+      for (let i = 0; i < (e.an ? 2 : 5); i++) { Sound.tone({ f: i & 1 ? 392 : 523, t: .9, v: .07, type: 'sine', d: i * .34 }); Sound.tone({ f: i & 1 ? 1046 : 1396, t: .5, v: .025, type: 'sine', d: i * .34 }); }
+      if (!e.an) { e.an = 1; addStars(p, 10); pop(e.x, e.y - 250, 'Ganz oben! +10', '#ffe14a', 50); burst(e.x, e.y - 130, 40, ['#ffe14a', '#fff', '#8ff0ff', '#ff9ac0'], { k: 'star', v: 480, up: 260, g: 500 }); }
+    },
+    d(c, e, t) { if (!e.an) glow(c, e.x, e.y - 100, 120 + 10 * Math.sin(t * 4), '#ffe14a', .55); const y = e.y + 4 - 145; c.save(); c.translate(e.x, y); c.rotate((e.a || 0) * Math.sin((t - (e.t0 || 0)) * 9.2)); textra(c, 'glocke', 0, 142); c.restore(); textra(c, 'rahmen', e.x, e.y + 4); }
+  },
+  ttritt: { u() { }, d(c, e) { for (let i = 3; i >= 0; i--) { const h = 25 * (i + 1); toon(c, [[rr(e.x + i * 26, e.y - h, 28, h, 3), i & 1 ? '#d98a34' : '#e59a42']], 3.6); ln(c, '#ffc46a', 3.4, e.x + i * 26 + 4, e.y - h + 4, e.x + i * 26 + 24, e.y - h + 4); } } },
   tguss: {
     H: [290, 420, 500],
     u(e, dt) {
       e.n ??= 0; e.st ??= []; const bx = e.x - 128; e.auf = Math.max(0, (e.auf || 0) - dt);
-      if (!e.g && e.auf < 1 && G.P.some(p => !p.bub && Math.abs(p.x - bx) < 44 && e.y - p.y < 90 && e.y - p.y > -10)) { e.g = .001; Sound.tone({ f: 420, f2: 640, t: .2, v: .08, type: 'triangle' }); }
+      if (!e.g && e.auf < 1 && G.P.some(p => !p.bub && Math.abs(p.x - bx) < 44 && e.y - p.y < 90 && e.y - p.y > -10 && (e.wer = p))) { e.g = .001; Sound.tone({ f: 420, f2: 640, t: .2, v: .08, type: 'triangle' }); }
       if (e.g) {
         e.g += dt; if (e.g > .5 && !e.z) {
           e.z = 1; e.auf = 3; const neu = e.n < 3; e.n = Math.min(3, e.n + 1); Sound.play('splash'); Sound.hiss({ f: 2600, f2: 500, t: 1.5, v: .3 }); shake(5); burst(e.x, e.y - 130, 30, ['#fff', '#e4f3fa'], { k: 'puff', v: 330, up: 220, g: -60, l: 1.1 });
@@ -438,13 +463,17 @@ Object.assign(E, {
     wolken(c, e, t, n, a) { const k = sat((e.hh || 0) / 200), H = 50 + (e.hh || 0); for (let i = 0; i < n; i++) { const u = (t * (.3 + .55 * k) + i / n) % 1; c.globalAlpha = a * Math.sin(u * Math.PI) ** .7 * (.4 + .6 * k); put(c, 'tdampf', e.x + Math.sin(t * 1.6 + i * 2.1) * (12 + 34 * k) * u, e.y - 120 - u * H, i & 1, (.4 + .75 * u) * (.45 + .8 * k), i % 3 ? 1 : -1, Math.sin(t + i) * .2); } c.globalAlpha = 1; },
     d(c, e, t) {
       const g = e.g || 0, u = ease(sat(g / .42)) * (1 - ease(sat((g - .72) / .28))), bx = e.x - 128; if (e.n) glow(c, e.x, e.y - 120, 90 + 30 * e.n, '#ff7a28', .25 + .2 * e.n + .1 * Math.sin(t * 6));
-      E.tguss.wolken(c, e, t, 5, .9); put(c, 'tofen', e.x, e.y + 4);
-      c.save(); c.translate(lerp(bx - 14, e.x - 70, u), e.y - lerp(74, 212, u)); c.rotate(lerp(1.05, .45, u)); put(c, 'tkelle', 0, 0); c.restore(); put(c, 'tkuebel', bx, e.y + 4);
-      if (g > .36 && g < .86) { c.save(); c.globalAlpha = Math.min(1, (.86 - g) * 6); put(c, 'tschwall', e.x + 6, e.y - 172, 0, .8 + .3 * sat((g - .36) * 4)); c.restore(); }
+      E.tguss.wolken(c, e, t, 5, .9); toon(c, [[rr(e.x - 104, e.y - 30, 208, 34, 5), '#b9aeb4']], 4.4); c.fillStyle = 'rgba(70,50,70,.28)'; c.fillRect(e.x - 100, e.y - 12, 200, 14); ln(c, '#e6dfe2', 4, e.x - 96, e.y - 25, e.x + 96, e.y - 25); for (const k of [-52, 0, 52]) ln(c, 'rgba(70,50,70,.4)', 3, e.x + k, e.y - 27, e.x + k, e.y); put(c, 'tofen', e.x, e.y - 24, 0, .92);
+      if (!g) { c.save(); c.translate(bx - 14, e.y - 74); c.rotate(1.05); put(c, 'tkelle', 0, 0); c.restore(); } put(c, 'tkuebel', bx, e.y + 4);
+      if (g > .36 && g < .86) { c.save(); c.globalAlpha = Math.min(1, (.86 - g) * 6); put(c, 'tschwall', e.x + 6, e.y - 186, 0, .8 + .3 * sat((g - .36) * 4)); c.restore(); }
       if (!g && e.auf < 1) { const y = e.y - 128 + Math.sin(t * 5) * 7; toon(c, [[pl(bx - 9, y - 22, bx + 9, y - 22, bx + 9, y - 2, bx + 21, y - 2, bx, y + 20, bx - 21, y - 2, bx - 9, y - 2), '#ffe14a']], 5); }
       for (const [i, [x, y]] of (e.st || []).entries()) put(c, 'star', x, y + Math.sin(t * 3 + i) * 4, Math.floor(t * 11 + i) % 12, 1);
     },
-    vorn(c, e, t) { if ((e.hh || 0) > 20) E.tguss.wolken(c, e, t + 9, 2, .35); }
+    // Das Kind greift die Kelle im Vorbeigehen, schwingt sie zum Ofen und gießt; danach fliegt sie in den Kübel zurück
+    vorn(c, e, t) {
+      if (e.g && e.wer) { const p = e.wer, g = e.g, u = ease(sat(g / .45)), z = ease(sat((g - .7) / .3)), bx = e.x - 128, hx = clamp(p.x + 26 * p.f, bx - 60, e.x + 20), hy = Math.min(p.y, e.y) - 62 - 46 * Math.sin(u * Math.PI * .8); if (z > 0 && e.hs) { c.save(); c.translate(lerp(e.hs[0], bx - 14, z), lerp(e.hs[1], e.y - 74, z) - Math.sin(z * Math.PI) * 60); c.rotate(lerp(.5, 1.05, z)); put(c, 'tkelle', 0, 0); c.restore(); } else { e.hs = [hx, hy]; c.save(); c.translate(hx, hy); c.rotate(lerp(1.25, .42, u)); put(c, 'tkelle', 0, 0); c.restore(); } }
+      if ((e.hh || 0) > 20) E.tguss.wolken(c, e, t + 9, 2, .35);
+    }
   },
   // ---------- Lagune, Strand ----------
   tschirm: { u(e) { TSPRUNG(e, 118 * (e.k || 1), 236 * (e.k || 1), e.v || 1080, p => { p.hopp = e.ziel; p.hoppy = p.y; }); }, d(c, e, t) { const q = e.sq || 0; if (!e.an && !e.insel) { const k = e.k || 1; c.fillStyle = lg(c, 0, e.y - 4, 0, e.y + 150, INK, 'rgba(20,40,80,0)'); c.fillRect(e.x - 7.6 * k, e.y - 4, 15.2 * k, 154); c.fillStyle = lg(c, 0, e.y - 4, 0, e.y + 140, '#eda23a', 'rgba(40,130,160,0)'); c.fillRect(e.x - 4.4 * k, e.y - 4, 8.8 * k, 146); } c.save(); if (e.insel) { c.beginPath(); c.rect(e.x - 300, e.y - 600, 600, e.insel + 4 - e.y + 600); c.clip(); } c.translate(e.x, e.y + 4); c.scale(e.k || 1, e.k || 1); c.rotate(Math.sin(t * 1.4 + e.x0) * .012); c.scale(1 + q * .08, 1 - q * .2); put(c, 'tschirm', 0, 0); c.restore(); } },
@@ -473,7 +502,7 @@ E.tyacht = { // Lichterflotte im Nachtflug
   u(e, dt) { const p = G.P[0]; if (!e.los && p.x > e.x - 620) { e.los = G.t; Sound.tone({ f: 300, f2: 1500, t: .55, v: .05, type: 'sine' }); } if (e.los && !e.auf) { const a = G.t - e.los; if (a < .6) for (let i = 0; i < 2; i++) part({ x: e.x + 120 * a + rand(-6, 6), y: e.y - 290 - 520 * a, vx: rand(-40, 40), vy: rand(90, 220), l: .55, r: rand(4, 9), k: i ? 'star' : 'glow', c: pick(['#ffe14a', '#ff9a3c', '#fff']) }); else { e.auf = 1; Sound.play('pop'); const C = [['#ffe14a', '#fff'], ['#ff7d92', '#ffd0ea'], ['#8ff0ff', '#fff'], ['#7dff9a', '#fff']][e.nr % 4]; e.farbe = C[0]; for (const v of [260, 460, 700]) burst(e.x + 72, e.y - 610, 30, C, { k: 'star', v, l: 1.7, g: 130 }); } } },
   d(c, e, t) { c.save(); c.translate(e.x, G.L.ground(e.x, t) + 34 + Math.sin(t * 1.7 + e.nr) * 5); c.rotate(Math.sin(t * 1.3 + e.nr * 2) * .035); glow(c, 0, -60, 240, '#ffc24a', .35); put(c, 'tnyacht', 0, 0, 0, e.z); c.restore(); if (e.los) { const a = t - e.los; if (a < .6) { glow(c, e.x + 120 * a, e.y - 300 - 520 * a, 90, '#ffb03c', .9); put(c, 'trakete', e.x + 120 * a, e.y - 300 - 520 * a, 0, 1, 1, .2); } else if (a < 1.9) { const k = (1.9 - a) / 1.3; glow(c, e.x + 72, e.y - 610, 620, e.farbe || '#ffe14a', .75 * k); glow(c, e.x + 30, e.y - 60, 420, e.farbe || '#ffe14a', .4 * k); } } }
 };
-for (const k of ['tyacht', 'tbrunn', 'twal', 'tbahn', 'tturm', 'traum', 'ttor2', 'tding', 'tschaum']) HINTEN[k] = 1;
+for (const k of ['tyacht', 'tbrunn', 'twal', 'tbahn', 'tturm', 'traum', 'ttor2', 'tding', 'tschaum', 'ttritt', 'twagen', 'ttee', 'tglocke']) HINTEN[k] = 1;
 // Auf dem fliegenden Teppich: das Kind sitzt, der Teppich wellt sich
 function teppichFigur(c, o, h) { c.rotate((o.tilt || 0) * .55); const y = Math.sin(o.t * 3) * 4; glow(c, 0, y, 120, '#ffd25e', .35); drawHero(c, o.who, { ...h, an: 'ride', tilt: 0, rot: 0, y: y - 8 }); put(c, 'tteppich', 0, y + 22 + Math.sin(o.t * 5) * 2, 0, 1, 1, Math.sin(o.t * 4) * .035); }
 
@@ -495,26 +524,26 @@ LEVELS.tur = {
     // ===== 2. Das große Buffet =====
     b.mat = 'tmarmor'; b.fahne(-370); b.halteFrei(-260, 5000); b.raum(0, 'halle', 4, [325, 325]).front(0, 0, -1).front(4916, 0, 1); katz.push(K(1100), K(2200));
     b.theke(260, 0).speise('tbrot', 420, 126).speise('tkaese', 860, 126).row(360, 320, 3, 60).row(800, 340, 3, 60);
-    b.ent('tpudding', 1500).arc(1400, 300, 300, 120, 5).plat(1330, 400, 170, 'tab', { bild: 'ttablett' }).row(1360, 462, 3, 52);
+    b.ent('twagen', 1500).ent('tpudding', 1500, 52).arc(1400, 300, 300, 120, 5).plat(1330, 400, 170, 'tab', { bild: 'ttablett' }).row(1360, 462, 3, 52);
     b.sperre(1215, 1).plat(1640, 420, 170, 'tab', { bild: 'ttablett', ax: 130, ay: 0, T: takt(4.4) }).plat(1990, 520, 160, 'tab', { bild: 'ttablett' }).row(2040, 582, 3, 50);
     b.flat(2260);
     // Schokosee: Toast schwimmt im Takt
     const see = s > 1 ? 900 : 760; b.gap(see); b.gaps.at(-1).schoko = 1; for (let i = 0; i < 3; i++) b.plat(-see + 60 + i * (see - 150) / 2.6, -6, [176, 170, 150, 132][s], 'tab', { bild: 'ttray', ax: i === 1 ? 46 : 0, ay: 26, T: takt(3.2), ph: i * .33 }); b.arc(-see + 20, 110, see - 40, 70, 7).ent('tbrunn', 130, 0).flat(4);
-    b.speise('ttoaster', 430, 0, { toast: 1 }); b.ents.pop(); b.plats.at(-1).toaster = 1; b.ent('ttoaster', 430, 0, { nr: 1, v: 1310 }).row(430, 300, 4, 1).plat(560, 470, 170, 'tab', { bild: 'ttablett', ax: 120, ay: 0, T: takt(4) }).row(620, 532, 3, 60);
+    b.ent('twagen', 430).speise('ttoaster', 430, 52, { toast: 1 }); b.ents.pop(); b.plats.at(-1).toaster = 1; b.ent('ttoaster', 430, 52, { nr: 1, v: 1290 }).row(430, 300, 4, 1).plat(560, 470, 170, 'tab', { bild: 'ttablett', ax: 120, ay: 0, T: takt(4) }).row(620, 532, 3, 60);
     const rest = 4916 - 2260 - see - 4; b.theke(rest - 1070, 2).speise('tobst', rest - 880, 126).speise('thaube', rest - 480, 126).speise('tbrot', rest - 640, 126).row(rest - 900, 300, 2, 60).row(rest - 660, 320, 4, 62); b.ent('tmelone', rest - 130, 0, { weit: rest - 130, tx: b.x + 430, v: [210, 250, 290, 330][s] }); b.flat(rest);
     // ===== 3. Der Turm: im Zickzack hinauf, oben wartet die Katze =====
     b.mat = 'tplatz'; b.fahne(370, 1);  b.halteFrei(-300, 2500); b.ent('turmbau', 1000, 0, { bw: 900 }); b.d('ttopf', 400).d('tpinie', 540).d('tpinie', 1600).d('tbeet', 1420).row(330, 56, 4);
     { const T = 1000, q = (x, h, w, bild, o = {}) => b.plat(T + x - w / 2, h, w, bild === 'tladen' ? 'puff' : 'tab', { bild, ...o });
       q(-170, 150, 180, 'tsims'); q(0, 290, 236, 'tbalkon'); q(275, 430, 180, 'tsims', { wand: b.x + T + 262 }); q(180, 570, 160, 'tladen', { T: takt(3.4) }); q(-150, 690, 170, 'tsims'); q(0, 830, 640, 'tgurt');
-      b.row(T - 210, 212, 3, 42).row(T - 50, 352, 3, 52).row(T - 190, 752, 3, 42).ent('hover', T - 60, 960, { amp: 30 }); b.markise(T + 250, 860, { v: 1010 });
+      b.row(T - 210, 212, 3, 42).row(T - 50, 352, 3, 52).row(T - 190, 752, 3, 42).ent('hover', T - 250, 985, { amp: 30 }); b.markise(T + 250, 860, { v: 1010 });
       q(272, 1080, 180, 'tsims', { wand: b.x + T + 262 }); q(165, 1180, 160, 'tladen', { T: takt(3.2), ph: .2 }); q(-190, 1200, 236, 'tbalkon', { tuer: 1 }); b.plat(T - 472, 1190, 150, 'tab', { bild: 'tkorb', arm: 52, ax: 0, ay: 210, T: takt(4.6) }).row(T - 444, 1460, 3, 46); q(-170, 1440, 640 - 360, 'tgurt'); q(150, 1440, 130, 'tladen', { T: takt(3), ph: .5 }); q(280, 1560, 180, 'tsims', { wand: b.x + T + 262 }); q(80, 1690, 160, 'tladen', { T: takt(3), ph: .1 }); q(-190, 1720, 236, 'tbalkon', { tuer: 2 });
       b.plat(T - 530, 1740, 150, 'tab', { bild: 'tkorb', ax: 0, ay: 300, pfosten: 1, T: takt(4.6), ph: .25 }); b.row(T + 270, 1142, 3, 42).row(T - 240, 1262, 3, 52).row(T + 280, 1622, 3, 42).row(T - 240, 1782, 3, 52);
       b.ent('ring', T + 470, 620).ent('ring', T - 20, 1340).ent('ring', T - 380, 1930); b.item(T + 340, 1632);
       b.markise(T + 352, 740, { v: 1060, pf: 1, wand: b.x + T + 262 }).markise(T - 352, 740, { v: 1060, pf: 1, wand: b.x + T - 262 });      // fangen auf, wer oben danebentritt
-      b.plat(T - 404, TSTG.dach, 808, 'unsichtbar').row(T - 300, TSTG.dach + 60, 8, 84);
+      b.ent('ttee', T - 60, TSTG.dach).ent('tglocke', T + 190, TSTG.dach).plat(T - 404, TSTG.dach, 808, 'unsichtbar').row(T - 300, TSTG.dach + 60, 8, 84);
       // hinter dem Dach: zwei Wolken und der schwebende Teppich
       b.plat(T - 640, TSTG.dach + 130, 150, 'wolke').plat(T - 850, TSTG.dach + 250, 150, 'puff', { T: 3.8 }).plat(T - 1150, TSTG.dach + 360, 200, 'wolke').ent('portal', T - 1050, TSTG.dach + 360).star(T - 470, TSTG.dach + 110).star(T - 565, TSTG.dach + 215).star(T - 745, TSTG.dach + 270).star(T - 850, TSTG.dach + 340).star(T - 960, TSTG.dach + 420);
-      katz.push(K(T - 320), K(T - 170, 150), K(T, 290), K(T - 100, 830), K(T - 190, 1200), K(T - 190, 1720), K(T - 60, TSTG.dach), K(T + 200, TSTG.dach));
+      katz.push(K(T - 320), K(T - 170, 150), K(T, 290), K(T - 100, 830), K(T - 190, 1200), K(T - 190, 1720), K(T - 60, TSTG.dach), K(T + 70, TSTG.dach));
       // Seilrutsche über den See
       b.bahn({ art: 'seil', name: 'Festhalten!', P: [[T + 380, TSTG.dach], [T + 560, TSTG.dach - 60], [T + 1000, TSTG.dach - 420], [T + 1550, TSTG.dach - 1040], [T + 2000, TSTG.dach - 1500], [T + 2280, 200], [T + 2428, 130]], tempo: 760, sterne: 8 });
     }
@@ -524,17 +553,17 @@ LEVELS.tur = {
     // Leicht und Mittel: Wer den Turm nicht schafft, hüpft unten über das Badespielzeug
     if (s < 2) { for (let i = 0; i < 6; i++) b.plat(-1560 + 70 + i * 250, i & 1 ? 22 : 4, i & 1 ? 150 : 170, 'tab', { bild: ['tmatte', 'treifen', 'tkroko', 'treifen'][i % 4], ax: i & 1 ? 20 : 0, ay: 0, T: takt(4) }); b.arc(-1490, 120, 1400, 60, 6); }
     else for (let i = 0; i < 5; i++) b.plat(-1560 + 150 + i * 288, i & 1 ? 22 : 4, s < 3 ? 140 : 124, 'tab', { bild: ['tmatte', 'treifen', 'tkroko', 'treifen', 'tmatte'][i], rett: i === 2, ax: i & 1 ? [0, 0, 30, 44][s] : 0, ay: 0, T: takt(3.6) });
-    b.mat = 'steg'; const nass = [330, 380, 430, 470][s]; b.fahne(360);
+    b.mat = 'steg'; b.fahne(190).flat(300); const nass = [330, 380, 430, 470][s];
     for (let i = 0; i < 2; i++) { b.d('tsee', 500, i & 1, { lang: 800 }).plat(75, 362, 850, 'unsichtbar').ent('tdach', 395 + 0, 226, { b: 300 }).ent('tdach', 700, 226, { b: 300 }).row(180, 424, i ? 5 : 7, 105); if (i) b.d('tliege', 120); if (i === 0) b.ent('wisp', 620); if (i === 1) b.ent('hover', 500, 450).ent('knuff', 620); if (i === 1) b.fundkiste(700, 362); b.flat(1000); if (i < 1) { b.gap(nass + 190); b.gaps.at(-1).pool = 1; { const q = s < 2 ? 150 : 124; b.plat(-nass - 120, -4, 180, 'tab', { bild: 'tmatte', ax: s < 2 ? 14 : 25, ay: 0, T: takt(4.2) }).plat(-nass + 190, 24, q, 'tab', { bild: 'treifen', ax: s < 2 ? 34 : 50, ay: 0, T: takt(4.2) }); } b.arc(-nass - 160, 110, nass + 130, 70, 6); } }
     b.mat = 'tplatz'; b.d('tpalme', 130, 0).row(150, 60, 4).flat(640);
     // ===== 5. Hamam: über den nassen Marmor; dahinter die kleine Sauna =====
-    b.mat = 'tmarmor'; b.fahne(-370, 1); b.halteFrei(-200, 5500); b.raum(0, 'hamam', 3, [325, 0]).front(0, 1, -1).front(1229, 1).front(2458, 1).front(3687, 2).raum(3687, 'sauna', 1, [0, 325]).front(3687 + 1229, 2, 1);
+    b.mat = 'tmarmor'; b.fahne(-370, 1); b.halteFrei(-200, 5500); b.raum(0, 'hamam', 3, [325, 0]).front(0, 1, -1).front(1229, 1).front(2458, 1).front(3687, 2, -1).raum(3687, 'sauna', 1, [0, 325]).front(3687 + 1229, 2, 1);
     const stein = (dx, k, ziel) => { const w = 860 * k, h = 94 * k; b.ent('tstein', dx + w / 2, 0, { k, bw: w + 60 }).plat(dx, h, w, 'unsichtbar', { glatt: 1, ziel }); };
     b.d('ttuch', 210).row(240, 60, 2, 60); stein(430, .8, 9); b.row(590, 136, 4, 90).ent('tschaum', 1290).ent('tschaum', 1400, 0, { s: .7 }).d('tkupfer', 1500).d('ttuch', 1590).flat(1660);
-    stein(20, .88, 10); b.ent('tseife', 380, 83).row(190, 146, 5, 90).flat(1060).gap([110, 190, 260, 280][s]); b.gaps.at(-1).pool = 1; b.arc(-200, 190, 240, 40, 4).ent('tschaum', 190).ent('tschaum', 300, 0, { s: .8 }).sperre(540, 2);
-    if (s > 1) b.ent('wisp', 330); const r2 = 3687 - 1660 - 1060 - [110, 190, 260, 280][s]; b.flat(r2);
+    stein(20, .88, 10); b.ent('tseife', 380, 83).row(190, 146, 5, 90).flat(1060).gap([110, 190, 260, 280][s]); b.gaps.at(-1).pool = 1; b.arc(-200, 190, 240, 40, 4).ent('tschaum', 150, 0, { s: .8 }).sperre(3687 - 1660 - 1060 - [110, 190, 260, 280][s] - 445, 2);
+    const r2 = 3687 - 1660 - 1060 - [110, 190, 260, 280][s]; b.flat(r2);
     b.zone({ mode: 'foot', bg: 'tur2', hot: 1 });      // schon in der Sauna wechselt draußen das Bild
-    b.ent('tguss', 300, 0, { bw: 400 }).plat(50, 400, 168, 'tab', { bild: 'tbrett' }).row(80, 462, 3, 46); b.d('tbank', 780, 0, { lang: 500 }).plat(460, 93, 309, 'unsichtbar').plat(677, 194, 271, 'unsichtbar').plat(888, 294, 212, 'unsichtbar').row(520, 156, 3, 80).row(730, 256, 3, 70).row(940, 356, 2, 70).d('ttuch', 1150).flat(1229);
+    b.ent('tguss', 300, 0, { bw: 400 }).plat(50, 400, 168, 'tab', { bild: 'tbrett' }).row(80, 462, 3, 46); b.d('tbank', 780, 0, { lang: 500 }).plat(460, 93, 309, 'unsichtbar').plat(677, 194, 271, 'unsichtbar').plat(888, 294, 212, 'unsichtbar').plat(573, 93, 104, 'unsichtbar', { sl: -101 / 104 }).plat(784, 194, 104, 'unsichtbar', { sl: -100 / 104 }).ent('ttritt', 573, 93).ent('ttritt', 784, 194).row(520, 156, 3, 80).row(730, 256, 3, 70).row(940, 356, 2, 70).d('ttuch', 1150).flat(1229);
     // ===== 6. Rutschenpark =====
     b.mat = 'tplatz'; b.d('tpalme', 500, 0).d('tbeet', 700).flat(900).tipp(-330, 'rutschen'); b.halteFrei(-1200, 13200);
     // Turm: links Mitte 330, dann der Pool mit den Bahnen, dahinter das Landebecken
@@ -575,11 +604,11 @@ LEVELS.tur = {
     // Federnde Schirme im Sand: von Dach zu Dach über die Krebse
     b.ent('tkrebs', 380).ent('tkrebs', 1160, undefined, { v: 1.2 }); if (s > 0) b.ent('tkrebs', 800); schirmAn(300, 400).arc(300, 380, 400, 130, 5); schirmAn(700, 400).arc(700, 380, 400, 130, 5); schirmAn(1100); b.d('tliege', 500).d('tliege', 920).d('tkabine', 1520).strohdach(1520).ent('wisp', 1360).sperre(1840, 3).flat(2180);
     b.gap(620); b.plat(s < 2 ? -606 : -600, 8, [200, 190, 160, 150][s], 'tab', { bild: 'tmatte', ax: s < 2 ? 14 : 30, ay: 0, T: takt(3.6) }).plat(s < 2 ? -394 : -370, 20, s < 2 ? 176 : 150, 'tab', { bild: 'treifen', ax: s < 2 ? 12 : 50, ay: 0, T: takt(4) }).plat(-178, 8, 156, 'tab', { bild: 'tmatte', ax: 20, ay: 0, T: takt(3.4), ph: .4 }).arc(-610, 110, 600, 70, 7);
-    b.zone({ mode: 'foot', bg: 'tur8', hot: 1 }); b.mat = 'steg'; b.flat(200).d('tkabine', 340).strohdach(340).ent('wisp', 620).ent('flitz', 900, 200).row(560, 58, 5).flat(1100);
+    b.zone({ mode: 'foot', bg: 'tur8', hot: 1, sanft: 1 }); b.mat = 'steg'; b.flat(200).d('tkabine', 340).strohdach(340).ent('wisp', 620).ent('flitz', 900, 200).row(560, 58, 5).flat(1100);
     // ===== 9. Abend: Lichterdach und leuchtende Inseln =====
-    b.mat = 'tplatz'; b.zone({ mode: 'foot', bg: 'tur4', hot: 1 }); b.fahne(170); b.halteFrei(0, 5200);
+    b.mat = 'tplatz'; b.zone({ mode: 'foot', bg: 'tur4', hot: 1, sanft: 1 }); b.fahne(170); b.halteFrei(0, 5200);
     b.ent('tpergola', 800, 0, { bw: 900 }).plat(372, 212, 856, 'unsichtbar').markise(290, 90, { s: .8, v: 980, pf: 1 }).row(460, 272, 7, 100).ent('tmosaik', 560, 110, { v: 0, seil: 96 }).ent('tmosaik', 800, 110, { v: 1, seil: 96 }).ent('tmosaik', 1040, 110, { v: 2, seil: 96 }).ent('wisp', 930).sperre(1410, 4).flat(1680);
-    { const n = 6, L = 262, W = n * L + 130; b.ent('tlichtseil', W / 2, 0, { bw: W + 400, x1: b.x - 60, x2: b.x + W + 60, h: 930 }); for (let i = 0; i < n; i++) b.plat(60 + i * L, -4 + (i % 3) * 5, [200, 186, 170, 150][s], 'tab', { bild: 'tfloss', rett: i === 3, ax: i & 1 ? [0, 26, 44, 60][s] : 0, ay: 0, T: takt(3.6), ph: i * .2 }); b.ent('tmosaik', 445, 290, { v: 1, seil: 900 }).ent('tmosaik', 945, 300, { v: 0, seil: 900 }).plat(600, 290, 170, 'tab', { bild: 'tschaukel' }).plat(840, 420, 170, 'tab', { bild: 'tschaukel', ax: 30, ay: 0, T: takt(4) }).plat(1080, 540, 170, 'tab', { bild: 'tschaukel' }).item(1165, 630).ent('ring', 190, 330).ent('ring', 685, 460).arc(60, 110, W - 120, 90, 11); b.gap(W); b.gaps.at(-1).pool = 1; }
+    { const n = 6, L = 262, W = n * L + 130; b.ent('tlichtseil', W / 2, 0, { bw: W + 400, x1: b.x - 60, x2: b.x + W + 60, h: 930 }); for (let i = 0; i < n; i++) b.plat(60 + i * L - (i === 3 ? 20 : 0), -4 + (i % 3) * 5, i === 3 ? 234 : [200, 186, 170, 150][s], 'tab', { bild: 'tfloss', rett: i === 3, kater: i === 3, still: i === 3, ax: i & 1 && i !== 3 ? [0, 26, 44, 60][s] : 0, ay: 0, T: takt(3.6), ph: i * .2 }); b.ent('tmosaik', 445, 290, { v: 1, seil: 900 }).ent('tmosaik', 945, 300, { v: 0, seil: 900 }).plat(600, 290, 170, 'tab', { bild: 'tschaukel' }).plat(840, 420, 170, 'tab', { bild: 'tschaukel', ax: 30, ay: 0, T: takt(4) }).plat(1080, 540, 170, 'tab', { bild: 'tschaukel' }).item(1165, 630).ent('ring', 190, 330).ent('ring', 685, 460).arc(60, 110, W - 120, 90, 11); b.gap(W); b.gaps.at(-1).pool = 1; }
     b.ent('ring', 260, 300).markise(260, 110, { v: 900, pf: 1 }).d('tleuchte', 420).ent('tpergola', 1000, 0, { bw: 900 }).plat(572, 212, 856, 'unsichtbar').row(640, 272, 7, 100).ent('tmosaik', 850, 110, { v: 2, seil: 96 }).ent('tmosaik', 1120, 110, { v: 0, seil: 96 });
     b.ent('kater', 1560, 0, { W: [[b.x + 1560, b.y], [b.x + 1561, b.y]], ende: 1, fest: 1 }).goal(2200).d('tnpalme', 1700, 0).d('tnpalme', 2760, 0).ent('tfest', 2200, 0).flat(3000);
     for (const e of b.ents.filter(e => e.type === 'sperre')) { e.spiel = RUTSCHUNTER[e.v]; if (e.spiel.auf) b.ents.push({ type: 'taufbau', x: e.x, y: e.y, e }); }
@@ -589,7 +618,7 @@ LEVELS.tur = {
 Object.assign(E, {
   tdach: { u(e) { TSPRUNG(e, e.b / 2 - 14, 0, 1000); }, d(c, e) { if ((e.sq || 0) > .03) { c.fillStyle = `rgba(255,255,255,${.5 * e.sq})`; c.fill(rr(e.x - e.b / 2 + 10, e.y - 6, e.b - 20, 12, 5)); } } },
   tstein: { u() { }, d(c, e, t) { for (let i = 0; i < 5; i++) { const u = (t * .16 + i * .37) % 1; c.globalAlpha = .3 * Math.sin(u * Math.PI); put(c, 'tdampf', e.x + (i - 2) * 170 * e.k + Math.sin(t + i * 2) * 16, e.y - 92 * e.k - u * 130, i & 1, .5 + .4 * u); } c.globalAlpha = 1; put(c, 'tstein', e.x, e.y + 4, 0, e.k); for (let i = 0; i < 5; i++) { const u = (t * .25 + i * .2) % 1; c.globalAlpha = .8 * Math.sin(u * Math.PI); ln(c, '#fff', 3.4, e.x + (i - 2) * 150 * e.k + u * 40, e.y - 98 * e.k, e.x + (i - 2) * 150 * e.k + u * 40 + 44, e.y - 98 * e.k); } c.globalAlpha = 1; } },
-  turmbau: { u() { }, d(c, e) { const x = e.x, y = e.y; for (let i = 3; i >= 0; i--) { const Y = y + 92 - i * 591.5; if (i < 3) put(c, 'tmauer', x, Y + .6); } put(c, 'tdach', x, y - 1684 + 2); const O = e.oma ||= { t: 0 }, p0 = G.P[0]; for (const [dy, v] of [[336 + 591.5, 0], [60 + 591.5 * 2, 2]]) { const giesst = !v && Math.sin(G.t * .9) > 0; put(c, 'tfenster', x - 1, y + 92 - dy + 28, v || (giesst ? 1 : 0)); }
+  turmbau: { u(e, dt) { for (const [i, p] of G.P.entries()) { const q = p.on; if (q?.bild === 'tkorb' && !p.bub) p.x = lerp(p.x, clamp(p.x, q.x + (i ? 46 : 78), q.x + (i ? 58 : 100)), 1 - Math.exp(-16 * dt)); } }, d(c, e) { const x = e.x, y = e.y; for (let i = 3; i >= 0; i--) { const Y = y + 92 - i * 591.5; if (i < 3) put(c, 'tmauer', x, Y + .6); } put(c, 'tdach', x, y - 1684 + 2); const O = e.oma ||= { t: 0 }, p0 = G.P[0]; for (const [dy, v] of [[336 + 591.5, 0], [60 + 591.5 * 2, 2]]) { const giesst = !v && Math.sin(G.t * .9) > 0; put(c, 'tfenster', x - 1, y + 92 - dy + 28, v || (giesst ? 1 : 0)); }
     if (p0.y > y - 120 && Math.abs(p0.x - x) < 900 && p0.gr) { e.pf = 1; } else e.pf = 0; put(c, 'ttor', x, y + 4); put(c, 'tefeu', x - 236, y + 6, 0); if (e.pf) gpfeil(c, 'hoch', x - 170, y - 74, G.t); if (stufe() > 1 && p0.x > x + 560 && p0.x < x + 900 && p0.y > y - 200) gpfeil(c, 'links', x + 690, y - 190, G.t); put(c, 'tefeu', x + 250, y + 6, 1, 1, -1); put(c, 'tefeu', x - 236, y - 850, 2); put(c, 'tefeu', x + 250, y - 1440, 0, .9, -1); } },
   tpergola: { u() { }, d(c, e, t) { put(c, 'tpergola', e.x, e.y + 5); const T = e.lampen ||= (G.L.ents || []).filter(q => q.type === 'tmosaik' && Math.abs(q.x - e.x) < 460), n = T.length ? T.filter(q => q.an).length / T.length : 1; e.hell = lerp(e.hell ?? n, n, .05); for (let i = 0; i < 9; i++) glow(c, e.x - 380 + i * 95, e.y - 168, (30 + 34 * e.hell) + 8 * Math.sin(t * 3 + i), ['#ffc35a', '#ff8ab0', '#8ff0ff'][e.hell > .6 ? i % 3 : 0], .2 + .5 * e.hell); } },
   tfest: { u(e, dt) { if (G.P[0].x < e.x - 1500) return; e.t = (e.t || 0) + dt; if (e.t > .9) { e.t = 0; const x = G.cam.x + rand(100, VW - 100), y = G.cam.y + rand(50, 230); Sound.play('pop'); burst(x, y, 26, pick([['#ffe14a', '#fff'], ['#ff7d92', '#ffd0ea'], ['#8ff0ff', '#fff'], ['#7dff9a', '#fff']]), { k: 'star', v: 360, l: 1.3 }); } }, d(c, e, t) { } }

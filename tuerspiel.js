@@ -113,12 +113,12 @@ const EIMER = {
 // Stempelpass: nach jeder neuen Rutsche fährt er herein, der Stempel knallt auf das nächste Feld. Die Reihenfolge der Felder ist die der Rutschen im Level.
 const PASSX = -204, PASSD = 67.85, PASSY = 79.6;      // Felder auf der Karte
 const Pass = {
-  stempeln(b, alle) { G.L.tur.pass = { t: G.t, i: alle.indexOf(b), gold: alle.map(q => !!q.gold), fertig: alle.map(q => q !== b && !!q.fertig), ganz: alle.every(q => q.fertig) }; },
+  stempeln(b, alle) { G.L.tur.pass = { t: G.t, ab: G.t, i: alle.indexOf(b), gold: alle.map(q => !!q.gold), fertig: alle.map(q => q !== b && !!q.fertig), ganz: alle.every(q => q.fertig) }; },
   bild(c, t) {
-    const P = G.L.tur.pass; if (!P) return; const z = t - P.t, aus = P.ganz ? 4.6 : 2.7; if (z > aus || z < 0) { G.L.tur.pass = null; return; }
+    const P = G.L.tur.pass; if (!P) return; if (!P.da) { if (G.t - P.ab < 4 && (G.t - P.ab < .5 || G.P.some(p => p.bahn || !p.gr && !p.on && !p.bub))) return; P.da = 1; P.t = t; } const z = t - P.t, aus = P.ganz ? 4.6 : 2.7; if (z > aus || z < 0) { G.L.tur.pass = null; return; }
     if (z > .62 && !P.knall) { P.knall = 1; Sound.play('land'); Sound.tone({ f: 130, f2: 60, t: .18, v: .16, type: 'square' }); Sound.play('item'); } if (P.ganz && z > 1.3 && !P.sieg) { P.sieg = 1; Sound.play('win'); }
-    const rein = ease(sat(z / .32)), raus = sat((z - aus + .3) / .3), q = prop('tpass'), k = Math.min(1, VW * .6 / q.p.w), stoss = P.knall ? Math.exp(-(z - .62) * 11) * Math.cos((z - .62) * 46) : 0;
-    c.save(); c.translate(VW / 2, 66 - (1 - rein) * 330 - raus * raus * 330 + stoss * 9); c.scale(k * (1 - .03 * stoss), k); c.rotate(-.012 + stoss * .012);
+    const rein = ease(sat(z / .32)), raus = sat((z - aus + .3) / .3), q = prop('tpass'), k = Math.min(1, VW * (P.ganz ? .6 : .38) / q.p.w), stoss = P.knall ? Math.exp(-(z - .62) * 11) * Math.cos((z - .62) * 46) : 0;
+    c.save(); c.translate(VW / 2, (P.ganz ? 66 : 46) - (1 - rein) * 330 - raus * raus * 330 + stoss * 9); c.scale(k * (1 - .03 * stoss), k); c.rotate(-.012 + stoss * .012);
     if (P.ganz && z > 1.1) { rays(c, 0, q.p.h / 2, 330, t * 30, .8); } put(c, 'tpass', 0, 0);
     for (let i = 0; i < 7; i++) { const neu = i === P.i, an = P.fertig[i] || neu && z > .62; if (!an) continue; const s = neu ? 1 + .7 * Math.exp(-(z - .62) * 9) * Math.cos((z - .62) * 20) : P.ganz && z > 1.3 ? 1 + .12 * Math.max(0, Math.sin((z - 1.3) * 9 - i * .8)) : 1; if (neu) glow(c, PASSX + i * PASSD, PASSY, 66, '#8dff7a', .9 * Math.exp(-(z - .62) * 1.5)); put(c, 'tmarke', PASSX + i * PASSD, PASSY, i, s); if (P.gold[i]) put(c, 'tgold', PASSX + i * PASSD + 19, PASSY + 19, 0, .62 * s); }
     if (z > .2 && z < 1.15) { const u = z < .62 ? ease(sat((z - .3) / .32)) ** 2 : 1 - sat((z - .74) / .35); put(c, 'tstempel', PASSX + P.i * PASSD + (1 - u) * 46, PASSY + 12 - (1 - u) * 130, 0, 1, 1, (1 - u) * .5); }

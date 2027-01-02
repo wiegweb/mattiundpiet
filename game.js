@@ -458,13 +458,15 @@ function buddyStep(dt) {
   const l = T[T.length - 1], [lx, ly] = ort(l), rest = p.gr || p.mode === 'kite'; if (Math.hypot(lx - p.x, ly - p.y) > 3 || (rest && !l.rest)) { const o = poseOf(p), q = p.on; if (q) { o.auf = q; o.ax = p.x - q.x; o.ay = p.y - q.y; } T.push({ ...o, d: l.d + Math.hypot(o.x - lx, o.y - ly), rest }); if (T.length > 500) { T.splice(0, 100); b.i = Math.max(0, b.i - 100); } }
   const end = T[T.length - 1].d, fuss = zuFuss(p), gap = p.bahn || p.schwebt > 0 ? 128 : p.mode === 'camel' ? (G.lava ? 158 : 190) : p.mode === 'kite' ? 225 : p.fs ? 130 : fuss ? 92 : 130, cur = T[Math.min(Math.floor(b.i), T.length - 1)], lag = end - cur.d; b.mv = false;
   const go = (v, halt) => { let n = v * dt, i = Math.floor(b.i); while (i < T.length - 1 && n > 0) { n -= T[i + 1].d - T[i].d; i++; b.mv = true; if (halt && T[i].rest) break; } b.i = i; };
-  const hinten = G.st === 'win' ? Math.abs(ort(cur)[0] - p.x) > 110 : lag > gap; if (hinten) go(Math.max(380, (lag - gap) * 9)); else if (lag > 0 && !cur.rest && !p.fs && !(p.dus > 0) && !p.bahn && !(p.schwebt > 0)) go(520, 1); else if (lag > 0 && (fuss && !zuFuss({ mode: cur.m }) || p.on && (p.on.dx || p.on.dy) && cur.auf !== p.on)) go(520);
+  const hinten = G.st === 'win' ? Math.abs(ort(cur)[0] - p.x) > 110 : lag > gap; if (hinten) go(Math.max(380, (lag - gap) * 9)); else if (lag > (p.gr || p.on ? 0 : 76) && !cur.rest && !p.fs && !(p.dus > 0) && !p.bahn && !(p.schwebt > 0)) go(520, 1); else if (lag > 0 && (fuss && !zuFuss({ mode: cur.m }) || p.on && (p.on.dx || p.on.dy) && cur.auf !== p.on)) go(520);
   if (lag > 1200) b.i = Math.max(0, T.length - 40); b.halt = clamp((b.halt || 0) + (bruderHaelt(p, b) ? dt * 7 : -dt * 6), 0, 1);
   const o = T[Math.min(Math.floor(b.i), T.length - 1)]; [o.x, o.y] = ort(o); if (b.o && zuFuss({ mode: o.m }) && !zuFuss({ mode: b.o.m })) burst(b.o.x, b.o.y - 40, 14, ['#ffe14a', '#fff', '#8ff0ff'], { k: 'star', v: 260 });
   // steht er sonst mitten im Spieler, rückt er zur Seite, sofern dort Platz ist
   let will = 0; if (fuss && zuFuss({ mode: o.m }) && !b.halt && Math.abs(o.x - p.x) < ABSTAND && Math.abs(o.y - p.y) < 190 && (p.gr || G.st === 'win' || b.ab)) { const y = o.rest ? o.y : p.y, s = Math.sign((b.ab || 0) + (o.x - p.x) * .5) || -p.f, k = [s, -s].find(s => frei(p.x + s * ABSTAND, y)); if (k) will = p.x + k * ABSTAND - o.x; }
   const alt = b.ab || 0, v = Math.max(300, Math.abs(will - alt) * 3) * dt; b.ab = Math.abs(will - alt) <= v ? will : alt + Math.sign(will - alt) * v; const q = { ...o }; q.x += b.ab;
   if (b.ab) { const h = standhoehe(q.x, o.y); if (h !== null) { q.y = h; q.gr = Math.abs(h - G.L.ground(q.x, G.t)) < 2; } else if (o.rest && !will) b.ab *= .7; if (Math.abs(b.ab - alt) > .4 && !b.mv) { b.mv = true; b.sp = (b.sp || 0) + Math.abs(b.ab - alt) / 128; q.an = 'run'; q.ph = b.sp; q.f = Math.sign(b.ab - alt); q.gr = q.gr && true; } }
+  // Im Korb am Turm steigt der Bruder mit ein
+  const korb = p.on?.bild === 'tkorb' ? p.on : null; if (korb) b.korb = korb; b.kb = clamp((b.kb || 0) + (korb ? 5 : -6) * dt, 0, 1); if (b.korb && b.kb > 0) { q.x = lerp(q.x, b.korb.x + 46, b.kb); q.y = lerp(q.y, b.korb.y, b.kb); if (b.kb > .8) { q.an = 'idle'; q.gr = false; b.mv = false; } }
   // Auf Louis' Wohnwagen bleibt der Bruder neben dem Spieler auf dem Dach, auch auf der Rampe und im Flug
   const dach = p.ritt?.q; if (dach) { q.x = clamp(q.x, dach.x + 24, dach.x + dach.w - 24); if (Math.abs(q.x - p.x) < 72) q.x = p.x - 72 > dach.x + 20 ? p.x - 72 : p.x + 72; const y = oben(dach, q.x); if (o.auf || q.y > y) { q.y = y; q.gr = false; if (!o.auf) q.an = 'idle'; } }
   b.idle = b.mv ? 0 : (b.idle || 0) + dt; b.o = q; for (const s of G.nstars) if (!s.got && Math.hypot(s.x - q.x, s.yy - q.y + 56) < 46) takeStar(s, p);
@@ -683,7 +685,7 @@ function goalWin() {
 }
 function sim(dt) {
   if (G.bonus?.dive) return Tauchen.schritt(dt);
-  const L = G.L; G.t += dt; G.zl = G.P.some(p => kann(p, 'zeit')) ? .85 : 1; Nacht.spueren(dt); Feuer.welt(dt); G.ft = (G.ft || 0) + dt * G.zl; hatT = G.t; G.bgT = Math.min(1, G.bgT + dt / 1.5); const lead = G.P[0];
+  const L = G.L; G.t += dt; G.zl = G.P.some(p => kann(p, 'zeit')) ? .85 : 1; Nacht.spueren(dt); Feuer.welt(dt); G.ft = (G.ft || 0) + dt * G.zl; hatT = G.t; G.bgT = Math.min(1, G.bgT + dt / (G.zone?.sanft ? 5 : 1.5)); const lead = G.P[0];
   if (G.st === 'play') G.time += dt; else if (G.st === 'win') { G.winT += dt; if (Math.random() < .5) part({ x: G.cam.x + rand(0, VW), y: G.cam.y - 10, vx: rand(-40, 40), vy: rand(120, 260), g: 30, l: 4, r: rand(5, 9), k: 'conf', w: rand(-6, 6), c: pick(['#ff4560', '#ffd23e', '#3fb8ff', '#4fd37a', '#a67bff', '#ff8a3c']) }); if (G.winT > (G.bonus ? 2.8 : 3.4) && !G.shown) { G.shown = 1; G.bonus ? bonusRaus() : UI.result(); } }
   // Bereich, Musik, Hintergrund
   const z = L.bossX != null ? bossZone() : zoneAt((G.P.find(q => !q.ko && !q.bub) || lead).x);
@@ -805,7 +807,7 @@ function render(dt) {
   if (G.bonus?.dive) return Tauchen.bild(dt);
   const c = ctx, L = G.L, cam = G.cam, t = G.t; c.setTransform(S, 0, 0, S, 0, 0); const GY = VH * GL; const sx = cam.sh ? rand(-1, 1) * cam.sh : 0, sy = cam.sh ? rand(-1, 1) * cam.sh * .7 : 0;
   const dy = cam.gy - (L.mittel ? L.mittel(cam.x + VW * .4) : 600), zeig = (n, a, z = c) => { const r = G.rng[n] || [0, L.len]; drawBG(z, n, VW, VH, GY, cam.x + sx, (cam.x - r[0]) / Math.max(1, r[1] - r[0] - VW * .5), dy, t, a); };
-  if (L.kor) Korsika.hintergrund(c, zeig, cam); else if (G.bgT < 1) { zeig(G.bgA, 1); hereinschieben(c, ease(G.bgT), q => zeig(G.bgB, 1, q)); } else zeig(G.bgB, 1); voegel(c, t, cam.x, VH * GL, 1); laternenFern(c, t); falter(c, t);
+  if (L.kor) Korsika.hintergrund(c, zeig, cam); else if (G.bgT < 1) { zeig(G.bgA, 1); if (G.zone?.sanft) zeig(G.bgB, ease(G.bgT)); else hereinschieben(c, ease(G.bgT), q => zeig(G.bgB, 1, q)); } else zeig(G.bgB, 1); voegel(c, t, cam.x, VH * GL, 1); laternenFern(c, t); falter(c, t);
   c.save(); c.translate(-cam.x + sx, -cam.y + sy); const x0 = cam.x - 60, x1 = cam.x + VW + 60;
   if (L.pinien) pinienBild(c, L.pinien, false, x0, x1);
   sturmLicht(c, L);
