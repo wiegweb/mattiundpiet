@@ -22,7 +22,7 @@ Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123
 - `python3 -B tests/tricks.py` zeichnet jeden Trick und Grind in jedem Kostüm und fährt den Skatepark mit beiden Kindern.
 - `python3 -B tests/physik.py` prüft stehende und bewegte Plattformen, späte Sprünge und das Durchfallen bei fünf Schrittweiten.
 - `python3 -B tests/grummel.py` prüft beide Kämpfe, den Phasenwechsel, Spielwechsel, Koop und die vier Schwierigkeitsstufen.
-- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `studio65`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
+- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `studio66`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
 
 ## Gemeinsame Spielwelt
 
@@ -56,6 +56,11 @@ Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123
 - `raum(dx, bild, n)` stellt ein Zimmer im Querschnitt auf (`bg/tur_halle`, `tur_hamam`, `tur_sauna`), `tuer` den Rahmen davor. `Tuerkei.raeume` malt die Rückwände vor allen Gegenständen.
 - Rutschentürme: Decks in `TSTG.decks`. `L.tur.gitter` hält die Geländer, damit niemand vor der ersten Rutsche ins Becken läuft. Die gelben Pfeile zeigen den Weg.
 - Am großen Turm führt auf Leicht und Mittel unten ein Weg über Badespielzeug vorbei, ab Schwer nur der Aufstieg mit dem Seil.
+- `tuerspiel.js` hält die bewegten Hindernisse (`RUTSCHUNTER`, Federn), den Kippeimer und den Stempelpass `Pass`.
+- Wal: `b.wal(dx, tx, ty)` setzt das Tier und eine Bahn `art: 'wal'` zurück aufs obere Deck. Er pustet nur, wenn die erste Rutsche des Turms geschafft ist und die zweite fehlt, sonst ist er Hüpftier.
+- Entenrennen: Gegner fahren mit derselben Physik, Stärke je Stufe in `RENNEN`.
+- Nach der Seilrutsche steht `p.safe` schon am anderen Ufer.
+- Bildsätze `tur_b` (Turm, Wal, Eisverkäufer, Krebs) und `tur_c` (Nachtbilder für den Bonus), Hintergrund `tur7` ist die Lagune.
 - Plattformen mit `bild` zeichnet `TPLATT`. Im Spiel, in Dateinamen und Bildaufträgen steht kein Hotelname.
 
 ## Korsika

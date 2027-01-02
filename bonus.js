@@ -136,15 +136,17 @@ const BONUS = {
       let reihe = 0; const Z = { mode: 'kite', bg: 'tur5', hot: 1, teppich: 1 }, see = w => b.sea(w, 12);
       const ringe = (x, ...h) => { h.forEach((q, i) => b.ent('ring', x + i * 430, q, { wert: 4, reihe: ++reihe })); return b; }, lampe = (x, h, v = 0) => b.ent('tmosaik', x, h, { v, seil: 60, r: 110 });
       const insel = (w, h, fn) => { b.mat = 'sand'; b.slope(300, h * .6); b.mat = 'tplatz'; b.slope(220, h * .4); fn(w); b.flat(w); b.slope(220, -h * .4); b.mat = 'sand'; b.slope(300, -h * .6); };
-      b.mat = 'tplatz'; b.zone(Z); b.d('tpalme', 260, 0).d('tpergola', 700, 0, { lang: 700 }).flat(1000); b.mat = 'sand'; b.slope(300, -90);
+      b.mat = 'tplatz'; b.zone(Z); b.d('tnpalme', 260, 0).ent('tpergola', 700, 0, { bw: 900 }).flat(1000); b.mat = 'sand'; b.slope(300, -90);
       ringe(200, 330, 430, 330); b.wave(200, 1500, 360, 90, 1, 12); lampe(1500, 300, 0); lampe(1660, 400, 1); lampe(1820, 500, 2); see(2100);
-      insel(1700, 90, () => { b.d('tsee', 520, 0, { lang: 800 }).d('tpalme', 1180, 0).d('tpalme', 1500, 1); ringe(200, 460, 460, 300); lampe(1320, 220, 1); });
+      insel(1700, 90, () => { b.d('tnhaus', 520, 0, { lang: 800 }).d('tnpalme', 1180, 0).d('tnpinie', 1500, 0); ringe(200, 460, 460, 300); lampe(1320, 220, 1); });
       ringe(300, 260, 420, 580, 420); lampe(520, 480, 2); lampe(960, 260, 0); lampe(1390, 720, 1); b.ent('thermik', 2000).row(1960, 420, 1).row(1960, 560, 1).row(1960, 700, 1); see(2600);
-      insel(2100, 80, () => { b.ent('tturm', 600, 0, { bw: 640, deko: 1 }).ent('tturm', 1500, 0, { bw: 640, deko: 1 }); ringe(700, 620, 480, 620); lampe(1050, 300, 2); lampe(1050, 800, 0); b.arc(200, 500, 700, 260, 8); });
+      insel(2100, 80, () => { b.ent('tturm', 600, 0, { bw: 640, deko: 1 }).d('tnpalme', 120, 0).d('tnpinie', 1080, 0).d('tnhaus', 1650, 0, { lang: 800 }); ringe(700, 620, 480, 620); lampe(1050, 300, 2); lampe(1050, 800, 0); b.arc(200, 500, 700, 260, 8); });
       b.wave(100, 2000, 420, 190, 2, 18); ringe(600, 560, 260, 560, 260); lampe(820, 410, 1); lampe(1250, 410, 2); lampe(1680, 410, 0); see(2700);
-      insel(1900, 100, () => { b.d('tsee', 420, 0, { lang: 800 }).d('tpinie', 980, 0).d('tpergola', 1450, 0, { lang: 700 }); ringe(250, 430, 560, 430); lampe(460, 560, 1); lampe(890, 690, 2); b.row(1150, 300, 8, 70); });
+      insel(1900, 100, () => { b.d('tnhaus', 420, 0, { lang: 800 }).d('tnpinie', 980, 0).ent('tpergola', 1450, 0, { bw: 900 }); ringe(250, 430, 560, 430); lampe(460, 560, 1); lampe(890, 690, 2); b.row(1150, 300, 8, 70); });
+      // Die Lichterflotte: jede Jacht schießt eine Rakete ab, mit Schwung über die Masten und unter den Funken durch
+      for (const [i, x] of [500, 1350, 2200, 3050, 3900].entries()) b.ent('tyacht', x, 0, { z: i & 1 ? 1.15 : .9, nr: i }); ringe(500, 470, 300, 520, 300, 560, 300, 520, 300); lampe(925, 300, 1); lampe(1775, 300, 0); lampe(2625, 300, 2); lampe(3475, 300, 1); b.arc(500, 420, 850, 200, 6).arc(2200, 420, 850, 200, 6).arc(3900, 420, 500, 160, 5); see(4700);
       lampe(500, 300, 0); lampe(700, 380, 1); lampe(900, 460, 2); lampe(1100, 540, 0); lampe(1300, 620, 1); ringe(1500, 700, 560, 420); b.arc(1500, 620, 900, 60, 9); see(2800);
-      b.slope(300, 90); b.mat = 'tplatz'; b.zone({ mode: 'foot', bg: 'tur5', hot: 1 }); b.ent('landeplatz', 420, undefined, { art: 'decke' }).goal(900).d('tpalme', 1180, 0).d('tpergola', 1620, 0, { lang: 700 }).flat(2100);
+      b.mat = 'sand'; b.slope(300, 90); b.mat = 'tplatz'; b.zone({ mode: 'foot', bg: 'tur5', hot: 1 }); b.ent('landeplatz', 420, undefined, { art: 'decke' }).goal(900).d('tnpalme', 1180, 0).ent('tpergola', 1620, 0, { bw: 900 }).flat(2100);
     }
   },
   tha: {

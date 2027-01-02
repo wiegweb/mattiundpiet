@@ -91,7 +91,7 @@ assert ev("""()=>{
 guss=ev("""()=>{ neu(1); const e=G.L.ents.find(e=>e.type==='tguss'), h=[]; for(let k=0;k<3;k++){ hin(e.x-128); lauf(36,0); hin(e.x); let m=0; for(let i=0;i<200;i++){const x=Math.sin(i/9)*70, p=G.P[0]; p.pad.r=p.x<e.x+x-8?1:0; p.pad.l=p.x>e.x+x+8?1:0; lauf(1,p.pad.r,p.pad.l); m=Math.max(m,e.y-p.y);} h.push(Math.round(m)); } const p=G.P[0]; let regal=false; hin(e.x-128); lauf(36,0); hin(e.x); for(let i=0;i<160&&!regal;i++){ lauf(1,0,p.y<e.y-440?1:0); regal=p.on?.bild==='tbrett'; } return [h,e.n,e.st.length,regal]; }""")
 print('Aufguss',guss); assert guss[1]==3 and guss[0][0]<guss[0][1]<guss[0][2] and guss[2]<=4 and guss[3]
 # Räume liegen in der Reihenfolge Buffet, Hamam, Sauna; der Rutschenpark beginnt gleich dahinter
-assert ev("""()=>{ const R=G.L.ents.filter(e=>e.type==='traum').sort((a,b)=>a.ox-b.ox), s=R.at(-1); return R.map(r=>r.bild).join()==='halle,hamam,sauna' && Math.abs(R[1].ox+R[1].bw-s.ox)<2 && G.L.tur.bahnen[1].X[0]-(s.ox+s.bw)<2000; }""")
+assert ev("""()=>{ const R=G.L.ents.filter(e=>e.type==='traum').sort((a,b)=>a.ox-b.ox), s=R.at(-1); return R.map(r=>r.bild).join()==='halle,hamam,sauna' && Math.abs(R[1].ox+R[1].br-s.ox)<2 && G.L.tur.bahnen[1].X[0]-(s.ox+s.br)<2000; }""")
 # Bonus: der Teppich fliegt, der Himmel ist da
 ev("Save.d=Save.neu();UI.load('tur',true)")
 p.wait_for_function("G.st==='play' && !!G.bonus",timeout=20000)

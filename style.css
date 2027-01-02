@@ -185,7 +185,7 @@ button:focus-visible,.tastatur button:focus{outline:4px solid var(--himmel);outl
 #zahl{display:flex;align-items:center;gap:7px;background:rgba(17,27,56,.78);border-radius:30px;padding:0 14px 0 9px;height:48px;font:italic 800 28px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
 #zahl svg{width:26px;height:26px}
 #dinge{position:absolute;right:12px;top:66px;display:flex;gap:2px;background:rgba(17,27,56,.62);border-radius:30px;padding:3px 9px}
-#dinge canvas{width:38px;height:38px;filter:grayscale(1) brightness(.55) opacity(.75);transition:filter .3s}
+#dinge canvas{width:38px;height:38px;filter:grayscale(1) brightness(1.6) opacity(.5);transition:filter .3s}
 #dinge canvas.da{filter:none}
 #dinge .rz{display:flex;align-items:center;color:#fff;font:italic 800 21px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;padding-right:3px}#dinge .rz canvas{filter:none;margin-right:-4px}
 #weg{position:absolute;left:50%;top:22px;width:min(34vw,420px);height:14px;transform:translateX(-50%);background:rgba(17,27,56,.6);border-radius:9px}
@@ -230,7 +230,7 @@ body.bonus #tempo{display:block}body.bonus #dinge,body.bonus .leben svg{display:
 #story canvas{width:min(92vw,90vh,820px);aspect-ratio:3/2;border-radius:14px;border:6px solid #fff}
 #story p{margin:0;max-width:26em;text-align:center;font-size:clamp(21px,3.8vh,30px);line-height:1.2;min-height:3.6em}
 #st-x{position:absolute;right:14px;top:14px}
-#lade{background:var(--navy);justify-content:center;gap:18px;z-index:9}
+#lade{background:var(--navy);justify-content:flex-end;padding-bottom:max(6vh,24px);gap:14px;z-index:9}#lade::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#1d2b4f00 45%,#1d2b4fd9 78%,#1d2b4f),var(--post) center 40%/cover}#lade h2,#lade p{text-shadow:0 3px 0 var(--navy),0 0 14px var(--navy)}
 #lade h2{margin:0;font:italic 900 clamp(44px,11vh,92px)/.9 "Barlow Condensed",sans-serif;text-align:center}
 #lade .bar{width:min(70vw,420px);height:16px;border-radius:9px;background:#34467a;overflow:hidden}#lade .bar i{display:block;height:100%;width:0;background:var(--gelb)}
 #lade img{height:min(44vh,380px);border-radius:16px;border:5px solid #fff}

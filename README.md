@@ -159,6 +159,7 @@ Nach jeder Änderung die Versionsnummer hinter `?v=` in `index.html` überall gl
 | `weg.js` | Aufzüge, Schwingseile, Klippen, Doppelschaukel, Holzsteg, Jetski, Chichi-Verkäufer |
 | `korsika.js` | Korsika, Gebirge, Fluss und Küste |
 | `tuerkei.js` | Türkei: Turm, Buffet, Hamam, Sauna, Rutschenpark, Lagune und Lichterfest |
+| `tuerspiel.js` | Türkei: bewegte Hindernisse (Federn, Stoff, Konzertflügel), Kippeimer und Stempelpass der Rutschen |
 | `tauchen.js` | Tauchbonus, Steuerung, Luft und Grafik |
 | `bonus.js` | Bonuslevel: Strecken, Tor, Loopings, Turbo |
 | `ui.js` | Menüs, Anzeigen, Touch-Tasten |

@@ -24,7 +24,7 @@ function chunk(L, k) {
     } }
     const n = run.p.length; if (n && Math.abs(run.p[n - 1] - y) > 24) run.p.push(i * ST - 5, run.p[n - 1], i * ST - 5, y); run.p.push(i * ST, y); mn = Math.min(mn, y); mx = Math.max(mx, y);
   }
-  if (!runs.length) { q = { cv: null, runs: [] }; chunks.set(k, q); return q; }
+  if (!runs.length) { q = { cv: null, runs: [] }; chunks.set(k, q); if (chunks.size > 7) chunks.delete(chunks.keys().next().value); return q; }
   // geglättete Höhe: Bezug für die dunkler werdenden Erdschichten
   const sm = []; for (let x = x0 - 200; x <= x0 + CW + 200; x += 40) { let s = 0, n = 0; const h0 = L.S[clamp(Math.round(x / ST), 0, L.H.length - 1)]; for (let d = -260; d <= 260; d += 40) { const h = L.S[clamp(Math.round((x + d) / ST), 0, L.H.length - 1)]; if (h === h && !(Math.abs(h - h0) > 600)) { s += h; n++; } } sm.push(x, n ? s / n : (sm[sm.length - 1] ?? mx)); mx = Math.max(mx, sm[sm.length - 1] - 60); }
   // Die Wolkentextur muss im gemeinsamen Hochformat bis unter die Arena reichen.

@@ -182,6 +182,7 @@ const Ufer = (() => {
     for (const [rand,d] of [[g.x0,1],[g.x1,-1]]) {
       const i=Math.round(rand/ST), x=i*ST, m=L.M[i-d], y=L.S[i];
       if (m==='cloud') continue; // eigener gewölbter Abschluss in wolken()
+      if (m==='tmarmor') { c.save(); c.translate(x-d*26,y-3); c.scale(d,1); put(c,g.schoko?'tkschoko':'tkbad',0,0); c.restore(); continue; } // gemauerter Beckenrand
       kante(c,x,y,d,w,m,g.kind==='water'?Math.max(3,g.yb+g.sp-y):0,t);
       lippe(c,L,x,y,d,m);
     }

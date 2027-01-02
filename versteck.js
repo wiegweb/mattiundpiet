@@ -112,7 +112,7 @@ function hoehlenfall(c, x, y, t) {
   c.save(); c.translate(x, y); c.scale(2 / 3, 2 / 3); c.clip(pl(...HFALL)); for (let i = 0; i < 20; i++) { const b = 5 + 8 * hash(i + 7), X = 22 + ((i * 7) % 20 + .5) * 12, l = 70 + 130 * hash(i + 31), Y = (hash(i + 60) * 760 + t * (430 + 160 * hash(i + 90))) % 760 - 210; c.fillStyle = i % 3 ? 'rgba(225,255,255,.62)' : 'rgba(10,150,190,.34)'; c.fill(rr(X, Y, b, l, b / 2)); } c.restore();
 }
 function wasser(c, x, y0, y1, t) { c.save(); c.beginPath(); c.rect(x - 100, y0, 200, y1 - y0); c.clip(); for (let y = Math.floor((y0 - t * 560) / 600) * 600 + t * 560; y < y1; y += 600) put(c, 'fallwasser', x, y); c.restore(); }
-const imBecken = (x, y) => (G.L.verst || []).find(v => v.fall && x > v.g0 + 6 && x < v.x0 + 4 && y > v.yw + 6);
+const imBecken = (x, y) => { const e = G.L.tur && (G.act || []).find(e => e.type === 'tbecken' && Math.abs(x - e.x) < e.bw / 2 - 8 && y > e.y - 18 && y < e.y + 40); return e ? { yw: e.y - (e.h || 24) } : (G.L.verst || []).find(v => v.fall && x > v.g0 + 6 && x < v.x0 + 4 && y > v.yw + 6); };
 function baden(dt) { // Platschen beim Hineinspringen und Waten
   for (const p of G.P) {
     const v = !p.bub && imBecken(p.x, p.y); if (v && !p.bad) { if (p.vy > 150 || p.air > .15) Sound.play('splash'); platsch(p.x, v.yw, 'gischt', 1); burst(p.x, v.yw, 12, ['#fff', '#8fe6f5', '#4fc0e8'], { up: 260, v: 190, g: 1000, k: 'spray' }); } if (v && !p.ko && Math.abs(p.vx) > 70 && (p.badT = (p.badT || 0) - dt) < 0) { p.badT = .17; for (let i = 0; i < 2; i++) part({ x: p.x + rand(-16, 16), y: v.yw - 2, vx: p.vx * .35 + rand(-70, 70), vy: rand(-230, -110), g: 900, l: rand(.3, .5), r: rand(3, 6), c: '#8fe6f5', k: 'spray' }); } p.bad = !!v;

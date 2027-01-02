@@ -1,5 +1,5 @@
 // ============ Infokarten: ein großes Bild, wenige Wörter. Das Spiel steht, ein Balken gibt die Lesezeit vor, dann geht es mit X weiter ============
-const LESEZEIT = 4000;      // so lange (ms) füllt sich der Balken, erst danach geht das X
+const LESEZEIT = 2500;      // so lange (ms) füllt sich der Balken, erst danach geht das X
 // Karten ohne eigene Zeichenfunktion haben ein gemaltes Bild karten/<level>_<karte>.webp; k = Knöpfe darauf: [x, y, Zeichen, wie oft drücken (0: gedrückt halten), wie viel später], gemessen auf 480 × 290
 const KARTEN = {
   hopsi: { fund: 1, bild: monsterBild, t: 'Hopsi', s: 'Wenn er landet, spring drauf!', k: [[427, 235, 'j']] },
@@ -121,7 +121,7 @@ Object.assign(UI, {
   },
   karteZeigen(k, warte = 0) { if (!this.karteNeu(k) || G.skip || G.bonus || G.st !== 'play' || G.kq.some(q => q.k === k)) return false; const q = { k, ab: G.t + warte }; G.kq.push(q); this.karteBild(k).catch(() => null).then(b => { q.bild = b; q.da = true; }); return true; },
   karteDran() { // Eingesammeltes wird sofort erklärt, alles andere erst, wenn die Füße auf dem Boden sind: sonst fiele man danach in den Graben
-    const q = G.kq[0]; if (!q || this.cur || G.t < q.ab || G.bonus || G.blende) return;
+    const q = G.kq[0]; if (!q || this.cur || G.t < q.ab || G.bonus || G.blende || !SOFORT.includes(q.k) && G.t < (G.kartenZeit || 0)) return;      // zwischen zwei Karten wird erst einmal gespielt
     // In der Rettungsblase kann man nicht landen. Der Partner braucht
     // den Hinweis schon vor dem ersten Angriff.
     const aktiv = G.P.filter(p => !p.ko && !p.bub);
@@ -141,5 +141,5 @@ Object.assign(UI, {
     }
   },
   karteFertig() { if (this.cur !== 'tk') return; const X = $('tk-go'); X.disabled = false; $('tk').classList.add('fertig'); Sound.play('check'); if (document.body.classList.contains('tastatur')) X.focus({ preventScroll: true }); },
-  karteZu() { if (this.cur !== 'tk' || performance.now() - this.tkT < LESEZEIT) return; const o = this.karteOrt(this.tkN); (Save.d.karten[o] ||= []).push(this.tkN); delete IMG[`ka_${o}_${this.tkN}`]; Save.put(); Sound.unlock(); Sound.play('ui'); G.paused = false; for (const p of G.P) p.inv = Math.max(p.inv, 1.5); Input.clear(); this.keys(); this.show(null); this.liegen(); }
+  karteZu() { if (this.cur !== 'tk' || performance.now() - this.tkT < LESEZEIT) return; const o = this.karteOrt(this.tkN); (Save.d.karten[o] ||= []).push(this.tkN); delete IMG[`ka_${o}_${this.tkN}`]; Save.put(); Sound.unlock(); Sound.play('ui'); G.paused = false; G.kartenZeit = G.t + 6; for (const p of G.P) p.inv = Math.max(p.inv, 1.5); Input.clear(); this.keys(); this.show(null); this.liegen(); }
 });
