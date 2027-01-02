@@ -750,7 +750,8 @@ function ruhe(c, ref, p, dt) {
 }
 function camera(dt) {
   if (!G.zone) G.zone = zoneAt(G.P[0].x);
-  const A = G.P.filter(p => !p.ko), P = A.length ? A : G.P, ride = !['foot', 'boss'].includes(G.zone.mode), z = G.zone.mode === 'boss' ? (innerHeight < 500 ? 1.27 : 1.2) : G.lava && G.zone.chase ? 1.3 : ride ? 1.16 * (G.bonus ? 1.14 : 1) : G.L.kor ? Korsika.zoom() : G.L.tur && !G.bonus ? Tuerkei.zoom() : 1, fahrt = G.L.tur && P.some(p => p.bahn), k = 1 - Math.exp(-1.6 * dt), oz = VW, oz0 = G.zoom; G.zoom = lerp(G.zoom, z, k);
+  const A0 = G.P.filter(p => !p.ko), wal = A0.filter(p => p.bahn?.b.art === 'wal'), A = wal.length && A0.length > 1 && Math.hypot(A0[0].x - A0[1].x, A0[0].y - A0[1].y) > VW * .7 ? [wal.sort((a, b) => b.bahn.s - a.bahn.s)[0]] : A0;      // im Walflug weit auseinander: dem Vorderen folgen, statt zwischen beiden ins Leere zu schauen
+  const P = A.length ? A : G.P, ride = !['foot', 'boss'].includes(G.zone.mode), z = G.zone.mode === 'boss' ? (innerHeight < 500 ? 1.27 : 1.2) : G.lava && G.zone.chase ? 1.3 : ride ? 1.16 * (G.bonus ? 1.14 : 1) : G.L.kor ? Korsika.zoom() : G.L.tur && !G.bonus ? Tuerkei.zoom() : 1, fahrt = G.L.tur && P.some(p => p.bahn), k = 1 - Math.exp(-1.6 * dt), oz = VW, oz0 = G.zoom; G.zoom = lerp(G.zoom, z, k);
   // Ein gemeinsamer Bildausschnitt für die gesamte Breite der Arena.
   const gemeinsam = G.zone.mode === 'boss' && (G.P.length > 1 || G.boss?.finale);
   if (gemeinsam) {

@@ -94,7 +94,7 @@ const GROSS = {
 // Speicherfahnen je Level: viele (leicht), mittlere (mittel und schwer), wenige (superschwer) (feste Stellen: eben, ohne Gegner und Loch daneben)
 const FAHNEN = {
   ost: [[], [], []], dus: [[], [], []], atl: [[12250, 22380, 29140], [12250, 29140], [22380]],
-  lan: [[], [], []], tha: [[12830, 24355, 40430], [24355, 40430], [24355]], tur: [[], [], []], boss: [[4180, 6300, 9740], [6300, 9740], [9740]]
+  lan: [[], [], []], tha: [[12830, 24355, 40430], [12830, 24355, 40430], [24355]], tur: [[], [], []], boss: [[4180, 6300, 9740], [6300, 9740], [9740]]
 };
 
 const HAUSB = [243, 221, 224, 246, 239, 232, 251, 176];      // Breite der acht Altstadthäuser
@@ -105,11 +105,11 @@ const LEVELS = {
       b.sternAbstand = 55; const s = stufe(), schwer = s > 1;      // ab Schwer gibt es vier Taktstellen
       b.zone({ mode: 'foot', bg: 'ost1', karte: 'salto' });
       b.d('ghaus', 150, 0).d('hof', 470, 0).d('ghaus', 860, 1).d('fence', 700).d('sign', 1012).d('reed', 60, 1).row(430, 50, 5).flat(1000);
-      b.tipp(-130, 'kraft').arc(0, 60, 260, 60, 6).slope(260, 70).ent('wisp', 260).flat(420).d('fence', -140);
+      b.tipp(-130, 'kraft').arc(0, 60, 260, 60, 6).slope(260, 70).ent('wisp', 170).flat(420).d('fence', -140);
       // Windringe 1–3: eine Treppe vom Graben über die Kisten aufs Holzdach
       b.ent('ring', 80, 190).ent('ring', 456, 290).ent('ring', 1120, 365);
       b.arc(-20, 90, 200, 70, 5).gap(160).flat(120).crate(120).crate(176, 0, 2).row(110, 150, 3, 52).flat(360);
-      b.d('ghaus', 520, 2).d('baum', 40, 1).ent('sheep', 180).plat(330, 235, 230, 'holz').row(350, 285, 4).ent('wisp', 520).d('reed', 60, 2).flat(700);
+      b.d('ghaus', 645, 2).d('baum', 40, 1).ent('sheep', 180).plat(330, 235, 230, 'holz').row(350, 285, 4).ent('wisp', 520).d('reed', 60, 2).flat(700);
       b.item(-330, 470).plat(-400, 420, 150, 'wolke');
       b.slope(240, 60).d('baum', 120).ent('flitz', 260, 170).row(60, 60, 5).flat(460);
       b.gap(130).flat(110).gap(130).arc(-420, 90, 520, 60, 9).flat(260);
@@ -126,15 +126,15 @@ const LEVELS = {
       // Schleuse: im Kahn auf den Poller hüpfen, mit dem Wasser hinauf
       if (s < 3) b.fahne(150); b.d('oschilf', 60, 0).flat(320).schleuse(300).row(90, 62, 5, 60).d('fence', 318).ent('wisp', 500).flat(640).slope(420, -300).flat(60);
       // Takt 1 ab Schwer: von Wisp zu Wisp hüpfen
-      b.d('ghaus', 90, 2).ent('wisp', 260).plat(420, 240, 210, 'holz').row(440, 290, 4).spuck(560, 240).ent('sheep', 700).d('hof', 706, 1); if (schwer) b.ent('wisp', 535); b.flat(1000);
+      b.d('ghaus', 90, 2).ent('wisp', 260).plat(250, 240, 210, 'holz').row(270, 290, 4).spuck(390, 240).ent('sheep', 700).d('hof', 706, 1); if (schwer) b.ent('wisp', 535); b.flat(1000);
       // Takt 2 ab Schwer: breitere Gräben, dazwischen nur ein schmaler Damm
       const gr = schwer ? 195 : 150; b.gap(gr).flat(570 - 2 * gr).gap(gr).arc(-590, 100, 190, 70, 5).arc(-170, 100, 190, 70, 5);
-      b.d('baum', 560, 0).ent('sheep', 60).ent('sheep', 330).plat(150, 250, 170, 'holz').row(170, 300, 3).plat(420, 330, 170, 'wolke').row(440, 380, 3).ent('flitz', 540, 200).flat(700).row(-172, 445, 3).plat(-190, 395, 130, 'wolke');
+      b.d('baum', 560, 0).ent('sheep', 60).ent('sheep', 330).plat(150, 250, 170, 'holz').row(170, 300, 3).plat(420, 330, 170, 'wolke').row(440, 380, 3).ent('flitz', 540, 200).flat(700).row(-102, 445, 3).plat(-120, 395, 130, 'wolke');
       b.neu(b => { b.gap(150).arc(-170, 100, 190, 70, 5).d('ghaus', 180, 1).d('reed', 60, 1).ent('sheep', 420).plat(560, 230, 230, 'holz').row(590, 292, 4).plat(860, 350, 170, 'wolke').row(880, 412, 3).ent('wisp', 685).ent('hover', 1080, 240, { amp: 32 }).d('fence', 1180).plat(1160, 370, 190, 'wolke').fundkiste(1250, 370).flat(1500).ent('knuff', 300).flat(600); });
       // Takt 3 ab Schwer: die Flöße treiben schmaler und gegenläufig
       const fl = schwer ? 104 : 130; b.gap(760).mov(-680, -4, fl, 'floss', 50, 0, 4).mov(-445, -4, fl, 'floss', schwer ? 75 : 60, 0, 3.6, schwer ? .5 : .3).mov(-210, -4, fl, 'floss', 55, 0, 3.4, .1).arc(-700, 100, 640, 60, 11).fahne(80, 1).flat(200);
       // Höhepunkt: auf den Schafen den Deich hinauf bis zum Leuchtturm. Takt 4 ab Schwer: Flitz im Gegenverkehr
-      b.stampede().flat(700).d('sign', -160).d('fence', 40);
+      b.stampede().flat(700).d('sign', -50).d('fence', 40);
       b.zone({ mode: 'kite', bg: 'ost2', hot: 1, karte: 'drachen' });
       b.slope(560, -210); b.mat = 'mud';
       // unten Watt, oben eine zweite Route durch die Wolken
@@ -167,30 +167,30 @@ const LEVELS = {
       b.mat = 'pflaster'; const s = stufe(), H = (a, n, v = 0) => { for (let i = 0, x = a - 116; i < n; i++) { const k = (v + i) % 8, w = HAUSB[k]; b.d('haus', x + w / 2, k); x += w - 3; } };
       b.zone({ mode: 'foot', bg: 'dus1' }); H(130, 4); b.d('laterne', 246).d('laterne', 710).d('baum', 20, 0).ent('dove', 420).ent('dove', 480).row(380, 50, 5).crate(640).ent('wisp', 820).flat(960);
       b.ent('markise', 134, 120, { v: 0 }).plat(287, 280, 150, 'balkon').row(316, 342, 3).plat(509, 380, 170, 'balkon').row(548, 442, 3).item(594, 530); H(130, 3, 4); b.ent('wisp', 460).d('laterne', 40).flat(760);
-      b.gap(170, 'void').arc(-190, 110, 210, 70, 6).flat(380).ent('wisp', -25);
-      H(96, 5, 6); b.mov(258, 120, 140, 'lift', 0, 130, 5).plat(460, 330, 200, 'balkon').row(491, 392, 4).ent('wisp', 560, 330.1).plat(712, 250, 160, 'balkon').fundkiste(787, 250).ent('markise', 1024, 110, { v: 1 }).ent('dove', 600).flat(1100);
+      b.gap(170).arc(-190, 110, 210, 70, 6).flat(380).ent('wisp', -25);
+      H(96, 4, 6); b.d('haus', 982, 3); b.mov(258, 120, 140, 'lift', 0, 130, 5).plat(435, 330, 200, 'balkon').row(466, 392, 4).ent('wisp', 535, 330.1).plat(690, 250, 160, 'balkon').fundkiste(765, 250).ent('markise', 982, 110, { v: 1 }).ent('dove', 600).flat(1100);
       b.star(-76, 470).arc(-176, 380, 220, 60, 5);
       b.ent('geyser', 170, undefined, { v: 1, up: 1000 }).plat(300, 400, 190, 'balkon').row(332, 466, 3, 63).himmel().d('laterne', 60).ent('knuff', 420, undefined, { v: 1 }).ent('wirbel', 640, 150); H(395, 2, 2); b.flat(760);
       H(99, 5, 4); b.d('laterne', 215).d('baum', 1000, 1).row(420, 60, 6).plat(463, 207, 200, 'balkon').crate(535, 207).fundkiste(591, 207).flat(1150);
       // hoch über der Altstadt
       b.neu(b => { // Wäscheleinen: von Fassade zu Fassade federn, unten geht es gemütlich durch die Gasse
-        H(100, 12, 2); b.d('laterne', 215).d('laterne', 1376).d('baum', 2780, 1).ent('dove', 620).hug(560, 50, 8, 60).hug(1500, 50, 9, 60);
+        H(100, 12, 1); b.d('laterne', 215).d('laterne', 1376).d('baum', 2780, 1).ent('dove', 620).hug(560, 50, 8, 60).hug(1500, 50, 9, 60);
         const w = [290, 280, 250, 232][s];
         // Windringe 1–3: von Leine zu Leine auf den Balkon
         b.ent('ring', 830, 570).ent('ring', 1015, 665).ent('ring', 1175, 480);
         b.ent('markise', 330, 110, { v: 0 }).leine(680, 262, w).leine(985, 366, w, 1).arc(745, 470, 170, 60, 3);
-        b.plat(1206, 470, 190, 'balkon').row(1230, 540, 2, 58).crate(1364, 470).ent('hover', 1270, 210, { amp: 30 });
+        b.plat(1176, 470, 190, 'balkon').row(1200, 540, 2, 58).crate(1334, 470).ent('hover', 1270, 210, { amp: 30 });
         b.leine(1630, 400, w, 2).leine(2005, 300, w, 3).arc(1735, 470, 170, 60, 3).ent('markise', 1723, 110, { v: 1 }).leine(2390, 220, w, 1);
         b.ent('wisp', 900).ent('wisp', 2350); if (s > 1) b.ent('wisp', 1180).ent('hover', 1915, 300, { amp: 44 });
         b.flat(2950);
       });
       // Burgplatz: der Ballwagen der Rheinkirmes hat seine Hüpfbälle verloren
       H(109, 2, 3); H(1283, 2, 5); b.d('laterne', 225).d('laterne', 1010).d('baum', 1120, 0).huepfball(700, 170).arc(620, 330, 160, 40, 3).ent('dove', 320).tipp(790, 'spuck').spuck(1200).ent('markise', 1283, 110, { v: 1 }).plat(1430, 330, 170, 'balkon').row(1450, 400, 2).fundkiste(1560, 330).flat(1650);
-      b.gap(170, 'void').arc(-190, 110, 210, 70, 6); H(130, 2, 6); H(1058, 2, 8); b.d('laterne', 246);
+      b.gap(170).arc(-190, 110, 210, 70, 6); H(130, 2, 6); H(1058, 2, 8); b.d('laterne', 246);
       { const takt = { T: [5, 4.4, 3.8, 3.4][s], a: [70, 90, 110, 120][s] }; for (let i = 0; i < 4; i++) b.huepfball(420 + i * 270, takt.a, { v: i & 1, T: takt.T, ph: 0 }).star(555 + i * 270, 300 + (i & 1) * 40); b.d('hballst', 1400); }
       if (s > 1) for (const x of [555, 825, 1095]) b.ent('wisp', x, undefined, { eng: 1 });
       b.frei = [...(b.frei || []), [b.x - 60, b.x + 1550]]; b.flat(1550);
-      { const m = [330, 330, 270, 240][s]; b.gap(150, 'void').flat(m).gap(150, 'void').arc(-310 - m, 100, 320 + m, 70, 9).flat(260); } H(-135, 1, 9);
+      { const m = [330, 330, 270, 240][s]; b.gap(150).flat(m).gap(150).arc(-310 - m, 100, 320 + m, 70, 9).flat(260); } H(-135, 1, 9);
       b.step(64).flat(130).step(64).flat(130).step(64).row(-330, 180, 8, 60).d('haus', 132, 2).d('laterne', 330).ent('dove', 300); if (s < 3) b.fahne(225); b.flat(420);
       // Rheinkirmes: das Riesenrad, dahinter fliegt man hinunter aufs Skateboard
       b.frei.push([b.x - 480, b.x + 1300]); b.d('kwimpel', 72, 0, { dy: -190 }).riesenrad(690).row(560, 60, 5, 60).d('laterne', 1080).star(1060, 560).star(1210, 300);
@@ -202,7 +202,7 @@ const LEVELS = {
       b.hug(60, 60, 18, 46).flat(900).kick().flat(340).arc(-310, 124, 350, 63, 7);
       b.plat(120, 74, 820, 'rail').row(150, 110, 15, 52).ent('barrier', 300).ent('cone', 480).ent('barrier', 680).flat(1160);
       b.kick(180, 80).gap(330).arc(-310, 138, 380, 72, 8).flat(500);
-      b.tipp(140, 'ducken').hug(60, 40, 8).sperre(620).ent('cone', 860).sperre(1500).flat(1750);
+      b.tipp(140, 'ducken').hug(60, 40, 8).sperre(620).ent('cone', 860).sperre(1800).flat(2050);
       // Skatepark: zwei Halfpipes. Am Rand springen trägt bis zu den oberen Sternen, durchrollen geht immer
       // Windringe 7–9: oben, unten in der Pipe, wieder oben
       for (let i = 0; i < 2; i++) { if (i) b.ent('ring', 410, -130); b.hug(120, 50, 6, 130).mulde(820, 200).hochflug(-5).tief(14).row(120, 236 + i * 10, 3, 84).ent('ring', 162, 230).flat(560); }
@@ -225,7 +225,7 @@ const LEVELS = {
       // Letzter Sprung: von der Hafenrampe im weiten Bogen zur Landematte vor dem Kristall
       b.hug(60, 56, 5, 60).flat(420).ent('schwung', -150, undefined, { kante: b.x + 300 }).kick(300, 170).tief(260);
       b.arc(100, 540, 800, 130, 9);
-      b.halteFrei(0, 1700).ent('landeplatz', 1255, undefined, { art: 'matte', koenig: 1 }).flat(1500);
+      b.halteFrei(0, 1700).ent('landeplatz', 1255, undefined, { art: 'matte', koenig: 1 }).d('laterne', 310).d('baum', 570, 1).d('laterne', 910).flat(1500);
       b.zone({ mode: 'foot', bg: 'dus2', hot: 1 }); for (const [x, v] of [[60, 0], [480, 1], [1080, 0]]) b.d('baumgit', x, 0, { dy: 1 }).d('baum', x, v); b.d('laterne', 220).d('laterne', 860).row(60, 50, 6).arc(440, 110, 760, 120, 17).goal(1350).flat(2100);
     }
   },
@@ -383,7 +383,7 @@ const LEVELS = {
       if (s === 0) b.fahne(-40);
       b.zone({ mode: 'foot', bg: 'lan1', hot: 1 }); b.ent('grollen', 60).d('lavastein', 260, 1).d('wallv', 420, 0).flat(560);
       b.neu(b => b.d('lavastein', 150, 0).d('wallv', 380, 1).flat(560));      // freie Bühne für die Lavabrocken
-      b.vulkan().halteFrei(-2350, -1100).ent('steinroller', -1190, 300, { gross: 1, bw: 3900 }).kruste().flat(160).d('casa', 160, 0, { s: 1.45 }).d('kandel', 420, 0, { s: .7 }).sperre(760).ent('spuck', 1250).ent('geyser', 1050, undefined, { up: 950 }).arc(1090, 365, 380, 103, 7).flat(1620);
+      b.vulkan().halteFrei(-2350, -1100).ent('steinroller', -1190, 300, { gross: 1, bw: 3900 }).kruste().flat(160).d('casa', 190, 0, { s: 2.1 }).d('kandel', 540, 0, { s: .7 }).sperre(760).ent('spuck', 1250).ent('geyser', 1050, undefined, { up: 950 }).arc(1090, 365, 380, 103, 7).flat(1620);
       b.gap(200, 'lava').arc(-215, 130, 230, 110, 5).ent('fire', -100, undefined, { up: 260, T: 2.4 }).flat(260).ent('cactus', -130);
       b.gap(620, 'lava').plat(-590, 20, 120, 'broesel').plat(-420, 60, 120, 'broesel').plat(-250, 40, 120, 'broesel').ent('fire', -340, undefined, { up: 300, T: 2.6, ph: .5 }).row(-560, 90, 2).row(-390, 130, 2).row(-220, 110, 2).flat(320).crate(-120).crate(-64);
       b.hug(0, 50, 6, 56).flat(260);
@@ -410,7 +410,7 @@ const LEVELS = {
       // Rettung nach oben: durch die Wand der Famara über die Wolken, dann mit dem Gleitschirm hinunter zum Strand
       b.zone({ mode: 'foot', bg: 'lan4', hot: 1, safe: 1 }); b.fahne(380, 1).row(80, 56, 5, 60).flat(560);
       b.aufstieg().step(FAMARA).famaraflug();
-      b.mat = 'sand'; b.halteFrei(-500, 1100).ent('landeplatz', 300, undefined, { art: 'matte', glocke: 1, wandert: [0, 150, 220, 280][stufe()] }).row(610, 56, 3, 60).d('kandel', 780, 0, { s: .8 }).d('kirche', 1010, 0).goal(1720).d('casa', 2430, 1, { s: 1.45 }).flat(2480);
+      b.mat = 'sand'; b.halteFrei(-500, 1100).ent('landeplatz', 300, undefined, { art: 'matte', glocke: 1, wandert: [0, 150, 220, 280][stufe()] }).row(610, 56, 3, 60).d('kandel', 780, 0, { s: .8 }).d('kirche', 1010, 0).goal(1720).d('casa', 2430, 1, { s: 2.1 }).flat(2480);
     }
   },
   tha: {
@@ -430,7 +430,7 @@ const LEVELS = {
       // schiefe Palme über dem Graben, dann weiter mit der Gondel
       b.flat(420).seilbahn(-170, 1530, 600, 1230, { h: 165, T: takt(6.4), breit: 330 }).schiefpalme(-60).row(20, 160, 4, 48).row(200, 440, 3).arc(600, 230, 560, 40, 8).gap(1400).flat(860).ent('wisp', -200);
       // langer Holzsteg über dem Wasser, Boote treiben darin
-      b.mat = 'steg'; b.slope(260, 50).hug(-200, 50, 10).flat(520).gap(300).mov(-215, -12, 130, 'longtail', 0, 4, 3.4).arc(-290, 130, 290, 60, 6).flat(420).gap(780).mov(-690, -12, 130, 'longtail', 0, 4, 3.4).mov(-455, -12, 130, 'longtail', 34, 4, 5.2, .33).mov(-225, -12, 130, 'longtail', 0, 4, 3.4, .66).arc(-740, 130, 700, 80, 13).ent('hover', -350, 330).flat(700).crate(-560).ent('knuff', -190);
+      b.slope(260, 50); b.mat = 'steg'; b.hug(-200, 50, 10).flat(520).gap(300).mov(-215, -12, 130, 'longtail', 0, 4, 3.4).arc(-290, 130, 290, 60, 6).flat(420).gap(780).mov(-690, -12, 130, 'longtail', 0, 4, 3.4).mov(-455, -12, 130, 'longtail', 34, 4, 5.2, .33).mov(-225, -12, 130, 'longtail', 0, 4, 3.4, .66).arc(-740, 130, 700, 80, 13).ent('hover', -350, 330).flat(700).crate(-560).ent('knuff', -190);
       b.mat = 'sand'; b.slope(260, -50).d('liege', 80, 0).ent('sack', 260).arc(220, 210, 80, 110, 4).d('kopalme', 420, 2).ent('kokos', 453, undefined, { h: 226 }).ent('seeigel', 580).ent('wisp', 760).flat(900);
       // Dschungel mit Wasserfall
       b.mat = 'grass'; b.zone({ mode: 'foot', bg: 'tha2', hot: 1 });
@@ -440,7 +440,7 @@ const LEVELS = {
       // Dschungelklippe: Schwingseile an langen Palmen
       b.neu(b => { b.d('banane', 80).d('farn', 200, 0).klippe(['bambus', 130], { palme: 1, graben: 'water' }).flat(200); });
       b.step(110).flat(330).row(-280, 50, 4).step(110).ent('spuck', 420).d('farn', 120, 1).flat(700).step(-220).flat(460).ent('wisp', -200);
-      b.gap(1240).ent('wasserfall', -620, -18, { w: 300, h: 560 }).plat(-1170, 30, 150, 'fels').plat(-950, 90, 130, 'fels').plat(-685, 150, 130, 'fels').plat(-420, 90, 130, 'fels').plat(-200, 30, 150, 'fels').arc(-1160, 90, 1080, 130, 16).plat(-995, 330, 200, 'bambus').plat(-720, 470, 200, 'bambus').item(-620, 560).plat(-445, 330, 200, 'bambus').row(-940, 380, 2).row(-390, 380, 2).ent('hover', -330, 260).ent('hover', -860, 270).flat(420);
+      b.gap(1240).ent('wasserfall', -620, -18, { w: 300, h: 560 }).plat(-1170, 30, 150, 'fels').plat(-950, 90, 130, 'fels').plat(-685, 150, 130, 'fels').plat(-420, 90, 130, 'fels').plat(-200, 30, 150, 'fels').arc(-1160, 90, 1080, 130, 16).plat(-995, 330, 200, 'bambus').plat(-720, 470, 200, 'bambus').item(-620, 560).plat(-445, 330, 200, 'bambus').row(-940, 380, 2).row(-390, 380, 2).ent('hover', -330, 260).flat(420);
       b.kuerzer(750); b.d('banane', 90).affe(200, 430, 420).affe(300, 520, 440).plat(420, 247, 200, 'bambus').fundkiste(518, 247).ent('knuff', 640).d('brocken', 800, 1).flat(950);
       b.neu(b => { b.d('farn', 90, 1).row(60, 60, 6).flat(420).doppelschaukel().flat(500).ent('wisp', -140); });
       b.kuerzer(1840); b.neu(b => { b.d('farn', 60, 0).row(120, 60, 5).d('banane', 330, 0).flat(520).lianen(4).halteFrei(0, 900).row(300, 60, 5).ent('wisp', 470).ent('wisp', 850).d('farn', 420, 1).plat(560, 180, 200, 'bambus').crate(610, 180).crate(666, 180).fundkiste(722, 180).flat(900); });
@@ -629,6 +629,7 @@ function buildLevel(id, D = LEVELS[id]) { // mit D aus BONUS: ein Bonuslevel, oh
   L.raum = L.ents.filter(e => e.type === 'bunker' && e.raum); L.malen = L.ents.filter(e => e.type === 'bunker' && e.grau).length;
   // Löcher: yb = Höhe der tieferen Kante, sp = so tief darunter steht Wasser oder Lava
   for (const g of L.gaps) { const r = L.raw(g.x1 + 12); g.yb = r !== Infinity && r > g.y ? r : g.y; const boot = k => L.plats.some(q => q.kind === k && q.x > g.x0 - 40 && q.x < g.x1); g.sp = g.kind !== 'water' ? 58 : boot('schiff') ? 34 : boot('longtail') ? 20 : 16; if (g.see && g.kind === 'water') g.sp = g.see - g.yb; }
+  for (const g of L.gaps) if (g.kind === 'lava') { const k = Math.round(g.x1 / ST); for (let i = k - 2; i <= k; i++) if (L.M[i] === 'lava' && L.M[k + 1]) L.M[i] = L.M[k + 1]; }      // die Wand hinter der Lava gehört schon zum nächsten Belag
   if (!D.bonus) { trittAnpassen(L); gegnerStaffeln(L); }
   if (!D.bonus) wesenSetzen(L, GR().wesen, F);
   if (!D.bonus) { L.ents = L.ents.filter(e => !GEGNER.includes(e.type) || F.every(f => Math.abs(f - e.x) > 360)); gegnerAnpassen(L, GR().gegner, F); }      // rund um die Speicherfahnen ist es ruhig

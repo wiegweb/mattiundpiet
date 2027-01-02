@@ -61,7 +61,7 @@ for kind in ['matti', 'piet']:
         })""", [kind, gas])
         oben, ringe, tee = daten
         print(kind, gas, daten)
-        assert all(q['ziel'] and q['zahl'] == 318 for q in daten)
+        assert all(q['ziel'] and q['zahl'] == 319 for q in daten)
         assert oben['sterne'] >= 12 and not oben['tee'] and oben['ringe'] == 0
         assert ringe['sterne'] >= 15 and ringe['ringe'] == 3
         assert tee['tee'] and tee['sterne'] >= 15
@@ -90,9 +90,9 @@ for stufe in range(4):
         })""", [stufe, gas])
         oben, sinkflug = daten
         print(stufe, gas, daten)
-        assert oben[:3] == [True, 318, int(stufe >= 2)]
+        assert oben[:3] == [True, 319, int(stufe >= 2)]
         if stufe >= 2:
-            assert sinkflug[:3] == [True, 318, 0] and sinkflug[3] >= 7
+            assert sinkflug[:3] == [True, 319, 0] and sinkflug[3] >= 7
 
 # Letzter Sprung im Hafen: gut abgesprungen und nach rechts gelenkt gibt es alle Sterne des Bogens und die Mitte.
 hafen = ev("""() => [0,1,3].map(g => {

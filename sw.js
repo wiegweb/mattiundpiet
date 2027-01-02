@@ -76,7 +76,7 @@ const LISTE = {
 "bg/tur_hamam.webp": "96c60f765458d1a4",
 "bg/tur_hamam2.webp": "7af9d91bd1fd47d1",
 "bg/tur_sauna.webp": "4461a72d9fec1ee5",
-"bonus.js": "cdb1e0b00384a6bf",
+"bonus.js": "1bff634f34253537",
 "core.js": "dcb4a4e0509bb133",
 "duesseldorf.js": "b07d18d965e99b88",
 "feinde.js": "0665d0589ca25035",
@@ -268,13 +268,13 @@ const LISTE = {
 "fonts/barlow-condensed-latin-700-normal.woff2": "3787a5a419171630",
 "fonts/barlow-condensed-latin-800-italic.woff2": "59b48100622b2dea",
 "fonts/barlow-condensed-latin-900-italic.woff2": "b58672f4b4057243",
-"game.js": "5a297d9c56330a51",
-"gewitter.js": "4e01116dff35e715",
+"game.js": "6bddad94e3fa622d",
+"gewitter.js": "4dbaf27bc5181157",
 "grummel.js": "a46106b079994a06",
 "himmel.js": "4d11454db2dd0e8f",
 "icon-192.png": "ff9d56ea9d61de47",
 "icon-512.png": "698f0a26726252cd",
-"index.html": "e53248a6cb20b941",
+"index.html": "89d8ab1a68a7bab3",
 "karten/atl_dose.webp": "dfc782de715e491f",
 "karten/atl_ducken.webp": "d52e5a5195f038b2",
 "karten/atl_spuck.webp": "58f7fe5cf531d1e3",
@@ -312,9 +312,9 @@ const LISTE = {
 "korsika.js": "3ca28ddaad3a6bff",
 "kostueme.js": "67549ed6e53dc30a",
 "lanzarote.js": "007f14bb2cd7589c",
-"levels.js": "c5276c4e0f18c421",
+"levels.js": "0ce28af281bd7ce0",
 "manifest.webmanifest": "174c8a0fef99f0a9",
-"mehr.js": "b735632fa9220c0c",
+"mehr.js": "b8713adb04682617",
 "nacht.js": "32274e4286fa7daf",
 "offline.js": "949c2935e64b5798",
 "ostfriesland.js": "11ae53168b81e392",
@@ -327,16 +327,16 @@ const LISTE = {
 "style.css": "f08b73674f1c012c",
 "tauchen.js": "e17ea817af89d4bd",
 "thai.js": "c3d5a82f63005a76",
-"tuerkei.js": "df74195bc82e1bb7",
+"tuerkei.js": "e8fe7666f4bc184f",
 "tuerspiel.js": "64875f4398418a14",
-"ufer.js": "8d59128105b4bf04",
+"ufer.js": "39712fdc04e50037",
 "ui.js": "47a2d94c6c7f6850",
 "versteck.js": "a2f55112ec294f30",
-"weg.js": "0af82434263ad6c5",
+"weg.js": "4e116ec3b2be763c",
 "wesen.js": "5d39f3d11549eb68",
-"world.js": "4b8c729a7907a840"
+"world.js": "9598950c3d74d2d4"
 };
-const FASSUNG = '?v=studio70'; // ?v=… aus index.html, trägt offline.py ein
+const FASSUNG = '?v=studio71'; // ?v=… aus index.html, trägt offline.py ein
 const LAGER = 'mattiundpiet', DATEIEN = Object.keys(LISTE), basis = new URL('./', self.location).href, schluessel = d => `${basis}${d}?h=${LISTE[d]}`;
 
 async function pruefsumme(buf) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16); }

@@ -12,7 +12,7 @@ const Ufer = (() => {
   farben.promenade = farben.pflaster;
 
   // Zwei Beläge greifen wie abgelagerte Schichten ineinander: gewellte, klare Kante statt einer weichen Überblendung.
-  function mischen(c, x, y, d, r) {
+  function mischen(c, x, y, d, r, gleich) {      // gleich: beide Beläge haben denselben Unterbau, keine dunkle Naht
     const p=new Path2D(), h=i=>hash(x+i*7)-.5; p.moveTo(x+d*5000,y-3000); p.lineTo(x,y-3000); p.lineTo(x,y-40);
     p.lineTo(x-d*r*.35,y+4);
     for(let i=0,Y=y+4,X=x-d*r*.35; Y<y+2000; i++) {
@@ -22,7 +22,7 @@ const Ufer = (() => {
     p.lineTo(x+d*5000,y+2000); p.closePath();
     const cv=mk(c.canvas.width,c.canvas.height), m=cv.getContext('2d'); m.setTransform(c.getTransform());
     m.fillStyle='#000'; m.fill(p); m.globalCompositeOperation='destination-out'; m.lineWidth=3; m.strokeStyle='#0006'; m.stroke(p);
-    c.save(); c.globalCompositeOperation='source-atop'; c.strokeStyle='rgba(43,21,53,.30)'; c.lineWidth=15; c.stroke(p); c.strokeStyle='rgba(43,21,53,.55)'; c.lineWidth=5; c.stroke(p);
+    c.save(); if(!gleich) { c.globalCompositeOperation='source-atop'; c.strokeStyle='rgba(43,21,53,.30)'; c.lineWidth=15; c.stroke(p); c.strokeStyle='rgba(43,21,53,.55)'; c.lineWidth=5; c.stroke(p); }
     c.globalCompositeOperation='destination-in'; c.resetTransform(); c.drawImage(cv,0,0); c.restore();
   }
 
@@ -131,7 +131,7 @@ const Ufer = (() => {
   // Der Steg endet nicht in Erde, sondern an seinem letzten Pfosten.
   function pfosten(c, x, y, d) {
     c.save(); c.translate(x,y); c.scale(d,1);
-    c.fillStyle=lg(c,0,14,0,494,'#123f5c','#0b3f62'); c.fillRect(-26,14,20,480);
+    if(G.id!=='tha') { c.fillStyle=lg(c,0,14,0,494,'#123f5c','#0b3f62'); c.fillRect(-26,14,20,480); }
     c.fillStyle=INK; c.fillRect(-9.4,12,22.8,486); c.fillStyle='#b07c49'; c.fillRect(-7,12,18,484);
     c.fillStyle=d>0 ? '#d3a068' : '#8a5a34'; c.fillRect(-7,12,6,484); c.fillStyle=d>0 ? '#8a5a34' : '#d3a068'; c.fillRect(6,12,5,484);
     toon(c,[[rr(-22,-1,40,19,4),'#c79a66']],3); c.fillStyle='rgba(255,240,205,.5)'; c.fillRect(-20,1,36,4);

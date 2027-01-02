@@ -71,9 +71,11 @@ Einstellbar in den Einstellungen und bei der Figurenwahl. Die Werte stehen in `c
 | | Leicht | Mittel | Schwer | Superschwer |
 |---|---|---|---|---|
 | Herzen | 5 | 4 | 3 | 2 |
-| Speicherfahnen in Ostfriesland, Düsseldorf, Lanzarote, Thailand und der Gewitterburg | 3 | 2 | 2 | 1 |
-| Speicherfahnen an der Atlantikküste | 5 | 4 | 4 | 3 |
-| Speicherfahnen auf Korsika | 6 | 5 | 4 | 3 |
+| Speicherfahnen in Ostfriesland, Düsseldorf und auf Lanzarote | 3 | 2 | 2 | 1 |
+| Speicherfahnen in Thailand | 4 | 4 | 4 | 1 |
+| Speicherfahnen in der Gewitterburg | 4 | 3 | 3 | 1 |
+| Speicherfahnen an der Atlantikküste | 6 | 5 | 4 | 3 |
+| Speicherfahnen auf Korsika | 5 | 5 | 4 | 3 |
 | Speicherfahnen in der Türkei | 11 | 11 | 11 | 5 |
 | Extras in den Kisten | viele | normal | wenige | kaum |
 | Superkraft „Unverwundbar“ | 10 s, häufiger | 8 s | 6 s, selten | 5 s, sehr selten |

@@ -144,7 +144,7 @@ const BONUS = {
       b.wave(100, 2000, 420, 190, 2, 18); ringe(600, 560, 260, 560, 260); lampe(820, 410, 1); lampe(1250, 410, 2); lampe(1680, 410, 0); see(2700);
       insel(1900, 100, () => { b.d('tnhaus', 420, 0, { lang: 800 }).d('tnpinie', 980, 0).ent('tpergola', 1450, 0, { bw: 900 }); ringe(250, 430, 560, 430); lampe(460, 560, 1); lampe(890, 690, 2); b.row(1150, 300, 8, 70); });
       // Die Lichterflotte: jede Jacht schießt eine Rakete ab, mit Schwung über die Masten und unter den Funken durch
-      for (const [i, x] of [500, 1350, 2200, 3050, 3900].entries()) b.ent('tyacht', x, 0, { z: i & 1 ? 1.15 : .9, nr: i }); ringe(500, 470, 300, 520, 300, 560, 300, 520, 300); lampe(925, 300, 1); lampe(1775, 300, 0); lampe(2625, 300, 2); lampe(3475, 300, 1); b.arc(500, 420, 850, 200, 6).arc(2200, 420, 850, 200, 6).arc(3900, 420, 500, 160, 5); see(4700);
+      for (const [i, x] of [500, 1350, 2200, 3050, 3900].entries()) b.ent('tyacht', x, 0, { z: i & 1 ? 1.15 : .9, nr: i }); ringe(500, 470, 300, 520, 300, 560, 300, 520, 300); lampe(715, 410, 1); lampe(1575, 410, 0); lampe(2435, 410, 2); lampe(3295, 410, 1); b.arc(500, 420, 850, 200, 6).arc(2200, 420, 850, 200, 6).arc(3900, 420, 500, 160, 5); see(4700);
       lampe(500, 300, 0); lampe(700, 380, 1); lampe(900, 460, 2); lampe(1100, 540, 0); lampe(1300, 620, 1); ringe(1500, 700, 560, 420); b.arc(1500, 620, 900, 60, 9); see(2800);
       b.mat = 'sand'; b.slope(300, 90); b.mat = 'tplatz'; b.zone({ mode: 'foot', bg: 'tur5', hot: 1 }); b.ent('landeplatz', 420, undefined, { art: 'decke' }).goal(900).d('tnpalme', 1180, 0).ent('tpergola', 1620, 0, { bw: 900 }).flat(2100);
     }
