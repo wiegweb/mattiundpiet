@@ -70,7 +70,8 @@ const LISTE = {
 "bg/tur5_0.webp": "c3f90873474cd1df",
 "bg/tur6_0.webp": "f6fee913c14338f0",
 "bg/tur_halle.webp": "750a0ec0deafd0c0",
-"bg/tur_hamam.webp": "894b4a1f230a50b4",
+"bg/tur_hamam.webp": "96c60f765458d1a4",
+"bg/tur_hamam2.webp": "7af9d91bd1fd47d1",
 "bg/tur_sauna.webp": "4461a72d9fec1ee5",
 "bonus.js": "5e510c2b72b02af0",
 "core.js": "7b85e8bb2bb07565",
@@ -218,9 +219,10 @@ const LISTE = {
 "fig/p_tur.webp": "a5d6ff05da96c90e",
 "fig/p_tur_2.webp": "4479835ce010616b",
 "fig/p_tur_3.webp": "5231dd2e8f23e43a",
-"fig/p_tur_4.webp": "656cf95d00b65861",
-"fig/p_tur_5.webp": "164ec804f74c8dea",
-"fig/p_tur_6.webp": "691264c99f6f01d4",
+"fig/p_tur_4.webp": "ad2990588224e272",
+"fig/p_tur_5.webp": "5a475c75eaf06343",
+"fig/p_tur_6.webp": "3ac6fe95f0db402a",
+"fig/p_tur_7.webp": "6d68ec0d499fba17",
 "fig/piet_dino.webp": "883d02b45ac6934a",
 "fig/piet_feuer.webp": "fb2aa35a0027bed9",
 "fig/piet_hero.webp": "cfad846e032c2b0d",
@@ -263,7 +265,7 @@ const LISTE = {
 "himmel.js": "4d11454db2dd0e8f",
 "icon-192.png": "ff9d56ea9d61de47",
 "icon-512.png": "698f0a26726252cd",
-"index.html": "e0337258d12d718d",
+"index.html": "2c4678efb3ff9832",
 "karten/atl_dose.webp": "dfc782de715e491f",
 "karten/atl_ducken.webp": "d52e5a5195f038b2",
 "karten/atl_spuck.webp": "58f7fe5cf531d1e3",
@@ -308,7 +310,7 @@ const LISTE = {
 "offline.js": "949c2935e64b5798",
 "ostfriesland.js": "11ae53168b81e392",
 "pinien.js": "78aef5a8e9203143",
-"props.js": "ea8186416a1aac05",
+"props.js": "8505233b5fca69a1",
 "reise.js": "2aac3bb23d3620b5",
 "rekord.js": "5bee92de89c1b3c1",
 "sieg.js": "029d0f53598c8d63",
@@ -316,15 +318,15 @@ const LISTE = {
 "style.css": "a8d53266e3e6504a",
 "tauchen.js": "e17ea817af89d4bd",
 "thai.js": "c3d5a82f63005a76",
-"tuerkei.js": "802aaa12ca760add",
+"tuerkei.js": "fc8228912ea5f32b",
 "ufer.js": "0dae8d038592c3c2",
-"ui.js": "1966ca3aa8ac3b57",
+"ui.js": "b54742c3e850e889",
 "versteck.js": "249e322b0402106d",
 "weg.js": "0af82434263ad6c5",
 "wesen.js": "5d39f3d11549eb68",
 "world.js": "85e1d52c817eecdf"
 };
-const FASSUNG = '?v=studio63'; // ?v=… aus index.html, trägt offline.py ein
+const FASSUNG = '?v=studio64'; // ?v=… aus index.html, trägt offline.py ein
 const LAGER = 'mattiundpiet', DATEIEN = Object.keys(LISTE), basis = new URL('./', self.location).href, schluessel = d => `${basis}${d}?h=${LISTE[d]}`;
 
 async function pruefsumme(buf) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16); }

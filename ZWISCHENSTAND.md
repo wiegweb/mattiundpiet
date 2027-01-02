@@ -18,11 +18,11 @@ Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123
 - `python3 -B tests/drachen.py` vergleicht den sicheren Überflug mit den Wegen zu den Ringen und zur Teetasse. Ab Schwer folgt ein Sinkflug unter der hohen Wolke.
 - `python3 -B tests/kletterwege.py` prüft die drei zusätzlichen Wege auf Korsika mit beiden Kindern auf allen vier Stufen.
 - `python3 -B tests/ringe.py` prüft die Windringe: zwölf je Level auf jeder Stufe, Schub, Windrausch, Sammeln über mehrere Läufe und den Magneten für alle 84.
-- `python3 -B tests/tuerkei.py` fährt jede Rutsche, jeden Lift und das Seil mit einem und zwei Kindern auch gegen die Richtung, steigt Tritt für Tritt auf den Turm und prüft Geländer, Schirme, Hamam, Räume und Teppichflug.
+- `python3 -B tests/tuerkei.py` fährt jede Rutsche und das Seil mit einem und zwei Kindern auch gegen die Richtung, steigt Tritt für Tritt auf den Turm und prüft Geländer, Schirme, Hamam, Räume und Teppichflug.
 - `python3 -B tests/tricks.py` zeichnet jeden Trick und Grind in jedem Kostüm und fährt den Skatepark mit beiden Kindern.
 - `python3 -B tests/physik.py` prüft stehende und bewegte Plattformen, späte Sprünge und das Durchfallen bei fünf Schrittweiten.
 - `python3 -B tests/grummel.py` prüft beide Kämpfe, den Phasenwechsel, Spielwechsel, Koop und die vier Schwierigkeitsstufen.
-- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `studio63`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
+- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `studio64`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
 
 ## Gemeinsame Spielwelt
 
@@ -51,7 +51,7 @@ Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123
 
 ## Türkei
 
-- Alles steht in `tuerkei.js`, das Skript lädt vor `bonus.js`. `bahn({art, P, …})` baut Rutsche, Röhre, Seil oder Lift aus Stützpunkten `[x, Höhe]`, `fahren` bewegt die Kinder darauf. `p.bahn` hält die Fahrt, `p.schwebt` und `p.wellenflug` den Flug nach der grünen Welle, `p.nachrutsch` das Ausgleiten im Becken.
+- Alles steht in `tuerkei.js`, das Skript lädt vor `bonus.js`. `bahn({art, P, …})` baut Rutsche, Röhre oder Seil aus Stützpunkten `[x, Höhe]`, `fahren` bewegt die Kinder darauf. `p.bahn` hält die Fahrt, `p.schwebt` und `p.wellenflug` den Flug nach der grünen Welle, `p.nachrutsch` das Ausgleiten im Becken.
 - `raum(dx, bild, n)` stellt ein Zimmer im Querschnitt auf (`bg/tur_halle`, `tur_hamam`, `tur_sauna`), `tuer` den Rahmen davor. `Tuerkei.raeume` malt die Rückwände vor allen Gegenständen.
 - Rutschentürme: Decks in `TSTG.decks`. `L.tur.gitter` hält die Geländer, damit niemand vor der ersten Rutsche ins Becken läuft. Die gelben Pfeile zeigen den Weg.
 - Am großen Turm führt auf Leicht und Mittel unten ein Weg über Badespielzeug vorbei, ab Schwer nur der Aufstieg mit dem Seil.

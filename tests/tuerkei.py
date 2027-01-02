@@ -45,6 +45,7 @@ bahnen=ev("""()=>{
         if(G.P.some(p=>p.bub||!Number.isFinite(p.x+p.y))) throw Error('Sturz '+[b.name||b.art,g,two,gegen,G.P.map(p=>Math.round(p.x-b.X[0]))]);
         if(drin&&G.P.every(p=>!p.bahn&&!(p.schwebt>0)&&p.gr))break;}
       if(n>=1200) throw Error('hängt '+[b.name||b.art,g,two,gegen]);
+      lauf(150); if(G.P.some(p=>p.bach&&!p.bahn)) throw Error('bleibt sitzen '+[b.name||b.art,g,two]);
       out.push(n);
     }
   }
@@ -57,7 +58,7 @@ assert ev("""()=>{
   for(const q of G.L.tur.gitter.filter(q=>q.l>-1e8)){ hin(q.l-80,q.y); lauf(200); const p=G.P[0]; if(p.bub||Math.round(q.y-p.y)!==301||p.x>q.x+1) throw Error('Geländer '+[p.x-q.x,q.y-p.y,!!p.bub]);
     lauf(150,0,1); if(p.bub||Math.round(q.y-p.y)!==652) throw Error('Treppe '+[p.x-q.x,q.y-p.y]);
     let drin=false; for(let i=0;i<200&&!drin;i++){lauf(1);drin=!!p.bahn} if(!drin) throw Error('Einstieg'); }
-  const w=G.L.tur.bahnen.find(b=>b.pflicht); hin(w.X[0]-300,w.Y[0]); lauf(120); return !!G.P[0].bahn && G.L.tur.gitter.length===4;
+  return G.L.tur.gitter.length===4 && !G.L.tur.bahnen.some(b=>b.art==='lift');
 }""")
 # Der große Turm: Tritt für Tritt bis aufs Dach und weiter zu den Wolken, auf jeder Stufe
 for g in [0,3]:
@@ -82,6 +83,9 @@ assert ev("""()=>{
   neu(1); return G.L.plats.filter(q=>q.glatt).every(q=>{ hin(q.x-420); const p=G.P[0]; let m=0;
     for(let i=0;i<500;i++){ if(!m&&p.x>q.x-150&&p.gr){p.pad.jp=0;p.pad.j=1;m=1} if(p.glitt&&p.x>q.x+q.w-20)p.pad.jp=0; const w=p.weite; lauf(1); if(w&&!p.weite) return (p.x-w.x)/40>=q.ziel*.85; } return false; });
 }""")
+# Aufguss: dreimal an den Eimer, der Dampf trägt jedes Mal höher, alle Sterne sind erreichbar
+guss=ev("""()=>{ neu(1); const e=G.L.ents.find(e=>e.type==='tguss'), h=[]; for(let k=0;k<3;k++){ hin(e.x-128); lauf(36,0); hin(e.x); let m=0; for(let i=0;i<200;i++){const x=Math.sin(i/9)*70, p=G.P[0]; p.pad.r=p.x<e.x+x-8?1:0; p.pad.l=p.x>e.x+x+8?1:0; lauf(1,p.pad.r,p.pad.l); m=Math.max(m,e.y-p.y);} h.push(Math.round(m)); } const p=G.P[0]; let regal=false; hin(e.x-128); lauf(36,0); hin(e.x); for(let i=0;i<160&&!regal;i++){ lauf(1,0,p.y<e.y-440?1:0); regal=p.on?.bild==='tbrett'; } return [h,e.n,e.st.length,regal]; }""")
+print('Aufguss',guss); assert guss[1]==3 and guss[0][0]<guss[0][1]<guss[0][2] and guss[2]<=4 and guss[3]
 # Räume liegen in der Reihenfolge Buffet, Hamam, Sauna; der Rutschenpark beginnt gleich dahinter
 assert ev("""()=>{ const R=G.L.ents.filter(e=>e.type==='traum').sort((a,b)=>a.ox-b.ox), s=R.at(-1); return R.map(r=>r.bild).join()==='halle,hamam,sauna' && Math.abs(R[1].ox+R[1].bw-s.ox)<2 && G.L.tur.bahnen[1].X[0]-(s.ox+s.bw)<2000; }""")
 # Bonus: der Teppich fliegt, der Himmel ist da
