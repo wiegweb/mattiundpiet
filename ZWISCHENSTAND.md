@@ -22,7 +22,7 @@ Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123
 - `python3 -B tests/tricks.py` zeichnet jeden Trick und Grind in jedem Kostüm und fährt den Skatepark mit beiden Kindern.
 - `python3 -B tests/physik.py` prüft stehende und bewegte Plattformen, späte Sprünge und das Durchfallen bei fünf Schrittweiten.
 - `python3 -B tests/grummel.py` prüft beide Kämpfe, den Phasenwechsel, Spielwechsel, Koop und die vier Schwierigkeitsstufen.
-- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `studio64`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
+- Vor der Veröffentlichung die Kennung hinter `?v=` in `index.html` überall erhöhen (aktuell `studio65`) und danach mit `python3 offline.py` die Dateiliste in `sw.js` erneuern.
 
 ## Gemeinsame Spielwelt
 
@@ -51,6 +51,7 @@ Im Projektordner `python3 -m http.server 8123` starten und http://localhost:8123
 
 ## Türkei
 
+- Treppentürme: `rutschenturm` baut, `treppenhaus` steuert (`p.kehr` dreht die gehaltene Richtung um, `treppe.wahl` schickt erst nach der ersten Rutsche nach oben). Wasserspiele: `tduese`, `tpilz`, `teimer`, `triesenente`, `tblume`, verteilt in `spiel`. `sperre(dx, v)` wählt Bild `wand_tur<v>` und Maße `WAND.tur<v>`.
 - Alles steht in `tuerkei.js`, das Skript lädt vor `bonus.js`. `bahn({art, P, …})` baut Rutsche, Röhre oder Seil aus Stützpunkten `[x, Höhe]`, `fahren` bewegt die Kinder darauf. `p.bahn` hält die Fahrt, `p.schwebt` und `p.wellenflug` den Flug nach der grünen Welle, `p.nachrutsch` das Ausgleiten im Becken.
 - `raum(dx, bild, n)` stellt ein Zimmer im Querschnitt auf (`bg/tur_halle`, `tur_hamam`, `tur_sauna`), `tuer` den Rahmen davor. `Tuerkei.raeume` malt die Rückwände vor allen Gegenständen.
 - Rutschentürme: Decks in `TSTG.decks`. `L.tur.gitter` hält die Geländer, damit niemand vor der ersten Rutsche ins Becken läuft. Die gelben Pfeile zeigen den Weg.

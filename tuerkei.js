@@ -11,7 +11,7 @@ function platten(S, each, c, [tief, kante, flaeche, licht], b) {
 Object.assign(BG, { tur1: { grade: ['#cfeaff', .06] }, tur2: { low: 20, grade: ['#cfeaff', .06] }, tur3: { grade: ['#ffe2a8', .10] }, tur4: { grade: ['#3a1c78', .12] }, tur5: { grade: ['#1b1560', .10] }, tur6: { grade: ['#cfeaff', .06] } });
 Object.assign(DUNST, { tur1: 'rgba(225,240,255,.16)', tur2: 'rgba(214,240,240,.22)', tur3: 'rgba(255,240,210,.12)' });
 // Zum Durchrutschen: Teppichstange, Torte, Handtücher, Liegenwagen, Flügel
-Object.assign(WAND, { tur: [236, 205], tur1: [236, 205], tur2: [236, 205], tur3: [236, 205], tur4: [236, 205] });
+Object.assign(WAND, { tur: [236, 196], tur1: [250, 192], tur2: [236, 184], tur3: [250, 184], tur4: [250, 148] });
 
 const TSTG = { dach: 2042, decks: [301, 652, 1003], halb: 268 };      // Höhe des Turmdachs; Decks und halbe Breite der Rutschentürme
 const TRICHTER = { x: 1420, h: 860, rx: 292, ry: 128, tief: 72, aus: 351, runden: 2.5 };      // Mitte, Randhöhe, Halbachsen, Loch und Auslauf unter dem Rand
@@ -48,7 +48,7 @@ Object.assign(Bau.prototype, {
     const D = TSTG.decks, b = TSTG.halb; this.ent('tturm', dx, 0, { bw: 640, nur }); this.tur.gitter = [...(this.tur.gitter || []), { x: this.x + dx + b - 22, l: this.x + dx - b + 22, y: this.y, o: nur ? 990 : 640 }];
     for (const h of D) this.plat(dx - b, h, 2 * b, 'unsichtbar', { deck: 1 });
     // f: Laufrichtung hinauf; am Fuß steigt man von selbst ein. Zur zweiten Rutsche erst, wenn die erste geschafft ist (wahl)
-    const nr = this.tur.bahnen.length, treppe = (x0, h0, x1, h1, wahl) => { const l = Math.min(x0, x1), w = Math.abs(x1 - x0), y = x0 < x1 ? h0 : h1, e = x0 < x1 ? h1 : h0; this.plat(dx + l, y, w, 'unsichtbar', { sl: (y - e) / w, treppe: { f: Math.sign(x1 - x0), x: this.x + dx + x0, y: this.y - h0, wahl } }); for (let i = 1; i < 4; i++) this.star(dx + lerp(x0, x1, i / 4), lerp(h0, h1, i / 4) + 58); };
+    const nr = this.tur.bahnen.length, treppe = (x0, h0, x1, h1, wahl) => { const l = Math.min(x0, x1), w = Math.abs(x1 - x0), y = x0 < x1 ? h0 : h1, e = x0 < x1 ? h1 : h0; this.plat(dx + l, y, w, 'unsichtbar', { sl: (y - e) / w, treppe: { f: Math.sign(x1 - x0), x: this.x + dx + x0, y: this.y - h0, wahl } }); for (const u of [.3, .7]) this.star(dx + lerp(x0, x1, u), lerp(h0, h1, u) + 58); };
     treppe(-140, 2, 178, D[0] + 3); treppe(130, D[0], -176, D[1] + 3); treppe(-140, D[1], 178, D[2] + 3, nur ? null : [nr, nr + 1]);
     return this;
   }
@@ -290,6 +290,25 @@ Object.assign(E, {
     }
   },
   tbecken: { u() { }, d() { }, vorn(c, e, t) { const x0 = e.x - e.bw / 2, x1 = e.x + e.bw / 2, y = e.y - (e.h || 24), P = new Path2D(); P.moveTo(x0, y); for (let x = x0; x <= x1; x += 12) P.lineTo(x, y + Math.sin(x / 31 + t * 2.6) * 2.6 + Math.sin(x / 13 - t * 2) * 1.2); for (let x = x1; x >= x0; x -= 12) { const g = G.L.raw(x); P.lineTo(x, Math.max(y - 2, (g < 1e8 ? g : e.y) + 1)); } P.closePath(); c.fillStyle = 'rgba(70,208,222,.8)'; c.fill(P); c.beginPath(); for (let x = x0; x <= x1; x += 12) c.lineTo(x, y + Math.sin(x / 31 + t * 2.6) * 2.6 + Math.sin(x / 13 - t * 2) * 1.2); c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 4; c.stroke(); } },
+  // ---------- Wasserspiele in den Landebecken ----------
+  tduese: { u(e, dt) { e.v = 1; e.top = 250; e.up = 980; E.geyser.u(e, dt); }, d(c, e, t) { if (e.hh > 8) saeule(c, e.x, e.y - 20, e.hh, 0, t); else if (e.warn) saeule(c, e.x, e.y - 20, 40 + 14 * Math.sin(t * 20), 0, t); put(c, 'tduese', e.x, e.y - 14); } },
+  tpilz: { u(e) { TSPRUNG(e, 142, 272, 1060); }, d(c, e, t) { const q = e.sq || 0; c.save(); c.translate(e.x, e.y); c.scale(1 + q * .06, 1 - q * .14); put(c, 'tpilz', 0, 0); c.lineCap = 'round'; c.setLineDash([16, 44]); for (let i = -6; i <= 6; i++) if (i) { c.lineDashOffset = -t * 430 + i * 23; ln(c, '#fff', i & 1 ? 5 : 3.4, i * 20, -182 + Math.abs(i) * 2, i * 20.6, -24); } c.setLineDash([]); c.restore(); } },
+  // Der Kippeimer läuft voll und kippt: wer darunter steht, bekommt eine Dusche und Sterne
+  teimer: {
+    u(e) {
+      const u = e.u = ((G.t / 4.4 + (e.ph || 0)) % 1 + 1) % 1, gu = u > .66 && u < .88; if (gu && !e.gu) { e.nr = (e.nr || 0) + 1; if (Math.abs(e.x - G.P[0].x) < 700) Sound.play('splash'); } e.gu = gu; if (!gu) return;
+      if (Math.random() < .7) part({ x: e.x + 56 + rand(-44, 44), y: e.y - 30, vx: rand(-190, 190), vy: rand(-330, -120), g: 900, l: .6, r: rand(5, 10), c: pick(['#fff', '#8fe6f5', '#58cdec']), k: 'spray' });
+      for (const p of G.P) if (!p.bub && Math.abs(p.x - e.x - 50) < 80 && p.y > e.y - 260 && u > .7) { p.nass = G.t; if ((e.war ||= {})[p.i] === e.nr) continue; e.war[p.i] = e.nr; p.sq = .3; const n = (e.d = (e.d || 0) + 1); if (n < 4) { addStars(p, 3); pop(p.x, p.y - 150, n === 1 ? 'Dusche! +3' : 'Nochmal! +3', '#8ff0ff', 40); } burst(p.x, p.y - 90, 22, ['#fff', '#8fe6f5'], { k: 'spray', v: 330, up: 160, g: 900 }); }
+    },
+    d(c, e, t) {
+      const u = e.u || 0, a = u < .6 ? Math.sin(t * 3) * .02 * u : u < .7 ? lerp(0, 2.05, ((u - .6) / .1) ** 2) : u < .88 ? 2.05 + Math.sin(t * 30) * .02 : lerp(2.05, 0, (u - .88) / .12), X = e.x, Y = e.y - 282;
+      if (u < .6) { ln(c, '#58cdec', 9, X, Y - 100, X, Y - 54); ln(c, '#fff', 3, X - 2, Y - 100, X - 2, Y - 54); }
+      if (u > .66 && u < .9) { const k = sat((u - .68) / .05), z = sat((u - .83) / .06), y0 = Y + 64 + z * 200, y1 = lerp(Y + 64, e.y - 20, k); if (y1 > y0) { const P = new Path2D(); P.moveTo(X + 14, y0); P.quadraticCurveTo(X + 74, y0 - 34, X + 84, y0 + 30); P.lineTo(X + 102, y1); P.lineTo(X + 2, y1); P.closePath(); toon(c, [[P, '#58cdec']], 5); for (let i = 0; i < 4; i++) { c.setLineDash([34, 30]); c.lineDashOffset = -t * 900 + i * 17; ln(c, i & 1 ? '#fff' : '#c6f3ff', 6, X + 28 + i * 16, y0 + 20, X + 18 + i * 22, y1); } c.setLineDash([]); } }
+      put(c, 'tgestell', X, e.y + 2); c.save(); c.translate(X, Y); c.rotate(a); put(c, 'teimer', 0, 0); c.restore();
+    }
+  },
+  triesenente: { u(e) { TSPRUNG(e, 84, 148, 940, () => Sound.tone({ f: 900, f2: 1500, t: .12, v: .09, type: 'square' })); }, d(c, e, t) { const q = e.sq || 0; c.save(); c.translate(e.x, e.y - 12 + Math.sin(t * 2.2 + e.x0) * 3); c.rotate(Math.sin(t * 1.5 + e.x0) * .03); c.scale(1 + q * .12, 1 - q * .22); put(c, 'triesenente', 0, 0); c.restore(); } },
+  tblume: { u() { }, d(c, e, t) { for (let k = 0; k < 4; k++) { const v = 60 + k * 46; c.beginPath(); for (let i = 0; i <= 8; i++) { const z = i / 8 * .58; c.lineTo(e.x + 26 + k * 6 + v * z, e.y - 148 + k * 5 + 330 * z * z); } c.strokeStyle = k & 1 ? '#fff' : '#9fe9fb'; c.lineWidth = 5; c.lineCap = 'round'; c.setLineDash([12, 18]); c.lineDashOffset = -t * 260 - k * 9; c.stroke(); } c.setLineDash([]); put(c, 'tblume', e.x, e.y + 2, 0, 1, 1, Math.sin(t * 1.6) * .02); } },
   // ---------- Gasse ----------
   tmarkise: { u(e) { TSPRUNG(e, 84 * (e.s || 1), 34, e.v || 960); }, d(c, e) { const q = e.sq || 0; if (e.pf) for (const s of [-1, 1]) { const x = e.x + s * 70 * (e.s || 1), g = G.L.raw(x); ln(c, INK, 15, x, e.y - 6, x, g); ln(c, '#e2552f', 9, x, e.y - 6, x, g - 2); } c.save(); c.translate(e.x, e.y); c.scale((e.s || 1) * (1 + q * .05), 1 + q * .5); if (!e.pf) for (const s of [-1, 1]) { ln(c, INK, 6, s * 78, -6, s * 62, 40); ln(c, '#d7dde8', 2.6, s * 78, -6, s * 62, 40); } put(c, 'tmarkise', 0, 2); c.restore(); } },
   // Der Eismann zieht die Waffel zweimal weg, beim dritten Griff darf man zupacken
@@ -381,8 +400,8 @@ LEVELS.tur = {
     // ===== 2. Das große Buffet =====
     b.mat = 'tmarmor'; b.fahne(-370); b.halteFrei(-260, 5000); b.raum(0, 'halle', 4).front(0, 0, -1).front(4916, 0, 1); katz.push(K(1100), K(2200));
     b.theke(260, 0).speise('tbrot', 420, 126).speise('tkaese', 860, 126).row(360, 320, 3, 60).row(800, 340, 3, 60);
-    b.ent('tpudding', 1200).arc(1120, 300, 320, 120, 5).plat(1330, 400, 170, 'tab', { bild: 'ttablett' }).row(1360, 462, 3, 52);
-    b.sperre(1680, 1).plat(1640, 420, 170, 'tab', { bild: 'ttablett', ax: 130, ay: 0, T: takt(4.4) }).plat(1990, 520, 160, 'tab', { bild: 'ttablett' }).row(2040, 582, 3, 50);
+    b.ent('tpudding', 1500).arc(1400, 300, 300, 120, 5).plat(1330, 400, 170, 'tab', { bild: 'ttablett' }).row(1360, 462, 3, 52);
+    b.sperre(1215, 1).plat(1640, 420, 170, 'tab', { bild: 'ttablett', ax: 130, ay: 0, T: takt(4.4) }).plat(1990, 520, 160, 'tab', { bild: 'ttablett' }).row(2040, 582, 3, 50);
     b.flat(2260);
     // Schokosee: Toast schwimmt im Takt
     const see = s > 1 ? 900 : 760; b.gap(see); b.gaps.at(-1).schoko = 1; for (let i = 0; i < 3; i++) b.plat(-see + 60 + i * (see - 150) / 2.6, -6, [176, 170, 150, 132][s], 'tab', { bild: 'ttray', ax: i === 1 ? 46 : 0, ay: 26, T: takt(3.2), ph: i * .33 }); b.arc(-see + 20, 110, see - 40, 70, 7).d('tbrunnen', 130, 0, { s: .72 }).flat(4);
@@ -415,16 +434,21 @@ LEVELS.tur = {
     b.mat = 'tmarmor'; b.fahne(-370, 1); b.halteFrei(-200, 5500); b.raum(0, 'hamam', 3).front(0, 1, -1).front(1229, 1).front(2458, 1).front(3687, 2).raum(3687, 'sauna', 1).front(3687 + 1229, 2, 1);
     const stein = (dx, k, ziel) => { const w = 860 * k, h = 94 * k; b.ent('tstein', dx + w / 2, 0, { k, bw: w + 60 }).plat(dx, h, w, 'unsichtbar', { glatt: 1, ziel }); };
     b.d('ttuch', 210).tipp(300, 'rutschen').row(240, 60, 3, 60); stein(560, .6, 8); b.row(620, 116, 5, 90).ent('tschaum', 1290).ent('tschaum', 1400, 0, { s: .7 }).d('tkupfer', 1500).d('ttuch', 1590).flat(1660);
-    b.row(-60, 58, 3, 60); stein(160, .85, 10); b.ent('tseife', 480, 80).row(300, 144, 5, 90).flat(900).gap([110, 190, 260, 280][s]); b.gaps.at(-1).pool = 1; b.arc(-200, 190, 240, 40, 4).ent('tschaum', 190).ent('tschaum', 300, 0, { s: .8 }).sperre(620, 2);
+    b.row(-60, 58, 3, 60); stein(160, .85, 10); b.ent('tseife', 480, 80).row(300, 144, 5, 90).flat(900).gap([110, 190, 260, 280][s]); b.gaps.at(-1).pool = 1; b.arc(-200, 190, 240, 40, 4).ent('tschaum', 190).ent('tschaum', 300, 0, { s: .8 }).sperre(540, 2);
     const r2 = 3687 - 1660 - 900 - [110, 190, 260, 280][s]; b.flat(r2);
     b.ent('tguss', 300, 0, { bw: 400 }).plat(50, 400, 168, 'tab', { bild: 'tbrett' }).row(80, 462, 3, 46); b.d('tbank', 780, 0, { lang: 500 }).plat(460, 93, 309, 'unsichtbar').plat(677, 194, 271, 'unsichtbar').plat(888, 294, 212, 'unsichtbar').row(520, 156, 3, 80).row(730, 256, 3, 70).row(940, 356, 2, 70).d('ttuch', 1150).flat(1229);
     // ===== 6. Rutschenpark =====
-    b.mat = 'tplatz'; b.zone({ mode: 'foot', bg: 'tur2', hot: 1 }); b.d('tpalme', 500, 0).d('tbeet', 700).row(240, 58, 5).ent('wisp', 620).flat(900); b.halteFrei(-300, 11200);
+    b.mat = 'tplatz'; b.zone({ mode: 'foot', bg: 'tur2', hot: 1 }); b.d('tpalme', 500, 0).d('tbeet', 700).ent('wisp', 620).flat(900); b.halteFrei(-300, 11200);
     // Turm: links Mitte 330, dann der Pool mit den Bahnen, dahinter das Landebecken
+    const spiel = [  // dx ab Beckenanfang
+      () => b.ent('tduese', 560, 0).ent('tpilz', 790, 0).row(734, 420, 3, 56),
+      () => b.ent('triesenente', 560, 0).ent('teimer', 800, 0),
+      () => b.ent('tblume', 470, 0).ent('tduese', 620, 0, { ph: .5 }).ent('tpilz', 850, 0).row(794, 420, 3, 56)
+    ];
     const park = (A, B, breit, o = {}) => {
-      b.fahne(-140, o.immer); b.rutschenturm(330).row(270, 58, 3, 60); const X = 330, k = o.lang || 1, W = (P) => P.map(([x, h, z]) => [X + (x > 400 ? 400 + (x - 400) * k : x), h, z]); breit = Math.round(breit + 1730 * (k - 1)); b.bahn({ rutsche: 1, ...A, P: W(A.P) }).bahn({ rutsche: 1, ...B, P: W(B.P) });
+      b.fahne(-140, o.immer); b.rutschenturm(330); const X = 330, k = o.lang || 1, W = (P) => P.map(([x, h, z]) => [X + (x > 400 ? 400 + (x - 400) * k : x), h, z]); breit = Math.round(breit + 1730 * (k - 1)); b.bahn({ rutsche: 1, ...A, P: W(A.P) }).bahn({ rutsche: 1, ...B, P: W(B.P) });
       b.flat(640).gap(breit); b.gaps.at(-1).pool = 1; b.rutschsteg(breit);
-      b.slope(60, -26).ent('tbecken', 480, 0, { bw: 1080 }).d('tbeet', 1180, 0).d('tpinie', 1290).flat(960).slope(60, 26);
+      b.slope(60, -26); spiel.shift()(); b.ent('tbecken', 480, 0, { bw: 1080 }).d('tbeet', 1180, 0).d('tpinie', 1290).flat(960).slope(60, 26);
       return b.flat(330);
     };
     const mitte = [[250, D[1] + 3], [400, D[1] - 6]], ganz = [[250, D[2] + 3], [400, D[2] - 8]];
@@ -437,22 +461,23 @@ LEVELS.tur = {
     park({ name: 'Entenrennen', links: 1, rennen: 1, schach: 1, farbe: 'blau', normal: 1, max: 780, sterne: 9, ringe: [[.33, 150], [.7, 150]], P: [...mitte, [600, 590], [770, 460], [930, 550], [1090, 540], [1280, 400], [1440, 370], [1620, 450], [1780, 390], [1960, 170], [2100, 62]] },
       { name: 'Freier Fall!', klappe: 1, farbe: 'creme', normal: 1, max: 1100, zug: 2900, min: 420, sterne: 10, ringe: [[.62, 150]], schatz: .8, P: [[250, D[2] + 3], [330, D[2] - 8], [400, 900], [450, 700], [505, 470], [590, 240], [740, 100], [930, 70], [1100, 175], [1270, 205], [1450, 90], [1620, 55], [1800, 150], [1960, 190], [2150, 140]] }, 1680, { lang: 1.4 });
     // Finale: die grüne Welle
-    b.fahne(-150); b.rutschenturm(330, 1).row(270, 58, 3, 60);
+    b.fahne(-150); b.rutschenturm(330, 1);
     b.bahn({ rutsche: 1, welle: 1, name: 'Die grüne Welle', schach: 1, normal: 1, max: 1150, min: 260, zug: 1900, reib: .12, sterne: 12, P: [[580, D[2] + 3], [710, D[2] - 10], [840, 850], [980, 560], [1150, 240], [1340, 80], [1540, 190], [1700, 230], [1860, 90], [2060, 60], [2300, 160], [2480, 360], [2560, 600], [2580, 800]] }).flat(640).gap(1820); b.gaps.at(-1).pool = 1; b.rutschsteg(1820);
     // ===== 7. Lagune: rote Schirme =====
-    b.flat(140).gap(360); b.gaps.at(-1).pool = 1; b.slope(60, -26).ent('tbecken', 420, 0, { bw: 960 }).d('tinsel', 620, 0).flat(840).slope(60, 26).fahne(140, 1).flat(200);
+    b.flat(140).gap(360); b.gaps.at(-1).pool = 1; b.slope(60, -26).ent('tbecken', 420, 0, { bw: 960 }).ent('triesenente', 330, 0).d('tinsel', 620, 0).flat(840).slope(60, 26).fahne(140, 1).flat(200);
     const schirmAn = (dx, z) => b.ent('tschirm', dx, 0, { k: .62, an: 1, v: s < 2 ? 1140 : 1060, ziel: z && b.x + dx + z });
     b.tipp(-60, 'schirm'); schirmAn(330, 350).arc(330, 380, 350, 120, 5).flat(480);
     const schirm = (dx, z, o = {}) => b.ent('tschirm', dx, -60, { hilf: s < 3, ziel: s < 3 && z && b.x + dx + z, v: s < 2 ? 1190 : 1080, ...o }); b.gap(1900); b.gaps.at(-1).pool = 1; const S0 = -1900; schirm(S0 + 200, 360, { k: .84 }); schirm(S0 + 560, 308); if (s < 2) b.plat(S0 + 14, 60, 110, 'tab', { bild: 'tmatte' }); b.plat(S0 + 780, 16, 176, 'tab', { bild: 'tkroko' }); schirm(S0 + 1130, 340); schirm(S0 + 1470, 255); b.plat(S0 + 1650, 24, 150, 'tab', { bild: 'treifen', ax: 40, ay: 0, T: takt(4) }); b.arc(S0 + 200, 330, 360, 130, 5).arc(S0 + 1130, 330, 340, 130, 5).row(S0 + 810, 78, 3, 60);
     // ===== 8. Strand: über die Schirme =====
     b.mat = 'sand'; b.zone({ mode: 'foot', bg: 'tur3', hot: 1 }); b.fahne(200, 1); b.halteFrei(-100, 3700); b.d('tkabine', 480).plat(330, 306, 300, 'unsichtbar').row(380, 366, 3, 90).d('tschirm', 860, 1).d('tliege', 1000).flat(700);
     // Federnde Schirme im Sand: von Dach zu Dach über die Krebse
-    b.ent('tkrebs', 380).ent('tkrebs', 1160, undefined, { v: 1.2 }); if (s > 0) b.ent('tkrebs', 800); schirmAn(300, 400).arc(300, 380, 400, 130, 5); schirmAn(700, 400).arc(700, 380, 400, 130, 5); schirmAn(1100); b.d('tliege', 500).d('tliege', 920).d('tkabine', 1520).plat(1370, 306, 300, 'unsichtbar').row(1410, 366, 3, 90).ent('wisp', 1360).sperre(1810, 3).flat(2000);
-    b.gap(620); b.plat(-600, 8, 150, 'tab', { bild: 'tmatte', ax: 30, ay: 0, T: takt(3.6) }).plat(-370, 20, 150, 'tab', { bild: 'treifen', ax: 50, ay: 0, T: takt(4) }).plat(-170, 8, 130, 'tab', { bild: 'tmatte', ax: 20, ay: 0, T: takt(3.4), ph: .4 }).arc(-610, 110, 600, 70, 7);
+    b.ent('tkrebs', 380).ent('tkrebs', 1160, undefined, { v: 1.2 }); if (s > 0) b.ent('tkrebs', 800); schirmAn(300, 400).arc(300, 380, 400, 130, 5); schirmAn(700, 400).arc(700, 380, 400, 130, 5); schirmAn(1100); b.d('tliege', 500).d('tliege', 920).d('tkabine', 1520).plat(1370, 306, 300, 'unsichtbar').row(1410, 366, 3, 90).ent('wisp', 1360).sperre(1840, 3).flat(2180);
+    b.gap(620); b.plat(-600, 8, 150, 'tab', { bild: 'tmatte', ax: 30, ay: 0, T: takt(3.6) }).plat(-370, 20, 150, 'tab', { bild: 'treifen', ax: 50, ay: 0, T: takt(4) }).plat(-178, 8, 156, 'tab', { bild: 'tmatte', ax: 20, ay: 0, T: takt(3.4), ph: .4 }).arc(-610, 110, 600, 70, 7);
     b.mat = 'steg'; b.slope(200, 40).d('tkabine', 340).plat(190, 306, 300, 'unsichtbar').row(240, 366, 3, 90).ent('wisp', 620).ent('flitz', 900, 200).row(560, 58, 5).flat(1100);
     // ===== 9. Abend: Lichterdach und leuchtende Inseln =====
     b.mat = 'tplatz'; b.zone({ mode: 'foot', bg: 'tur4', hot: 1 }); b.fahne(170); b.halteFrei(0, 5200);
-    b.ent('tpergola', 800, 0, { bw: 900 }).plat(372, 212, 856, 'unsichtbar').markise(290, 90, { s: .8, v: 980, pf: 1 }).row(460, 272, 7, 100).ent('tmosaik', 560, 110, { v: 0, seil: 96 }).ent('tmosaik', 800, 110, { v: 1, seil: 96 }).ent('tmosaik', 1040, 110, { v: 2, seil: 96 }).ent('wisp', 930).flat(1420);
+    b.ent('tpergola', 800, 0, { bw: 900 }).plat(372, 212, 856, 'unsichtbar').markise(290, 90, { s: .8, v: 980, pf: 1 }).row(460, 272, 7, 100).ent('tmosaik', 560, 110, { v: 0, seil: 96 }).ent('tmosaik', 800, 110, { v: 1, seil: 96 }).ent('tmosaik', 1040, 110, { v: 2, seil: 96 }).ent('wisp', 930).sperre(1410, 4).flat(1680);
+    b.ents.find(e => e.type === 'sperre' && e.v === 4).klang = () => [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => setTimeout(() => Sound.tone({ f, t: .5, v: .08, type: 'triangle' }), i * 75));      // der Flügel spielt, wenn man darunter durchsaust
     { const n = 6, L = 262, W = n * L + 130; for (let i = 0; i < n; i++) b.plat(60 + i * L, -4 + (i % 3) * 5, [200, 186, 170, 150][s], 'tab', { bild: 'tfloss', ax: i & 1 ? [0, 26, 44, 60][s] : 0, ay: 0, T: takt(3.6), ph: i * .2 }); b.ent('tmosaik', 445, 290, { v: 1, seil: 420 }).ent('tmosaik', 945, 300, { v: 0, seil: 420 }).plat(600, 290, 170, 'tab', { bild: 'tschaukel' }).plat(840, 420, 170, 'tab', { bild: 'tschaukel', ax: 30, ay: 0, T: takt(4) }).plat(1080, 540, 170, 'tab', { bild: 'tschaukel' }).item(1165, 630).ent('ring', 190, 330).ent('ring', 685, 460).arc(60, 110, W - 120, 90, 11); b.gap(W); b.gaps.at(-1).pool = 1; }
     b.ent('ring', 260, 300).markise(260, 110, { v: 900, pf: 1 }).d('tleuchte', 420).ent('tpergola', 1000, 0, { bw: 900 }).plat(572, 212, 856, 'unsichtbar').row(640, 272, 7, 100).ent('tmosaik', 850, 110, { v: 2, seil: 96 }).ent('tmosaik', 1120, 110, { v: 0, seil: 96 });
     b.ent('kater', 1560, 0, { W: [[b.x + 1560, b.y], [b.x + 1561, b.y]], ende: 1, fest: 1 }).goal(2200).d('tpalme', 1700, 0).d('tpalme', 2760, 1).ent('tfest', 2200, 0).flat(3000);
