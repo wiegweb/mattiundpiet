@@ -29,7 +29,9 @@ Object.assign(Bau.prototype, {
     { const I = X.map((_, i) => i).filter(i => Z[i]); if (I.length) { b.mx = I.reduce((s, i) => s + X[i], 0) / I.length; b.unten = Math.max(...I.map(i => Y[i])); } }      // Mitte der Spirale für die Kamera
     this.tur.bahnen.push(b); this.ents.push({ type: 'tbahn', x: (b.von + b.bis) / 2, y: Y[0], bw: b.bis - b.von + 700, b });
     // Sterne reiten auf der Linie mit, Ringe hängen auf Hüpfhöhe darüber
-    if (o.sterne) for (let i = 0; i < o.sterne; i++) { const q = Tuerkei.lage(b, b.len * (.1 + .8 * i / (o.sterne - 1))); const oben = o.rutsche && !o.welle && o.art !== 'rohr' && q.z < 2 && i % 3 === 1; this.stars.push({ x: q.x, y: q.y - (oben ? 146 : 54), arc: 1, bahn: 1, hoch: oben ? 1 : 0, bn: b.nr }); }
+    if (o.sterne) for (let i = 0; i < o.sterne; i++) { let w = b.len * (.1 + .8 * i / (o.sterne - 1)), q = Tuerkei.lage(b, w), oben = o.rutsche && !o.welle && o.art !== 'rohr' && q.z < 2 && i % 3 === 1;
+      if (b.mx) { const frei = (v, h) => { const r = Tuerkei.lage(b, v); return v > 0 && v < b.len && !X.some((x, j) => Math.abs(S[j] - v) > 150 && Math.hypot(x - r.x, Y[j] - r.y + h) < 62); }; such: for (const h of oben ? [146, 54] : [54]) for (let d = 0; d < 400; d += 12) for (const v of [w + d, w - d]) if (frei(v, h)) { q = Tuerkei.lage(b, v); oben = h > 99; break such; } }      // in den Kehren nie in der Nachbarbahn
+       this.stars.push({ x: q.x, y: q.y - (oben ? 146 : 54), arc: 1, bahn: 1, hoch: oben ? 1 : 0, bn: b.nr }); }
     for (const [u, h] of o.ringe || []) { const q = Tuerkei.lage(b, b.len * u); this.ents.push({ type: 'ring', x: q.x, y: q.y - h }); }
     if (o.schatz) { const q = Tuerkei.lage(b, b.len * o.schatz); this.item(q.x - this.x, this.y - q.y + 150); }
     // Ab Schwer liegt Schaum in der Rinne: drüberspringen, sonst bremst er
@@ -262,7 +264,7 @@ function scheiben(T) { // [x, y, Winkel, Länge, Weg, oben/unten]: fast gerade S
     for (let i = 1; i < L.length; i++) { const w = Math.atan2(L[i][1] - L[i - 1][1], L[i][0] - L[i - 1][0]); if (A && (Math.abs(Math.atan2(Math.sin(w - w0), Math.cos(w - w0))) > .07 || Math.hypot(L[i][0] - A[0], L[i][1] - A[1]) > 44)) ab(); if (!A) { A = L[i - 1]; w0 = w; } B = L[i]; } ab(); } return R;
 }
 function wanne(c, b, P, F, t) { Tuerkei.strich(c, P[0], INK, 66); Tuerkei.strich(c, P[0], F[1], 60); Tuerkei.band(c, P[0], 'h' + b.farbe, 66); Tuerkei.band(c, P[1], 'wasser', 27, 269, -t * 420); }
-const TEXTRA = { wagen: [0, 0, 440, 114], rahmen: [0, 118, 400, 415], glocke: [404, 160, 209, 285], tee: [450, 0, 430, 152], kater: [640, 170, 236, 230], stufen: [404, 450, 230, 201], sockel: [0, 560, 424, 72] };
+const TEXTRA = { wagen: [0, 0, 440, 114], rahmen: [0, 118, 400, 415], glocke: [404, 160, 209, 285], tee: [450, 0, 430, 152], kater: [640, 170, 236, 230], stufen: [404, 450, 230, 201], sockel: [0, 560, 424, 72], saft: [638, 402, 304, 225], mast: [946, 2, 56, 408] };
 function textra(c, n, x, y, f = 1) { const im = IMG.raum_extra, [X, Y, W, H] = TEXTRA[n]; if (!im) return; c.save(); c.translate(x, y); c.scale(f, 1); c.drawImage(im, X, Y, W, H, -W / 4, -H / 2, W / 2, H / 2); c.restore(); }
 // Besondere Trittflächen: q.bild nennt das Aussehen
 const TPLATT = {
@@ -297,14 +299,8 @@ function tafel(c, b, x, y, t, f = 1) {
   c.font = 'italic 800 32px "Barlow Condensed", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 7; c.strokeStyle = INK; c.strokeText(b.name, 0, 1); c.fillStyle = b.fertig ? '#c9ff9a' : '#fff'; c.fillText(b.name, 0, 1); c.restore();
 }
 
-// Kleine Saftbar unter der Markise: Theke aus Holz, Karaffe und bunte Gläser mit Strohhalm
-function saftbar(c, x, y, b) {
-  const h = 50; toon(c, [[rr(x - b + 8, y - h, 2 * b - 16, h + 1, 4), '#c9793a']], 4); for (let i = 1; i < 5; i++) ln(c, '#8f4f20', 2.4, x - b + 8 + i * (2 * b - 16) / 5, y - h + 8, x - b + 8 + i * (2 * b - 16) / 5, y - 3);
-  toon(c, [[rr(x - b + 2, y - h - 7, 2 * b - 4, 12, 5), '#fff1d6']], 3.6);
-  const glas = (gx, f) => { ln(c, '#fff', 2.6, gx + 2, y - h - 16, gx + 7, y - h - 32); toon(c, [[pl(gx - 7, y - h - 25, gx + 7, y - h - 25, gx + 5, y - h - 7, gx - 5, y - h - 7), f]], 2.8); ln(c, 'rgba(255,255,255,.7)', 2, gx - 3.4, y - h - 21, gx - 2.6, y - h - 11); };
-  glas(x - b * .56, '#ff9a2e'); glas(x - b * .22, '#ff5d7c'); glas(x + b * .62, '#8fd94a');
-  toon(c, [[pl(x + b * .1, y - h - 34, x + b * .36, y - h - 34, x + b * .4, y - h - 7, x + b * .06, y - h - 7), '#ffd23e']], 3); ln(c, 'rgba(255,255,255,.8)', 2.4, x + b * .15, y - h - 28, x + b * .13, y - h - 12);
-}
+// Kleine Saftbar unter der Markise, b: halbe Breite
+function saftbar(c, x, y, b) { const k = b / 70; c.save(); c.translate(x, y + 2); c.scale(k, k); textra(c, 'saft', 0, 0); c.restore(); }
 // Jeder Turm hat ein eigenes Dach: Terrakotta, Türkis, Blau, Grün
 const DACHTON = [null, '#14b8c8', '#2f74e6', '#52b836'];
 function dachbunt(c, x, y, n, t) {
@@ -327,7 +323,7 @@ Object.assign(E, {
     },
     d(c, e, t) {
       const b = e.b; if (b.art === 'wal') return;
-      if (b.art === 'seil') { const P = b.pl ||= Tuerkei.linie(b, -182, undefined, 'lot'); Tuerkei.strich(c, P, INK, 9); Tuerkei.strich(c, P, '#e8c98a', 4); { const x = b.X.at(-1), y = b.Y.at(-1) - 182; for (const [w, k] of [[9, INK], [4, '#e8c98a']]) ln(c, k, w, x, y, x + 90, y + 22); } for (const i of [0, b.X.length - 1]) { const x = b.X[i] + (i ? 90 : 0), y = b.Y[i] + (i ? 22 : 0), g = G.L.raw(x); toon(c, [[rr(x - 9, y - 204, 18, i && g < 1e8 ? g - y + 206 : 206, 4), '#9a5f2e']], 4); } const O = G.P.filter(p => p.bahn?.b === b).map(p => { const q = Tuerkei.lage(b, p.bahn.s); return [q.x, q.y - 182, q.w, p.bahn.h]; }), o = G.buddy?.o; if (o?.an === 'gleit' && !G.P[1]) { const ox = o.x + SIZE[G.buddy.who] * (16 * Math.cos(o.tilt) + 146 * Math.sin(o.tilt)), i = b.X.findIndex(x => x >= ox); if (i > 0) { const u = (ox - b.X[i - 1]) / (b.X[i] - b.X[i - 1]); O.push([ox, lerp(b.Y[i - 1], b.Y[i], u) - 182, Math.atan2(b.Y[i] - b.Y[i - 1], b.X[i] - b.X[i - 1]), 0]); } } for (const [x, y, w, h] of O) { if (h > 40) continue; c.save(); c.translate(x, y); ln(c, INK, 7, 0, 4, 0, 34); ln(c, '#aebace', 3, 0, 4, 0, 34); toon(c, [[rr(-25, 30, 50, 10, 5), '#8a4b1c']], 3.4); c.rotate(w); toon(c, [[rr(-26, -14, 52, 18, 7), '#e8483c']], 3.4); for (const s of [-13, 13]) { toon(c, [[el(s, -2, 7), '#ffe14a']], 3); c.save(); c.translate(s, -2); c.rotate(t * 30); ln(c, INK, 2, -5, 0, 5, 0); c.restore(); } c.restore(); } return; }
+      if (b.art === 'seil') { const P = b.pl ||= Tuerkei.linie(b, -182, undefined, 'lot'); Tuerkei.strich(c, P, INK, 9); Tuerkei.strich(c, P, '#e8c98a', 4); { const x = b.X.at(-1), y = b.Y.at(-1) - 182; for (const [w, k] of [[9, INK], [4, '#e8c98a']]) ln(c, k, w, x, y, x + 90, y + 22); } for (const i of [0, b.X.length - 1]) { const x = b.X[i] + (i ? 90 : 0), y = b.Y[i] + (i ? 22 : 0), g = G.L.raw(x); const u = i && g < 1e8 ? g + 3 : y + 3; c.save(); c.translate(x, u); c.scale(1, (u - y + 192) / 204); textra(c, 'mast', 0, 0); c.restore(); } const O = G.P.filter(p => p.bahn?.b === b).map(p => { const q = Tuerkei.lage(b, p.bahn.s); return [q.x, q.y - 182, q.w, p.bahn.h]; }), o = G.buddy?.o; if (o?.an === 'gleit' && !G.P[1]) { const ox = o.x + SIZE[G.buddy.who] * (16 * Math.cos(o.tilt) + 146 * Math.sin(o.tilt)), i = b.X.findIndex(x => x >= ox); if (i > 0) { const u = (ox - b.X[i - 1]) / (b.X[i] - b.X[i - 1]); O.push([ox, lerp(b.Y[i - 1], b.Y[i], u) - 182, Math.atan2(b.Y[i] - b.Y[i - 1], b.X[i] - b.X[i - 1]), 0]); } } for (const [x, y, w, h] of O) { if (h > 40) continue; c.save(); c.translate(x, y); ln(c, INK, 7, 0, 4, 0, 34); ln(c, '#aebace', 3, 0, 4, 0, 34); toon(c, [[rr(-25, 30, 50, 10, 5), '#8a4b1c']], 3.4); c.rotate(w); toon(c, [[rr(-26, -14, 52, 18, 7), '#e8483c']], 3.4); for (const s of [-13, 13]) { toon(c, [[el(s, -2, 7), '#ffe14a']], 3); c.save(); c.translate(s, -2); c.rotate(t * 30); ln(c, INK, 2, -5, 0, 5, 0); c.restore(); } c.restore(); } return; }
       c.save(); Tuerkei.schnitt(c, b); Tuerkei.rutscheHinten(c, b, t); if (b.rennen && Tuerkei.aufFall()) Tuerkei.rutscheVorn(c, b, t); c.restore();
       Tuerkei.schaumBild(c, b);
       if (b.klappe) 
@@ -362,7 +358,7 @@ Object.assign(E, {
   tding: { u() { }, d(c, e) { put(c, e.n, e.x, e.y + 3, 0, ESSEN); } },
   // Zimmer im Querschnitt: gemalte Rückwand, Dachkante; die Böden malt das Level
   traum: {
-    u() { }, d() { },
+    u(e) { for (const p of G.P) { const V = e.v0 ||= [], v = V[p.i] ?? p.y, o = e.y - 568; if (p.x > e.ox && p.x < e.ox + e.br && !p.bub && v >= o && p.y < o) { p.y = o; p.vy = Math.max(p.vy, 60); p.flug = 0; } V[p.i] = p.y; } }, d() { },      // die Zimmerdecke hält auch Kostümsprünge auf
     hinten(c, e, t) {
       const A = IMG['raum_' + e.bild], B = IMG['raum_' + e.bild + '2'] || A, z = .8, Y = e.y - 840 * z, H = 850 * z; if (A) for (let i = 0; i < e.n; i++) { const x = e.ox + i * 1229; if (x > G.cam.x + VW + 40 || x + 1229 < G.cam.x - 40) continue; const im = i & 1 ? B : A; c.save(); if (i & 1 && B === A) { c.translate(x + 1229, 0); c.scale(-1, 1); } else c.translate(x, 0); c.drawImage(im, 0, 0, im.width, 850, 0, Y, 1230, H); if (e.bild === 'hamam' && i === 2) { const k = im.width / 1230; c.drawImage(im, 340 * k, 478, 180 * k, 372, 862, Y + 478 * z, 190, 372 * z); } c.restore(); }
       const [L, R] = e.dach || [0, 0], a = e.ox - L, b = e.ox + e.br + R, x0 = Math.max(a, G.cam.x - 60), x1 = Math.min(b, G.cam.x + VW + 60); if (x1 < x0) return;
@@ -410,7 +406,7 @@ Object.assign(E, {
       if (!e.ruft) return; const y = e.y - 262 + 7 * Math.sin(t * 4); glow(c, e.x, y, 110, '#ffe14a', .5); toon(c, [[el(e.x, y, 50), '#fff']], 5); const m = G.L.tur.bahnen.filter(b => b.rutsche).indexOf(G.L.tur.bahnen[e.dann]); put(c, 'tmarke', e.x, y, e.rev ? m - 1 : m, 1); if (e.rev) { c.font = 'italic 800 40px "Barlow Condensed", sans-serif'; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 8; c.strokeStyle = INK; c.strokeText('Noch mal?', e.x, y - 66); c.fillStyle = '#ffe14a'; c.fillText('Noch mal?', e.x, y - 66); } gpfeil(c, 'unten', e.x, y + 84, t);
     }
   },
-  tmarkise: { u(e) { TSPRUNG(e, 84 * (e.s || 1), 34, e.v || 960); }, d(c, e) { const q = e.sq || 0; if (e.wand) { const f = Math.sign(e.x - e.wand), X = e.x + f * 80; for (const [w, k] of [[8, INK], [4, '#e8c98a']]) { ln(c, k, w, X, e.y, e.wand, e.y - 170); } for (const [w, k] of [[17, INK], [10, '#b8702c']]) { ln(c, k, w, X - f * 6, e.y - 4, e.wand, e.y - 4); ln(c, k, w, e.x + f * 20, e.y, e.wand, e.y + 84); } toon(c, [[el(e.wand, e.y - 170, 10), '#9fb2cf']], 4); } else if (e.pf) for (const s of [-1, 1]) { const x = e.x + s * 70 * (e.s || 1), g = G.L.raw(x); ln(c, INK, 15, x, e.y - 6, x, g); ln(c, '#e2552f', 9, x, e.y - 6, x, g - 2); } if (e.pf && !e.wand) saftbar(c, e.x, G.L.raw(e.x), (e.s || 1) * 70); const w = q * Math.cos(G.t * 26) * .5 + q * .5; c.save(); c.translate(e.x, e.y + (e.pf ? 2 : -46)); c.scale((e.s || 1) * (1 + Math.max(0, w) * .05), e.pf ? 1 - w * .42 : 1 - w * .2); put(c, e.pf ? 'tmarkise' : 'tmarkisew', 0, 0); c.restore(); } },
+  tmarkise: { u(e) { TSPRUNG(e, 84 * (e.s || 1), 34, e.v || 960); }, d(c, e) { const q = e.sq || 0; if (e.wand) { const f = Math.sign(e.x - e.wand), X = e.x + f * 80; for (const [w, k] of [[8, INK], [4, '#e8c98a']]) { ln(c, k, w, X, e.y, e.wand, e.y - 170); } for (const [w, k] of [[17, INK], [10, '#b8702c']]) { ln(c, k, w, X - f * 6, e.y - 4, e.wand, e.y - 4); ln(c, k, w, e.x + f * 20, e.y, e.wand, e.y + 84); } toon(c, [[el(e.wand, e.y - 170, 10), '#9fb2cf']], 4); } else if (e.pf && e.wand) for (const s of [-1, 1]) { const x = e.x + s * 70 * (e.s || 1), g = G.L.raw(x); ln(c, INK, 15, x, e.y - 6, x, g); ln(c, '#e2552f', 9, x, e.y - 6, x, g - 2); } if (e.pf && !e.wand) saftbar(c, e.x, G.L.raw(e.x), (e.s || 1) * 70); const w = q * Math.cos(G.t * 26) * .5 + q * .5; c.save(); c.translate(e.x, e.y + (e.pf ? 2 : -46)); c.scale((e.s || 1) * (1 + Math.max(0, w) * .05), e.pf ? 1 - w * .42 : 1 - w * .2); put(c, e.pf ? 'tmarkise' : 'tmarkisew', 0, 0); c.restore(); } },
   // Der Eismann zieht die Waffel zweimal weg, beim dritten Griff darf man zupacken. Arm hoch, gerade oder tief, die Stange sitzt immer in der Faust
   teis: {
     faust: e => e.a > .5 ? [0, e.x - 47, e.y - 169] : e.a < -.12 ? [1, e.x - 83, e.y - 79] : [2, e.x - 66, e.y - 126],
@@ -459,7 +455,7 @@ Object.assign(E, {
     },
     d(c, e, t) { if (!e.an) glow(c, e.x, e.y - 100, 120 + 10 * Math.sin(t * 4), '#ffe14a', .55); const y = e.y + 4 - 145; c.save(); c.translate(e.x, y); c.rotate((e.a || 0) * Math.sin((t - (e.t0 || 0)) * 9.2)); textra(c, 'glocke', 0, 142); c.restore(); textra(c, 'rahmen', e.x, e.y + 4); }
   },
-  ttritt: { u() { }, d(c, e) { textra(c, 'stufen', e.x + 51, e.y + 2); } },
+  ttritt: { u() { }, d(c, e) { const im = IMG.raum_extra, x = e.x + 51 - 57.5, y = e.y + 2 - 100.5; if (!im) return; c.save(); c.beginPath(); c.rect(x + 10, y, 110, 101); c.rect(x, y + 92, 12, 9); c.clip(); textra(c, 'stufen', e.x + 51, e.y + 2); c.restore(); c.drawImage(im, 450, 513, 20, 74, x, y + 55.2, 10.2, 37); } },
   tguss: {
     H: [290, 420, 500],
     u(e, dt) {

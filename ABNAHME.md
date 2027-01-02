@@ -94,6 +94,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio39:** Der Fadenschwung klappte seit studio37 nur einmal, weil ein Kommentar das Zurücksetzen verschluckt hatte. Behoben; `tests/nacht.py` schwingt jetzt zweimal.
 
+**studio80:** Prüfrunde 7. Zu zweit folgt die Kamera dem laufenden Kind, solange das andere in der Blase nachkommt; am Wal hängt sich das zweite Kind an. Räume haben eine Decke (`E.traum.u`). Kulisse schließt beim Hochsteigen an den Boden an (`drawBG`), gewelltes Wasser auch unter den Türkei-Stegen, Sterne der Schneckenrutsche meiden die Nachbarbahn, Saftstand und Seilpfosten gemalt (`saft`, `mast` in `bg/tur_extra.webp`), Saunastufe ohne Steinrest.
+
 **studio79:** Keine Tropfenspur mehr beim Rutschen und beim Walflug.
 
 **studio78:** Gemalte Rutschen: `bg/tur_rutsche.webp` enthält Rückwand, Vorderwand, Wasser und Röhre als kachelbare Streifen, `Tuerkei.band` legt sie in kurzen Scheiben entlang der Bahn (`scheiben`, `TBAND`). Der Nabelstein im Hamam liegt tiefer, sein vorderer Bogen (`tsteinv`) liegt auf dem Marmorboden.

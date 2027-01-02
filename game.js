@@ -723,7 +723,7 @@ function sim(dt) {
   if (G.P[1] && G.st === 'play') {
     const [a,b] = G.P;
     // Auf der Rutsche hängt sich das andere Kind hinten an
-    if (L.tur) for (const [q, r] of [[a,b],[b,a]]) if (r.bahn && r.bahn.s > 130 && (q.x - r.bahn.b.X.at(-1)) * (r.bahn.b.X.at(-1) - r.bahn.b.X[0]) < 0 && !q.bahn && !q.bub && !q.ko && !(q.schwebt > 0) && Math.hypot(q.x - r.x, q.y - r.y) > VW * .5) { q.bahn = { ...r.bahn, s: Math.max(0, r.bahn.s - 130), h: 0, vh: 0 }; q.on = null; }
+    if (L.tur) for (const [q, r] of [[a,b],[b,a]]) if (r.bahn && r.bahn.s > 130 && (q.x - r.bahn.b.X.at(-1)) * (r.bahn.b.X.at(-1) - r.bahn.b.X[0]) < 0 && (!q.bahn || q.bahn.b === r.bahn.b && r.bahn.b.art === 'wal' && !q.bahn.los) && !q.bub && !q.ko && !(q.schwebt > 0) && Math.hypot(q.x - r.x, q.y - r.y) > VW * .5) { q.bahn = { ...r.bahn, s: Math.max(0, r.bahn.s - 130), h: 0, vh: 0 }; q.on = null; }
     const ok = !a.bahn && !b.bahn && !(a.schwebt > 0) && !(b.schwebt > 0) && !a.bub && !b.bub && !a.ko && !b.ko && !G.wallL && !a.sturz && !b.sturz;
     G.hoch = ok && zuFuss(a) && zuFuss(b) && Math.abs(a.y - b.y) > VH * .72 && !a.lenk && !b.lenk ? (G.hoch || 0) + dt : 0;
     if (G.hoch > 1 || (ok && Math.abs(a.x - b.x) > VW * .7)) {
@@ -752,7 +752,7 @@ function ruhe(c, ref, p, dt) {
 }
 function camera(dt) {
   if (!G.zone) G.zone = zoneAt(G.P[0].x);
-  const A0 = G.P.filter(p => !p.ko), wal = A0.filter(p => p.bahn?.b.art === 'wal'), A = wal.length && A0.length > 1 && Math.hypot(A0[0].x - A0[1].x, A0[0].y - A0[1].y) > VW * .7 ? [wal.sort((a, b) => b.bahn.s - a.bahn.s)[0]] : A0;      // im Walflug weit auseinander: dem Vorderen folgen, statt zwischen beiden ins Leere zu schauen
+  const A0 = G.P.filter(p => !p.ko && !(p.bub && G.P.some(q => q !== p && !q.ko && !q.bub && Math.hypot(q.x - p.x, q.y - p.y) > VW * .7))), wal = A0.filter(p => p.bahn?.b.art === 'wal'), A = wal.length && A0.length > 1 && Math.hypot(A0[0].x - A0[1].x, A0[0].y - A0[1].y) > VW * .7 ? [wal.sort((a, b) => b.bahn.s - a.bahn.s)[0]] : A0;      // im Walflug weit auseinander: dem Vorderen folgen, statt zwischen beiden ins Leere zu schauen
   const P = A.length ? A : G.P, ride = !['foot', 'boss'].includes(G.zone.mode), z = G.zone.mode === 'boss' ? (innerHeight < 500 ? 1.27 : 1.2) : G.lava && G.zone.chase ? 1.3 : ride ? 1.16 * (G.bonus ? 1.14 : 1) : G.L.kor ? Korsika.zoom() : G.L.tur && !G.bonus ? Tuerkei.zoom() : 1, fahrt = G.L.tur && P.some(p => p.bahn), k = 1 - Math.exp(-1.6 * dt), oz = VW, oz0 = G.zoom; G.zoom = lerp(G.zoom, z, k);
   // Ein gemeinsamer Bildausschnitt für die gesamte Breite der Arena.
   const gemeinsam = G.zone.mode === 'boss' && (G.P.length > 1 || G.boss?.finale);
@@ -764,7 +764,7 @@ function camera(dt) {
   view(); const c = G.cam, kx = c.x, ky = c.y; c.x -= (VW - oz) * .3;
   const px = P.reduce((s, p) => s + (p.loop ? lerp(p.loop.x, p.x, .3) : p.bahn?.b.mx !== undefined && (p.hinten || p.y < p.bahn.b.unten && Math.abs(p.x - p.bahn.b.mx) < 300) ? lerp(p.bahn.b.mx, p.x, .25) : p.x), 0) / P.length, p = P[0]; c.f = lerp(c.f ?? 1, p.f, 1 - Math.exp(-1.5 * dt)); c.jagd = lerp(c.jagd || 0, G.lava && G.zone.chase ? .135 : 0, 1 - Math.exp(-1.6 * dt)); let tx = ride ? px - VW * (.27 + c.jagd) + clamp((p.vx - 480) * .12, -20, 60) : px - VW * (.5 - .12 * c.f) + clamp(p.vx * .12, -60, 60); if (G.zone.mode === 'boss') tx = G.zone.x + 650 - VW / 2 + clamp((px - G.zone.x - 650) * .7, -Math.max(0, 680 - VW / 2), Math.max(0, 680 - VW / 2));
   if (G.st === 'win') tx = (G.goal || { x: G.L.goalX }).x - VW * .5; c.x = lerp(c.x, tx, 1 - Math.exp(-(fahrt ? 9 : ride ? 7 : 5) * dt)); if (ride && p.dash <= 0) c.x = lerp(c.x, tx, 1 - Math.exp(-6 * dt)); if (gemeinsam && G.wallL) c.x = clamp(c.x, G.wallR + 70 - VW, G.wallL - 70);
-  else if (P.length === 2 && G.st === 'play') {
+  else if (P.length === 2 && G.st === 'play' && !P.some(q => q.bub)) {
     // Auch beim Auseinanderlaufen am schmalen Bildschirm beide Kinder im Blick behalten.
     const links = Math.min(P[0].x,P[1].x), rechts = Math.max(P[0].x,P[1].x);
     const rand = Math.min(44,(VW - rechts + links)/2);
