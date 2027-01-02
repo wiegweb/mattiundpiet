@@ -90,7 +90,7 @@ const Tuerkei = (() => {
   }
   // Der Wal holt Luft und pustet das Kind im hohen Bogen zurück auf den Turm, genau vor die zweite Rutsche
   function walflug(p, f, dt) {
-    if (f.t >= .75) { if (!f.los) { f.los = 1; Sound.play('geyser'); Sound.play('trick'); shake(7); burst(p.x, p.y, 34, ['#fff', '#8fe6f5', '#4fc0e8'], { k: 'spray', v: 420, up: 520, g: 1000 }); pop(p.x, p.y - 150, 'Hui!', '#8ff0ff', 56); } p.rot = -TAU * 2 * ease(sat(f.s / f.b.len * 1.05)); part({ x: p.x + rand(-14, 14), y: p.y - 40, vx: rand(-60, 60), vy: rand(-40, 120), g: 700, l: rand(.4, .8), r: rand(4, 8), c: pick(['#fff', '#8fe6f5', '#5fd9f0']), k: 'spray' }); return false; }
+    if (f.t >= .75) { if (!f.los) { f.los = 1; Sound.play('geyser'); Sound.play('trick'); shake(7); burst(p.x, p.y, 34, ['#fff', '#8fe6f5', '#4fc0e8'], { k: 'spray', v: 420, up: 520, g: 1000 }); pop(p.x, p.y - 150, 'Hui!', '#8ff0ff', 56); } p.rot = -TAU * 2 * ease(sat(f.s / f.b.len * 1.05)); return false; }
     if (f.x0 === undefined) { f.x0 = p.x; f.y0 = p.y; Sound.tone({ f: 180, f2: 420, t: .7, v: .12, type: 'sine' }); } const u = sat(f.t / .46), B = f.b, z = f.t > .46 ? 3 * Math.sin(f.t * 60) : 0;
     p.x = lerp(f.x0, B.X[0], u) + z; p.y = lerp(f.y0, B.Y[0], u) - 90 * Math.sin(u * Math.PI); p.vx = p.vy = 0; p.gr = false; p.on = null; p.hurt = 0; p.bach = false; p.tilt = 0; p.f = -1; return true;
   }
@@ -106,7 +106,6 @@ const Tuerkei = (() => {
       // Über die Kuppen hebt man ab
       if (b.huckel && f.h <= 0 && f.v > 640 && f.t > .5) { const k = lage(b, f.s + 70).w - Q.w; if (k > .2 && !f.kup) { f.kup = 1; f.vh = Math.min(500, f.v * k * 1.9); f.h = .1; f.d = 1; Sound.play('jump'); burst(p.x, p.y, 10, ['#fff', '#8fe6f5'], { k: 'spray', v: 220, up: 160, g: 900 }); } else if (k < 0) f.kup = 0; }
       if (f.h > 0) { f.vh -= 2000 * dt; f.h += f.vh * dt; if (f.h <= 0) { f.h = f.vh = 0; p.rot = p.rv = 0; Sound.play('splash'); burst(p.x, p.y, 7, ['#fff', '#8fe6f5'], { k: 'spray', v: 170, up: 150, g: 900 }); } }
-      if (f.h <= 0 && Q.z !== 4 && Math.random() < dt * (b.art === 'rohr' ? 10 : 34)) part({ x: p.x - vor * 22, y: p.y - 4, vx: -Math.cos(Q.w) * rand(20, 170), vy: rand(-230, -60), g: 900, l: rand(.25, .5), r: rand(3, 7), c: pick(['#fff', '#bdf3ff', '#8fe6f5']), k: 'spray' });
     }
     for (const q of b.schaum || []) if (f.s < q.s && f.s + f.v * dt >= q.s && f.h < 26) { f.v = Math.max(b.min * .7, f.v * .5); q.ab = G.t; Sound.play('splash'); burst(p.x, p.y - 20, 16, ['#fff', '#e6f6ff'], { k: 'puff', v: 260, up: 160, g: 300 }); }
     const voll = G.P.find(q => q !== p && q.bahn?.b === b && q.bahn.s >= f.s && q.bahn.s - f.s < 112 && (q.bahn.s > f.s || q.i < p.i));      // zu zweit: hintereinander, nie ineinander

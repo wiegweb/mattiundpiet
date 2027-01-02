@@ -94,6 +94,8 @@ Schlussnoten der Prüfer (Skript-Eingaben, keine Kinder): Düsseldorf 9, Korsika
 
 **studio39:** Der Fadenschwung klappte seit studio37 nur einmal, weil ein Kommentar das Zurücksetzen verschluckt hatte. Behoben; `tests/nacht.py` schwingt jetzt zweimal.
 
+**studio79:** Keine Tropfenspur mehr beim Rutschen und beim Walflug.
+
 **studio78:** Gemalte Rutschen: `bg/tur_rutsche.webp` enthält Rückwand, Vorderwand, Wasser und Röhre als kachelbare Streifen, `Tuerkei.band` legt sie in kurzen Scheiben entlang der Bahn (`scheiben`, `TBAND`). Der Nabelstein im Hamam liegt tiefer, sein vorderer Bogen (`tsteinv`) liegt auf dem Marmorboden.
 
 **studio77:** Türkei, zweite Logik- und Flussrunde. Kreuzung am dritten Turm: Der Freie Fall liegt vor dem Entenrennen, wer ihn fährt, hat die Entenbahn hinter sich (`Tuerkei.aufFall`). Der Bruder hält am Seil den Griff (Größenausgleich in `buddyStep`), das Seil hängt durch, der Endpfosten steht hinter der Landung. `tur10` zeigt jetzt Tageshimmel, erst `tur8` bringt den Abend. Am Turm kommt nach einem Absturz „Omas Korb" (`oma: 1`, erst sichtbar, wenn einer schon auf dem Gurt war). Saunastufen tragen (`treppe`) und sind gemalt (`bg/tur_extra.webp`). Der Einstieg in Rutsche und Seil gleitet statt zu springen (`bahn.ox`). Nach der grünen Welle liegt der Rettungspunkt an der Lagune, der Hintergrund wechselt erst nach dem Flug. Ein Dach über Hamam und Sauna, Überlauf vom Schokobrunnen in den See, Turmtor verriegelt, neue kleine Aufgaben auf leeren Strecken.
